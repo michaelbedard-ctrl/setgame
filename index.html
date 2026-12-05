@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SET">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1f2a36">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjQyZDc2MjZjLWZhOTUtNDgxMy05ZGFhLTk5ODhhM2UxODNlNQAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNolCfIo7y3EvdacMeN7gMzoQAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6NmEwOTY5NWMtMTBiNC00ZjZmLTg1NmEtZTQyN2FmNjk5NDk1bHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaLhuVX9AHIWtN8fRlQBiwaQAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIEcCP0oLpDY+m/yXxPk6dFou+8YsGajcWAX7/8xtbwe3pGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2iKjLO3mITm+h7u15C/jytBAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggWVgwAukTRIX7ZhCDy/iJIW2j2DJ5h1LAuB5757tdI9dkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo0MmQ3NjI2Yy1mYTk1LTQ4MTMtOWRhYS05OTg4YTNlMTgzZTUvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo1OTY1NWJmYS0zYmM2LTQ2NWEtYWUyYy1iMjE1ZmFmMDM2NzJyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggRwI/SgukNj6b/JfE+Tp0Wi77xiwZqNxYBfv/zG1vB7eiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIGvF/ONXzhdMxFPyE2j71Qzo2xv7bnlhZlvMxzOg/G3EomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIOnWTc3o/kWpUgaPXmWoZpmehneXbFUffsfHVRH+emXvdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WEDwek25b0iRRgm+rSbcGI4AkGqzDixVpXnwKZex8oMMD9sf60gUJh2Nq2kK4vKEqHblN4CeTjPpZS42+bqGdnQ6BoBG/AAAA7lJREFUeJzt3TFuFGcYgOF1lHuYGhpEAUWkdNwjORm5R7pIKWhQGnpykxSOwPHa62Hf/5+ZaJ6nBDzzaeb1t7vWerm5ffn2BNf6YesB+H8TEImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIJIfZxz0y+ePMw577sWrd9/7JWY7XTXbU27G/ndPq12C+xZeDrM9MCSjkQ9hm1yFhec126TzDgtoq6uw5Oxmm3f2MQFtexUuz2C2y+IMXoWRDAhoD99Gd84nMdsSZRIbiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAJ63usP77ceYb8E9Iy7ejT0lCkfcbfc32/enP/h7adP60/CdbYJ6NFuzv9285LuL57XH97/9evv65z3l5//HH7M3/74afgxT+sHdDmdR//x5hlxwarPgb6rnvhV3fnzHs+Ezq0XUOlgq4Z41koB9QJWbuipZWMJPbBGQKPuvT20Q9MDGnvX12no8pqxhO7zg0SSuQHNWBizl9CSBWMJfWUDkQjoP5avFkvozsSA5j3WeDm2HzbQN9+7VCyhk4CIBPSv69aJJSSg06l1cPCGBEQioAEr5MhLaGJA894I5i1m+3H0DTRqeRx2CR09IKK5Ac14rBl4zLFr45hLyAYimR7Q2CW02/Uz75g7t8YGGnXXvfjaoZUewvq9H1vPvFVxtCW03nOgUoDds1urPom+roPh9cxeEodaQmv/avNdDQvfEXbYxTPp99hn2ObDFb6Wsf6nc6yzHtb8JIZtbfzxLuvvmIPc19X4QSKJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgkgEBvXj1rh9kiPNJzLZEmcQGIhkT0B6+mZ6awWyXxRmGbaBtr8Xls5tt3tlHPoRtdS2WnNdsk857c/vybT/KA18+fxx+zEddcQnMdhqa7JSAOA6vwkgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZH8A8MD119aS5XpAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjQyZDc2MjZjLWZhOTUtNDgxMy05ZGFhLTk5ODhhM2UxODNlNQAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNolCfIo7y3EvdacMeN7gMzoQAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6NmEwOTY5NWMtMTBiNC00ZjZmLTg1NmEtZTQyN2FmNjk5NDk1bHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaLhuVX9AHIWtN8fRlQBiwaQAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIEcCP0oLpDY+m/yXxPk6dFou+8YsGajcWAX7/8xtbwe3pGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2iKjLO3mITm+h7u15C/jytBAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggWVgwAukTRIX7ZhCDy/iJIW2j2DJ5h1LAuB5757tdI9dkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo0MmQ3NjI2Yy1mYTk1LTQ4MTMtOWRhYS05OTg4YTNlMTgzZTUvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo1OTY1NWJmYS0zYmM2LTQ2NWEtYWUyYy1iMjE1ZmFmMDM2NzJyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggRwI/SgukNj6b/JfE+Tp0Wi77xiwZqNxYBfv/zG1vB7eiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIGvF/ONXzhdMxFPyE2j71Qzo2xv7bnlhZlvMxzOg/G3EomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIOnWTc3o/kWpUgaPXmWoZpmehneXbFUffsfHVRH+emXvdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WEDwek25b0iRRgm+rSbcGI4AkGqzDixVpXnwKZex8oMMD9sf60gUJh2Nq2kK4vKEqHblN4CeTjPpZS42+bqGdnQ6BoBG/AAAA7lJREFUeJzt3TFuFGcYgOF1lHuYGhpEAUWkdNwjORm5R7pIKWhQGnpykxSOwPHa62Hf/5+ZaJ6nBDzzaeb1t7vWerm5ffn2BNf6YesB+H8TEImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIJIfZxz0y+ePMw577sWrd9/7JWY7XTXbU27G/ndPq12C+xZeDrM9MCSjkQ9hm1yFhec126TzDgtoq6uw5Oxmm3f2MQFtexUuz2C2y+IMXoWRDAhoD99Gd84nMdsSZRIbiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAJ63usP77ceYb8E9Iy7ejT0lCkfcbfc32/enP/h7adP60/CdbYJ6NFuzv9285LuL57XH97/9evv65z3l5//HH7M3/74afgxT+sHdDmdR//x5hlxwarPgb6rnvhV3fnzHs+Ezq0XUOlgq4Z41koB9QJWbuipZWMJPbBGQKPuvT20Q9MDGnvX12no8pqxhO7zg0SSuQHNWBizl9CSBWMJfWUDkQjoP5avFkvozsSA5j3WeDm2HzbQN9+7VCyhk4CIBPSv69aJJSSg06l1cPCGBEQioAEr5MhLaGJA894I5i1m+3H0DTRqeRx2CR09IKK5Ac14rBl4zLFr45hLyAYimR7Q2CW02/Uz75g7t8YGGnXXvfjaoZUewvq9H1vPvFVxtCW03nOgUoDds1urPom+roPh9cxeEodaQmv/avNdDQvfEXbYxTPp99hn2ObDFb6Wsf6nc6yzHtb8JIZtbfzxLuvvmIPc19X4QSKJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgkgEBvXj1rh9kiPNJzLZEmcQGIhkT0B6+mZ6awWyXxRmGbaBtr8Xls5tt3tlHPoRtdS2WnNdsk857c/vybT/KA18+fxx+zEddcQnMdhqa7JSAOA6vwkgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZH8A8MD119aS5XpAAAAAElFTkSuQmCC">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Segoe UI", Roboto, sans-serif; background: #1f2a36; color: #eef2f7;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; overflow: hidden;
+}
+button {
+  font: inherit; color: #eef2f7; background: #33475b; border: 2px solid #4a6178; border-radius: 10px;
+  padding: 10px 18px; cursor: pointer; touch-action: manipulation;
+}
+button:active { transform: scale(0.97); }
+button.primary { background: #2b7de9; border-color: #5aa0ff; font-weight: bold; }
+button.warn { background: #b8461b; border-color: #e0703f; font-weight: bold; }
+button:disabled { opacity: 0.4; }
+.screen { display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+/* Keep clear of the iPhone notch / home bar */
+.screen { left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px); bottom: env(safe-area-inset-bottom, 0px); }
+.screen.active { display: block; }
+#err { display: none; position: fixed; z-index: 99; left: 0; right: 0; bottom: 0; background: #c00; color: #fff;
+  padding: 10px; white-space: pre-wrap; font-size: 14px; max-height: 40%; overflow: auto; }
+
+/* Menu */
+#menu { overflow-y: auto; padding: 24px; text-align: center; }
+#menu h1 { font-size: 40px; margin: 0 0 2px; letter-spacing: 6px; }
+#menu .sub { color: #9fb2c6; margin-bottom: 14px; }
+.mode-btn { display: block; width: 100%; max-width: 560px; margin: 0 auto 12px; padding: 12px 22px; text-align: left; }
+.mode-btn b { font-size: 24px; display: block; }
+.mode-btn span { color: #b9c8d8; font-size: 16px; }
+#menu .small { margin-top: 10px; }
+
+/* Setup */
+#setup { overflow-y: auto; padding: 24px; }
+#setup h2 { margin: 0 0 18px; font-size: 30px; text-align: center; }
+.opt { max-width: 720px; margin: 0 auto 18px; }
+.opt .label { font-size: 18px; color: #b9c8d8; margin-bottom: 6px; }
+.seg { display: flex; flex-wrap: wrap; }
+.seg button { flex: 1; margin: 0 8px 8px 0; min-width: 90px; font-size: 18px; padding: 12px 8px; }
+.seg button.on { background: #2b7de9; border-color: #8fc0ff; font-weight: bold; }
+.opt .help { font-size: 14px; color: #8ea2b6; }
+.setup-actions { text-align: center; margin-top: 10px; }
+.setup-actions button { font-size: 22px; padding: 14px 34px; margin: 0 8px; }
+
+/* Game header */
+.bar { position: absolute; top: 0; left: 0; right: 0; min-height: 58px; display: flex; flex-wrap: wrap; align-items: center;
+  padding: 0 10px; background: #172029; border-bottom: 1px solid #2c3a49; }
+.bar .stat { margin-right: 18px; font-size: 18px; white-space: nowrap; }
+.bar .stat b { font-size: 22px; }
+.bar .spacer { flex: 1; display: flex; justify-content: center; min-width: 0; }
+.bar button { margin-left: 8px; padding: 8px 14px; }
+.toast { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 20; padding: 10px 22px;
+  border-radius: 24px; font-size: 20px; font-weight: bold; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.toast.show { opacity: 1; }
+.toast.good { background: #2f9e44; } .toast.bad { background: #c92a2a; } .toast.info { background: #3b5bdb; }
+
+/* Board */
+.board { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
+.grid { display: grid; grid-gap: 10px; gap: 10px; }
+.card { position: relative; border-radius: 12px; cursor: pointer; transition: transform .1s; }
+.card .card-svg { width: 100%; height: auto; display: block; }
+.card.sel { transform: translateY(-4px); box-shadow: 0 0 0 5px #ffd43b; }
+.card.good { box-shadow: 0 0 0 5px #51cf66; }
+.card.bad { box-shadow: 0 0 0 5px #ff6b6b; }
+.card.hint { box-shadow: 0 0 0 5px #74c0fc; }
+.card.dim { opacity: 0.35; }
+
+/* Mode 3 side panel */
+.side { position: absolute; top: var(--barH, 58px); right: 0; bottom: 0; width: 200px; background: #19232d; border-left: 1px solid #2c3a49;
+  overflow-y: auto; padding: 8px; }
+.side .title { font-size: 16px; color: #b9c8d8; margin-bottom: 6px; }
+.trip { display: flex; margin-bottom: 6px; }
+.trip .card-svg { width: 33%; margin-right: 2px; }
+.trip .pts { font-size: 12px; color: #ffd43b; }
+
+/* Mode 2 */
+#build .area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; padding: 10px; }
+.q-cards { display: flex; align-items: center; justify-content: center; margin: 10px 0 14px; }
+.q-cards .slot { width: 180px; margin: 0 10px; }
+.q-cards .slot .card-svg { width: 100%; height: auto; display: block; }
+.q-cards .plus { font-size: 34px; color: #8ea2b6; }
+.empty-slot { width: 100%; padding-top: 150%; border: 3px dashed #5c738a; border-radius: 12px; }
+.slot.right .card-svg { box-shadow: 0 0 0 5px #51cf66; border-radius: 10px; }
+.slot.wrong .card-svg { box-shadow: 0 0 0 5px #ff6b6b; border-radius: 10px; }
+.answer-note { font-size: 18px; min-height: 26px; margin-bottom: 8px; text-align: center; }
+.panels { display: flex; justify-content: center; flex-wrap: wrap; }
+.panel { background: #253342; border-radius: 12px; padding: 8px; margin: 0 6px 8px; }
+.panel .ptitle { font-size: 14px; color: #9fb2c6; text-align: center; margin-bottom: 4px; }
+.panel .choices { display: flex; }
+.choice { width: 88px; height: 88px; margin: 3px; border-radius: 10px; background: #fff; border: 3px solid #4a6178;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.choice.on { border-color: #ffd43b; box-shadow: 0 0 0 3px #ffd43b; }
+.choice svg { width: 72px; height: 72px; }
+.choice .num { font-size: 36px; font-weight: bold; color: #333; }
+.build-actions { margin-top: 6px; }
+.build-actions button { font-size: 22px; padding: 12px 40px; margin: 0 8px; }
+
+/* Overlay + results */
+.overlay { display: none; position: absolute; z-index: 30; top: 0; left: 0; right: 0; bottom: 0; background: rgba(10, 16, 22, .85);
+  align-items: center; justify-content: center; }
+.overlay.show { display: flex; }
+.overlay .box { background: #253342; border-radius: 16px; padding: 20px 26px; max-width: 90%; max-height: 90%; overflow-y: auto; text-align: center; }
+.overlay .box h3 { margin: 0 0 10px; font-size: 24px; }
+.overlay .box .trips { display: flex; flex-wrap: wrap; justify-content: center; }
+.overlay .box .trip { width: 200px; margin: 4px 8px; }
+.overlay .box button { font-size: 20px; margin: 12px 6px 0; }
+#results { overflow-y: auto; padding: 24px; text-align: center; }
+#results h2 { font-size: 34px; margin: 6px 0 16px; }
+#results table { margin: 0 auto 20px; border-collapse: collapse; font-size: 20px; }
+#results td { padding: 8px 18px; border-bottom: 1px solid #34465a; text-align: left; }
+#results td.v { font-weight: bold; text-align: right; color: #ffd43b; }
+#results button { font-size: 22px; padding: 14px 30px; margin: 0 8px; }
+.menu-row { max-width: 560px; margin: 0 auto 10px; display: flex; }
+.menu-row button { flex: 1; margin: 0 5px; font-size: 18px; padding: 14px 8px; }
+.type-row { margin-bottom: 7px; }
+.type-lbl { font-size: 15px; display: flex; justify-content: space-between; }
+.type-lbl span { font-weight: bold; }
+.type-bar { height: 8px; background: #33475b; border-radius: 4px; overflow: hidden; margin-top: 2px; }
+.type-bar div { height: 100%; background: #2b7de9; }
+.type-row.done .type-bar div { background: #51cf66; }
+.type-row.done .type-lbl span { color: #51cf66; }
+.side .title { margin-top: 4px; }
+button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
+.card.hint { box-shadow: 0 0 0 6px #74c0fc; }
+.card.hint.sel { box-shadow: 0 0 0 6px #ffd43b; }
+.timebar { position: absolute; z-index: 5; top: var(--barH, 58px); left: 0; right: 0; height: 10px; background: #2c3a49; }
+.timebar div { height: 100%; width: 100%; background: #51cf66; }
+.timebar div.low { background: #ff6b6b; }
+.timebar span { position: absolute; right: 8px; top: 12px; font-size: 22px; font-weight: bold; background: rgba(23,32,41,.85); padding: 2px 10px; border-radius: 8px; }
+#res-review { max-width: 900px; margin: 20px auto 0; text-align: left; }
+.rv-row { display: flex; align-items: flex-start; background: #253342; border-radius: 10px; padding: 8px; margin-bottom: 8px; border-left: 6px solid #51cf66; }
+.rv-row.miss { border-left-color: #ff922b; }
+.rv-n { width: 34px; font-weight: bold; color: #9fb2c6; padding-top: 2px; }
+.rv-col { margin-right: 22px; }
+.rv-lbl { font-size: 15px; color: #b9c8d8; margin-bottom: 4px; }
+.rv-cards { display: inline-flex; margin-right: 12px; margin-bottom: 4px; }
+.rv-cards .card-svg { width: 46px; height: auto; margin-right: 3px; }
+.rv-wrap { display: flex; flex-wrap: wrap; }
+.card.filler { opacity: 0.8; cursor: default; }
+.card.gone { cursor: default; }
+.gone-slot { width: 100%; padding-top: 150%; border: 2px dashed #3a4d61; border-radius: 12px; }
+.pl-badge { display: inline-block; padding: 2px 10px; border-radius: 12px; color: #111; font-weight: bold; }
+.pl-score { display: inline-block; border: 2px solid; border-radius: 10px; padding: 0 8px; margin-right: 4px; font-size: 18px; }
+.card.empty-spot { opacity: 0.8; cursor: default; }
+.mem-grid .card.filler, .mem-grid .card.empty-spot { opacity: 0.3; filter: grayscale(1); }
+.bar-msg { padding: 4px 14px; border-radius: 14px; font-size: 16px; line-height: 1.15; font-weight: bold; text-align: center;
+  max-height: 50px; overflow: hidden; max-width: 100%; margin: 0 8px; opacity: 0; transition: opacity .2s; }
+.bar-msg.show { opacity: 1; }
+.bar-msg.good { background: #2f9e44; } .bar-msg.bad { background: #c92a2a; } .bar-msg.info { background: #3b5bdb; }
+#menu-deco { position: absolute; top: 0; left: 0; right: 0; height: 100%; min-height: 700px; pointer-events: none; overflow: hidden; z-index: 0; }
+#menu > *:not(#menu-deco) { position: relative; z-index: 1; }
+.deco { position: absolute; }
+.deco .card-svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,.4)); }
+.version { color: #7f93a8; font-size: 13px; margin-top: 6px; }
+
+/* ---------- Phone-sized screens (iPhone landscape is about 844 x 390, portrait 390 x 844) ---------- */
+@media (max-height: 500px), (max-width: 600px) {
+  .bar { min-height: 44px; padding: 2px 6px; }
+  .bar .stat { font-size: 13px; margin-right: 10px; }
+  .bar .stat b { font-size: 16px; }
+  .bar button { padding: 5px 9px; font-size: 14px; margin-left: 5px; }
+  .bar-msg { font-size: 13px; padding: 3px 10px; }
+  .fs-label { display: none; }
+  .grid { grid-gap: 6px; gap: 6px; }
+  .card.sel, .card.good, .card.bad, .card.hint { box-shadow: 0 0 0 3px #ffd43b; }
+  .card.good { box-shadow: 0 0 0 3px #51cf66; } .card.bad { box-shadow: 0 0 0 3px #ff6b6b; } .card.hint { box-shadow: 0 0 0 3px #74c0fc; }
+  .side { width: 140px; padding: 5px; }
+  .side .title, .type-lbl { font-size: 12px; }
+  #menu { padding: 12px; }
+  #menu h1 { font-size: 30px; }
+  #menu .sub { font-size: 13px; margin-bottom: 8px; }
+  .mode-btn { padding: 8px 14px; margin-bottom: 8px; }
+  .mode-btn b { font-size: 18px; } .mode-btn span { font-size: 13px; }
+  .menu-row button { font-size: 14px; padding: 9px 4px; }
+  #setup, #results { padding: 12px; }
+  #setup h2 { font-size: 22px; margin-bottom: 10px; }
+  .opt { margin-bottom: 10px; } .opt .label { font-size: 15px; }
+  .seg button { font-size: 14px; padding: 8px 4px; min-width: 60px; margin: 0 5px 5px 0; }
+  .setup-actions button, #results button { font-size: 17px; padding: 10px 20px; }
+  #results h2 { font-size: 24px; margin-bottom: 8px; } #results table { font-size: 15px; } #results td { padding: 5px 10px; }
+  #build .area { padding: 4px; }
+  .q-cards { margin: 4px 0 6px; }
+  .q-cards .slot { width: 70px; margin: 0 6px; }
+  .q-cards .plus { font-size: 20px; }
+  .answer-note { font-size: 13px; min-height: 18px; margin-bottom: 4px; }
+  .panel { padding: 4px; margin: 0 3px 4px; } .panel .ptitle { font-size: 11px; margin-bottom: 2px; }
+  .choice { width: 44px; height: 44px; margin: 2px; border-width: 2px; }
+  .choice svg { width: 36px; height: 36px; }
+  .build-actions button { font-size: 15px; padding: 7px 20px; }
+}
+/* Phone held upright: cards bigger for the two given cards */
+@media (max-width: 600px) and (min-height: 501px) {
+  .q-cards .slot { width: 90px; }
+}
+/* Narrow screens: no room for the menu's card decoration beside the buttons */
+@media (max-width: 600px) {
+  #menu-deco { display: none; }
+}
+
+</style>
+<title>SET Game</title>
+<script>
+// Show any error in a red box at the bottom of the page.
+window.onerror = function (msg, src, line) {
+  var e = document.getElementById('err');
+  if (!e) return;
+  e.style.display = 'block';
+  e.textContent += msg + ' (' + (src || '').split('/').pop() + ':' + line + ')\n';
+};
+</script>
+</head>
+<body>
+<div id="err"></div>
+
+<div id="menu" class="screen active">
+  <div id="menu-deco"></div>
+  <h1>SET</h1>
+  <div class="sub">Find three cards where each feature is all the same or all different.</div>
+  <button class="mode-btn" data-mode="classic"><b>Classic</b><span>Play through the whole deck. Find sets, call "no set" when you're stuck.</span></button>
+  <button class="mode-btn" data-mode="build"><b>Build the Third Card</b><span>See two cards and build the one that completes the set.</span></button>
+  <button class="mode-btn" data-mode="sheet"><b>Find All Sets</b><span>21 cards per sheet. Find every set, then ask for a new sheet.</span></button>
+  <button class="mode-btn" data-mode="levels"><b>Beat the Clock</b><span>Find a set before time runs out. 10 sets per level, Easy to Extreme, then the clock gets shorter.</span></button>
+  <button class="mode-btn" data-mode="memory"><b>Set Memory</b><span>Cards are face down. Flip three at a time and find a set from memory.</span></button>
+  <button class="mode-btn" data-mode="attack"><b>Time Attack</b><span>How many sets can you find before the time is up?</span></button>
+  <div class="menu-row">
+    <button class="fs-btn">Full screen</button>
+    <button id="btn-refresh">&#x21bb; Refresh</button>
+    <button id="btn-download">&#x2B07; Download for offline</button>
+    <button id="btn-studio" style="display:none">Studio app &rarr;</button><!-- hidden for now: remove style to show -->
+  </div>
+  <div class="small"><a id="lnk-preview" href="preview.html" style="color:#9cf">See all 81 cards</a></div>
+  <div class="small version" id="version"></div>
+</div>
+
+<div id="setup" class="screen">
+  <h2 id="setup-title"></h2>
+  <div id="setup-opts"></div>
+  <div class="setup-actions">
+    <button id="setup-back">Back</button>
+    <button id="setup-go" class="primary">Start</button>
+  </div>
+</div>
+
+<!-- Classic + Find All Sets share this board screen -->
+<div id="play" class="screen">
+  <div class="bar" id="play-bar"></div>
+  <div class="toast" id="play-toast"></div>
+  <div class="timebar" id="play-timebar" style="display:none"><div></div></div>
+  <div class="board" id="play-board"><div class="grid" id="play-grid"></div></div>
+  <div class="side" id="play-side" style="display:none"></div>
+  <div class="overlay" id="play-overlay"><div class="box" id="play-overlay-box"></div></div>
+</div>
+
+<div id="build" class="screen">
+  <div class="bar" id="build-bar"></div>
+  <div class="toast" id="build-toast"></div>
+  <div class="area">
+    <div class="q-cards">
+      <div class="slot" id="q-a"></div><div class="plus">+</div>
+      <div class="slot" id="q-b"></div><div class="plus">+</div>
+      <div class="slot" id="q-c"></div>
+    </div>
+    <div class="answer-note" id="q-note"></div>
+    <div class="panels" id="panels"></div>
+    <div class="build-actions">
+      <button id="q-clear">Clear</button>
+      <button id="q-submit" class="primary">Check</button>
+      <button id="q-next" class="primary" style="display:none">Next</button>
+    </div>
+  </div>
+</div>
+
+<div id="results" class="screen">
+  <h2 id="res-title">Game over</h2>
+  <table id="res-table"></table>
+  <button id="res-review-btn">Review game</button>
+  <button id="res-again" class="primary">Play again</button>
+  <button id="res-options">Game options</button>
+  <button id="res-menu">Menu</button>
+  <div id="res-review" style="display:none"></div>
+</div>
+
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-05 17:57";</script>
+<script>
+// Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
+//   n = number (1,2,3), s = shape, c = color, f = fill (shading)
+(function () {
+  'use strict';
+
+  var COLORS = ['#e03131', '#2f9e44', '#5f3dc4'];     // red, green, purple
+  var COLOR_NAMES = ['Red', 'Green', 'Purple'];
+  var SHAPE_NAMES = ['Pill', 'Diamond', 'Wave'];
+  var FILL_NAMES = ['Solid', 'Striped', 'Empty'];
+  var ATTRS = ['n', 's', 'c', 'f'];
+
+  // One hidden <svg> holding the stripe patterns, shared by every card.
+  function ensureDefs() {
+    if (document.getElementById('set-defs')) return;
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('id', 'set-defs');
+    svg.setAttribute('width', '0');
+    svg.setAttribute('height', '0');
+    svg.style.position = 'absolute';
+    var html = '<defs>';
+    for (var i = 0; i < 3; i++) {
+      html += '<pattern id="stripe-' + i + '" patternUnits="userSpaceOnUse" width="4" height="4">' +
+        '<rect width="4" height="4" fill="#fff"/>' +
+        '<rect width="1.6" height="4" fill="' + COLORS[i] + '"/></pattern>';
+    }
+    html += '<pattern id="stripe-3" patternUnits="userSpaceOnUse" width="4" height="4">' +
+      '<rect width="4" height="4" fill="#fff"/><rect width="1.6" height="4" fill="#555"/></pattern>';
+    html += '</defs>';
+    svg.innerHTML = html;
+    document.body.insertBefore(svg, document.body.firstChild);
+  }
+
+  // Shapes are wide and short so they stack top to bottom on a portrait card.
+  // Returns an unfinished SVG tag; the caller adds fill/stroke and closes it.
+  function shapePath(s, cx, cy) {
+    var w = 68, h = 28;
+    if (s === 0) {   // pill
+      return '<rect x="' + (cx - w / 2) + '" y="' + (cy - h / 2) + '" width="' + w + '" height="' + h + '" rx="' + (h / 2) + '"';
+    }
+    if (s === 1) {   // diamond
+      return '<polygon points="' + (cx - w / 2 - 2) + ',' + cy + ' ' + cx + ',' + (cy - h / 2 - 1) + ' ' +
+        (cx + w / 2 + 2) + ',' + cy + ' ' + cx + ',' + (cy + h / 2 + 1) + '" stroke-linejoin="round"';
+    }
+    // wave: a band of even thickness that follows an S-curve, with rounded ends
+    var half = 24, t = 11, amp = 7, steps = 20, d = '', j, x, y;
+    for (j = 0; j <= steps; j++) {
+      x = -half + 2 * half * j / steps;
+      y = -amp * Math.sin(Math.PI * x / (2 * half)) - t;
+      d += (j ? ' L' : 'M') + (cx + x).toFixed(1) + ',' + (cy + y).toFixed(1);
+    }
+    d += ' A' + t + ' ' + t + ' 0 0 1 ' + (cx + half).toFixed(1) + ',' + (cy - amp + t).toFixed(1);
+    for (j = steps; j >= 0; j--) {
+      x = -half + 2 * half * j / steps;
+      y = -amp * Math.sin(Math.PI * x / (2 * half)) + t;
+      d += ' L' + (cx + x).toFixed(1) + ',' + (cy + y).toFixed(1);
+    }
+    d += ' A' + t + ' ' + t + ' 0 0 1 ' + (cx - half).toFixed(1) + ',' + (cy + amp - t).toFixed(1);
+    return '<path d="' + d + ' Z" stroke-linejoin="round"';
+  }
+
+  // Returns SVG markup for one card face (viewBox 100 x 150, portrait, shapes stacked).
+  function cardSVG(card) {
+    var color = COLORS[card.c];
+    var fill = card.f === 0 ? color : (card.f === 1 ? 'url(#stripe-' + card.c + ')' : '#fff');
+    var count = card.n + 1;
+    var gap = 38;
+    var startY = 75 - gap * (count - 1) / 2;
+    var parts = '';
+    for (var i = 0; i < count; i++) {
+      parts += shapePath(card.s, 50, startY + gap * i) +
+        ' fill="' + fill + '" stroke="' + color + '" stroke-width="3.5"/>';
+    }
+    return '<svg class="card-svg" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="1.5" y="1.5" width="97" height="147" rx="10" fill="#fff" stroke="#c9ccd3" stroke-width="2"/>' +
+      parts + '</svg>';
+  }
+
+  // Back of a card: the Ben head on a dark blue card.
+  function cardBackSVG() {
+    return '<svg class="card-svg" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +
+      '<rect x="1.5" y="1.5" width="97" height="147" rx="10" fill="#24415f" stroke="#c9ccd3" stroke-width="2"/>' +
+      '<rect x="8" y="8" width="84" height="134" rx="6" fill="none" stroke="#5b86b3" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+      '<circle cx="50" cy="75" r="36" fill="#f4f7fb"/>' +
+      '<image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQzMSAyNSAxNTAgMTUwIiB4bWxuczpjMnBhPSJodHRwOi8vYzJwYS5vcmcvbWFuaWZlc3QiPjxwYXRoIGQ9Ik01MDAuMDAgMjgwLjAwIEw1MTguMDAgMzQwLjAwIiBzdHJva2U9IiNlMmIzOGEiIHN0cm9rZS13aWR0aD0iNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUxOC4wMCAzNDAuMDAgTDUyNC4wMCA0MDAuMDAiIHN0cm9rZT0iI2UyYjM4YSIgc3Ryb2tlLXdpZHRoPSI3LjAwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iNTI4LjUwIiBjeT0iMzk4LjUwIiByeD0iMjIuMDAiIHJ5PSIxMC4wMCIgZmlsbD0iI2U5NDczYiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48cGF0aCBkPSJNNTAwLjAwIDI4MC4wMCBMNDgyLjAwIDM0MC4wMCIgc3Ryb2tlPSIjZTJiMzhhIiBzdHJva2Utd2lkdGg9IjcuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODIuMDAgMzQwLjAwIEw0NzYuMDAgNDAwLjAwIiBzdHJva2U9IiNlMmIzOGEiIHN0cm9rZS13aWR0aD0iNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQ4MC41MCIgY3k9IjM5OC41MCIgcng9IjIyLjAwIiByeT0iMTAuMDAiIGZpbGw9IiNlOTQ3M2IiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjAwIi8+PHBhdGggZD0iTTQ2MS4wMCAyNjIuMDAgTDUzOS4wMCAyNjIuMDAgTDUxNS4wMCAzMTYuMDAgTDQ4NS4wMCAzMTYuMDAgWiIgZmlsbD0iIzFkMjQzMyIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSI0NTUuNTAiIHk9IjE2Ni41MCIgd2lkdGg9Ijg5LjAwIiBoZWlnaHQ9IjEwNy4wMCIgZmlsbD0iI2Y0ZjdmYiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48cmVjdCB4PSI0NTUuMDAiIHk9IjE2Ny4wMCIgd2lkdGg9IjE4LjAwIiBoZWlnaHQ9IjEwNi4wMCIgZmlsbD0iIzc4YjRlNiIvPjxyZWN0IHg9IjQ5MS4wMCIgeT0iMTY3LjAwIiB3aWR0aD0iMTguMDAiIGhlaWdodD0iMTA2LjAwIiBmaWxsPSIjNzhiNGU2Ii8+PHJlY3QgeD0iNTI3LjAwIiB5PSIxNjcuMDAiIHdpZHRoPSIxOC4wMCIgaGVpZ2h0PSIxMDYuMDAiIGZpbGw9IiM3OGI0ZTYiLz48cmVjdCB4PSI0NTUuNTAiIHk9IjE2Ni41MCIgd2lkdGg9Ijg5LjAwIiBoZWlnaHQ9IjEwNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48dGV4dCB4PSI1MDAuMCIgeT0iMjM4LjMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxMTExMTEiIHN0eWxlPSJmb250LWZhbWlseTonVUlGJywgJ0RlamFWdSBTYW5zJywgJ05vdG8gQ29sb3IgRW1vamknO2ZvbnQtc2l6ZTo0NHB4O2ZvbnQtd2VpZ2h0OjcwMDtmb250LXN0eWxlOm5vcm1hbDs7d2hpdGUtc3BhY2U6cHJlIj4xMDwvdGV4dD48cGF0aCBkPSJNNTAwLjAwIDE3OC4wMCBMNDkxLjAwIDIyNi4wMCIgc3Ryb2tlPSIjNzhiNGU2IiBzdHJva2Utd2lkdGg9IjcuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00OTEuMDAgMjI2LjAwIEw0NTguMDAgMjUwLjAwIiBzdHJva2U9IiNmNmNmYTkiIHN0cm9rZS13aWR0aD0iNi4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQ1OC4wMCIgY3k9IjI1MC4wMCIgcng9IjExLjUwIiByeT0iMTEuNTAiIGZpbGw9IiNmNmNmYTkiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjAwIi8+PHBhdGggZD0iTTUwMC4wMCAxNzguMDAgTDUzNi4wMCAyMjMuMDAiIHN0cm9rZT0iIzc4YjRlNiIgc3Ryb2tlLXdpZHRoPSI3LjAwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTM2LjAwIDIyMy4wMCBMNTQ4LjAwIDI0NC4wMCIgc3Ryb2tlPSIjZjZjZmE5IiBzdHJva2Utd2lkdGg9IjYuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI1NDguMDAiIGN5PSIyNDQuMDAiIHJ4PSIxMS41MCIgcnk9IjExLjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxlbGxpcHNlIGN4PSI0NTUuMDAiIGN5PSIxMTIuMDAiIHJ4PSIxMS41MCIgcnk9IjExLjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxlbGxpcHNlIGN4PSI1MDYuMDAiIGN5PSIxMDYuMDAiIHJ4PSI1Ni41MCIgcnk9IjU2LjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxwYXRoIGQ9Ik00NDMuMDAgMTE4LjAwIEw0NDAuMDAgODIuMDAgTDQ1NS4wMCA1NS4wMCBMNDg4LjAwIDM0LjAwIEw1MzAuMDAgMzcuMDAgTDU2Ni4wMCA2NC4wMCBMNTcyLjAwIDg4LjAwIEw1NjYuMDAgOTEuMDAgTDQ2Ny4wMCA4NS4wMCBMNDYxLjAwIDEyNC4wMCBaIiBmaWxsPSIjZDQ1NjFjIiBzdHJva2U9IiNhODQwMGYiIHN0cm9rZS13aWR0aD0iMS4wMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODIuMDAgNTUuMDAgTDQ4Mi4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MDAuMDAgNTUuMDAgTDUwMC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MTguMDAgNTUuMDAgTDUxOC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MzYuMDAgNTUuMDAgTDUzNi4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01NTQuMDAgNTUuMDAgTDU1NC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI1MjEuMDAiIGN5PSIxMDkuMDAiIHJ4PSI2LjYwIiByeT0iNi42MCIgZmlsbD0iIzFhMWExYSIvPjxlbGxpcHNlIGN4PSI1NTEuMDAiIGN5PSIxMDkuMDAiIHJ4PSI2LjYwIiByeT0iNi42MCIgZmlsbD0iIzFhMWExYSIvPjxlbGxpcHNlIGN4PSI0OTcuMDAiIGN5PSIxMjcuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MDkuMDAiIGN5PSIxMzMuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MDMuMDAiIGN5PSIxMjEuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MzkuMDAiIGN5PSIxMjcuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1NDguMDAiIGN5PSIxMzMuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1NDIuMDAiIGN5PSIxMjEuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxwYXRoIGQ9Ik01MTYuMDkgMTQyLjEyIEExOC4wMCAxMy41MCAwIDAgMCA1NDkuOTEgMTQyLjEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS41MCIvPjxtZXRhZGF0YT48YzJwYTptYW5pZmVzdD5BQUFXZ21wMWJXSUFBQUFlYW5WdFpHTXljR0VBRVFBUWdBQUFxZ0E0bTNFRFl6SndZUUFBQUJaY2FuVnRZZ0FBQUVkcWRXMWtZekp0WVFBUkFCQ0FBQUNxQURpYmNRTjFjbTQ2WXpKd1lUb3daVFF5TjJFME15MDBOV1ppTFRRd01qRXRZV1F3TXkwNU9HVTNaakE1TVRnellXUUFBQUFEbDJwMWJXSUFBQUFwYW5WdFpHTXlZWE1BRVFBUWdBQUFxZ0E0bTNFRFl6SndZUzVoYzNObGNuUnBiMjV6QUFBQUFMeHFkVzFpQUFBQVJHcDFiV1JqWW05eUFCRUFFSUFBQUtvQU9KdHhFMk15Y0dFdWFXNW5jbVZrYVdWdWRDNTJNd0FBQUFBWVl6SnphQnlOeXgwb1pqSTYyNW9oZDlhZ3hIOEFBQUJ3WTJKdmNxTnBaR002Wm05eWJXRjBiV2x0WVdkbEwzTjJaeXQ0Yld4cWFXNXpkR0Z1WTJWSlJIZ3NlRzF3T21scFpEbzFORGd6TjJWaU9TMDNPR1kzTFRRMVlXTXRPV1JqTkMwd05qazJZV1ppWWpRNE9HRnNjbVZzWVhScGIyNXphR2x3YUhCaGNtVnVkRTltQUFBQjRtcDFiV0lBQUFCQmFuVnRaR05pYjNJQUVRQVFnQUFBcWdBNG0zRVRZekp3WVM1aFkzUnBiMjV6TG5ZeUFBQUFBQmhqTW5Ob2NGTmQvV0FIWklURzFrckpYRkZaR3dBQUFabGpZbTl5b21kaFkzUnBiMjV6Z3FKbVlXTjBhVzl1YTJNeWNHRXViM0JsYm1Wa2FuQmhjbUZ0WlhSbGNuT2hhMmx1WjNKbFpHbGxiblJ6Z2FKamRYSnNlQzF6Wld4bUkycDFiV0ptUFdNeWNHRXVZWE56WlhKMGFXOXVjeTlqTW5CaExtbHVaM0psWkdsbGJuUXVkak5rYUdGemFGZ2c2bEJZTWtJSXhOQktwb2VEZ1Z3UVhBdUg5OGltbUFiNHhLQitCSE9rSnFpa1ptRmpkR2x2Ym5nZFkyOXRMbUZ1ZEdoeWIzQnBZeTVqYkdGMVpHVXVjSEp2ZG1sa1pXUnFjR0Z5WVcxbGRHVnljNkY0SDJOdmJTNWhiblJvY205d2FXTXViM0pwWjJsdUxXTnZibVpwWkdWdVkyVm5kVzVyYm05M2JtdGtaWE5qY21sd2RHbHZibmhtUTJ4aGRXUmxJSEJ5YjNacFpHVmtJSFJvYVhNZ1ptbHNaU0JoZENCMGFHVWdjbVZ4ZFdWemRDQnZaaUJoSUhWelpYSWdZVzVrSUcxaGVTQm9ZWFpsSUdOeVpXRjBaV1FnYjNJZ2JXOWthV1pwWldRZ2RHaGxJR1pwYkdVZ1kyOXVkR1Z1ZEhNdWJYTnZablIzWVhKbFFXZGxiblNoWkc1aGJXVm1RMnhoZFdSbGNtRnNiRUZqZEdsdmJuTkpibU5zZFdSbFpQVUFBQURJYW5WdFlnQUFBRUJxZFcxa1kySnZjZ0FSQUJDQUFBQ3FBRGliY1JOak1uQmhMbWhoYzJndVpHRjBZUUFBQUFBWVl6SnphTVlVSHJHNElLd2M1Y1dlU0FPOTlPSUFBQUNBWTJKdmNxVmpZV3huWm5Ob1lUSTFObU53WVdSTUFBQUFBQUFBQUFBQUFBQUFaR2hoYzJoWUlBbTZCTkJzNlpjVWhZVUZGcG13MEcxQlFzV1VYWE5Bc0FieXUvUEE0ai9CWkc1aGJXVnVhblZ0WW1ZZ2JXRnVhV1psYzNScVpYaGpiSFZ6YVc5dWM0R2laWE4wWVhKMEdSQ0NabXhsYm1kMGFCa2VCQUFBQWo1cWRXMWlBQUFBSjJwMWJXUmpNbU5zQUJFQUVJQUFBS29BT0p0eEEyTXljR0V1WTJ4aGFXMHVkaklBQUFBQ0QyTmliM0tsWTJGc1oyWnphR0V5TlRacGMybG5ibUYwZFhKbGVFMXpaV3htSTJwMWJXSm1QUzlqTW5CaEwzVnlianBqTW5CaE9qQmxOREkzWVRRekxUUTFabUl0TkRBeU1TMWhaREF6TFRrNFpUZG1NRGt4T0ROaFpDOWpNbkJoTG5OcFoyNWhkSFZ5WldwcGJuTjBZVzVqWlVsRWVDeDRiWEE2YVdsa09qUXdaak00WXpNMkxUZ3dOREF0TkRVNE5pMWlZemRsTFRNNFpEQTBNR1V4WVRnd1pYSmpjbVZoZEdWa1gyRnpjMlZ5ZEdsdmJuT0RvbU4xY214NExYTmxiR1lqYW5WdFltWTlZekp3WVM1aGMzTmxjblJwYjI1ekwyTXljR0V1YVc1bmNtVmthV1Z1ZEM1Mk0yUm9ZWE5vV0NEcVVGZ3lRZ2pFMEVxbWg0T0JYQkJjQzRmM3lLYVlCdmpFb0g0RWM2UW1xS0pqZFhKc2VDcHpaV3htSTJwMWJXSm1QV015Y0dFdVlYTnpaWEowYVc5dWN5OWpNbkJoTG1GamRHbHZibk11ZGpKa2FHRnphRmdnQ1NkeFVtVWtRa0FFUWtyZjNac25IV3RQeWd0ZGhJVllwdkNjbDFVM2c5YWlZM1Z5YkhncGMyVnNaaU5xZFcxaVpqMWpNbkJoTG1GemMyVnlkR2x2Ym5Ndll6SndZUzVvWVhOb0xtUmhkR0ZrYUdGemFGZ2c3dndyZ2NuTmgvaWVQSWUycVFobU9VaG5MSjhJSG9TYW5TeFVPblRKZFIxMFkyeGhhVzFmWjJWdVpYSmhkRzl5WDJsdVptK2paRzVoYldWdlFXNTBhSEp2Y0dsaklFWnBiR1Z6WjNabGNuTnBiMjVsTVM0d0xqQnJjM0JsWTFabGNuTnBiMjVsTWk0MExqQUFBQkE0YW5WdFlnQUFBQ2hxZFcxa1l6Smpjd0FSQUJDQUFBQ3FBRGliY1FOak1uQmhMbk5wWjI1aGRIVnlaUUFBQUJBSVkySnZjdEtFV1FJU29nRW1HQ0ZaQWdvd2dnSUdNSUlCamFBREFnRUNBaFJBNWFBSzdzSTUwTDY0Zy9vR1FnVTlaMVVUQURBS0JnZ3Foa2pPUFFRREF6QkpNUmN3RlFZRFZRUUtFdzVCYm5Sb2NtOXdhV01zSUZCQ1F6RXVNQ3dHQTFVRUF4TWxRVzUwYUhKdmNHbGpJRU52Ym5SbGJuUWdRM0psWkdWdWRHbGhiSE1nVW05dmRDQkRRVEFlRncweU5qQTRNRGN4T0RRek5UWmFGdzB5T0RBNE1EWXhPVFF6TlRaYU1FUXhGekFWQmdOVkJBb1REa0Z1ZEdoeWIzQnBZeXdnVUVKRE1Ta3dKd1lEVlFRREV5QkJiblJvY205d2FXTWdRMnhoZFdSbElFTnZiblJsYm5RZ1UybG5ibWx1WnpCWk1CTUdCeXFHU000OUFnRUdDQ3FHU000OUF3RUhBMElBQkpoNkNtdkxVQmdGRk5VMHZVS2xPVnRFNmRqZDE3TDVTdXdYMExlbUZpc0JNM2RrZC8zY3lqeEZBM1FvNVM0NmZYMC9paFkwVlo3bWZiOUtGNzAzdDVPaldEQldNQTRHQTFVZER3RUIvd1FFQXdJSGdEQVZCZ05WSFNVRURqQU1CZ29yQmdFRUFZUG9YZ0lCTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVemxIaUJJRk9aRnNqK09QRXo1bytuTUhYWE1Jd0NnWUlLb1pJemowRUF3TURad0F3WkFJd01YTWRGSjRCZXRMTFZZN09SdUU5bm9xYmJBWk9abi9hQXJYeVR3RkFaZktyUHp4RjJ2UG9KTmYxK1VDZGcxWEdBakJ3WDF6ZDlXR3FZa3FtTDVTRnF3MVF5U2pyMXpKZnBKTTkrMXJkRHdTUExNT1BPakt1aVhqb1UvcFVVZUc5UndtaFkzQmhaRmtObmdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFQWllRRnhsT096WUwvSU54QWNLbkZGcENXNWdVbHYxWDZCZHpub0xWRHBzS3ZqODk2aEYyRUpNa2dlRU1lVnJsQ2ZlWlczVFBhZnA0YllwR3JnU2pxM085N3M9PC9jMnBhOm1hbmlmZXN0PjwvbWV0YWRhdGE+PC9zdmc+" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQzMSAyNSAxNTAgMTUwIiB4bWxuczpjMnBhPSJodHRwOi8vYzJwYS5vcmcvbWFuaWZlc3QiPjxwYXRoIGQ9Ik01MDAuMDAgMjgwLjAwIEw1MTguMDAgMzQwLjAwIiBzdHJva2U9IiNlMmIzOGEiIHN0cm9rZS13aWR0aD0iNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUxOC4wMCAzNDAuMDAgTDUyNC4wMCA0MDAuMDAiIHN0cm9rZT0iI2UyYjM4YSIgc3Ryb2tlLXdpZHRoPSI3LjAwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iNTI4LjUwIiBjeT0iMzk4LjUwIiByeD0iMjIuMDAiIHJ5PSIxMC4wMCIgZmlsbD0iI2U5NDczYiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48cGF0aCBkPSJNNTAwLjAwIDI4MC4wMCBMNDgyLjAwIDM0MC4wMCIgc3Ryb2tlPSIjZTJiMzhhIiBzdHJva2Utd2lkdGg9IjcuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODIuMDAgMzQwLjAwIEw0NzYuMDAgNDAwLjAwIiBzdHJva2U9IiNlMmIzOGEiIHN0cm9rZS13aWR0aD0iNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQ4MC41MCIgY3k9IjM5OC41MCIgcng9IjIyLjAwIiByeT0iMTAuMDAiIGZpbGw9IiNlOTQ3M2IiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjAwIi8+PHBhdGggZD0iTTQ2MS4wMCAyNjIuMDAgTDUzOS4wMCAyNjIuMDAgTDUxNS4wMCAzMTYuMDAgTDQ4NS4wMCAzMTYuMDAgWiIgZmlsbD0iIzFkMjQzMyIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSI0NTUuNTAiIHk9IjE2Ni41MCIgd2lkdGg9Ijg5LjAwIiBoZWlnaHQ9IjEwNy4wMCIgZmlsbD0iI2Y0ZjdmYiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48cmVjdCB4PSI0NTUuMDAiIHk9IjE2Ny4wMCIgd2lkdGg9IjE4LjAwIiBoZWlnaHQ9IjEwNi4wMCIgZmlsbD0iIzc4YjRlNiIvPjxyZWN0IHg9IjQ5MS4wMCIgeT0iMTY3LjAwIiB3aWR0aD0iMTguMDAiIGhlaWdodD0iMTA2LjAwIiBmaWxsPSIjNzhiNGU2Ii8+PHJlY3QgeD0iNTI3LjAwIiB5PSIxNjcuMDAiIHdpZHRoPSIxOC4wMCIgaGVpZ2h0PSIxMDYuMDAiIGZpbGw9IiM3OGI0ZTYiLz48cmVjdCB4PSI0NTUuNTAiIHk9IjE2Ni41MCIgd2lkdGg9Ijg5LjAwIiBoZWlnaHQ9IjEwNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48dGV4dCB4PSI1MDAuMCIgeT0iMjM4LjMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxMTExMTEiIHN0eWxlPSJmb250LWZhbWlseTonVUlGJywgJ0RlamFWdSBTYW5zJywgJ05vdG8gQ29sb3IgRW1vamknO2ZvbnQtc2l6ZTo0NHB4O2ZvbnQtd2VpZ2h0OjcwMDtmb250LXN0eWxlOm5vcm1hbDs7d2hpdGUtc3BhY2U6cHJlIj4xMDwvdGV4dD48cGF0aCBkPSJNNTAwLjAwIDE3OC4wMCBMNDkxLjAwIDIyNi4wMCIgc3Ryb2tlPSIjNzhiNGU2IiBzdHJva2Utd2lkdGg9IjcuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00OTEuMDAgMjI2LjAwIEw0NTguMDAgMjUwLjAwIiBzdHJva2U9IiNmNmNmYTkiIHN0cm9rZS13aWR0aD0iNi4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQ1OC4wMCIgY3k9IjI1MC4wMCIgcng9IjExLjUwIiByeT0iMTEuNTAiIGZpbGw9IiNmNmNmYTkiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjAwIi8+PHBhdGggZD0iTTUwMC4wMCAxNzguMDAgTDUzNi4wMCAyMjMuMDAiIHN0cm9rZT0iIzc4YjRlNiIgc3Ryb2tlLXdpZHRoPSI3LjAwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTM2LjAwIDIyMy4wMCBMNTQ4LjAwIDI0NC4wMCIgc3Ryb2tlPSIjZjZjZmE5IiBzdHJva2Utd2lkdGg9IjYuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI1NDguMDAiIGN5PSIyNDQuMDAiIHJ4PSIxMS41MCIgcnk9IjExLjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxlbGxpcHNlIGN4PSI0NTUuMDAiIGN5PSIxMTIuMDAiIHJ4PSIxMS41MCIgcnk9IjExLjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxlbGxpcHNlIGN4PSI1MDYuMDAiIGN5PSIxMDYuMDAiIHJ4PSI1Ni41MCIgcnk9IjU2LjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxwYXRoIGQ9Ik00NDMuMDAgMTE4LjAwIEw0NDAuMDAgODIuMDAgTDQ1NS4wMCA1NS4wMCBMNDg4LjAwIDM0LjAwIEw1MzAuMDAgMzcuMDAgTDU2Ni4wMCA2NC4wMCBMNTcyLjAwIDg4LjAwIEw1NjYuMDAgOTEuMDAgTDQ2Ny4wMCA4NS4wMCBMNDYxLjAwIDEyNC4wMCBaIiBmaWxsPSIjZDQ1NjFjIiBzdHJva2U9IiNhODQwMGYiIHN0cm9rZS13aWR0aD0iMS4wMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODIuMDAgNTUuMDAgTDQ4Mi4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MDAuMDAgNTUuMDAgTDUwMC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MTguMDAgNTUuMDAgTDUxOC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MzYuMDAgNTUuMDAgTDUzNi4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01NTQuMDAgNTUuMDAgTDU1NC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI1MjEuMDAiIGN5PSIxMDkuMDAiIHJ4PSI2LjYwIiByeT0iNi42MCIgZmlsbD0iIzFhMWExYSIvPjxlbGxpcHNlIGN4PSI1NTEuMDAiIGN5PSIxMDkuMDAiIHJ4PSI2LjYwIiByeT0iNi42MCIgZmlsbD0iIzFhMWExYSIvPjxlbGxpcHNlIGN4PSI0OTcuMDAiIGN5PSIxMjcuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MDkuMDAiIGN5PSIxMzMuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MDMuMDAiIGN5PSIxMjEuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MzkuMDAiIGN5PSIxMjcuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1NDguMDAiIGN5PSIxMzMuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1NDIuMDAiIGN5PSIxMjEuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxwYXRoIGQ9Ik01MTYuMDkgMTQyLjEyIEExOC4wMCAxMy41MCAwIDAgMCA1NDkuOTEgMTQyLjEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS41MCIvPjxtZXRhZGF0YT48YzJwYTptYW5pZmVzdD5BQUFXZ21wMWJXSUFBQUFlYW5WdFpHTXljR0VBRVFBUWdBQUFxZ0E0bTNFRFl6SndZUUFBQUJaY2FuVnRZZ0FBQUVkcWRXMWtZekp0WVFBUkFCQ0FBQUNxQURpYmNRTjFjbTQ2WXpKd1lUb3daVFF5TjJFME15MDBOV1ppTFRRd01qRXRZV1F3TXkwNU9HVTNaakE1TVRnellXUUFBQUFEbDJwMWJXSUFBQUFwYW5WdFpHTXlZWE1BRVFBUWdBQUFxZ0E0bTNFRFl6SndZUzVoYzNObGNuUnBiMjV6QUFBQUFMeHFkVzFpQUFBQVJHcDFiV1JqWW05eUFCRUFFSUFBQUtvQU9KdHhFMk15Y0dFdWFXNW5jbVZrYVdWdWRDNTJNd0FBQUFBWVl6SnphQnlOeXgwb1pqSTYyNW9oZDlhZ3hIOEFBQUJ3WTJKdmNxTnBaR002Wm05eWJXRjBiV2x0WVdkbEwzTjJaeXQ0Yld4cWFXNXpkR0Z1WTJWSlJIZ3NlRzF3T21scFpEbzFORGd6TjJWaU9TMDNPR1kzTFRRMVlXTXRPV1JqTkMwd05qazJZV1ppWWpRNE9HRnNjbVZzWVhScGIyNXphR2x3YUhCaGNtVnVkRTltQUFBQjRtcDFiV0lBQUFCQmFuVnRaR05pYjNJQUVRQVFnQUFBcWdBNG0zRVRZekp3WVM1aFkzUnBiMjV6TG5ZeUFBQUFBQmhqTW5Ob2NGTmQvV0FIWklURzFrckpYRkZaR3dBQUFabGpZbTl5b21kaFkzUnBiMjV6Z3FKbVlXTjBhVzl1YTJNeWNHRXViM0JsYm1Wa2FuQmhjbUZ0WlhSbGNuT2hhMmx1WjNKbFpHbGxiblJ6Z2FKamRYSnNlQzF6Wld4bUkycDFiV0ptUFdNeWNHRXVZWE56WlhKMGFXOXVjeTlqTW5CaExtbHVaM0psWkdsbGJuUXVkak5rYUdGemFGZ2c2bEJZTWtJSXhOQktwb2VEZ1Z3UVhBdUg5OGltbUFiNHhLQitCSE9rSnFpa1ptRmpkR2x2Ym5nZFkyOXRMbUZ1ZEdoeWIzQnBZeTVqYkdGMVpHVXVjSEp2ZG1sa1pXUnFjR0Z5WVcxbGRHVnljNkY0SDJOdmJTNWhiblJvY205d2FXTXViM0pwWjJsdUxXTnZibVpwWkdWdVkyVm5kVzVyYm05M2JtdGtaWE5qY21sd2RHbHZibmhtUTJ4aGRXUmxJSEJ5YjNacFpHVmtJSFJvYVhNZ1ptbHNaU0JoZENCMGFHVWdjbVZ4ZFdWemRDQnZaaUJoSUhWelpYSWdZVzVrSUcxaGVTQm9ZWFpsSUdOeVpXRjBaV1FnYjNJZ2JXOWthV1pwWldRZ2RHaGxJR1pwYkdVZ1kyOXVkR1Z1ZEhNdWJYTnZablIzWVhKbFFXZGxiblNoWkc1aGJXVm1RMnhoZFdSbGNtRnNiRUZqZEdsdmJuTkpibU5zZFdSbFpQVUFBQURJYW5WdFlnQUFBRUJxZFcxa1kySnZjZ0FSQUJDQUFBQ3FBRGliY1JOak1uQmhMbWhoYzJndVpHRjBZUUFBQUFBWVl6SnphTVlVSHJHNElLd2M1Y1dlU0FPOTlPSUFBQUNBWTJKdmNxVmpZV3huWm5Ob1lUSTFObU53WVdSTUFBQUFBQUFBQUFBQUFBQUFaR2hoYzJoWUlBbTZCTkJzNlpjVWhZVUZGcG13MEcxQlFzV1VYWE5Bc0FieXUvUEE0ai9CWkc1aGJXVnVhblZ0WW1ZZ2JXRnVhV1psYzNScVpYaGpiSFZ6YVc5dWM0R2laWE4wWVhKMEdSQ0NabXhsYm1kMGFCa2VCQUFBQWo1cWRXMWlBQUFBSjJwMWJXUmpNbU5zQUJFQUVJQUFBS29BT0p0eEEyTXljR0V1WTJ4aGFXMHVkaklBQUFBQ0QyTmliM0tsWTJGc1oyWnphR0V5TlRacGMybG5ibUYwZFhKbGVFMXpaV3htSTJwMWJXSm1QUzlqTW5CaEwzVnlianBqTW5CaE9qQmxOREkzWVRRekxUUTFabUl0TkRBeU1TMWhaREF6TFRrNFpUZG1NRGt4T0ROaFpDOWpNbkJoTG5OcFoyNWhkSFZ5WldwcGJuTjBZVzVqWlVsRWVDeDRiWEE2YVdsa09qUXdaak00WXpNMkxUZ3dOREF0TkRVNE5pMWlZemRsTFRNNFpEQTBNR1V4WVRnd1pYSmpjbVZoZEdWa1gyRnpjMlZ5ZEdsdmJuT0RvbU4xY214NExYTmxiR1lqYW5WdFltWTlZekp3WVM1aGMzTmxjblJwYjI1ekwyTXljR0V1YVc1bmNtVmthV1Z1ZEM1Mk0yUm9ZWE5vV0NEcVVGZ3lRZ2pFMEVxbWg0T0JYQkJjQzRmM3lLYVlCdmpFb0g0RWM2UW1xS0pqZFhKc2VDcHpaV3htSTJwMWJXSm1QV015Y0dFdVlYTnpaWEowYVc5dWN5OWpNbkJoTG1GamRHbHZibk11ZGpKa2FHRnphRmdnQ1NkeFVtVWtRa0FFUWtyZjNac25IV3RQeWd0ZGhJVllwdkNjbDFVM2c5YWlZM1Z5YkhncGMyVnNaaU5xZFcxaVpqMWpNbkJoTG1GemMyVnlkR2x2Ym5Ndll6SndZUzVvWVhOb0xtUmhkR0ZrYUdGemFGZ2c3dndyZ2NuTmgvaWVQSWUycVFobU9VaG5MSjhJSG9TYW5TeFVPblRKZFIxMFkyeGhhVzFmWjJWdVpYSmhkRzl5WDJsdVptK2paRzVoYldWdlFXNTBhSEp2Y0dsaklFWnBiR1Z6WjNabGNuTnBiMjVsTVM0d0xqQnJjM0JsWTFabGNuTnBiMjVsTWk0MExqQUFBQkE0YW5WdFlnQUFBQ2hxZFcxa1l6Smpjd0FSQUJDQUFBQ3FBRGliY1FOak1uQmhMbk5wWjI1aGRIVnlaUUFBQUJBSVkySnZjdEtFV1FJU29nRW1HQ0ZaQWdvd2dnSUdNSUlCamFBREFnRUNBaFJBNWFBSzdzSTUwTDY0Zy9vR1FnVTlaMVVUQURBS0JnZ3Foa2pPUFFRREF6QkpNUmN3RlFZRFZRUUtFdzVCYm5Sb2NtOXdhV01zSUZCQ1F6RXVNQ3dHQTFVRUF4TWxRVzUwYUhKdmNHbGpJRU52Ym5SbGJuUWdRM0psWkdWdWRHbGhiSE1nVW05dmRDQkRRVEFlRncweU5qQTRNRGN4T0RRek5UWmFGdzB5T0RBNE1EWXhPVFF6TlRaYU1FUXhGekFWQmdOVkJBb1REa0Z1ZEdoeWIzQnBZeXdnVUVKRE1Ta3dKd1lEVlFRREV5QkJiblJvY205d2FXTWdRMnhoZFdSbElFTnZiblJsYm5RZ1UybG5ibWx1WnpCWk1CTUdCeXFHU000OUFnRUdDQ3FHU000OUF3RUhBMElBQkpoNkNtdkxVQmdGRk5VMHZVS2xPVnRFNmRqZDE3TDVTdXdYMExlbUZpc0JNM2RrZC8zY3lqeEZBM1FvNVM0NmZYMC9paFkwVlo3bWZiOUtGNzAzdDVPaldEQldNQTRHQTFVZER3RUIvd1FFQXdJSGdEQVZCZ05WSFNVRURqQU1CZ29yQmdFRUFZUG9YZ0lCTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVemxIaUJJRk9aRnNqK09QRXo1bytuTUhYWE1Jd0NnWUlLb1pJemowRUF3TURad0F3WkFJd01YTWRGSjRCZXRMTFZZN09SdUU5bm9xYmJBWk9abi9hQXJYeVR3RkFaZktyUHp4RjJ2UG9KTmYxK1VDZGcxWEdBakJ3WDF6ZDlXR3FZa3FtTDVTRnF3MVF5U2pyMXpKZnBKTTkrMXJkRHdTUExNT1BPakt1aVhqb1UvcFVVZUc5UndtaFkzQmhaRmtObmdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFQWllRRnhsT096WUwvSU54QWNLbkZGcENXNWdVbHYxWDZCZHpub0xWRHBzS3ZqODk2aEYyRUpNa2dlRU1lVnJsQ2ZlWlczVFBhZnA0YllwR3JnU2pxM085N3M9PC9jMnBhOm1hbmlmZXN0PjwvbWV0YWRhdGE+PC9zdmc+" x="16" y="41" width="68" height="68"/></svg>';
+  }
+
+  function makeDeck() {
+    var deck = [];
+    for (var n = 0; n < 3; n++) for (var s = 0; s < 3; s++)
+      for (var c = 0; c < 3; c++) for (var f = 0; f < 3; f++)
+        deck.push({ n: n, s: s, c: c, f: f });
+    return deck;
+  }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function isSet(a, b, c) {
+    for (var i = 0; i < 4; i++) {
+      var k = ATTRS[i];
+      if ((a[k] + b[k] + c[k]) % 3 !== 0) return false;
+    }
+    return true;
+  }
+
+  // The unique card that completes a set with a and b.
+  function third(a, b) {
+    var r = {};
+    for (var i = 0; i < 4; i++) {
+      var k = ATTRS[i];
+      r[k] = (6 - a[k] - b[k]) % 3;
+    }
+    return r;
+  }
+
+  function sameCard(a, b) {
+    return a.n === b.n && a.s === b.s && a.c === b.c && a.f === b.f;
+  }
+
+  // Number of attributes that differ between two cards (0..4).
+  function diffCount(a, b) {
+    var d = 0;
+    for (var i = 0; i < 4; i++) if (a[ATTRS[i]] !== b[ATTRS[i]]) d++;
+    return d;
+  }
+
+  // Weighted points for a set: 1 point per attribute that differs (1..4).
+  function setPoints(a, b, c, weighted) {
+    return weighted ? diffCount(a, b) : 1;
+  }
+
+  // All sets on a board, as index triples.
+  function findSets(cards) {
+    var out = [];
+    for (var i = 0; i < cards.length; i++)
+      for (var j = i + 1; j < cards.length; j++)
+        for (var k = j + 1; k < cards.length; k++)
+          if (cards[i] && cards[j] && cards[k] && isSet(cards[i], cards[j], cards[k]))
+            out.push([i, j, k]);
+    return out;
+  }
+
+  function describe(card) {
+    return (card.n + 1) + ' ' + COLOR_NAMES[card.c] + ' ' + FILL_NAMES[card.f] + ' ' +
+      SHAPE_NAMES[card.s] + (card.n ? 's' : '');
+  }
+
+  window.SetCards = {
+    COLORS: COLORS, COLOR_NAMES: COLOR_NAMES, SHAPE_NAMES: SHAPE_NAMES, FILL_NAMES: FILL_NAMES,
+    ATTRS: ATTRS, ensureDefs: ensureDefs, cardSVG: cardSVG, cardBackSVG: cardBackSVG, shapePath: shapePath,
+    makeDeck: makeDeck, shuffle: shuffle, isSet: isSet, third: third, sameCard: sameCard,
+    diffCount: diffCount, setPoints: setPoints, findSets: findSets, describe: describe
+  };
+})();
+
+</script>
+<script>
+// SET game: menu, setup, and the three modes. No saved data: stats live only for the current game.
+(function () {
+  'use strict';
+  var C = window.SetCards;
+  C.ensureDefs();
+
+  function $(id) { return document.getElementById(id); }
+  function showScreen(id) {
+    var s = document.querySelectorAll('.screen');
+    for (var i = 0; i < s.length; i++) s[i].classList.toggle('active', s[i].id === id);
+  }
+  function fmtTime(ms) {
+    var t = Math.round(ms / 1000), m = Math.floor(t / 60), s = t % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function pct(a, b) { return b ? Math.round(100 * a / b) + '%' : '-'; }
+  var toastTimers = {};
+  // Messages show in the middle of the top bar so they never cover the cards.
+  function toast(prefix, text, kind, ms) {
+    var el = $(prefix + '-msg') || $(prefix + '-toast');
+    el.textContent = text;
+    var base = el.id === prefix + '-msg' ? 'bar-msg' : 'toast';
+    el.className = base + ' show ' + (kind || 'info');
+    clearTimeout(toastTimers[prefix]);
+    toastTimers[prefix] = setTimeout(function () { el.className = base + ' ' + (kind || 'info'); }, ms || 1300);
+  }
+  var ATTR_LABEL = { n: 'Number', s: 'Shape', c: 'Color', f: 'Shading' };
+  // Explain why three cards are not a set, e.g. "Color: two match, one doesn't".
+  function whyNot(a, b, c) {
+    var bad = [];
+    for (var i = 0; i < 4; i++) {
+      var k = C.ATTRS[i];
+      if ((a[k] + b[k] + c[k]) % 3 !== 0) bad.push(ATTR_LABEL[k]);
+    }
+    return bad.join(' & ') + ': two match, one doesn\'t';
+  }
+
+  // ---------- Options ----------
+  var TIMER = { key: 'timer', label: 'Timer', choices: [[false, 'Off'], [true, 'On']], def: 0,
+    help: 'Shows a running clock while you play. Your time is in the results either way.' };
+  var SCORING = { key: 'weighted', label: 'Scoring', choices: [[false, '1 point per set'], [true, 'Weighted (1-4 points)']], def: 0,
+    help: 'Weighted: 1 point for each feature that is all different across the set.' };
+  var HELP = { key: 'help', label: 'Help button', choices: [['off', 'Off'], ['free', 'On'], ['cost', 'On, costs 2 points']], def: 0,
+    help: 'Each tap of Help highlights one more card of a set: first one card, then a second, then the third.' };
+  var PENALTY = { key: 'penalty', label: 'Wrong guess penalty', choices: [[false, 'Off'], [true, 'Lose 1 point']], def: 0 };
+  var MODES = {
+    classic: { title: 'Classic', opts: [
+      { key: 'noset', label: 'When there is no set on the table', choices: [['auto', 'Deal more for me'], ['call', 'I call "No set"']], def: 0,
+        help: '"I call it" gives you a No Set button, and the results show how accurate your calls were.' },
+      { key: 'callMode', label: 'When I call "No set"', choices: [['tell', 'Tell me if I was right'], ['deal', 'Deal anyway, don\'t tell']], def: 0,
+        help: 'Deal anyway: 3 more cards are dealt on every call, like the real game, and you only find out how your calls went at the end.' },
+      HELP, PENALTY, TIMER, SCORING] },
+    build: { title: 'Build the Third Card', opts: [
+      { key: 'count', label: 'Questions', choices: [[10, '10'], [20, '20'], [50, '50']], def: 0 },
+      { key: 'diff', label: 'Difficulty', choices: [[1, 'Easy'], [2, 'Medium'], [3, 'Hard'], [4, 'Extreme']], def: 1,
+        help: 'How many features differ between the two cards you are shown: Easy 1, Medium 2, Hard 3, Extreme 4.' },
+      PENALTY, TIMER, SCORING] },
+    sheet: { title: 'Find All Sets', opts: [
+      { key: 'sheets', label: 'Sheets', choices: [[1, '1'], [3, '3'], [5, '5'], [10, '10']], def: 1 },
+      { key: 'cards', label: 'Cards on each sheet', choices: [[9, '9'], [12, '12'], [15, '15'], [18, '18'], [21, '21']], def: 4,
+        help: 'Cards are laid on the same 21-spot table; empty spots show the card back.' },
+      { key: 'zero', label: 'Allow sheets with no sets', choices: [[false, 'No'], [true, 'Yes']], def: 0,
+        help: 'With fewer than 21 cards a sheet can have no sets at all. Tap "New sheet" when you think you have them all (or there are none).' },
+      { key: 'showCount', label: 'How many sets are on the sheet', choices: [[true, 'Show'], [false, 'Hide']], def: 0 },
+      { key: 'showTypes', label: 'Sets by type (how many features differ)', choices: [[true, 'Show'], [false, 'Hide']], def: 0,
+        help: 'A panel showing, for sets where 1, 2, 3 or all 4 features differ, how many are on the sheet and how many you have found.' },
+      HELP, PENALTY, TIMER, SCORING] },
+    levels: { title: 'Beat the Clock', opts: [
+      { key: 'startLevel', label: 'Start at', choices: [[0, 'Easy'], [1, 'Medium'], [2, 'Hard'], [3, 'Extreme'], [4, 'Insane']], def: 0,
+        help: 'Easy: 9 cards. Medium: 12 cards. Hard: 12 cards with only one set. Extreme: 15 cards with only one set. Insane: 19 cards with only one set (the most cards that can hold just one). Each level is 10 sets; after Insane the clock gets 5 seconds shorter each level, down to 10.' },
+      { key: 'secs', label: 'Seconds per set', choices: [[30, '30'], [20, '20'], [15, '15']], def: 0 },
+      { key: 'lives', label: 'Mistakes allowed', choices: [[3, '3'], [5, '5'], [10, '10']], def: 0,
+        help: 'A wrong pick or running out of time is a mistake. Skip deals new cards but the clock keeps running.' },
+      PENALTY, SCORING] },
+    memory: { title: 'Set Memory', opts: [
+      { key: 'players', label: 'Players (pass and play)', choices: [[1, '1'], [2, '2'], [3, '3'], [4, '4']], def: 0,
+        help: 'Find a set and you go again. Miss and the tablet passes to the next player.' },
+      { key: 'size', label: 'Cards on the table', choices: [[9, '9'], [12, '12'], [15, '15'], [21, '21 (keeps going)']], def: 1,
+        help: '9, 12 or 15: one deal. Play until no sets are left. 21: each set you find is replaced from the deck until the deck runs out (21 cards always hold a set).' },
+      { key: 'firstTo', label: 'Winning (21 cards only)', choices: [[0, 'Play till done'], [1, 'First to 1'], [2, '2'], [3, '3'], [5, '5'], [7, '7'], [10, '10']], def: 0,
+        help: 'A 21-card game always gives at least 21 sets, so the target is capped to stay winnable even if everyone ties one short: 2 players up to 11, 3 players up to 7, 4 players up to 6.' },
+      { key: 'peek', label: 'Peek at the start', choices: [[0, 'No peek'], [3, '3 seconds'], [5, '5 seconds'], [10, '10 seconds']], def: 2,
+        help: 'All cards show face up for a moment at the start, and when new cards are dealt.' },
+      { key: 'flipSecs', label: 'How long a miss stays face up', choices: [[2, '2 seconds'], [4, '4 seconds'], [6, '6 seconds']], def: 1 },
+      PENALTY, TIMER, SCORING] },
+    attack: { title: 'Time Attack', opts: [
+      { key: 'mins', label: 'Time', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min'], [5, '5 min']], def: 1 },
+      { key: 'level', label: 'Difficulty', choices: [[0, 'Easy'], [1, 'Medium'], [2, 'Hard'], [3, 'Extreme'], [4, 'Insane']], def: 1,
+        help: 'Easy: 9 cards. Medium: 12 cards. Hard: 12 cards with only one set. Extreme: 15 cards with only one set. Insane: 19 cards with only one set. New cards are dealt after every set.' },
+      PENALTY, SCORING] }
+  };
+  var chosen = {};   // mode -> {key: choiceIndex}, kept only while the page is open
+  var currentMode = null;
+
+  function settingsFor(mode) {
+    var out = {}, opts = MODES[mode].opts;
+    if (!chosen[mode]) chosen[mode] = {};
+    for (var i = 0; i < opts.length; i++) {
+      var o = opts[i], idx = chosen[mode][o.key];
+      if (idx === undefined) idx = o.def;
+      out[o.key] = o.choices[idx][0];
+    }
+    return out;
+  }
+
+  function openSetup(mode) {
+    currentMode = mode;
+    if (!chosen[mode]) chosen[mode] = {};
+    $('setup-title').textContent = MODES[mode].title;
+    var box = $('setup-opts'); box.innerHTML = '';
+    MODES[mode].opts.forEach(function (o) {
+      var div = document.createElement('div'); div.className = 'opt';
+      div.innerHTML = '<div class="label">' + o.label + '</div><div class="seg"></div>' + (o.help ? '<div class="help">' + o.help + '</div>' : '');
+      var seg = div.querySelector('.seg');
+      o.choices.forEach(function (ch, idx) {
+        var b = document.createElement('button');
+        b.textContent = ch[1];
+        var cur = chosen[mode][o.key] === undefined ? o.def : chosen[mode][o.key];
+        if (idx === cur) b.className = 'on';
+        b.onclick = function () {
+          chosen[mode][o.key] = idx;
+          var all = seg.querySelectorAll('button');
+          for (var j = 0; j < all.length; j++) all[j].className = j === idx ? 'on' : '';
+        };
+        seg.appendChild(b);
+      });
+      box.appendChild(div);
+    });
+    showScreen('setup');
+  }
+
+  // ---------- Timer + header ----------
+  var game = null, tick = null;
+  function startClock() {
+    clearInterval(tick);
+    tick = setInterval(function () {
+      var el = $('clock');
+      if (el && game && !game.over) el.textContent = fmtTime(Date.now() - game.start);
+    }, 500);
+  }
+  function bar(prefix, stats, buttons) {
+    if (!game.log) game.log = [];               // game review entries
+    if (game.maxPoints === undefined) game.maxPoints = 0;
+    var html = '';
+    if (game.streak === undefined) { game.streak = 0; game.bestStreak = 0; game.fastest = null; game.markAt = Date.now(); }
+    stats = stats.concat([['Streak', 'st-streak', 0]]);
+    stats.forEach(function (s) { html += '<div class="stat">' + s[0] + ' <b id="' + s[1] + '">' + s[2] + '</b></div>'; });
+    if (game.opt.timer) html += '<div class="stat">&#9201; <b id="clock">0:00</b></div>';
+    html += '<div class="spacer"><div class="bar-msg" id="' + prefix + '-msg"></div></div>';
+    html += '<button class="fs-btn" title="Full screen">&#x26F6;</button>';
+    buttons.forEach(function (b) { html += '<button id="' + b[0] + '" class="' + (b[2] || '') + '">' + b[1] + '</button>'; });
+    $(prefix + '-bar').innerHTML = html;
+    $(prefix + '-bar').style.borderBottom = '';
+    setTimeout(syncBar, 0);
+    wireFullscreen();
+  }
+  function setStat(id, v) { var el = $(id); if (el) el.textContent = v; }
+
+  // ---------- Board layout (fits any number of cards to the space) ----------
+  // Beat the Clock / Time Attack always use a 21-spot table so cards stay the same size at every level.
+  function fixedSlots() { return game && game.mode !== 'build' ? 21 : 0; }
+  function barHeight() { var b = document.querySelector('.screen.active .bar'); return b ? b.offsetHeight : 58; }
+  // Board, side panel and time bar sit just under the top bar, whose height changes on small screens.
+  function syncBar() { document.documentElement.style.setProperty('--barH', barHeight() + 'px'); }
+  function layout(n, sideW) {
+    if (sideW) sideW = sideWidth() || sideW;
+    syncBar();
+    $('play-board').style.right = sideW + 'px';
+    var grid = $('play-grid'), cardCount = n;
+    n = Math.max(n, fixedSlots());
+    var small = window.innerHeight <= 500 || window.innerWidth <= 600;
+    var gap = small ? 6 : 10, pad = small ? 8 : 20;
+    var W = $('play-board').clientWidth || (window.innerWidth - sideW), H = $('play-board').clientHeight || (window.innerHeight - barHeight());
+    W -= pad; H -= pad;
+    var best = { w: 0, cols: 1 };
+    for (var cols = 1; cols <= n; cols++) {
+      var rows = Math.ceil(n / cols);
+      var w = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) * 2 / 3);
+      if (w > best.w) best = { w: w, cols: cols };
+    }
+    var cw = Math.floor(Math.min(best.w, 240));
+    grid.style.gridGap = gap + 'px'; grid.style.gap = gap + 'px';
+    grid.style.gridTemplateColumns = 'repeat(' + best.cols + ', ' + cw + 'px)';
+    // Fill empty spots in the last row with card backs.
+    var old = grid.querySelectorAll('.filler');
+    for (var k = 0; k < old.length; k++) grid.removeChild(old[k]);
+    var extra = (n - cardCount) + (best.cols - n % best.cols) % best.cols;
+    for (k = 0; k < extra; k++) {
+      var f = document.createElement('div');
+      f.className = 'card back filler';
+      f.innerHTML = C.cardBackSVG();
+      grid.appendChild(f);
+    }
+  }
+  function renderBoard(cards, sideW) {
+    var grid = $('play-grid'); grid.innerHTML = '';
+    grid.className = 'grid' + (game.mode === 'memory' ? ' mem-grid' : '');
+    cards.forEach(function (card, i) {
+      var d = document.createElement('div');
+      d.className = 'card' + (game.sel.indexOf(i) >= 0 ? ' sel' : '') + (hintShows(i) ? ' hint' : '');
+      if (!card) { d.className = 'card empty-spot'; d.innerHTML = C.cardBackSVG(); }
+      else if (game.mode === 'memory' && !game.up[i] && !game.peek) { d.className += ' back'; d.innerHTML = C.cardBackSVG(); }
+      else d.innerHTML = C.cardSVG(card);
+      d.onclick = function () { if (game.mode === 'memory') memoryTap(i); else tapCard(i); };
+      grid.appendChild(d);
+    });
+    layout(cards.length, sideW);
+  }
+  function cardEls() { return $('play-grid').children; }
+  function mark(idx, cls) { var els = cardEls(); idx.forEach(function (i) { if (els[i]) els[i].classList.add(cls); }); }
+  function tapCard(i) {
+    if (game.busy || game.over || !game.board[i]) return;
+    var p = game.sel.indexOf(i);
+    if (p >= 0) game.sel.splice(p, 1); else game.sel.push(i);
+    var els = cardEls();
+    for (var j = 0; j < els.length; j++) els[j].classList.toggle('sel', game.sel.indexOf(j) >= 0);
+    if (game.sel.length === 3) {
+      var s = game.sel.slice().sort(function (a, b) { return a - b; });
+      game.sel = [];
+      if (game.mode === 'classic') classicPick(s);
+      else if (game.mode === 'sheet') sheetPick(s);
+      else rushPick(s);
+    }
+  }
+  function sideWidth() { return game.mode === 'sheet' ? ($('play-side').offsetWidth || 200) : 0; }
+  window.addEventListener('resize', function () {
+    syncBar();
+    if (game && !game.over && game.mode !== 'build')
+      layout(game.mode === 'classic' ? game.board.length : game.board.length, sideWidth());
+  });
+
+  // ---------- Streak + fastest find (this game only) ----------
+  function markStart() { game.markAt = Date.now(); }       // new cards / question shown
+  function onRight(timed) {
+    game.streak++;
+    if (game.streak > game.bestStreak) game.bestStreak = game.streak;
+    if (timed !== false) {
+      var t = Date.now() - game.markAt;
+      if (game.fastest === null || t < game.fastest) game.fastest = t;
+    }
+    markStart();
+    setStat('st-streak', game.streak);
+  }
+  function onWrong() { game.streak = 0; setStat('st-streak', 0); }
+
+  // ---------- Game review: best set available on a board ----------
+  function bestOnBoard(board) {
+    var best = null, bestPts = 0;
+    C.findSets(board).forEach(function (t) {
+      var p = C.setPoints(board[t[0]], board[t[1]], board[t[2]], game.opt.weighted);
+      if (p > bestPts) { best = t; bestPts = p; }
+    });
+    return best ? { cards: best.map(function (i) { return board[i]; }), pts: bestPts } : null;
+  }
+  // Log one board: what you picked (or null) against the best set that was there.
+  function logPick(board, idx, pts, note) {
+    var b = bestOnBoard(board);
+    game.maxPoints += b ? b.pts : 0;
+    game.log.push({ kind: 'set', note: note || '', mine: idx ? idx.map(function (i) { return board[i]; }) : null,
+      minePts: pts || 0, best: b ? b.cards : null, bestPts: b ? b.pts : 0 });
+  }
+
+  // ---------- Help + penalty (Classic and Find All Sets) ----------
+  function hintShows(i) { return !!(game.hint && game.hint.set.slice(0, game.hint.shown).indexOf(i) >= 0); }
+  function setFound(t) {
+    var k = trioKey(t.slice().sort(function (x, y) { return x - y; }));
+    return !!game.found && game.found.some(function (f) { return trioKey(f) === k; });
+  }
+  function useHelp() {
+    if (game.busy || game.over) return;
+    var h = game.hint;
+    if (h && game.mode === 'sheet' && setFound(h.set)) h = game.hint = null;
+    if (!h) {
+      var sets = C.findSets(game.board);
+      if (game.mode === 'sheet') sets = sets.filter(function (t) { return !setFound(t); });
+      if (!sets.length) { toast('play', game.opt.noset === 'call' ? 'No set here. Call "No Set"!' : 'No sets left to find', 'info', 1600); return; }
+      h = game.hint = { set: C.shuffle(sets[Math.floor(Math.random() * sets.length)].slice()), shown: 0 };
+    }
+    if (h.shown >= 3) { toast('play', 'All three cards are showing', 'info'); return; }
+    h.shown++;
+    game.helps++;
+    if (game.opt.help === 'cost') { game.points -= 2; game.penalty += 2; }
+    toast('play', 'Help ' + h.shown + ' of 3' + (game.opt.help === 'cost' ? ' (-2)' : ''), 'info', 900);
+    var els = cardEls();
+    for (var j = 0; j < els.length; j++) els[j].classList.toggle('hint', hintShows(j));
+    refreshStats();
+  }
+  function wrongGuess() {
+    if (!game.opt.penalty) return '';
+    game.points -= 1; game.penalty += 1;
+    refreshStats();
+    return ' (-1)';
+  }
+  function refreshStats() {
+    if (game.mode === 'classic') classicStats();
+    else if (game.mode === 'sheet') sheetUpdate();
+    else if (game.mode === 'levels' || game.mode === 'attack') rushStats();
+    else if (game.mode === 'memory') memoryStats();
+    else setStat('st-pts', game.points);
+  }
+  function helpButton(buttons) {
+    if (game.opt.help && game.opt.help !== 'off') buttons.unshift(['btn-help', 'Help', 'help']);
+  }
+  function wireHelp() { if ($('btn-help')) $('btn-help').onclick = useHelp; }
+
+  // ---------- Mode 1: Classic ----------
+  // Spots stay put: when extra cards are out and a set is found, those spots turn into card backs
+  // (no reordering) until the table is back to 12. New deals fill the empty spots first.
+  function startClassic(opt) {
+    $('play-timebar').style.display = 'none';
+    game = { mode: 'classic', opt: opt, start: Date.now(), sel: [], busy: false, over: false,
+      deck: C.shuffle(C.makeDeck()), board: [], sets: 0, points: 0, misses: 0,
+      calls: 0, callsRight: 0, autoDeals: 0, helps: 0, penalty: 0, hint: null, hiddenPenalty: 0 };
+    for (var i = 0; i < 12; i++) game.board.push(game.deck.pop());
+    var buttons = [];
+    if (opt.noset === 'call') buttons.push(['btn-noset', 'No Set', 'warn']);
+    buttons.push(['btn-end', 'End']);
+    helpButton(buttons);
+    bar('play', [['Sets', 'st-sets', 0], ['Points', 'st-pts', 0], ['Deck', 'st-deck', game.deck.length]], buttons);
+    $('play-side').style.display = 'none';
+    if ($('btn-noset')) $('btn-noset').onclick = classicCallNoSet;
+    wireHelp();
+    $('btn-end').onclick = function () { classicSettle(); endGame('Game ended'); };
+    showScreen('play');
+    renderBoard(game.board, 0);
+    startClock();
+    classicCheckStuck();
+  }
+  function classicStats() {
+    setStat('st-sets', game.sets); setStat('st-pts', game.points); setStat('st-deck', game.deck.length);
+  }
+  function classicLive() { return game.board.filter(function (c) { return c; }).length; }
+  // Deal 3 cards into empty spots first, then onto new spots.
+  function classicDeal3() {
+    var added = 0;
+    for (var i = 0; i < game.board.length && added < 3 && game.deck.length; i++)
+      if (!game.board[i]) { game.board[i] = game.deck.pop(); added++; }
+    while (added < 3 && game.deck.length) { game.board.push(game.deck.pop()); added++; }
+    game.sel = [];
+    markStart();
+  }
+  // In "deal anyway" mode, wrong-call penalties are only taken at the end so the score gives nothing away.
+  function classicSettle() {
+    if (game.hiddenPenalty) { game.points -= game.hiddenPenalty; game.penalty += game.hiddenPenalty; game.hiddenPenalty = 0; }
+  }
+  function classicEnd(title) { classicSettle(); endGame(title); }
+  function classicCheckStuck() {
+    if (game.over || game.opt.noset !== 'auto') return;
+    if (C.findSets(game.board).length) return;
+    if (game.deck.length) {
+      classicDeal3();
+      game.autoDeals++;
+      toast('play', 'No set on the table. Dealt 3 more.', 'info', 1800);
+      renderBoard(game.board, 0); classicStats();
+      classicCheckStuck();
+    } else {
+      classicEnd('Deck finished!');
+    }
+  }
+  function classicPick(idx) {
+    var a = game.board[idx[0]], b = game.board[idx[1]], c = game.board[idx[2]];
+    if (C.isSet(a, b, c)) {
+      var pts = C.setPoints(a, b, c, game.opt.weighted);
+      logPick(game.board, idx, pts);
+      onRight();
+      game.sets++; game.points += pts;
+      game.hint = null;
+      mark(idx, 'good');
+      toast('play', game.opt.weighted ? 'Set! +' + pts : 'Set!', 'good', 900);
+      game.busy = true;
+      setTimeout(function () {
+        var refill = classicLive() <= 12 && game.deck.length;
+        for (var j = 0; j < 3; j++) game.board[idx[j]] = refill && game.deck.length ? game.deck.pop() : null;
+        game.busy = false;
+        renderBoard(game.board, 0); classicStats();
+        if (game.opt.noset === 'call' && !game.deck.length && !C.findSets(game.board).length && !classicLive()) classicEnd('Deck finished!');
+        classicCheckStuck();
+      }, 450);
+    } else {
+      game.misses++; onWrong();
+      mark(idx, 'bad');
+      toast('play', 'Not a set' + wrongGuess() + '. ' + whyNot(a, b, c), 'bad', 1800);
+      game.busy = true;
+      setTimeout(function () { game.busy = false; renderBoard(game.board, 0); }, 650);
+    }
+  }
+  function classicCallNoSet() {
+    if (game.busy || game.over) return;
+    var sets = C.findSets(game.board), right = !sets.length;
+    var silent = game.opt.callMode === 'deal';
+    if (silent && !right && classicLive() >= 21) {
+      toast('play', '21 cards always hold a set. Keep looking!', 'info', 1800);
+      return;
+    }
+    game.calls++;
+    if (right) game.callsRight++;
+    if (silent) {
+      // Deal anyway: say nothing about whether a set was there.
+      if (!right && game.opt.penalty) game.hiddenPenalty++;
+      if (game.deck.length) {
+        classicDeal3();
+        toast('play', 'Dealt 3 more.', 'info', 1200);
+        renderBoard(game.board, 0); classicStats();
+      } else if (right) {
+        classicEnd('Deck finished!');
+      } else {
+        toast('play', 'No cards left to deal. Keep looking!', 'info', 1600);
+      }
+      return;
+    }
+    if (right) {
+      onRight(false);
+      if (game.deck.length) {
+        classicDeal3();
+        toast('play', 'Right, no set! Dealt 3 more.', 'good', 1500);
+        renderBoard(game.board, 0); classicStats();
+      } else {
+        classicEnd('Deck finished!');
+      }
+    } else {
+      onWrong();
+      toast('play', 'There is a set' + wrongGuess() + '. Keep looking!', 'bad', 1500);
+    }
+  }
+
+  // ---------- Mode 3: Find all sets ----------
+  function startSheet(opt) {
+    $('play-timebar').style.display = 'none';
+    game = { mode: 'sheet', opt: opt, start: Date.now(), sel: [], busy: false, over: false,
+      sheetNo: 0, board: [], all: [], found: [], points: 0, misses: 0, dupes: 0,
+      totalFound: 0, totalSets: 0, maxPoints: 0, helps: 0, penalty: 0, hint: null };
+    var buttons = [['btn-next', 'New sheet', 'primary'], ['btn-end', 'End']];
+    helpButton(buttons);
+    bar('play', [['Sheet', 'st-sheet', ''], ['Found', 'st-found', ''], ['Points', 'st-pts', 0]], buttons);
+    wireHelp();
+    $('btn-next').onclick = sheetNextPressed;
+    $('btn-end').onclick = function () { sheetTally(); endGame('Game ended'); };
+    $('play-side').style.display = 'block';
+    showScreen('play');
+    startClock();
+    sheetNew();
+  }
+  function sheetNew() {
+    markStart();
+    game.sheetNo++;
+    var deck = C.shuffle(C.makeDeck());
+    var n = game.opt.cards || 21;        // 21 cards always hold at least one set
+    game.board = deck.slice(0, n);
+    while (!game.opt.zero && !C.findSets(game.board).length) game.board = C.shuffle(C.makeDeck()).slice(0, n);
+    game.all = C.findSets(game.board);
+    if (!game.all.length) game.emptySheets = (game.emptySheets || 0) + 1;
+    game.found = []; game.sel = []; game.tallied = false; game.hint = null; game.sheetPts = 0; game.calledEmpty = false;
+    renderBoard(game.board, 200);
+    sheetUpdate();
+    $('btn-next').textContent = game.sheetNo >= game.opt.sheets ? 'Finish' : 'New sheet';
+  }
+  function trioKey(t) { return t.join(','); }
+  function trioHTML(t, cards, showPts) {
+    var a = cards[t[0]], b = cards[t[1]], c = cards[t[2]];
+    return '<div class="trip">' + C.cardSVG(a) + C.cardSVG(b) + C.cardSVG(c) + '</div>' +
+      (showPts ? '<div class="trip pts">+' + C.setPoints(a, b, c, true) + '</div>' : '');
+  }
+  function sheetUpdate() {
+    setStat('st-sheet', game.sheetNo + ' / ' + game.opt.sheets);
+    setStat('st-found', game.opt.showCount ? game.found.length + ' / ' + game.all.length : game.found.length);
+    setStat('st-pts', game.points);
+    var html = '';
+    if (game.opt.showTypes) {
+      var tot = [0, 0, 0, 0, 0], got = [0, 0, 0, 0, 0], b = game.board;
+      game.all.forEach(function (t) { tot[C.diffCount(b[t[0]], b[t[1]])]++; });
+      game.found.forEach(function (t) { got[C.diffCount(b[t[0]], b[t[1]])]++; });
+      html += '<div class="title">Sets by type</div>';
+      for (var d = 1; d <= 4; d++) {
+        var w = tot[d] ? Math.round(100 * got[d] / tot[d]) : 0;
+        html += '<div class="type-row' + (tot[d] && got[d] === tot[d] ? ' done' : '') + '"><div class="type-lbl">' +
+          (d === 4 ? 'All 4 different' : d + ' different') + '<span>' + got[d] + ' / ' + tot[d] + '</span></div>' +
+          '<div class="type-bar"><div style="width:' + w + '%"></div></div></div>';
+      }
+    }
+    html += '<div class="title">Sets found' + (game.opt.showCount ? ' (' + game.found.length + ' of ' + game.all.length + ')' : '') + '</div>';
+    for (var i = game.found.length - 1; i >= 0; i--) html += trioHTML(game.found[i], game.board, false);
+    $('play-side').innerHTML = html;
+  }
+  function sheetPick(idx) {
+    var a = game.board[idx[0]], b = game.board[idx[1]], c = game.board[idx[2]];
+    if (!C.isSet(a, b, c)) {
+      game.misses++; onWrong();
+      mark(idx, 'bad');
+      toast('play', 'Not a set' + wrongGuess() + '. ' + whyNot(a, b, c), 'bad', 1800);
+      game.busy = true;
+      setTimeout(function () { game.busy = false; renderBoard(game.board, 200); }, 650);
+      return;
+    }
+    var key = trioKey(idx);
+    for (var i = 0; i < game.found.length; i++) {
+      if (trioKey(game.found[i]) === key) {
+        game.dupes++;
+        toast('play', 'Already found that one', 'info');
+        renderBoard(game.board, 200);
+        return;
+      }
+    }
+    var pts = C.setPoints(a, b, c, game.opt.weighted);
+    onRight();
+    game.found.push(idx); game.points += pts; game.sheetPts = (game.sheetPts || 0) + pts;
+    if (game.hint && setFound(game.hint.set)) game.hint = null;
+    renderBoard(game.board, 200);
+    mark(idx, 'good');
+    sheetUpdate();
+    if (game.found.length === game.all.length) {
+      toast('play', 'All ' + game.all.length + ' sets found!', 'good', 2200);
+      var sheetNo = game.sheetNo;
+      setTimeout(function () {
+        if (!game.over && game.sheetNo === sheetNo && !$('play-overlay').classList.contains('show')) sheetShowDone(true);
+      }, 900);
+    } else {
+      toast('play', game.opt.weighted ? 'Set! +' + pts : 'Set!', 'good', 900);
+    }
+  }
+  function sheetTally() {
+    if (game.tallied) return;
+    game.tallied = true;
+    game.totalFound += game.found.length;
+    game.totalSets += game.all.length;
+    var max = 0, board = game.board, missed = [];
+    game.all.forEach(function (t) {
+      max += C.setPoints(board[t[0]], board[t[1]], board[t[2]], game.opt.weighted);
+      if (!setFound(t)) missed.push(t.map(function (i) { return board[i]; }));
+    });
+    game.maxPoints += max;
+    game.log.push({ kind: 'sheet', no: game.sheetNo, found: game.found.length, total: game.all.length,
+      pts: game.sheetPts || 0, max: max, missed: missed });
+  }
+  function sheetAdvance() {
+    $('play-overlay').classList.remove('show');
+    sheetTally();
+    if (game.sheetNo >= game.opt.sheets) endGame('All sheets done!');
+    else sheetNew();
+  }
+  function sheetShowDone(complete) {
+    var missed = game.all.filter(function (t) {
+      return !game.found.some(function (f) { return trioKey(f) === trioKey(t); });
+    });
+    var box = $('play-overlay-box');
+    var last = game.sheetNo >= game.opt.sheets;
+    var html;
+    if (!game.all.length) {
+      if (!game.calledEmpty) { game.calledEmpty = true; game.emptyRight = (game.emptyRight || 0) + 1; }
+      html = '<h3>Right! This sheet had no sets.</h3>';
+      html += '<button id="ov-go" class="primary">' + (last ? 'See results' : 'Next sheet') + '</button>';
+    } else if (complete || !missed.length) {
+      html = '<h3>Sheet complete! You found all ' + game.all.length + ' set' + (game.all.length > 1 ? 's' : '') + '.</h3>';
+      html += '<button id="ov-go" class="primary">' + (last ? 'See results' : 'Next sheet') + '</button>';
+    } else {
+      html = '<h3>You missed ' + missed.length + ' set' + (missed.length > 1 ? 's' : '') + ' on this sheet</h3><div class="trips">';
+      missed.forEach(function (t) { html += trioHTML(t, game.board, false); });
+      html += '</div><button id="ov-back">Keep looking</button><button id="ov-go" class="primary">' + (last ? 'See results' : 'Next sheet') + '</button>';
+    }
+    box.innerHTML = html;
+    $('play-overlay').classList.add('show');
+    $('ov-go').onclick = sheetAdvance;
+    if ($('ov-back')) $('ov-back').onclick = function () { $('play-overlay').classList.remove('show'); };
+  }
+  function sheetNextPressed() { if (!game.busy && !game.over) sheetShowDone(false); }
+
+  // ---------- Mode 2: Build the third card ----------
+  var PANELS = [
+    { key: 'n', title: 'Number' }, { key: 's', title: 'Shape' },
+    { key: 'c', title: 'Color' }, { key: 'f', title: 'Shading' }];
+  function choiceSVG(key, v) {
+    if (key === 'n') {
+      var dots = '';
+      for (var i = 0; i <= v; i++) dots += '<circle cx="' + (30 + (i - v / 2) * 17) + '" cy="30" r="7" fill="#555"/>';
+      return '<svg viewBox="0 0 60 60">' + dots + '</svg>';
+    }
+    if (key === 's') return '<svg viewBox="-6 0 72 60">' + C.shapePath(v, 30, 30) + ' fill="#fff" stroke="#555" stroke-width="3.5"/></svg>';
+    if (key === 'c') return '<svg viewBox="0 0 60 60"><rect x="8" y="8" width="44" height="44" rx="6" fill="' + C.COLORS[v] + '"/></svg>';
+    var fill = v === 0 ? '#555' : (v === 1 ? 'url(#stripe-3)' : '#fff');
+    return '<svg viewBox="0 0 60 60"><rect x="13" y="13" width="34" height="34" rx="3" fill="' + fill + '" stroke="#555" stroke-width="3.5"/></svg>';
+  }
+  function buildPanels() {
+    var box = $('panels'); box.innerHTML = '';
+    PANELS.forEach(function (p) {
+      var d = document.createElement('div'); d.className = 'panel';
+      d.innerHTML = '<div class="ptitle">' + p.title + '</div><div class="choices"></div>';
+      var ch = d.querySelector('.choices');
+      for (var v = 0; v < 3; v++) {
+        var b = document.createElement('button');
+        b.className = 'choice'; b.setAttribute('data-k', p.key); b.setAttribute('data-v', v);
+        b.innerHTML = choiceSVG(p.key, v);
+        b.onclick = (function (k, val) { return function () { buildChoose(k, val); }; })(p.key, v);
+        ch.appendChild(b);
+      }
+      box.appendChild(d);
+    });
+  }
+  function startBuild(opt) {
+    game = { mode: 'build', opt: opt, start: Date.now(), over: false, q: 0, right: 0, points: 0, maxPoints: 0,
+      attrMiss: { n: 0, s: 0, c: 0, f: 0 }, pick: {}, answered: false, helps: 0, penalty: 0 };
+    bar('build', [['Question', 'st-q', ''], ['Correct', 'st-right', 0], ['Points', 'st-pts', 0]], [['btn-bend', 'End']]);
+    $('btn-bend').onclick = function () { endGame('Game ended'); };
+    buildPanels();
+    showScreen('build');
+    startClock();
+    buildNext();
+  }
+  function makeQuestion(d) {
+    var a = C.makeDeck()[Math.floor(Math.random() * 81)];
+    var keys = C.shuffle(C.ATTRS.slice()).slice(0, d);
+    var b = { n: a.n, s: a.s, c: a.c, f: a.f };
+    keys.forEach(function (k) { b[k] = (a[k] + 1 + Math.floor(Math.random() * 2)) % 3; });
+    return { a: a, b: b, ans: C.third(a, b) };
+  }
+  function buildNext() {
+    if (game.streak !== undefined) markStart();
+    if (game.q >= game.opt.count) { endGame('All questions done!'); return; }
+    game.q++;
+    game.cur = makeQuestion(game.opt.diff);
+    game.pick = {}; game.answered = false;
+    $('q-a').innerHTML = C.cardSVG(game.cur.a);
+    $('q-b').innerHTML = C.cardSVG(game.cur.b);
+    $('q-c').className = 'slot';
+    $('q-note').textContent = 'Build the card that completes the set';
+    $('q-submit').style.display = ''; $('q-clear').style.display = ''; $('q-next').style.display = 'none';
+    setStat('st-q', game.q + ' / ' + game.opt.count);
+    buildRefresh();
+  }
+  function buildChoose(k, v) {
+    if (game.answered) return;
+    game.pick[k] = v;
+    buildRefresh();
+  }
+  function pickComplete() { return ['n', 's', 'c', 'f'].every(function (k) { return game.pick[k] !== undefined; }); }
+  function buildRefresh() {
+    var btns = document.querySelectorAll('.choice');
+    for (var i = 0; i < btns.length; i++) {
+      var k = btns[i].getAttribute('data-k'), v = +btns[i].getAttribute('data-v');
+      btns[i].classList.toggle('on', game.pick[k] === v);
+    }
+    $('q-c').innerHTML = pickComplete() ? C.cardSVG(game.pick) : C.cardBackSVG();
+    $('q-submit').disabled = !pickComplete();
+  }
+  function buildCheck() {
+    if (game.answered || !pickComplete()) return;
+    game.answered = true;
+    var ans = game.cur.ans, pts = game.opt.weighted ? game.opt.diff : 1;
+    game.maxPoints += pts;
+    game.log.push({ kind: 'build', a: game.cur.a, b: game.cur.b, ans: ans,
+      pick: { n: game.pick.n, s: game.pick.s, c: game.pick.c, f: game.pick.f }, ok: C.sameCard(game.pick, ans), pts: pts });
+    if (C.sameCard(game.pick, ans)) {
+      onRight();
+      game.right++; game.points += pts;
+      $('q-c').className = 'slot right';
+      $('q-note').textContent = 'Correct!' + (game.opt.weighted ? ' +' + pts : '');
+      toast('build', 'Correct!', 'good', 800);
+      setStat('st-right', game.right); setStat('st-pts', game.points);
+      setTimeout(buildNext, 900);
+    } else {
+      var pen = game.opt.penalty ? wrongGuess() : '';
+      var wrong = C.ATTRS.filter(function (k) { return game.pick[k] !== ans[k]; });
+      onWrong();
+      wrong.forEach(function (k) { game.attrMiss[k]++; });
+      $('q-c').className = 'slot wrong';
+      $('q-note').textContent = 'Not quite' + pen + ': ' + wrong.map(function (k) { return ATTR_LABEL[k]; }).join(', ') +
+        ' wrong. The answer is ' + C.describe(ans) + '.';
+      game.pick = { n: ans.n, s: ans.s, c: ans.c, f: ans.f };
+      var btns = document.querySelectorAll('.choice');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', game.pick[btns[i].getAttribute('data-k')] === +btns[i].getAttribute('data-v'));
+      setTimeout(function () { $('q-c').innerHTML = C.cardSVG(ans); $('q-c').className = 'slot right'; }, 900);
+      $('q-submit').style.display = 'none'; $('q-clear').style.display = 'none'; $('q-next').style.display = '';
+    }
+  }
+  $('q-submit').onclick = buildCheck;
+  $('q-next').onclick = buildNext;
+  $('q-clear').onclick = function () { if (!game.answered) { game.pick = {}; buildRefresh(); } };
+
+  // ---------- Modes 4 + 5: Beat the Clock (levels) and Time Attack ----------
+  var LEVEL_NAMES = ['Easy', 'Medium', 'Hard', 'Extreme', 'Insane'];
+  // 19 is the most cards that can hold exactly one set (20 cards always hold at least 2).
+  var LAYOUTS = [{ n: 9, one: false }, { n: 12, one: false }, { n: 12, one: true }, { n: 15, one: true }, { n: 19, one: true }];
+  function cardKey(c) { return '' + c.n + c.s + c.c + c.f; }
+  // Deal a board for a difficulty: at least one set, or exactly one set for Hard/Extreme.
+  function makeBoard(levelIdx) {
+    var L = LAYOUTS[Math.min(levelIdx, 4)], deck, cards;
+    if (!L.one) {
+      do { deck = C.shuffle(C.makeDeck()); cards = deck.slice(0, L.n); } while (!C.findSets(cards).length);
+      return cards;
+    }
+    for (var attempt = 0; attempt < 2000; attempt++) {
+      deck = C.shuffle(C.makeDeck());
+      var a = deck[0], b = deck[1], t = C.third(a, b);
+      cards = [a, b, t];
+      var banned = {};   // cards that would complete a set with two cards already down
+      var used = {}; cards.forEach(function (c) { used[cardKey(c)] = 1; });
+      var i, j;
+      for (i = 0; i < 3; i++) for (j = i + 1; j < 3; j++) banned[cardKey(C.third(cards[i], cards[j]))] = 1;
+      for (var k = 2; k < 81 && cards.length < L.n; k++) {
+        var c = deck[k], key = cardKey(c);
+        if (used[key] || banned[key]) continue;
+        cards.forEach(function (x) { banned[cardKey(C.third(x, c))] = 1; });
+        cards.push(c); used[key] = 1;
+      }
+      if (cards.length === L.n && C.findSets(cards).length === 1) return C.shuffle(cards);
+    }
+    return makeBoard(1);
+  }
+  var rushTick = null;
+  function startRush(mode, opt) {
+    game = { mode: mode, opt: opt, start: Date.now(), sel: [], busy: false, over: false, board: [],
+      sets: 0, points: 0, misses: 0, timeouts: 0, skips: 0, penalty: 0, helps: 0, byType: [0, 0, 0, 0, 0],
+      level: mode === 'levels' ? opt.startLevel : opt.level, inLevel: 0, lives: opt.lives || 0 };
+    var stats = mode === 'levels'
+      ? [['&#9201;', 'st-time', ''], ['Level', 'st-level', ''], ['Set', 'st-inlevel', ''], ['Mistakes left', 'st-lives', ''], ['Points', 'st-pts', 0]]
+      : [['&#9201;', 'st-time', ''], ['Sets', 'st-sets', 0], ['Points', 'st-pts', 0]];
+    bar('play', stats, [['btn-skip', 'Skip', ''], ['btn-end', 'End']]);
+    $('btn-skip').onclick = function () { if (!game.busy && !game.over) { game.skips++; logPick(game.board, null, 0, 'Skipped'); rushDeal(false); } };
+    $('btn-end').onclick = function () { endGame('Game ended'); };
+    $('play-side').style.display = 'none';
+    $('play-timebar').style.display = 'block';
+    showScreen('play');
+    clearInterval(tick);
+    if (mode === 'attack') game.deadline = Date.now() + opt.mins * 60000;
+    rushDeal(true);
+    clearInterval(rushTick);
+    rushTick = setInterval(rushTickFn, 100);
+  }
+  function levelName(l) { return l < 5 ? LEVEL_NAMES[l] : 'Insane ' + (l - 3); }
+  function levelSecs(l) { return Math.max(10, game.opt.secs - 5 * Math.max(0, l - 4)); }
+  function rushStats() {
+    if (game.mode === 'levels') {
+      setStat('st-level', levelName(game.level) + ' (' + levelSecs(game.level) + 's)');
+      setStat('st-inlevel', (game.inLevel + 1) + ' / 10');
+      setStat('st-lives', game.lives);
+    } else setStat('st-sets', game.sets);
+    setStat('st-pts', game.points);
+  }
+  // resetClock: in Beat the Clock a new set gets a fresh clock; Skip keeps the clock running.
+  function rushDeal(resetClock) {
+    markStart();
+    game.board = makeBoard(game.level);
+    game.sel = [];
+    if (game.mode === 'levels' && resetClock) {
+      game.limit = levelSecs(game.level) * 1000;
+      game.deadline = Date.now() + game.limit;
+    }
+    renderBoard(game.board, 0);
+    rushStats();
+  }
+  function rushTickFn() {
+    if (!game || game.over || (game.mode !== 'levels' && game.mode !== 'attack')) { clearInterval(rushTick); return; }
+    var left = game.deadline - Date.now();
+    var total = game.mode === 'levels' ? game.limit : game.opt.mins * 60000;
+    var fill = $('play-timebar').firstChild;
+    fill.style.width = Math.max(0, 100 * left / total) + '%';
+    fill.className = left < total * 0.25 || left < 5000 ? 'low' : '';
+    var secs = Math.max(0, Math.ceil(left / 1000));
+    setStat('st-time', game.mode === 'attack' ? fmtTime(secs * 1000) : secs + 's');
+    if (left > 0 || game.busy) return;
+    if (game.mode === 'attack') { endGame('Time is up!'); return; }
+    game.timeouts++; onWrong();
+    logPick(game.board, null, 0, 'Out of time');
+    toast('play', 'Out of time!', 'bad', 1300);
+    rushMistake();
+    if (!game.over) rushDeal(true);
+  }
+  function rushMistake() {
+    if (game.mode !== 'levels') return;
+    game.lives--;
+    rushStats();
+    if (game.lives <= 0) setTimeout(function () { endGame('Game over'); }, 300);
+  }
+  function rushPick(idx) {
+    var a = game.board[idx[0]], b = game.board[idx[1]], c = game.board[idx[2]];
+    if (C.isSet(a, b, c)) {
+      var pts = C.setPoints(a, b, c, game.opt.weighted);
+      logPick(game.board, idx, pts);
+      onRight();
+      game.sets++; game.points += pts; game.byType[C.diffCount(a, b)]++;
+      mark(idx, 'good');
+      var msg = game.opt.weighted ? 'Set! +' + pts : 'Set!';
+      if (game.mode === 'levels') {
+        game.inLevel++;
+        if (game.inLevel >= 10) {
+          game.inLevel = 0; game.level++;
+          msg = 'Level up! ' + levelName(game.level) + ', ' + levelSecs(game.level) + ' seconds';
+        }
+      }
+      toast('play', msg, 'good', 1200);
+      game.busy = true;
+      setTimeout(function () { game.busy = false; if (!game.over) rushDeal(true); }, 400);
+    } else {
+      game.misses++; onWrong();
+      mark(idx, 'bad');
+      toast('play', 'Not a set' + wrongGuess() + '. ' + whyNot(a, b, c), 'bad', 1600);
+      rushMistake();
+      game.busy = true;
+      setTimeout(function () { game.busy = false; if (!game.over) renderBoard(game.board, 0); }, 550);
+    }
+  }
+
+  // ---------- Mode 6: Set Memory ----------
+  // Cards lie face down. Flip 3: a set is taken away, a miss flips back.
+  // 9/12/15 cards: one deal, play until no sets are left. 21 cards: found sets are replaced in the
+  // same spots from the deck (21 cards always hold a set), until the deck runs out.
+  var PLAYER_COLORS = [['Blue', '#339af0'], ['Orange', '#ff922b'], ['Pink', '#f06595'], ['Yellow', '#fcc419']];
+  function startMemory(opt) {
+    game = { mode: 'memory', opt: opt, start: Date.now(), sel: [], busy: false, over: false,
+      deck: C.shuffle(C.makeDeck()), board: [], up: [], peek: false, sets: 0, points: 0, misses: 0,
+      flips: 0, penalty: 0, helps: 0, newDeals: 0, turn: 0, players: [] };
+    for (var p = 0; p < opt.players; p++)
+      game.players.push({ name: 'Player ' + (p + 1), color: PLAYER_COLORS[p][1], colorName: PLAYER_COLORS[p][0], sets: 0, points: 0, misses: 0 });
+    do { game.deck = C.shuffle(C.makeDeck()); game.board = game.deck.splice(0, opt.size); } while (!C.findSets(game.board).length);
+    var left = opt.size === 21 ? 'Deck' : 'Cards left';
+    // At least 21 sets are always found in a 21-card game (at most 18 set-free cards can be left),
+    // so first-to-N must satisfy players*(N-1)+1 <= 21.
+    game.target = opt.size === 21 && opt.firstTo ? Math.min(opt.firstTo, Math.floor(20 / opt.players) + 1) : 0;
+    var stats = opt.players > 1 ? [['Up:', 'st-turn', ''], ['', 'st-scores', ''], [left, 'st-deck', '']]
+      : [['Sets', 'st-sets', 0], ['Points', 'st-pts', 0], [left, 'st-deck', ''], ['Misses', 'st-miss', 0]];
+    bar('play', stats, [['btn-end', 'End']]);
+    $('btn-end').onclick = function () { endGame('Game ended'); };
+    $('play-side').style.display = 'none';
+    $('play-timebar').style.display = 'none';
+    showScreen('play');
+    startClock();
+    memoryStats();
+    memoryCheckStuck();
+    memoryPeek();
+    if (game.target) toast('play', 'First to ' + game.target + ' set' + (game.target > 1 ? 's' : '') + ' wins' +
+      (game.target < opt.firstTo ? ' (most possible with ' + opt.players + ' players)' : ''), 'info', 2500);
+  }
+  function curPlayer() { return game.players[game.turn]; }
+  function memoryStats() {
+    setStat('st-sets', game.sets); setStat('st-pts', game.points); setStat('st-miss', game.misses);
+    setStat('st-deck', game.opt.size === 21 ? game.deck.length : liveCount());
+    if (game.players.length > 1) {
+      var cp = curPlayer();
+      $('st-turn').innerHTML = '<span class="pl-badge" style="background:' + cp.color + '">' + cp.name + '</span>';
+      $('st-scores').innerHTML = game.players.map(function (p) {
+        return '<span class="pl-score" style="border-color:' + p.color + '">P' + p.name.slice(-1) + ': ' + p.points + '</span>';
+      }).join(' ');
+      $('play-bar').style.borderBottom = '4px solid ' + cp.color;
+    }
+  }
+  function memoryPeek() {
+    if (!game.opt.peek) { renderBoard(game.board, 0); markStart(); return; }
+    game.peek = true; game.busy = true;
+    renderBoard(game.board, 0);
+    var left = game.opt.peek;
+    toast('play', 'Memorize! ' + left, 'info', game.opt.peek * 1000);
+    var cd = setInterval(function () {
+      left--;
+      if (left <= 0 || game.over || !game.peek) { clearInterval(cd); return; }
+      var m = $('play-msg'); if (m) m.textContent = 'Memorize! ' + left;
+    }, 1000);
+    setTimeout(function () {
+      if (game.over || game.mode !== 'memory') return;
+      game.peek = false; game.busy = false;
+      renderBoard(game.board, 0); markStart();
+    }, game.opt.peek * 1000);
+  }
+  function liveCount() { return game.board.filter(function (c) { return c; }).length; }
+  // When the cards left hold no set, the game is over.
+  function memoryCheckStuck() {
+    if (C.findSets(game.board).length) return false;
+    setTimeout(function () { endGame(game.opt.size === 21 && !game.deck.length ? 'Deck finished!' : 'No sets left!'); }, 700);
+    return true;
+  }
+  function memoryTap(i) {
+    if (game.busy || game.over || !game.board[i] || game.up[i]) return;
+    game.up[i] = true; game.sel.push(i); game.flips++;
+    var els = cardEls();
+    els[i].className = 'card sel'; els[i].innerHTML = C.cardSVG(game.board[i]);
+    if (game.sel.length < 3) return;
+    var idx = game.sel.slice().sort(function (a, b) { return a - b; });
+    game.sel = [];
+    var a = game.board[idx[0]], b = game.board[idx[1]], c = game.board[idx[2]];
+    var multi = game.players.length > 1, cp = curPlayer();
+    game.busy = true;
+    if (C.isSet(a, b, c)) {
+      var pts = C.setPoints(a, b, c, game.opt.weighted);
+      logPick(game.board, idx, pts);
+      onRight();
+      game.sets++; game.points += pts;
+      cp.sets++; cp.points += pts;
+      if (game.target && cp.sets >= game.target) {
+        game.winner = cp;
+        mark(idx, 'good');
+        toast('play', cp.name + ' reaches ' + game.target + '!', 'good', 1500);
+        setTimeout(function () { endGame(game.players.length > 1 ? cp.name + ' (' + cp.colorName + ') wins!' : 'You reached ' + game.target + '!'); }, 1000);
+        memoryStats();
+        return;
+      }
+      mark(idx, 'good');
+      toast('play', (game.opt.weighted ? 'Set! +' + pts : 'Set!') + (multi ? ' ' + cp.name + ' goes again' : ''), 'good', 1100);
+      setTimeout(function () {
+        idx.forEach(function (k) {
+          game.up[k] = false;
+          game.board[k] = game.opt.size === 21 && game.deck.length ? game.deck.pop() : null;
+        });
+        game.busy = false;
+        memoryStats();
+        renderBoard(game.board, 0);
+        memoryCheckStuck();
+      }, 800);
+    } else {
+      game.misses++; onWrong();
+      cp.misses++;
+      var before = game.points, pen = wrongGuess();
+      cp.points -= before - game.points;
+      mark(idx, 'bad');
+      toast('play', 'Not a set' + pen + '. ' + whyNot(a, b, c), 'bad', game.opt.flipSecs * 1000);
+      memoryStats();
+      setTimeout(function () {
+        idx.forEach(function (k) { game.up[k] = false; });
+        game.busy = false;
+        if (multi) {
+          game.turn = (game.turn + 1) % game.players.length;
+          memoryStats();
+          toast('play', 'Pass to ' + curPlayer().name + ' (' + curPlayer().colorName + ')', 'info', 1800);
+        }
+        renderBoard(game.board, 0);
+      }, game.opt.flipSecs * 1000);
+    }
+  }
+
+  // ---------- End of game ----------
+  function endGame(title) {
+    if (game.over) return;
+    game.over = true;
+    clearInterval(tick);
+    clearInterval(rushTick);
+    $('play-timebar').style.display = 'none';
+    $('play-overlay').classList.remove('show');
+    var ms = Date.now() - game.start, rows = [];
+    if (game.mode === 'classic') {
+      rows.push(['Sets found', game.sets]);
+      rows.push(['Wrong picks', game.misses]);
+      if (game.opt.noset === 'call') rows.push(['"No set" calls correct', game.callsRight + ' of ' + game.calls + ' (' + pct(game.callsRight, game.calls) + ')']);
+      else rows.push(['Times no set was on the table', game.autoDeals]);
+      rows.push(['Cards left in deck', game.deck.length]);
+      rows.push(['Time', fmtTime(ms)]);
+      if (game.sets) rows.push(['Average per set', fmtTime(ms / game.sets)]);
+    } else if (game.mode === 'memory') {
+      if (game.players.length > 1) {
+        var ranked = game.players.slice().sort(function (x, y) { return y.points - x.points; });
+        if (!game.winner) title = ranked[0].points === ranked[1].points ? 'It is a tie!' : ranked[0].name + ' (' + ranked[0].colorName + ') wins!';
+        game.players.forEach(function (p) {
+          rows.push(['<span class="pl-badge" style="background:' + p.color + '">' + p.name + '</span>',
+            p.points + ' pts &middot; ' + p.sets + ' sets &middot; ' + p.misses + ' misses']);
+        });
+      }
+      if (game.target) rows.push(['Goal', 'First to ' + game.target + ' sets']);
+      rows.push(['Sets found', game.sets]);
+      rows.push(['Misses (flipped back)', game.misses]);
+      rows.push(['Cards flipped', game.flips]);
+      rows.push(['Cards left', liveCount() + (game.opt.size === 21 ? ' on the table, ' + game.deck.length + ' in the deck' : ' on the table')]);
+      rows.push(['Time', fmtTime(ms)]);
+      if (game.sets) rows.push(['Average per set', fmtTime(ms / game.sets)]);
+    } else if (game.mode === 'levels' || game.mode === 'attack') {
+      if (game.mode === 'levels') rows.push(['Level reached', levelName(game.level) + ', set ' + (game.inLevel + 1) + ' of 10']);
+      rows.push(['Sets found', game.sets]);
+      rows.push(['Wrong picks', game.misses]);
+      if (game.mode === 'levels') rows.push(['Ran out of time', game.timeouts]);
+      rows.push(['Skips', game.skips]);
+      rows.push(['Sets by features different', [1, 2, 3, 4].map(function (d) { return d + ': ' + game.byType[d]; }).join(', ')]);
+      rows.push(['Time', fmtTime(ms)]);
+      if (game.sets) rows.push(['Average per set', (ms / game.sets / 1000).toFixed(1) + 's']);
+    } else if (game.mode === 'sheet') {
+      rows.push(['Sheets played', game.sheetNo + ' of ' + game.opt.sheets]);
+      if (game.opt.zero) rows.push(['Sheets with no sets', (game.emptySheets || 0) + ' (you called ' + (game.emptyRight || 0) + ')']);
+      rows.push(['Sets found', game.totalFound + ' of ' + game.totalSets + ' (' + pct(game.totalFound, game.totalSets) + ')']);
+
+      rows.push(['Wrong picks', game.misses]);
+      rows.push(['Time', fmtTime(ms)]);
+      if (game.totalFound) rows.push(['Average per set', fmtTime(ms / game.totalFound)]);
+    } else {
+      var asked = game.answered ? game.q : game.q - 1;
+      rows.push(['Correct', game.right + ' of ' + asked + ' (' + pct(game.right, asked) + ')']);
+
+      rows.push(['Difficulty', ['', 'Easy', 'Medium', 'Hard', 'Extreme'][game.opt.diff]]);
+      var miss = C.ATTRS.filter(function (k) { return game.attrMiss[k]; })
+        .map(function (k) { return ATTR_LABEL[k] + ' ' + game.attrMiss[k]; }).join(', ');
+      rows.push(['Mistakes by feature', miss || 'None']);
+      rows.push(['Time', fmtTime(ms)]);
+      if (asked) rows.push(['Average per question', (ms / asked / 1000).toFixed(1) + 's']);
+    }
+    if (game.helps) rows.splice(rows.length - 1, 0, ['Help used', game.helps + (game.opt.help === 'cost' ? ' (-' + 2 * game.helps + ' points)' : '')]);
+    if (game.opt.penalty) rows.splice(rows.length - 1, 0, ['Points lost to wrong guesses', game.penalty - (game.opt.help === 'cost' ? 2 * game.helps : 0)]);
+    rows.unshift(['Fastest find', game.fastest === null ? '-' : (game.fastest / 1000).toFixed(1) + 's']);
+    rows.unshift(['Longest streak (no mistakes)', game.bestStreak || 0]);
+    rows.unshift(['Best possible score', game.maxPoints]);
+    rows.unshift(['Your score', game.points]);
+    $('res-title').textContent = title;
+    buildReview();
+    $('res-table').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="v">' + r[1] + '</td></tr>'; }).join('');
+    showScreen('results');
+  }
+
+  // ---------- Game review list ----------
+  function mini(cards) { return '<span class="rv-cards">' + cards.map(C.cardSVG).join('') + '</span>'; }
+  function buildReview() {
+    var html = '', log = game.log || [];
+    log.forEach(function (e, i) {
+      if (e.kind === 'set') {
+        var good = e.mine && e.minePts >= e.bestPts;
+        html += '<div class="rv-row ' + (good ? 'ok' : 'miss') + '"><div class="rv-n">' + (i + 1) + '</div>' +
+          '<div class="rv-col"><div class="rv-lbl">' + (e.mine ? 'You: ' + e.minePts : e.note) + '</div>' + (e.mine ? mini(e.mine) : '') + '</div>' +
+          (good ? '<div class="rv-col"><div class="rv-lbl" style="color:#51cf66">&#10003; That was the best set on the table</div></div>' :
+            '<div class="rv-col"><div class="rv-lbl">Best: ' + e.bestPts + '</div>' + (e.best ? mini(e.best) : '') + '</div>') + '</div>';
+      } else if (e.kind === 'sheet') {
+        html += '<div class="rv-row ' + (e.found === e.total ? 'ok' : 'miss') + '"><div class="rv-n">' + e.no + '</div><div class="rv-col">' +
+          '<div class="rv-lbl">Sheet ' + e.no + ': found ' + e.found + ' of ' + e.total + ' sets, ' + e.pts + ' of ' + e.max + ' points</div>';
+        if (e.missed.length) html += '<div class="rv-lbl">Missed:</div><div class="rv-wrap">' + e.missed.map(mini).join('') + '</div>';
+        html += '</div></div>';
+      } else if (e.kind === 'build') {
+        html += '<div class="rv-row ' + (e.ok ? 'ok' : 'miss') + '"><div class="rv-n">' + (i + 1) + '</div>' +
+          '<div class="rv-col"><div class="rv-lbl">Given</div>' + mini([e.a, e.b]) + '</div>' +
+          '<div class="rv-col"><div class="rv-lbl">You built</div>' + mini([e.pick]) + '</div>' +
+          (e.ok ? '' : '<div class="rv-col"><div class="rv-lbl">Answer</div>' + mini([e.ans]) + '</div>') + '</div>';
+      }
+    });
+    $('res-review').innerHTML = html || '<div class="rv-lbl">Nothing to review yet.</div>';
+    $('res-review').style.display = 'none';
+    $('res-review-btn').style.display = html ? '' : 'none';
+    $('res-review-btn').textContent = 'Review game';
+  }
+  $('res-review-btn').onclick = function () {
+    var r = $('res-review'), open = r.style.display === 'none';
+    r.style.display = open ? 'block' : 'none';
+    this.textContent = open ? 'Hide review' : 'Review game';
+  };
+
+  // ---------- Full screen ----------
+  function fullscreenSupported() {
+    var el = document.documentElement;
+    return !!(el.requestFullscreen || el.webkitRequestFullscreen) && document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
+  }
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggleFullscreen() {
+    var el = document.documentElement;
+    if (isFull()) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) {
+        var r = req.call(el);
+        if (r && r.catch) r.catch(function () {});
+      }
+    }
+  }
+  function wireFullscreen() {
+    var b = document.querySelectorAll('.fs-btn');
+    for (var i = 0; i < b.length; i++) {
+      b[i].onclick = toggleFullscreen;
+      b[i].innerHTML = isFull() ? '&#x2715;<span class="fs-label"> Exit full screen</span>' : '&#x26F6;<span class="fs-label"> Full screen</span>';
+      // iPhone Safari has no full screen for web pages: hide the button there (use Add to Home Screen instead).
+      if (!fullscreenSupported()) b[i].style.display = 'none';
+    }
+  }
+  document.addEventListener('fullscreenchange', wireFullscreen);
+  document.addEventListener('webkitfullscreenchange', wireFullscreen);
+
+  // ---------- Refresh server + page, Studio link ----------
+  function refreshAll() {
+    var btn = $('btn-refresh');
+    btn.disabled = true; btn.textContent = 'Restarting...';
+    var before = null, t0 = Date.now();
+    function fail(msg) { btn.disabled = false; btn.innerHTML = '&#x21bb; Refresh'; throw new Error(msg); }
+    function poll() {
+      if (Date.now() - t0 > 20000) { fail('Server did not come back after restart. Check the PC.'); return; }
+      var x = new XMLHttpRequest();
+      x.open('GET', '/api/ping?t=' + Date.now());
+      x.onload = function () {
+        var r = null;
+        try { r = JSON.parse(x.responseText); } catch (e) { /* not ready */ }
+        if (r && r.started !== before) location.reload(); else setTimeout(poll, 500);
+      };
+      x.onerror = function () { setTimeout(poll, 500); };
+      x.send();
+    }
+    var p = new XMLHttpRequest();
+    p.open('GET', '/api/ping?t=' + Date.now());
+    p.onload = function () {
+      try { before = JSON.parse(p.responseText).started; } catch (e) { before = null; }
+      var q = new XMLHttpRequest();
+      q.open('POST', '/api/restart');
+      q.onload = function () { setTimeout(poll, 800); };
+      q.onerror = function () { setTimeout(poll, 800); };
+      q.send();
+    };
+    p.onerror = function () { location.reload(); };
+    p.send();
+  }
+  $('btn-refresh').onclick = refreshAll;
+  $('btn-download').onclick = function () { location.href = '/download'; };
+  // Offline copy (one file, no server): hide the buttons that need the PC.
+  if (window.SET_OFFLINE) {
+    ['btn-refresh', 'btn-download', 'btn-studio', 'lnk-preview'].forEach(function (id) { if ($(id)) $(id).style.display = 'none'; });
+    $('version').textContent = 'Offline copy, version ' + window.SET_VERSION;
+  } else {
+    var vx = new XMLHttpRequest();
+    vx.open('GET', '/api/ping?t=' + Date.now());
+    vx.onload = function () { try { $('version').textContent = 'Live from PC, version ' + JSON.parse(vx.responseText).version; } catch (e) { /* ignore */ } };
+    vx.send();
+  }
+  $('btn-studio').onclick = function () { location.href = location.protocol + '//' + location.hostname + ':8770/'; };
+
+  // ---------- Main menu decoration: Ben cards down both edges, set shapes scattered beside the menu ----------
+  function decorateMenu() {
+    var box = $('menu-deco'); if (!box) return;
+    var W = window.innerWidth, H = Math.max(window.innerHeight, 700), html = '';
+    var cw = W < 900 ? 46 : 64, ch = cw * 1.5, step = ch + 14;
+    var rows = Math.ceil(H / step) + 1, i;
+    for (i = 0; i < rows; i++) {   // Ben cards lining the left and right edges
+      var rot = (i % 2 ? 6 : -6);
+      html += '<div class="deco" style="width:' + cw + 'px;left:' + (12 + (i % 2) * 6) + 'px;top:' + (i * step + 8) + 'px;transform:rotate(' + rot + 'deg)">' + C.cardBackSVG() + '</div>';
+      html += '<div class="deco" style="width:' + cw + 'px;right:' + (12 + ((i + 1) % 2) * 6) + 'px;top:' + (i * step + 8 + step / 2) + 'px;transform:rotate(' + (-rot) + 'deg)">' + C.cardBackSVG() + '</div>';
+    }
+    // Scatter shapes in the open space between the edge cards and the menu.
+    var side = (W - 560) / 2, x0 = cw + 40, x1 = side - 30;
+    if (x1 - x0 > 60) {
+      var cols = Math.max(1, Math.floor((x1 - x0) / 95)), cellW = (x1 - x0) / cols, cellH = 90;
+      for (var y = 10; y < H - 40; y += cellH) {
+        for (var c = 0; c < cols; c++) {
+          if (Math.random() < 0.3) continue;
+          [0, 1].forEach(function (rightSide) {
+            var col = Math.floor(Math.random() * 3), fillK = Math.floor(Math.random() * 3), sh = Math.floor(Math.random() * 3);
+            var fill = fillK === 0 ? C.COLORS[col] : (fillK === 1 ? 'url(#stripe-' + col + ')' : 'none');
+            var x = x0 + c * cellW + Math.random() * (cellW - 80);
+            var left = rightSide ? W - x - 80 : x;
+            var top = y + Math.random() * (cellH - 40);
+            var r = Math.round(Math.random() * 70 - 35);
+            html += '<svg class="deco" viewBox="0 0 100 50" style="width:80px;left:' + left + 'px;top:' + top + 'px;transform:rotate(' + r + 'deg);opacity:.85">' +
+              C.shapePath(sh, 50, 25) + ' fill="' + fill + '" stroke="' + C.COLORS[col] + '" stroke-width="3.5"/></svg>';
+          });
+        }
+      }
+    }
+    box.innerHTML = html;
+  }
+  decorateMenu();
+  var decoTimer = null;
+  window.addEventListener('resize', function () { clearTimeout(decoTimer); decoTimer = setTimeout(decorateMenu, 300); });
+
+  // ---------- Wiring ----------
+  function startMode(mode) {
+    var opt = settingsFor(mode);
+    if (mode === 'classic') startClassic(opt);
+    else if (mode === 'build') startBuild(opt);
+    else if (mode === 'levels' || mode === 'attack') startRush(mode, opt);
+    else if (mode === 'memory') startMemory(opt);
+    else startSheet(opt);
+  }
+  var mb = document.querySelectorAll('.mode-btn');
+  for (var i = 0; i < mb.length; i++) mb[i].onclick = (function (m) { return function () { openSetup(m); }; })(mb[i].getAttribute('data-mode'));
+  $('setup-back').onclick = function () { showScreen('menu'); };
+  $('setup-go').onclick = function () { startMode(currentMode); };
+  $('res-again').onclick = function () { startMode(currentMode); };
+  $('res-menu').onclick = function () { showScreen('menu'); };
+  $('res-options').onclick = function () { openSetup(currentMode); };
+  wireFullscreen();
+
+  // Test hook: lets an automated check drive the game.
+  window.SetGame = { getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
+    buildChoose: buildChoose, buildCheck: buildCheck, endGame: endGame };
+})();
+
+</script>
+</body>
+</html>
