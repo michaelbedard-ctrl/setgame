@@ -51,7 +51,7 @@ button:disabled { opacity: 0.4; }
 .seg button.on { background: #2b7de9; border-color: #8fc0ff; font-weight: bold; }
 .opt .help { font-size: 14px; color: #8ea2b6; }
 .setup-actions { text-align: center; margin-top: 10px; }
-.setup-actions button { font-size: 22px; padding: 14px 34px; margin: 0 8px; }
+.setup-actions button { font-size: 22px; padding: 14px 34px; margin: 6px 8px; }
 
 /* Game header */
 .bar { position: absolute; top: 0; left: 0; right: 0; min-height: 58px; display: flex; flex-wrap: wrap; align-items: center;
@@ -120,7 +120,7 @@ button:disabled { opacity: 0.4; }
 #results table { margin: 0 auto 20px; border-collapse: collapse; font-size: 20px; }
 #results td { padding: 8px 18px; border-bottom: 1px solid #34465a; text-align: left; }
 #results td.v { font-weight: bold; text-align: right; color: #ffd43b; }
-#results button { font-size: 22px; padding: 14px 30px; margin: 0 8px; }
+#results button { font-size: 22px; padding: 14px 30px; margin: 6px 8px; }
 .menu-row { max-width: 560px; margin: 0 auto 10px; display: flex; }
 .menu-row button { flex: 1; margin: 0 5px; font-size: 18px; padding: 14px 8px; }
 .type-row { margin-bottom: 7px; }
@@ -207,6 +207,16 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 @media (max-width: 600px) {
   #menu-deco { display: none; }
 }
+/* Phones: messages move out of the crowded top bar to a strip under the cards */
+@media (max-height: 500px), (max-width: 600px) {
+  .board, #build .area { bottom: 30px; }
+  .bar-msg { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 3px);
+    z-index: 30; margin: 0; max-width: 92vw; max-height: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 15px; padding: 3px 14px; }
+}
+@media (max-height: 500px), (max-width: 600px) {
+  #results button { margin: 5px 4px; }
+}
 
 </style>
 <title>SET Game</title>
@@ -291,7 +301,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-05 17:57";</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-05 18:51";</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -634,9 +644,12 @@ window.onerror = function (msg, src, line) {
     for (var cols = 1; cols <= n; cols++) {
       var rows = Math.ceil(n / cols);
       var w = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) * 2 / 3);
+      // Prefer grids with no leftover spots (7 x 3 for 21) unless another shape gives clearly bigger cards.
+      if (n % cols) w = w / 1.1;
       if (w > best.w) best = { w: w, cols: cols };
     }
-    var cw = Math.floor(Math.min(best.w, 240));
+    var bestRows = Math.ceil(n / best.cols);
+    var cw = Math.floor(Math.min((W - gap * (best.cols - 1)) / best.cols, ((H - gap * (bestRows - 1)) / bestRows) * 2 / 3, 240));
     grid.style.gridGap = gap + 'px'; grid.style.gap = gap + 'px';
     grid.style.gridTemplateColumns = 'repeat(' + best.cols + ', ' + cw + 'px)';
     // Fill empty spots in the last row with card backs.
@@ -961,9 +974,14 @@ window.onerror = function (msg, src, line) {
     var pts = C.setPoints(a, b, c, game.opt.weighted);
     onRight();
     game.found.push(idx); game.points += pts; game.sheetPts = (game.sheetPts || 0) + pts;
-    if (game.hint && setFound(game.hint.set)) game.hint = null;
+    // Drop the help once its set is found, or once the cards it showed are part of the set just found.
+    if (game.hint && (setFound(game.hint.set) ||
+        game.hint.set.slice(0, game.hint.shown).every(function (h) { return idx.indexOf(h) >= 0; }))) game.hint = null;
     renderBoard(game.board, 200);
     mark(idx, 'good');
+    // Found cards stay on the sheet, so take the green outline off again after a moment.
+    var goodEls = idx.map(function (i) { return cardEls()[i]; });
+    setTimeout(function () { goodEls.forEach(function (e) { if (e) e.classList.remove('good'); }); }, 800);
     sheetUpdate();
     if (game.found.length === game.all.length) {
       toast('play', 'All ' + game.all.length + ' sets found!', 'good', 2200);
