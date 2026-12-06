@@ -1000,7 +1000,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 18:28"; window.SET_BUILD = 24;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 19:05"; window.SET_BUILD = 25;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2690,6 +2690,7 @@ window.onerror = function (msg, src, line) {
       game.next = game.next.map(function (k) { return k.pending && game.deck.length ? game.deck.pop() : k; });
     }
     game.cur = card.ben ? { card: null, ben: true, row: 0, col: col, flipped: true } : { card: card, row: 0, col: col, flipped: false };
+    game.cur.born = Date.now();   // a Drop press must start after this card appears
     game.next.push(dropDraw());
     dropRender();
   }
@@ -2953,7 +2954,13 @@ window.onerror = function (msg, src, line) {
   $('dc-right').onclick = function () { dropMove(1); };
   $('dc-left2').onclick = function () { dropMove(-1); };
   $('dc-right2').onclick = function () { dropMove(1); };
-  $('dc-drop').onclick = $('dc-drop2').onclick = dropHard;
+  // Drop needs a fresh press for every card: a press that began before this card appeared
+  // (finger still down, or a late/duplicate click from the last drop) is ignored.
+  var dropDownAt = 0;
+  ['dc-drop', 'dc-drop2'].forEach(function (id) {
+    $(id).addEventListener('pointerdown', function () { dropDownAt = Date.now(); }, true);
+    $(id).onclick = function () { if (game && game.cur && dropDownAt >= game.cur.born) { dropDownAt = 0; dropHard(); } };
+  });
   $('dc-flip1').onclick = $('dc-flip2').onclick = dropFlip;
   $('dc-pause1').onclick = $('dc-pause2').onclick = dropPause;
   document.addEventListener('keydown', function (e) {
@@ -2961,7 +2968,7 @@ window.onerror = function (msg, src, line) {
     var k = e.key;
     if (k === 'ArrowLeft') dropMove(-1);
     else if (k === 'ArrowRight') dropMove(1);
-    else if (k === 'ArrowDown') dropHard();
+    else if (k === 'ArrowDown') { if (!e.repeat && game.cur && Date.now() >= game.cur.born) dropHard(); }   // holding Down drops one card only
     else if (k === 'ArrowUp' || k === 'f' || k === 'F') dropFlip();
     else if (k === ' ' || k === 'Spacebar' || k === 'p' || k === 'P' || k === 'Escape') dropPause();
     else return;
