@@ -275,6 +275,60 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 @media (min-width: 700px) and (max-height: 500px) {
   .mode-grid, .learn-btn, .menu-row { max-width: 660px; }
 }
+/* Players (home server only) */
+#players { overflow-y: auto; padding: 16px 20px 30px; }
+#players-body { max-width: 900px; margin: 0 auto; }
+.pl-note { color: #b9c8d8; }
+.pl-list { max-width: 520px; margin: 10px auto; }
+.pl-row { display: flex; margin-bottom: 8px; }
+.pl-pick { flex: 1; font-size: 20px; padding: 12px 16px; text-align: left; }
+.pl-pick span { font-size: 15px; color: #9fb2c6; }
+.pl-pick.on { background: #1c7ed6; border-color: #74c0fc; }
+.pl-pick.on span { color: #dbe8f5; }
+.pl-stats { margin-left: 8px; padding: 0 18px; }
+.pl-add { max-width: 520px; margin: 14px auto; display: flex; }
+.pl-add input { flex: 1; font-size: 18px; padding: 10px 12px; border-radius: 8px; border: 1px solid #4a6178; background: #19232d; color: #fff; margin-right: 8px; min-width: 0; }
+.pl-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.pl-table th { text-align: left; color: #9fb2c6; font-weight: normal; padding: 6px 8px; border-bottom: 1px solid #34465a; }
+.pl-table td { padding: 7px 8px; border-bottom: 1px solid #2c3a49; }
+.pl-table td:not(:first-child), .pl-table th:not(:first-child) { text-align: right; }
+#pl-remove.confirm { background: #c92a2a; border-color: #ff8787; }
+#results tr.rec-head td { padding-top: 16px; color: #74c0fc; font-weight: bold; border-bottom: 1px solid #34465a; }
+.rec-new { background: #2f9e44; color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 13px; margin-left: 6px; }
+@media (max-height: 500px), (max-width: 600px) {
+  #players { padding: 10px 12px 24px; }
+  .pl-pick { font-size: 17px; padding: 9px 12px; }
+  .pl-table { font-size: 13px; } .pl-table td, .pl-table th { padding: 5px 4px; }
+}
+/* Set browser (all 1080 sets / a player's collection) */
+.sb-tabs { display: flex; flex-wrap: wrap; justify-content: center; margin: 8px 0; }
+.sb-tab { margin: 3px; font-size: 15px; padding: 7px 12px; }
+.sb-tab span { display: block; font-size: 12px; color: #9fb2c6; }
+.sb-tab.on { background: #1c7ed6; border-color: #74c0fc; } .sb-tab.on span { color: #dbe8f5; }
+.sb-filter { text-align: center; margin-bottom: 6px; }
+.sb-f { margin: 2px; padding: 5px 14px; font-size: 15px; } .sb-f.on { background: #2f9e44; border-color: #69db7c; }
+.sb-grid { display: flex; flex-wrap: wrap; justify-content: center; }
+.sb-set { position: relative; display: flex; background: #1b2631; border-radius: 10px; padding: 6px; margin: 4px; }
+.sb-set .lc { width: 40px; margin: 0 2px; } .sb-set .lc svg { width: 100%; display: block; }
+.sb-set.got { box-shadow: 0 0 0 2px #51cf66; }
+.sb-set.not { opacity: 0.45; }
+.sb-tick { position: absolute; top: -6px; right: -6px; background: #2f9e44; color: #fff; border-radius: 50%; width: 20px; height: 20px; font-size: 13px; line-height: 20px; text-align: center; }
+.sb-set.not .sb-tick { display: none; }
+.sb-pager { display: flex; justify-content: center; align-items: center; margin: 8px 0; }
+.sb-pager span { margin: 0 14px; color: #b9c8d8; }
+.sb-pager button[disabled] { opacity: .4; }
+.pl-h3 { margin: 22px 0 2px; }
+.pl-col { max-width: 700px; }
+.pl-colrow { display: flex; align-items: center; width: 100%; margin-bottom: 6px; padding: 9px 12px; text-align: left; }
+.pl-colrow .t { width: 170px; font-weight: bold; }
+.pl-colrow .b { flex: 1; height: 10px; background: #33475b; border-radius: 5px; overflow: hidden; margin: 0 12px; }
+.pl-colrow .b i { display: block; height: 100%; background: #51cf66; min-width: 2px; }
+.pl-colrow .n { width: 140px; text-align: right; font-size: 14px; color: #b9c8d8; }
+@media (max-width: 600px) {
+  .sb-set .lc { width: 28px; margin: 0 1px; } .sb-set { padding: 4px; margin: 3px; }
+  .sb-tab { font-size: 13px; padding: 5px 8px; }
+  .pl-colrow .t { width: 110px; font-size: 14px; } .pl-colrow .n { width: 105px; font-size: 12px; }
+}
 
 </style>
 <title>SET Game</title>
@@ -305,6 +359,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="attack"><b>Time Attack</b><span>How many sets can you find before the time is up?</span></button>
   </div>
   <div class="menu-row">
+    <button id="btn-player" style="display:none">&#128100; Guest</button>
     <button class="fs-btn">Full screen</button>
     <button id="btn-refresh">&#x21bb; Refresh</button>
     <button id="btn-download">&#x2B07; Download for offline</button>
@@ -316,6 +371,11 @@ window.onerror = function (msg, src, line) {
 <div id="learn" class="screen">
   <div class="learn-top"><button id="learn-back">&larr; Menu</button><h2>What is a set?</h2></div>
   <div id="learn-body"></div>
+</div>
+
+<div id="players" class="screen">
+  <div class="learn-top"><button id="players-back">&larr; Menu</button><h2 id="players-title">Who's playing?</h2></div>
+  <div id="players-body"></div>
 </div>
 
 <div id="setup" class="screen">
@@ -366,7 +426,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 01:57"; window.SET_BUILD = 5;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 02:17"; window.SET_BUILD = 6;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -777,6 +837,10 @@ window.onerror = function (msg, src, line) {
     markStart();
     setStat('st-streak', game.streak);
   }
+  // Every set found this game, as ids, for a player's lifetime set collection.
+  function cardId(k) { return k.n * 27 + k.s * 9 + k.c * 3 + k.f; }
+  function setId(a, b, c) { return [cardId(a), cardId(b), cardId(c)].sort(function (x, y) { return x - y; }).join('.'); }
+  function collect(a, b, c) { (game.collected = game.collected || []).push(setId(a, b, c)); }
   function onWrong() { game.streak = 0; setStat('st-streak', 0); }
 
   // ---------- Game review: best set available on a board ----------
@@ -898,7 +962,7 @@ window.onerror = function (msg, src, line) {
     if (C.isSet(a, b, c)) {
       var pts = C.setPoints(a, b, c, game.opt.weighted);
       logPick(game.board, idx, pts);
-      onRight();
+      onRight(); collect(a, b, c);
       game.sets++; game.points += pts;
       game.hint = null;
       mark(idx, 'good');
@@ -1037,7 +1101,7 @@ window.onerror = function (msg, src, line) {
       }
     }
     var pts = C.setPoints(a, b, c, game.opt.weighted);
-    onRight();
+    onRight(); collect(a, b, c);
     game.found.push(idx); game.points += pts; game.sheetPts = (game.sheetPts || 0) + pts;
     // Drop the help once its set is found, or once the cards it showed are part of the set just found.
     if (game.hint && (setFound(game.hint.set) ||
@@ -1189,7 +1253,7 @@ window.onerror = function (msg, src, line) {
     game.log.push({ kind: 'build', a: game.cur.a, b: game.cur.b, ans: ans,
       pick: { n: game.pick.n, s: game.pick.s, c: game.pick.c, f: game.pick.f }, ok: C.sameCard(game.pick, ans), pts: pts });
     if (C.sameCard(game.pick, ans)) {
-      onRight();
+      onRight(); collect(game.cur.a, game.cur.b, ans);
       game.right++; game.points += pts;
       $('q-c').className = 'slot right';
       $('q-note').textContent = 'Correct!' + (game.opt.weighted ? ' +' + pts : '');
@@ -1315,7 +1379,7 @@ window.onerror = function (msg, src, line) {
     if (C.isSet(a, b, c)) {
       var pts = C.setPoints(a, b, c, game.opt.weighted);
       logPick(game.board, idx, pts);
-      onRight();
+      onRight(); collect(a, b, c);
       game.sets++; game.points += pts; game.byType[C.diffCount(a, b)]++;
       mark(idx, 'good');
       var msg = game.opt.weighted ? 'Set! +' + pts : 'Set!';
@@ -1420,7 +1484,7 @@ window.onerror = function (msg, src, line) {
     if (C.isSet(a, b, c)) {
       var pts = C.setPoints(a, b, c, game.opt.weighted);
       logPick(game.board, idx, pts);
-      onRight();
+      onRight(); collect(a, b, c);
       game.sets++; game.points += pts;
       cp.sets++; cp.points += pts;
       if (game.target && cp.sets >= game.target) {
@@ -1534,6 +1598,7 @@ window.onerror = function (msg, src, line) {
     $('res-title').textContent = title;
     buildReview();
     $('res-table').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="v">' + r[1] + '</td></tr>'; }).join('');
+    recordGame();
     showScreen('results');
   }
 
@@ -1706,6 +1771,57 @@ window.onerror = function (msg, src, line) {
   $('res-menu').onclick = function () { showScreen('menu'); };
   $('res-options').onclick = function () { openSetup(currentMode); };
 
+  // ---------- Browse all 1080 sets, by how many features differ (help page and set collections) ----------
+  var ALL_SETS = null;
+  function allSets() {
+    if (ALL_SETS) return ALL_SETS;
+    var deck = [], i, j;
+    for (i = 0; i < 81; i++) deck.push({ n: Math.floor(i / 27), s: Math.floor(i / 9) % 3, c: Math.floor(i / 3) % 3, f: i % 3 });
+    ALL_SETS = { 1: [], 2: [], 3: [], 4: [] };
+    for (i = 0; i < 81; i++) for (j = i + 1; j < 81; j++) {
+      var k = cardId(C.third(deck[i], deck[j]));
+      if (k > j) ALL_SETS[C.diffCount(deck[i], deck[j])].push([deck[i], deck[j], deck[k]]);
+    }
+    return ALL_SETS;
+  }
+  // have: null for the plain list, or an object of set ids found (shows ticks and a Found / Not yet filter).
+  function setBrowser(box, have) {
+    var S = allSets(), st = { d: 1, page: 0, show: have ? 'found' : 'all' }, PER = 24;
+    var NAMES = { 1: 'One feature different', 2: 'Two different', 3: 'Three different', 4: 'All four different' };
+    function draw() {
+      var list = S[st.d].filter(function (t) {
+        if (!have || st.show === 'all') return true;
+        var got = !!have[setId(t[0], t[1], t[2])];
+        return st.show === 'found' ? got : !got;
+      });
+      var pages = Math.max(1, Math.ceil(list.length / PER));
+      if (st.page >= pages) st.page = pages - 1;
+      var h = '<div class="sb-tabs">';
+      [1, 2, 3, 4].forEach(function (d) {
+        var tot = S[d].length, got = have ? S[d].filter(function (t) { return have[setId(t[0], t[1], t[2])]; }).length : 0;
+        h += '<button class="sb-tab' + (st.d === d ? ' on' : '') + '" data-d="' + d + '">' + NAMES[d] + '<span>' + (have ? got + ' / ' : '') + tot + ' sets</span></button>';
+      });
+      h += '</div>';
+      if (have) h += '<div class="sb-filter">' + [['all', 'All'], ['found', 'Found'], ['missing', 'Not yet']].map(function (f) {
+        return '<button class="sb-f' + (st.show === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>';
+      h += '<div class="sb-grid">' + list.slice(st.page * PER, st.page * PER + PER).map(function (t) {
+        var got = have && have[setId(t[0], t[1], t[2])];
+        return '<div class="sb-set' + (have ? (got ? ' got' : ' not') : '') + '">' + t.map(function (k) { return '<div class="lc">' + C.cardSVG(k) + '</div>'; }).join('') +
+          (have ? '<span class="sb-tick">' + (got ? '&#10003;' : '') + '</span>' : '') + '</div>';
+      }).join('') + (list.length ? '' : '<p>None here.</p>') + '</div>';
+      h += '<div class="sb-pager"><button class="sb-prev"' + (st.page ? '' : ' disabled') + '>&larr; Prev</button><span>Page ' + (st.page + 1) + ' of ' + pages +
+        '</span><button class="sb-next"' + (st.page < pages - 1 ? '' : ' disabled') + '>Next &rarr;</button></div>';
+      box.innerHTML = h;
+      var b = box.querySelectorAll('.sb-tab'), i;
+      for (i = 0; i < b.length; i++) b[i].onclick = function () { st.d = +this.getAttribute('data-d'); st.page = 0; draw(); };
+      b = box.querySelectorAll('.sb-f');
+      for (i = 0; i < b.length; i++) b[i].onclick = function () { st.show = this.getAttribute('data-f'); st.page = 0; draw(); };
+      box.querySelector('.sb-prev').onclick = function () { st.page--; draw(); };
+      box.querySelector('.sb-next').onclick = function () { st.page++; draw(); };
+    }
+    draw();
+  }
+
   // ---------- "What is a set?" page (own words, examples drawn from the real cards) ----------
   var VALUE_NAMES = { n: ['one', 'two', 'three'], s: ['pill', 'diamond', 'wave'], c: ['red', 'green', 'purple'], f: ['solid', 'striped', 'empty'] };
   var SAME_NAMES = { n: ['ones', 'twos', 'threes'], s: ['pills', 'diamonds', 'waves'], c: VALUE_NAMES.c, f: VALUE_NAMES.f };
@@ -1757,6 +1873,9 @@ window.onerror = function (msg, src, line) {
       '<p>There can be a table with no set at all, even with 20 cards out. With 21 cards there is always at least one.</p></div>';
     h += '<div class="learn-ex"><div class="learn-ex-title">All 81 cards</div><p>Every card in the deck, grouped by color and shading.</p>' +
       '<button id="learn-all-btn" class="primary">Show all 81 cards</button><div id="learn-all"></div></div>';
+    h += '<div class="learn-ex"><div class="learn-ex-title">All 1080 sets</div><p>The deck holds 1080 different sets. Every card is in exactly 40 of them. ' +
+      'Here they all are, grouped by how many features change: 108 with one, 324 with two, 432 with three and 216 with all four.</p>' +
+      '<button id="learn-sets-btn" class="primary">Show all 1080 sets</button><div id="learn-sets"></div></div>';
     h += '<div class="learn-end"><button id="learn-try" class="primary">Practice: Build the Third Card</button> <button id="learn-back2">Menu</button></div>';
     $('learn-body').innerHTML = h;
     $('learn-show').onclick = function () { $('learn-third').innerHTML = learnCards([a, b, t]) + learnWhy(a, b, t); this.style.display = 'none'; };
@@ -1769,6 +1888,7 @@ window.onerror = function (msg, src, line) {
       }
       $('learn-all').innerHTML = out; this.style.display = 'none';
     };
+    $('learn-sets-btn').onclick = function () { this.style.display = 'none'; setBrowser($('learn-sets'), null); };
     $('learn-try').onclick = function () { openSetup('build'); };
     $('learn-back2').onclick = function () { showScreen('menu'); };
     $('learn').scrollTop = 0;
@@ -1776,11 +1896,127 @@ window.onerror = function (msg, src, line) {
   }
   $('btn-learn').onclick = openLearn;
   $('learn-back').onclick = function () { showScreen('menu'); };
+
+  // ---------- Players (home server only): "Play as" keeps bests per game type on the PC ----------
+  var player = null;            // null = Guest; every page load starts as Guest
+  var playersData = null;
+  function api(method, path, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open(method, path + (method === 'GET' ? '?t=' + Date.now() : ''));
+    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) { /* ignore */ } cb(r); };
+    x.onerror = function () { cb(null); };
+    if (body) { x.setRequestHeader('Content-Type', 'application/json'); x.send(JSON.stringify(body)); } else x.send();
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function playerLabel() { $('btn-player').innerHTML = '&#128100; ' + (player ? esc(player) : 'Guest'); }
+  // Which records a game counts toward: the mode plus the options that change how scores compare.
+  function gameKey(mode, o) {
+    var lv = ['Easy', 'Medium', 'Hard', 'Extreme', 'Insane'], parts = [MODES[mode].title];
+    if (mode === 'build') parts.push(o.count + ' questions', ['', 'Easy', 'Medium', 'Hard', 'Extreme'][o.diff]);
+    if (mode === 'sheet') parts.push(o.sheets + ' sheet' + (o.sheets > 1 ? 's' : ''), o.cards + ' cards');
+    if (mode === 'levels') parts.push('start ' + lv[o.startLevel], o.secs + 's', o.lives + ' mistakes');
+    if (mode === 'memory') parts.push(o.size + ' cards');
+    if (mode === 'attack') parts.push(o.mins + ' min', lv[o.level]);
+    if (o.weighted) parts.push('weighted');
+    return parts.join(' · ');
+  }
+  function recordGame() {
+    if (!player || window.SET_OFFLINE) return;
+    if (game.mode === 'memory' && game.players && game.players.length > 1) return;   // pass and play isn't one person's score
+    if (!game.points && game.fastest === null) return;                               // ended before doing anything
+    var who = player, tbl = $('res-table');
+    tbl.insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2">' + esc(who) + '’s records: saving…</td></tr>');
+    api('POST', '/api/result', { player: who, game: gameKey(game.mode, game.opt), score: game.points, fastest: game.fastest, streak: game.bestStreak || 0,
+      mode: MODES[game.mode].title, sets: game.collected || [] }, function (r) {
+      var head = tbl.querySelector('.rec-head td');
+      if (!r || !r.ok) { if (head) head.textContent = 'Could not save ' + who + '’s records (is the PC server running?)'; return; }
+      var st = r.stats, nb = function (k) { return r.records.indexOf(k) >= 0 ? ' <span class="rec-new">New best!</span>' : ''; };
+      head.textContent = who + '’s records for this game' + (r.first ? ' (first game)' : ', ' + st.games + ' played');
+      tbl.insertAdjacentHTML('beforeend',
+        '<tr class="rec"><td>Best score</td><td class="v">' + st.best + nb('best') + '</td></tr>' +
+        '<tr class="rec"><td>Fastest find</td><td class="v">' + (st.fastest == null ? '-' : (st.fastest / 1000).toFixed(1) + 's') + nb('fastest') + '</td></tr>' +
+        '<tr class="rec"><td>Longest streak</td><td class="v">' + (st.streak || 0) + nb('streak') + '</td></tr>' +
+        (r.collection ? '<tr class="rec"><td>' + MODES[game.mode].title + ' set collection</td><td class="v">' + r.collection.have + ' of 1080' +
+          (r.collection.added ? ' <span class="rec-new">+' + r.collection.added + ' new</span>' : '') + '</td></tr>' : ''));
+    });
+  }
+  function openPlayers() {
+    $('players-title').textContent = 'Who\'s playing?';
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    api('GET', '/api/players', null, function (d) {
+      if (!d) { $('players-body').innerHTML = '<p>Players need the PC server. Is it running?</p>'; return; }
+      playersData = d;
+      var h = '<p class="pl-note">Pick who is playing. Their best score, fastest find and longest streak are kept for each game type, on the PC. Guest keeps nothing.</p>';
+      h += '<div class="pl-list"><div class="pl-row"><button class="pl-pick' + (player ? '' : ' on') + '" data-name="">Guest <span>(no stats kept)</span></button></div>';
+      d.players.forEach(function (n) {
+        h += '<div class="pl-row"><button class="pl-pick' + (player === n ? ' on' : '') + '" data-name="' + esc(n) + '">' + esc(n) + '</button>' +
+          '<button class="pl-stats" data-name="' + esc(n) + '">Stats</button></div>';
+      });
+      h += '</div><div class="pl-add"><input id="pl-new" maxlength="20" placeholder="New player name"><button id="pl-add-btn" class="primary">Add player</button></div>';
+      $('players-body').innerHTML = h;
+      var picks = document.querySelectorAll('.pl-pick');
+      for (var i = 0; i < picks.length; i++) picks[i].onclick = function () { player = this.getAttribute('data-name') || null; playerLabel(); showScreen('menu'); };
+      var sts = document.querySelectorAll('.pl-stats');
+      for (i = 0; i < sts.length; i++) sts[i].onclick = function () { openPlayerStats(this.getAttribute('data-name')); };
+      $('pl-add-btn').onclick = function () {
+        var n = $('pl-new').value.trim(); if (!n) return;
+        api('POST', '/api/players', { action: 'add', name: n }, function () { player = n; playerLabel(); openPlayers(); });
+      };
+      $('pl-new').onkeydown = function (e) { if (e.key === 'Enter') $('pl-add-btn').click(); };
+    });
+  }
+  function openPlayerStats(name) {
+    var st = (playersData && playersData.stats[name]) || {}, keys = Object.keys(st).sort();
+    $('players-title').textContent = name + '’s stats';
+    var h = '';
+    if (!keys.length) h += '<p>No games recorded yet. Choose ' + esc(name) + ' on the player screen, then play.</p>';
+    else {
+      h += '<table class="pl-table"><tr><th>Game</th><th>Played</th><th>Best score</th><th>Fastest find</th><th>Longest streak</th></tr>';
+      keys.forEach(function (k) {
+        var s = st[k];
+        h += '<tr><td>' + esc(k) + '</td><td>' + s.games + '</td><td>' + (s.best == null ? '-' : s.best) + '</td><td>' +
+          (s.fastest == null ? '-' : (s.fastest / 1000).toFixed(1) + 's') + '</td><td>' + (s.streak || 0) + '</td></tr>';
+      });
+      h += '</table>';
+    }
+    var col = (playersData && playersData.sets && playersData.sets[name]) || {}, all = {};
+    var modeNames = Object.keys(MODES).map(function (m) { return MODES[m].title; });
+    h += '<h3 class="pl-h3">Set collection</h3><p class="pl-note">Every one of the 1080 possible sets you have ever found, in each game. Tap a row to see them.</p><div class="pl-col">';
+    modeNames.concat(['All games']).forEach(function (mn) {
+      var list = mn === 'All games' ? Object.keys(all) : (col[mn] || []);
+      if (mn !== 'All games') list.forEach(function (k) { all[k] = 1; });
+      var pc = list.length / 10.8;
+      h += '<button class="pl-colrow" data-mode="' + esc(mn) + '"><span class="t">' + esc(mn) + '</span><span class="b"><i style="width:' + pc.toFixed(1) + '%"></i></span>' +
+        '<span class="n">' + list.length + ' / 1080 (' + (pc < 1 && pc > 0 ? pc.toFixed(1) : Math.round(pc)) + '%)</span></button>';
+    });
+    h += '</div>';
+    h += '<div class="learn-end"><button id="pl-back" class="primary">Players</button> <button id="pl-remove">Remove ' + esc(name) + '</button></div>';
+    $('players-body').innerHTML = h;
+    $('pl-back').onclick = openPlayers;
+    var rows = document.querySelectorAll('.pl-colrow');
+    for (var r = 0; r < rows.length; r++) rows[r].onclick = function () {
+      var mn = this.getAttribute('data-mode'), have = {};
+      Object.keys(col).forEach(function (m) { if (mn === 'All games' || m === mn) col[m].forEach(function (k) { have[k] = 1; }); });
+      $('players-title').textContent = name + ': ' + mn;
+      $('players-body').innerHTML = '<div id="pl-browser"></div><div class="learn-end"><button id="pl-back2" class="primary">Back to stats</button></div>';
+      setBrowser($('pl-browser'), have);
+      $('pl-back2').onclick = function () { openPlayerStats(name); };
+      $('players').scrollTop = 0;
+    };
+    $('pl-remove').onclick = function () {
+      if (!this.classList.contains('confirm')) { this.classList.add('confirm'); this.textContent = 'Tap again to remove ' + name + ' and all their stats'; return; }
+      api('POST', '/api/players', { action: 'remove', name: name }, function () { if (player === name) { player = null; playerLabel(); } openPlayers(); });
+    };
+  }
+  if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); }
+  $('btn-player').onclick = openPlayers;
+  $('players-back').onclick = function () { showScreen('menu'); };
   wireFullscreen();
 
   // Test hook: lets an automated check drive the game.
   window.SetGame = { getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
-    buildChoose: buildChoose, buildCheck: buildCheck, endGame: endGame, openLearn: openLearn };
+    buildChoose: buildChoose, buildCheck: buildCheck, endGame: endGame, openLearn: openLearn, openPlayers: openPlayers, setPlayer: function (n) { player = n; playerLabel(); } };
 })();
 
 </script>
