@@ -329,6 +329,266 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
   .sb-tab { font-size: 13px; padding: 5px 8px; }
   .pl-colrow .t { width: 110px; font-size: 14px; } .pl-colrow .n { width: 105px; font-size: 12px; }
 }
+/* Set Drop */
+#drop { overflow: hidden; }
+.drop-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 96px; display: flex; align-items: center; justify-content: center; }
+.drop-board { position: relative; background: #17212b; border: 2px solid #34465a; border-radius: 8px; box-sizing: content-box; padding: 4px; }
+.drop-board.paused { opacity: .35; }
+.dcard { position: absolute; transition: top .12s linear, left .08s linear; }
+.dcard svg { width: 100%; height: 100%; display: block; }
+.dcard.falling { z-index: 2; filter: drop-shadow(0 3px 6px rgba(0,0,0,.5)); }
+.dcard.clearing { animation: dclear .55s ease-in forwards; z-index: 3; }
+@keyframes dclear { 0% { transform: scale(1); filter: drop-shadow(0 0 0 #51cf66); } 40% { transform: scale(1.12); filter: drop-shadow(0 0 8px #51cf66); } 100% { transform: scale(.2); opacity: 0; } }
+.dghost { position: absolute; border: 2px dashed #5b86b3; border-radius: 8px; opacity: .6; }
+.drop-side { margin-left: 18px; width: 120px; text-align: center; }
+.dlabel { color: #9fb2c6; margin-bottom: 4px; }
+.dnext { width: 110px; margin: 0 auto 8px; } .dnext svg { width: 100%; display: block; }
+.dnext.later { width: 80px; opacity: .7; }
+.drop-ctrl { position: absolute; left: 0; right: 0; bottom: 0; height: 96px; display: flex; align-items: center; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); }
+.dbtn { height: 78px; font-size: 22px; font-weight: bold; border-radius: 16px; }
+.dbtn.corner { width: 110px; font-size: 30px; }
+.dbtn.act { width: 150px; margin: 0 10px; background: #2b7de9; border-color: #5aa0ff; }
+#dc-flip { background: #24415f; border-color: #5b86b3; }
+.dspace { flex: 1; }
+.mode-btn small { font-size: 13px; font-weight: normal; color: #ffd43b; }
+@media (max-height: 500px), (max-width: 600px) {
+  .drop-area { bottom: 70px; }
+  .drop-ctrl { height: 70px; padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px)); }
+  .dbtn { height: 58px; font-size: 17px; }
+  .dbtn.corner { width: 70px; font-size: 24px; }
+  .dbtn.act { width: 92px; margin: 0 6px; }
+  .drop-side { width: 76px; margin-left: 10px; } .dnext { width: 70px; } .dnext.later { width: 52px; }
+}
+#drop.drop-narrow .drop-area { flex-direction: column-reverse; }
+#drop.drop-narrow .drop-side { width: auto; margin: 0 0 6px; }
+#drop.drop-narrow #drop-next { display: flex; align-items: center; justify-content: center; }
+#drop.drop-narrow .dlabel { margin: 0 8px 0 0; }
+#drop.drop-narrow .dnext { margin: 0 4px; }
+/* Phone held sideways: buttons move to the two sides so the board gets the full height */
+@media (max-height: 500px) and (orientation: landscape) {
+  .drop-area { bottom: 0; left: calc(env(safe-area-inset-left, 0px) + 100px); right: calc(env(safe-area-inset-right, 0px) + 100px); }
+  .drop-ctrl { position: static; height: 0; padding: 0; }
+  .drop-ctrl .dbtn { position: absolute; width: 88px; height: 64px; margin: 0; }
+  #dc-left { left: calc(env(safe-area-inset-left, 0px) + 6px); bottom: 8px; }
+  #dc-drop { left: calc(env(safe-area-inset-left, 0px) + 6px); bottom: 80px; }
+  #dc-right { right: calc(env(safe-area-inset-right, 0px) + 6px); bottom: 8px; }
+  #dc-flip { right: calc(env(safe-area-inset-right, 0px) + 6px); bottom: 80px; }
+}
+/* Set Drop: pause screen hides the board, Ben box in the top bar */
+.drop-pause { display: none; position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; z-index: 10; background: #1f2a36;
+  flex-direction: column; align-items: center; justify-content: center; }
+.drop-pause b { font-size: 30px; margin: 10px 0 18px; }
+.drop-pause button { font-size: 24px; padding: 14px 40px; }
+.dp-ben { width: 90px; } .dp-ben svg { width: 100%; display: block; }
+#drop.paused .drop-pause { display: flex; }
+#drop.paused .drop-area, #drop.paused .drop-ctrl { visibility: hidden; }
+.drop-ben { width: 66px; margin-right: 14px; flex: none; } .drop-ben svg { width: 100%; display: block; }
+@media (max-height: 500px), (max-width: 600px) { .drop-ben { width: 46px; margin-right: 8px; } .dp-ben { width: 60px; } }
+
+/* Setris left panel: big Ben, big score, recent moves (tablet and up; phones keep the top bar) */
+.drop-left { display: none; width: 200px; margin-right: 24px; align-self: stretch; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 6px; }
+.dl-ben { width: 150px; padding: 8px; background: #17212b; border: 2px solid #34465a; border-radius: 14px; margin-bottom: 14px; }
+.dl-ben svg { width: 100%; display: block; }
+.dl-stat { text-align: center; margin-bottom: 8px; }
+.dl-stat span { display: block; color: #9fb2c6; font-size: 16px; }
+.dl-stat b { display: block; font-size: 46px; line-height: 1.05; color: #ffd43b; }
+.dl-row { display: flex; gap: 26px; }
+.dl-row .dl-stat b { font-size: 32px; color: #fff; }
+.dl-recent { width: 100%; text-align: center; margin-top: 4px; }
+.dl-move { font-size: 17px; color: #8ce99a; padding: 3px 0; animation: dlfade 9s ease-out forwards; }
+.dl-move b { color: #ffd43b; }
+.dl-move.combo { font-size: 19px; font-weight: bold; }
+.dl-move:first-child { font-size: 21px; }
+@keyframes dlfade { 0% { opacity: 1; transform: scale(1.15); } 8% { transform: scale(1); } 60% { opacity: .8; } 100% { opacity: .2; } }
+.dfloat { position: absolute; z-index: 5; transform: translate(-50%, -50%); font-size: 30px; font-weight: bold; color: #ffd43b; pointer-events: none;
+  text-shadow: 0 2px 6px #000, 0 0 3px #000; white-space: nowrap; animation: dfloat 1.9s ease-out forwards; }
+@keyframes dfloat { 0% { opacity: 0; margin-top: 10px; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; margin-top: -50px; } }
+@media (min-width: 760px) and (min-height: 501px) {
+  #drop:not(.drop-narrow) .drop-left { display: flex; }
+  #drop:not(.drop-narrow) #drop-bar .drop-ben, #drop:not(.drop-narrow) #drop-bar .stat { display: none; }
+}
+@media (max-height: 500px), (max-width: 600px) { .dfloat { font-size: 20px; } }
+@media (min-width: 760px) and (max-height: 700px) and (min-height: 501px) { .dl-ben { width: 110px; } .dl-stat b { font-size: 38px; } .drop-left { width: 170px; } }
+
+/* Set Slots */
+.slot-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-y: auto; }
+.slot-machine { background: linear-gradient(#3a2a12, #24190a); border: 4px solid #e0a526; border-radius: 22px; padding: 16px 20px 10px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.slot-reels { display: flex; }
+.reel { width: 130px; margin: 0 8px; background: #11181f; border-radius: 12px; padding: 6px; box-shadow: inset 0 0 12px #000; }
+.reel svg { width: 100%; display: block; }
+.reel.spinning svg { filter: blur(1.5px); opacity: .85; }
+.reel.win { box-shadow: 0 0 0 4px #51cf66, 0 0 22px #51cf66; }
+.slot-pay { color: #f5d48a; font-size: 14px; text-align: center; margin-top: 10px; max-width: 460px; }
+.slot-why { margin-top: 10px; min-height: 100px; }
+.slot-why .learn-why { font-size: 16px; margin: 0; }
+.slot-hint { color: #9fb2c6; }
+.slot-ctrl { position: absolute; left: 0; right: 0; bottom: 0; height: 100px; display: flex; align-items: center; justify-content: center; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.slot-betlbl { color: #9fb2c6; margin-right: 8px; }
+.slot-bet { width: 64px; height: 64px; font-size: 22px; margin-right: 6px; border-radius: 50%; padding: 0; }
+.slot-bet.on { background: #e0a526; border-color: #ffd43b; color: #111; font-weight: bold; }
+#slot-spin { margin-left: 24px; width: 220px; height: 76px; font-size: 30px; letter-spacing: 3px; border-radius: 40px; }
+#slot-spin[disabled] { opacity: .45; }
+@media (max-height: 500px), (max-width: 600px) {
+  .slot-area { bottom: 76px; }
+  .reel { width: 84px; margin: 0 4px; } .slot-machine { padding: 10px 10px 6px; border-radius: 16px; }
+  .slot-pay { font-size: 12px; } .slot-why { min-height: 0; margin-top: 4px; } .slot-why .learn-why { font-size: 13px; }
+  .slot-ctrl { height: 76px; } .slot-bet { width: 48px; height: 48px; font-size: 18px; }
+  #slot-spin { width: 140px; height: 58px; font-size: 22px; margin-left: 14px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .slot-area { flex-direction: row; } .slot-why { margin: 0 0 0 16px; }
+  .reel { width: 70px; }
+}
+
+/* Slots: stacked pay table beside the reels, win banner, flashing winners, jackpot party */
+.slot-machine { position: relative; display: flex; align-items: center; }
+.slot-pay { max-width: none; margin: 0 0 0 16px; font-size: 16px; }
+.pay-table { border-collapse: collapse; }
+.pay-table th { font-weight: normal; color: #c9a65c; font-size: 13px; padding: 0 8px 4px; text-align: left; }
+.pay-table th + th, .pay-table td + td { text-align: right; }
+.pay-table td { text-align: left; padding: 3px 8px; white-space: nowrap; border-top: 1px solid rgba(224,165,38,.25); }
+.pay-table td + td { font-weight: bold; color: #ffd43b; font-size: 18px; }
+.pay-table tr.hit td { background: #2f9e44; color: #fff; animation: payflash .4s 4 alternate; }
+@keyframes payflash { from { background: #2f9e44; } to { background: #8ce99a; color: #111; } }
+.reel.win { animation: reelflash .35s 6 alternate; }
+@keyframes reelflash { from { box-shadow: 0 0 0 4px #51cf66, 0 0 22px #51cf66; } to { box-shadow: 0 0 0 6px #ffd43b, 0 0 34px #ffd43b; } }
+.slot-win { position: absolute; left: 0; right: 0; top: 50%; text-align: center; pointer-events: none; opacity: 0; z-index: 4;
+  font-size: 54px; font-weight: 900; color: #ffd43b; text-shadow: 0 3px 0 #7a4b00, 0 0 18px #000, 0 0 4px #000; }
+.slot-win span { font-size: .55em; color: #fff; vertical-align: middle; }
+.slot-win.show { animation: winpop 2.4s ease-out forwards; }
+.slot-win.big { font-size: 76px; }
+@keyframes winpop { 0% { opacity: 0; transform: translateY(-50%) scale(.3); } 12% { opacity: 1; transform: translateY(-50%) scale(1.15); } 20% { transform: translateY(-50%) scale(1); }
+  75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-80%) scale(1); } }
+.slot-jackpot { display: none; position: absolute; inset: 0; z-index: 30; overflow: hidden; background: radial-gradient(circle, rgba(80,50,0,.85), rgba(0,0,0,.85)); }
+.slot-jackpot.show { display: block; animation: jpbg .3s 8 alternate; }
+@keyframes jpbg { to { background-color: rgba(255,212,59,.25); } }
+.slot-jackpot i { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; animation: confetti 2.5s linear infinite; }
+@keyframes confetti { to { transform: translateY(110vh) rotate(720deg); } }
+.jp-box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; animation: jpzoom .6s ease-out; }
+.jp-ben { width: 130px; margin: 0 auto 10px; animation: jpspin 1s ease-out; } .jp-ben svg { width: 100%; display: block; }
+.jp-box b { display: block; font-size: 90px; color: #ffd43b; text-shadow: 0 4px 0 #a0522d, 0 0 30px #ffd43b; animation: jpflash .25s infinite alternate; }
+.jp-box span { display: block; font-size: 36px; font-weight: bold; color: #fff; margin-top: 6px; }
+@keyframes jpzoom { from { transform: translate(-50%, -50%) scale(.2); } to { transform: translate(-50%, -50%) scale(1); } }
+@keyframes jpspin { from { transform: rotateY(0) scale(.4); } to { transform: rotateY(720deg) scale(1); } }
+@keyframes jpflash { to { color: #fff; } }
+@media (max-width: 600px) { .slot-machine { flex-direction: column; } .slot-pay { margin: 8px 0 0; } }
+@media (max-height: 500px), (max-width: 600px) {
+  .slot-pay { font-size: 12px; } .pay-table td { padding: 1px 5px; } .pay-table td + td { font-size: 13px; } .pay-table th { font-size: 11px; }
+  .slot-win { font-size: 34px; } .slot-win.big { font-size: 44px; } .jp-box b { font-size: 54px; } .jp-ben { width: 80px; } .jp-box span { font-size: 24px; }
+}
+
+/* 3x3 winning lines + two-column win list */
+.slot-reels { position: relative; }
+.slot-lines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; animation: linesin .5s ease-out; overflow: visible; }
+@keyframes linesin { from { opacity: 0; } to { opacity: 1; } }
+.slot-why .learn-why.cols2 { column-count: 2; column-gap: 28px; }
+.slot-why .learn-why li { break-inside: avoid; }
+@media (max-height: 500px) { .slot-why .learn-why.cols2 { column-gap: 14px; } .slot-why .learn-why li { white-space: nowrap; } .ldot { width: 10px; height: 10px; margin-right: 5px; } }
+.ldot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin: 0 8px 0 2px; vertical-align: -1px; box-shadow: 0 0 0 2px rgba(0,0,0,.5); }
+
+/* Game titles */
+.bar-title { display: none; font-weight: 900; font-size: 20px; letter-spacing: 2px; color: #ffd43b; margin-right: 12px; text-transform: uppercase; }
+.game-logo { font-size: 40px; font-weight: 900; letter-spacing: 3px; line-height: 1; margin-bottom: 12px; text-shadow: 0 3px 0 #0b1116; }
+.game-logo .c0 { color: #ff6b6b; } .game-logo .c1 { color: #51cf66; } .game-logo .c2 { color: #b197fc; }
+.slot-machine { margin-top: 18px; }
+.slot-sign { position: absolute; left: 50%; top: 0; transform: translate(-50%, -60%); z-index: 5; white-space: nowrap;
+  background: linear-gradient(#ffe066, #e0a526); color: #3a2200; font-weight: 900; font-size: 26px; letter-spacing: 4px; text-transform: uppercase;
+  padding: 4px 26px; border-radius: 20px; border: 3px solid #fff3bf; box-shadow: 0 0 16px rgba(255,212,59,.6), 0 4px 10px rgba(0,0,0,.5); }
+@media (max-height: 500px), (max-width: 600px) { .slot-sign { font-size: 15px; padding: 2px 14px; letter-spacing: 2px; border-width: 2px; } .slot-machine { margin-top: 12px; } }
+.dl-time b { font-size: 28px !important; color: #a5d8ff !important; }
+@media (max-width: 759px), (max-height: 500px) { .bar-title { display: block; } }
+@media (max-height: 500px), (max-width: 600px) {
+  .bar-title { font-size: 15px; margin-right: 8px; letter-spacing: 1px; }
+  #drop-bar #btn-dpause { display: none; }
+}
+@media (min-width: 760px) and (min-height: 501px) {
+  .drop-left { align-self: flex-start; overflow: hidden; }
+  #drop:not(.drop-narrow) .drop-side { display: flex; flex-direction: column; justify-content: center; }
+}
+
+/* Set or Not */
+.son-time span { position: absolute; right: 8px; top: 12px; font-size: 22px; font-weight: bold; }
+.son-area { position: absolute; top: calc(var(--barH, 58px) + 10px); left: 0; right: 0; bottom: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.son-cards { display: flex; justify-content: center; border-radius: 18px; padding: 10px; transition: box-shadow .1s; }
+.son-card { width: min(22vw, 26vh, 190px); margin: 0 1.2vw; }
+.son-card svg { width: 100%; display: block; }
+.son-cards.good { box-shadow: 0 0 0 5px #51cf66; }
+.son-cards.bad { box-shadow: 0 0 0 5px #ff6b6b; }
+.son-why { min-height: 96px; margin-top: 8px; } .son-why .learn-why { margin: 0; }
+.son-ctrl { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; display: flex; align-items: center; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+.son-btn { width: 200px; height: 88px; font-size: 28px; font-weight: bold; border-radius: 18px; }
+.son-btn.yes { background: #2f9e44; border-color: #69db7c; }
+.son-btn.no { background: #c92a2a; border-color: #ff8787; }
+@media (max-height: 500px), (max-width: 600px) {
+  .son-area { bottom: 80px; } .son-ctrl { height: 80px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .son-btn { width: 130px; height: 64px; font-size: 20px; } .son-why { min-height: 0; } .son-why .learn-why { font-size: 13px; }
+  .son-card { width: min(26vw, 30vh, 150px); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .son-area { left: 150px; right: 150px; bottom: 0; }
+  .son-ctrl { position: static; height: 0; padding: 0; }
+  .son-btn { position: absolute; bottom: 12px; width: 130px; height: 110px; }
+  #son-yes { left: calc(env(safe-area-inset-left, 0px) + 8px); } #son-no { right: calc(env(safe-area-inset-right, 0px) + 8px); }
+  .son-card { width: min(16vw, 38vh, 130px); }
+}
+
+.slot-reels.grid9 { display: grid; grid-template-columns: repeat(3, auto); grid-gap: 8px; gap: 8px; justify-content: center; }
+.slot-reels.grid9 .reel { width: min(12vw, 11.5vh, 100px); margin: 0; padding: 4px; }
+@media (max-height: 500px) { .slot-reels.grid9 .reel { width: min(12vw, 13vh, 54px); } .slot-reels.grid9 { grid-gap: 4px; gap: 4px; } }
+.reel.ben.win { box-shadow: 0 0 0 4px #ffd43b, 0 0 26px #ffd43b; }
+@media (min-width: 760px) and (min-height: 501px) and (max-height: 780px) { .dl-ben { width: 96px; margin-bottom: 8px; } .game-logo { font-size: 32px; margin-bottom: 8px; } .dl-stat b { font-size: 36px; } .dl-row .dl-stat b { font-size: 26px; } .dl-stat { margin-bottom: 4px; } }
+/* Setris deck / discard counters above Next */
+.drop-piles { display: flex; justify-content: center; gap: 18px; margin-bottom: 14px; }
+.drop-piles span { display: block; color: #9fb2c6; font-size: 14px; }
+.drop-piles b { display: block; font-size: 26px; color: #fff; }
+#drop.drop-narrow .drop-piles, .drop-side .drop-piles { }
+@media (max-height: 500px), (max-width: 600px) { .drop-piles { display: none; } }
+
+/* Setris controls: a 2x2 square in each bottom corner, mirrored.
+   Left:  [Pause][Flip] over [<][Drop]     Right: [Flip][Pause] over [Drop][>]
+   Tablet: Ben/score column sits above the left square, Next above the right one, board centred between. */
+#drop .drop-ctrl { position: static; height: 0; padding: 0; }
+#drop .drop-ctrl .dbtn { position: absolute; margin: 0; height: 78px; }
+#drop .dbtn.corner { width: 110px; }
+#drop .dbtn.act { width: 150px; }
+#drop .dbtn.dflip { background: #24415f; border-color: #5b86b3; }
+#drop .dbtn.dpause { background: #3a3f47; border-color: #6c7684; font-size: 18px; }
+#drop #dc-left, #drop #dc-pause1 { left: calc(env(safe-area-inset-left, 0px) + 10px); }
+#drop #dc-drop, #drop #dc-flip1 { left: calc(env(safe-area-inset-left, 0px) + 128px); }
+#drop #dc-right, #drop #dc-pause2 { right: calc(env(safe-area-inset-right, 0px) + 10px); }
+#drop #dc-drop2, #drop #dc-flip2 { right: calc(env(safe-area-inset-right, 0px) + 128px); }
+#drop #dc-left, #drop #dc-drop, #drop #dc-right, #drop #dc-drop2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
+#drop #dc-pause1, #drop #dc-flip1, #drop #dc-pause2, #drop #dc-flip2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 94px); }
+#drop .drop-area { bottom: 180px; }
+@media (min-width: 760px) and (min-height: 501px) {
+  #drop .drop-area { bottom: 8px; }
+  #drop:not(.drop-narrow) .drop-left { position: absolute; left: 10px; top: 0; bottom: 172px; width: 268px; height: auto; margin: 0; }
+  #drop:not(.drop-narrow) .drop-side { position: absolute; right: 10px; top: 0; bottom: 172px; width: 268px; margin: 0; padding: 0; }
+}
+@media (max-height: 500px), (max-width: 600px) {
+  #drop .drop-ctrl .dbtn { height: 54px; font-size: 16px; }
+  #drop .dbtn.corner { width: 64px; font-size: 22px; } #drop .dbtn.act { width: 84px; } #drop .dbtn.dpause { font-size: 13px; padding: 0 4px; }
+  #drop #dc-drop, #drop #dc-flip1 { left: calc(env(safe-area-inset-left, 0px) + 76px); }
+  #drop #dc-drop2, #drop #dc-flip2 { right: calc(env(safe-area-inset-right, 0px) + 76px); }
+  #drop #dc-left, #drop #dc-pause1 { left: calc(env(safe-area-inset-left, 0px) + 6px); }
+  #drop #dc-right, #drop #dc-pause2 { right: calc(env(safe-area-inset-right, 0px) + 6px); }
+  #drop #dc-left, #drop #dc-drop, #drop #dc-right, #drop #dc-drop2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
+  #drop #dc-pause1, #drop #dc-flip1, #drop #dc-pause2, #drop #dc-flip2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); }
+  #drop .drop-area { bottom: 126px; }
+}
+/* Phone held sideways: each square sits beside the board */
+@media (max-height: 500px) and (orientation: landscape) {
+  #drop .drop-area { bottom: 0; left: calc(env(safe-area-inset-left, 0px) + 166px); right: calc(env(safe-area-inset-right, 0px) + 166px); }
+  #drop .dbtn.corner, #drop .dbtn.act { width: 74px; }
+  #drop #dc-drop, #drop #dc-flip1 { left: calc(env(safe-area-inset-left, 0px) + 86px); }
+  #drop #dc-drop2, #drop #dc-flip2 { right: calc(env(safe-area-inset-right, 0px) + 86px); }
+  #drop #dc-left, #drop #dc-drop, #drop #dc-right, #drop #dc-drop2 { bottom: 8px; }
+  #drop #dc-pause1, #drop #dc-flip1, #drop #dc-pause2, #drop #dc-flip2 { bottom: 68px; }
+}
+@media (max-height: 500px), (max-width: 600px) { #drop .dpause .pl { display: none; } }
+/* Set or Not title sign (same look as the slot machine sign) */
+.slot-sign.son-sign { position: static; transform: none; display: inline-block; margin-bottom: 16px; }
+@media (max-height: 500px) { .slot-sign.son-sign { margin-bottom: 6px; } }
 
 </style>
 <title>SET Game</title>
@@ -357,6 +617,9 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="levels"><b>Beat the Clock</b><span>Find a set before time runs out. 10 sets per level, Easy to Extreme, then the clock gets shorter.</span></button>
   <button class="mode-btn" data-mode="memory"><b>Set Memory</b><span>Cards are face down. Flip three at a time and find a set from memory.</span></button>
   <button class="mode-btn" data-mode="attack"><b>Time Attack</b><span>How many sets can you find before the time is up?</span></button>
+  <button class="mode-btn" data-mode="drop"><b>Setris <small>(new)</small></b><span>Cards fall one at a time. Line up three touching cards that make a set to clear them.</span></button>
+  <button class="mode-btn" data-mode="slots"><b>Set Slots <small>(new)</small></b><span>Spin three cards. Hit a set and win credits.</span></button>
+  <button class="mode-btn" data-mode="son"><b>Set or Not <small>(new)</small></b><span>Three cards flash up. Is it a set? Call it as fast as you can.</span></button>
   </div>
   <div class="menu-row">
     <button id="btn-player" style="display:none">&#128100; Guest</button>
@@ -397,6 +660,54 @@ window.onerror = function (msg, src, line) {
   <div class="overlay" id="play-overlay"><div class="box" id="play-overlay-box"></div></div>
 </div>
 
+<div id="drop" class="screen">
+  <div class="bar" id="drop-bar"></div>
+  <div class="toast" id="drop-toast"></div>
+  <div class="drop-pause" id="drop-pause"><div class="dp-ben"></div><b>Paused</b><button id="dp-resume" class="primary">Resume</button></div>
+  <div class="drop-area" id="drop-area">
+    <div class="drop-left" id="drop-left"></div>
+    <div class="drop-board" id="drop-board"></div>
+    <div class="drop-side" id="drop-side"><div id="drop-next"></div></div>
+  </div>
+  <div class="drop-ctrl">
+    <button id="dc-pause1" class="dbtn corner dpause">&#10074;&#10074;<span class="pl"> Pause</span></button>
+    <button id="dc-flip1" class="dbtn act dflip">Flip</button>
+    <button id="dc-left" class="dbtn corner">&#9664;</button>
+    <button id="dc-drop" class="dbtn act">Drop &#9660;</button>
+    <button id="dc-flip2" class="dbtn act dflip">Flip</button>
+    <button id="dc-pause2" class="dbtn corner dpause">&#10074;&#10074;<span class="pl"> Pause</span></button>
+    <button id="dc-drop2" class="dbtn act">Drop &#9660;</button>
+    <button id="dc-right" class="dbtn corner">&#9654;</button>
+  </div>
+</div>
+
+<div id="son" class="screen">
+  <div class="bar" id="son-bar"></div>
+  <div class="toast" id="son-toast"></div>
+  <div class="timebar son-time" id="son-time"><div></div><span></span></div>
+  <div class="son-area"><div class="slot-sign son-sign">Set or Not?</div><div class="son-cards" id="son-cards"></div><div class="son-why" id="son-why"></div></div>
+  <div class="son-ctrl">
+    <button id="son-yes" class="son-btn yes">SET &#10003;</button>
+    <span class="dspace"></span>
+    <button id="son-no" class="son-btn no">NOT &#10007;</button>
+  </div>
+</div>
+
+<div id="slots" class="screen">
+  <div class="bar" id="slots-bar"></div>
+  <div class="toast" id="slots-toast"></div>
+  <div class="slot-area">
+    <div class="slot-machine"><div class="slot-sign" id="slot-sign">Set Slots</div><div class="slot-reels" id="slot-reels"></div><div class="slot-win" id="slot-win"></div><div class="slot-pay" id="slot-pay"></div></div>
+    <div class="slot-why" id="slot-why"></div>
+  </div>
+  <div class="slot-jackpot" id="slot-jackpot"></div>
+  <div class="slot-ctrl">
+    <span class="slot-betlbl">Bet</span>
+    <button class="slot-bet" data-bet="1">1</button><button class="slot-bet" data-bet="2">2</button><button class="slot-bet" data-bet="5">5</button>
+    <button id="slot-spin" class="primary">SPIN</button>
+  </div>
+</div>
+
 <div id="build" class="screen">
   <div class="bar" id="build-bar"></div>
   <div class="toast" id="build-toast"></div>
@@ -426,7 +737,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 02:52"; window.SET_BUILD = 7;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 04:32"; window.SET_BUILD = 8;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -506,6 +817,27 @@ window.onerror = function (msg, src, line) {
       parts + '</svg>';
   }
 
+  // Wide (landscape) card for the falling-cards game: shapes stand upright side by side.
+  function cardSVGWide(card) {
+    var color = COLORS[card.c];
+    var fill = card.f === 0 ? color : (card.f === 1 ? 'url(#stripe-' + card.c + ')' : '#fff');
+    var count = card.n + 1, gap = 38, startX = 75 - gap * (count - 1) / 2, parts = '';
+    for (var i = 0; i < count; i++) {
+      var cx = startX + gap * i;
+      parts += '<g transform="rotate(90 ' + cx + ' 50)">' + shapePath(card.s, cx, 50) +
+        ' fill="' + fill + '" stroke="' + color + '" stroke-width="3.5"/></g>';
+    }
+    return '<svg class="card-svg" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="1.5" y="1.5" width="147" height="97" rx="10" fill="#fff" stroke="#c9ccd3" stroke-width="2"/>' + parts + '</svg>';
+  }
+  function cardBackSVGWide() {
+    return '<svg class="card-svg" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +
+      '<rect x="1.5" y="1.5" width="147" height="97" rx="10" fill="#24415f" stroke="#c9ccd3" stroke-width="2"/>' +
+      '<rect x="8" y="8" width="134" height="84" rx="6" fill="none" stroke="#5b86b3" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+      '<circle cx="75" cy="50" r="36" fill="#f4f7fb"/>' +
+      '<image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQzMSAyNSAxNTAgMTUwIiB4bWxuczpjMnBhPSJodHRwOi8vYzJwYS5vcmcvbWFuaWZlc3QiPjxwYXRoIGQ9Ik01MDAuMDAgMjgwLjAwIEw1MTguMDAgMzQwLjAwIiBzdHJva2U9IiNlMmIzOGEiIHN0cm9rZS13aWR0aD0iNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUxOC4wMCAzNDAuMDAgTDUyNC4wMCA0MDAuMDAiIHN0cm9rZT0iI2UyYjM4YSIgc3Ryb2tlLXdpZHRoPSI3LjAwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iNTI4LjUwIiBjeT0iMzk4LjUwIiByeD0iMjIuMDAiIHJ5PSIxMC4wMCIgZmlsbD0iI2U5NDczYiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48cGF0aCBkPSJNNTAwLjAwIDI4MC4wMCBMNDgyLjAwIDM0MC4wMCIgc3Ryb2tlPSIjZTJiMzhhIiBzdHJva2Utd2lkdGg9IjcuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODIuMDAgMzQwLjAwIEw0NzYuMDAgNDAwLjAwIiBzdHJva2U9IiNlMmIzOGEiIHN0cm9rZS13aWR0aD0iNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQ4MC41MCIgY3k9IjM5OC41MCIgcng9IjIyLjAwIiByeT0iMTAuMDAiIGZpbGw9IiNlOTQ3M2IiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjAwIi8+PHBhdGggZD0iTTQ2MS4wMCAyNjIuMDAgTDUzOS4wMCAyNjIuMDAgTDUxNS4wMCAzMTYuMDAgTDQ4NS4wMCAzMTYuMDAgWiIgZmlsbD0iIzFkMjQzMyIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSI0NTUuNTAiIHk9IjE2Ni41MCIgd2lkdGg9Ijg5LjAwIiBoZWlnaHQ9IjEwNy4wMCIgZmlsbD0iI2Y0ZjdmYiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48cmVjdCB4PSI0NTUuMDAiIHk9IjE2Ny4wMCIgd2lkdGg9IjE4LjAwIiBoZWlnaHQ9IjEwNi4wMCIgZmlsbD0iIzc4YjRlNiIvPjxyZWN0IHg9IjQ5MS4wMCIgeT0iMTY3LjAwIiB3aWR0aD0iMTguMDAiIGhlaWdodD0iMTA2LjAwIiBmaWxsPSIjNzhiNGU2Ii8+PHJlY3QgeD0iNTI3LjAwIiB5PSIxNjcuMDAiIHdpZHRoPSIxOC4wMCIgaGVpZ2h0PSIxMDYuMDAiIGZpbGw9IiM3OGI0ZTYiLz48cmVjdCB4PSI0NTUuNTAiIHk9IjE2Ni41MCIgd2lkdGg9Ijg5LjAwIiBoZWlnaHQ9IjEwNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48dGV4dCB4PSI1MDAuMCIgeT0iMjM4LjMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxMTExMTEiIHN0eWxlPSJmb250LWZhbWlseTonVUlGJywgJ0RlamFWdSBTYW5zJywgJ05vdG8gQ29sb3IgRW1vamknO2ZvbnQtc2l6ZTo0NHB4O2ZvbnQtd2VpZ2h0OjcwMDtmb250LXN0eWxlOm5vcm1hbDs7d2hpdGUtc3BhY2U6cHJlIj4xMDwvdGV4dD48cGF0aCBkPSJNNTAwLjAwIDE3OC4wMCBMNDkxLjAwIDIyNi4wMCIgc3Ryb2tlPSIjNzhiNGU2IiBzdHJva2Utd2lkdGg9IjcuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00OTEuMDAgMjI2LjAwIEw0NTguMDAgMjUwLjAwIiBzdHJva2U9IiNmNmNmYTkiIHN0cm9rZS13aWR0aD0iNi4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQ1OC4wMCIgY3k9IjI1MC4wMCIgcng9IjExLjUwIiByeT0iMTEuNTAiIGZpbGw9IiNmNmNmYTkiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjAwIi8+PHBhdGggZD0iTTUwMC4wMCAxNzguMDAgTDUzNi4wMCAyMjMuMDAiIHN0cm9rZT0iIzc4YjRlNiIgc3Ryb2tlLXdpZHRoPSI3LjAwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTM2LjAwIDIyMy4wMCBMNTQ4LjAwIDI0NC4wMCIgc3Ryb2tlPSIjZjZjZmE5IiBzdHJva2Utd2lkdGg9IjYuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI1NDguMDAiIGN5PSIyNDQuMDAiIHJ4PSIxMS41MCIgcnk9IjExLjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxlbGxpcHNlIGN4PSI0NTUuMDAiIGN5PSIxMTIuMDAiIHJ4PSIxMS41MCIgcnk9IjExLjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxlbGxpcHNlIGN4PSI1MDYuMDAiIGN5PSIxMDYuMDAiIHJ4PSI1Ni41MCIgcnk9IjU2LjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxwYXRoIGQ9Ik00NDMuMDAgMTE4LjAwIEw0NDAuMDAgODIuMDAgTDQ1NS4wMCA1NS4wMCBMNDg4LjAwIDM0LjAwIEw1MzAuMDAgMzcuMDAgTDU2Ni4wMCA2NC4wMCBMNTcyLjAwIDg4LjAwIEw1NjYuMDAgOTEuMDAgTDQ2Ny4wMCA4NS4wMCBMNDYxLjAwIDEyNC4wMCBaIiBmaWxsPSIjZDQ1NjFjIiBzdHJva2U9IiNhODQwMGYiIHN0cm9rZS13aWR0aD0iMS4wMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODIuMDAgNTUuMDAgTDQ4Mi4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MDAuMDAgNTUuMDAgTDUwMC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MTguMDAgNTUuMDAgTDUxOC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MzYuMDAgNTUuMDAgTDUzNi4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01NTQuMDAgNTUuMDAgTDU1NC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI1MjEuMDAiIGN5PSIxMDkuMDAiIHJ4PSI2LjYwIiByeT0iNi42MCIgZmlsbD0iIzFhMWExYSIvPjxlbGxpcHNlIGN4PSI1NTEuMDAiIGN5PSIxMDkuMDAiIHJ4PSI2LjYwIiByeT0iNi42MCIgZmlsbD0iIzFhMWExYSIvPjxlbGxpcHNlIGN4PSI0OTcuMDAiIGN5PSIxMjcuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MDkuMDAiIGN5PSIxMzMuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MDMuMDAiIGN5PSIxMjEuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MzkuMDAiIGN5PSIxMjcuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1NDguMDAiIGN5PSIxMzMuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1NDIuMDAiIGN5PSIxMjEuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxwYXRoIGQ9Ik01MTYuMDkgMTQyLjEyIEExOC4wMCAxMy41MCAwIDAgMCA1NDkuOTEgMTQyLjEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS41MCIvPjxtZXRhZGF0YT48YzJwYTptYW5pZmVzdD5BQUFXZ21wMWJXSUFBQUFlYW5WdFpHTXljR0VBRVFBUWdBQUFxZ0E0bTNFRFl6SndZUUFBQUJaY2FuVnRZZ0FBQUVkcWRXMWtZekp0WVFBUkFCQ0FBQUNxQURpYmNRTjFjbTQ2WXpKd1lUb3daVFF5TjJFME15MDBOV1ppTFRRd01qRXRZV1F3TXkwNU9HVTNaakE1TVRnellXUUFBQUFEbDJwMWJXSUFBQUFwYW5WdFpHTXlZWE1BRVFBUWdBQUFxZ0E0bTNFRFl6SndZUzVoYzNObGNuUnBiMjV6QUFBQUFMeHFkVzFpQUFBQVJHcDFiV1JqWW05eUFCRUFFSUFBQUtvQU9KdHhFMk15Y0dFdWFXNW5jbVZrYVdWdWRDNTJNd0FBQUFBWVl6SnphQnlOeXgwb1pqSTYyNW9oZDlhZ3hIOEFBQUJ3WTJKdmNxTnBaR002Wm05eWJXRjBiV2x0WVdkbEwzTjJaeXQ0Yld4cWFXNXpkR0Z1WTJWSlJIZ3NlRzF3T21scFpEbzFORGd6TjJWaU9TMDNPR1kzTFRRMVlXTXRPV1JqTkMwd05qazJZV1ppWWpRNE9HRnNjbVZzWVhScGIyNXphR2x3YUhCaGNtVnVkRTltQUFBQjRtcDFiV0lBQUFCQmFuVnRaR05pYjNJQUVRQVFnQUFBcWdBNG0zRVRZekp3WVM1aFkzUnBiMjV6TG5ZeUFBQUFBQmhqTW5Ob2NGTmQvV0FIWklURzFrckpYRkZaR3dBQUFabGpZbTl5b21kaFkzUnBiMjV6Z3FKbVlXTjBhVzl1YTJNeWNHRXViM0JsYm1Wa2FuQmhjbUZ0WlhSbGNuT2hhMmx1WjNKbFpHbGxiblJ6Z2FKamRYSnNlQzF6Wld4bUkycDFiV0ptUFdNeWNHRXVZWE56WlhKMGFXOXVjeTlqTW5CaExtbHVaM0psWkdsbGJuUXVkak5rYUdGemFGZ2c2bEJZTWtJSXhOQktwb2VEZ1Z3UVhBdUg5OGltbUFiNHhLQitCSE9rSnFpa1ptRmpkR2x2Ym5nZFkyOXRMbUZ1ZEdoeWIzQnBZeTVqYkdGMVpHVXVjSEp2ZG1sa1pXUnFjR0Z5WVcxbGRHVnljNkY0SDJOdmJTNWhiblJvY205d2FXTXViM0pwWjJsdUxXTnZibVpwWkdWdVkyVm5kVzVyYm05M2JtdGtaWE5qY21sd2RHbHZibmhtUTJ4aGRXUmxJSEJ5YjNacFpHVmtJSFJvYVhNZ1ptbHNaU0JoZENCMGFHVWdjbVZ4ZFdWemRDQnZaaUJoSUhWelpYSWdZVzVrSUcxaGVTQm9ZWFpsSUdOeVpXRjBaV1FnYjNJZ2JXOWthV1pwWldRZ2RHaGxJR1pwYkdVZ1kyOXVkR1Z1ZEhNdWJYTnZablIzWVhKbFFXZGxiblNoWkc1aGJXVm1RMnhoZFdSbGNtRnNiRUZqZEdsdmJuTkpibU5zZFdSbFpQVUFBQURJYW5WdFlnQUFBRUJxZFcxa1kySnZjZ0FSQUJDQUFBQ3FBRGliY1JOak1uQmhMbWhoYzJndVpHRjBZUUFBQUFBWVl6SnphTVlVSHJHNElLd2M1Y1dlU0FPOTlPSUFBQUNBWTJKdmNxVmpZV3huWm5Ob1lUSTFObU53WVdSTUFBQUFBQUFBQUFBQUFBQUFaR2hoYzJoWUlBbTZCTkJzNlpjVWhZVUZGcG13MEcxQlFzV1VYWE5Bc0FieXUvUEE0ai9CWkc1aGJXVnVhblZ0WW1ZZ2JXRnVhV1psYzNScVpYaGpiSFZ6YVc5dWM0R2laWE4wWVhKMEdSQ0NabXhsYm1kMGFCa2VCQUFBQWo1cWRXMWlBQUFBSjJwMWJXUmpNbU5zQUJFQUVJQUFBS29BT0p0eEEyTXljR0V1WTJ4aGFXMHVkaklBQUFBQ0QyTmliM0tsWTJGc1oyWnphR0V5TlRacGMybG5ibUYwZFhKbGVFMXpaV3htSTJwMWJXSm1QUzlqTW5CaEwzVnlianBqTW5CaE9qQmxOREkzWVRRekxUUTFabUl0TkRBeU1TMWhaREF6TFRrNFpUZG1NRGt4T0ROaFpDOWpNbkJoTG5OcFoyNWhkSFZ5WldwcGJuTjBZVzVqWlVsRWVDeDRiWEE2YVdsa09qUXdaak00WXpNMkxUZ3dOREF0TkRVNE5pMWlZemRsTFRNNFpEQTBNR1V4WVRnd1pYSmpjbVZoZEdWa1gyRnpjMlZ5ZEdsdmJuT0RvbU4xY214NExYTmxiR1lqYW5WdFltWTlZekp3WVM1aGMzTmxjblJwYjI1ekwyTXljR0V1YVc1bmNtVmthV1Z1ZEM1Mk0yUm9ZWE5vV0NEcVVGZ3lRZ2pFMEVxbWg0T0JYQkJjQzRmM3lLYVlCdmpFb0g0RWM2UW1xS0pqZFhKc2VDcHpaV3htSTJwMWJXSm1QV015Y0dFdVlYTnpaWEowYVc5dWN5OWpNbkJoTG1GamRHbHZibk11ZGpKa2FHRnphRmdnQ1NkeFVtVWtRa0FFUWtyZjNac25IV3RQeWd0ZGhJVllwdkNjbDFVM2c5YWlZM1Z5YkhncGMyVnNaaU5xZFcxaVpqMWpNbkJoTG1GemMyVnlkR2x2Ym5Ndll6SndZUzVvWVhOb0xtUmhkR0ZrYUdGemFGZ2c3dndyZ2NuTmgvaWVQSWUycVFobU9VaG5MSjhJSG9TYW5TeFVPblRKZFIxMFkyeGhhVzFmWjJWdVpYSmhkRzl5WDJsdVptK2paRzVoYldWdlFXNTBhSEp2Y0dsaklFWnBiR1Z6WjNabGNuTnBiMjVsTVM0d0xqQnJjM0JsWTFabGNuTnBiMjVsTWk0MExqQUFBQkE0YW5WdFlnQUFBQ2hxZFcxa1l6Smpjd0FSQUJDQUFBQ3FBRGliY1FOak1uQmhMbk5wWjI1aGRIVnlaUUFBQUJBSVkySnZjdEtFV1FJU29nRW1HQ0ZaQWdvd2dnSUdNSUlCamFBREFnRUNBaFJBNWFBSzdzSTUwTDY0Zy9vR1FnVTlaMVVUQURBS0JnZ3Foa2pPUFFRREF6QkpNUmN3RlFZRFZRUUtFdzVCYm5Sb2NtOXdhV01zSUZCQ1F6RXVNQ3dHQTFVRUF4TWxRVzUwYUhKdmNHbGpJRU52Ym5SbGJuUWdRM0psWkdWdWRHbGhiSE1nVW05dmRDQkRRVEFlRncweU5qQTRNRGN4T0RRek5UWmFGdzB5T0RBNE1EWXhPVFF6TlRaYU1FUXhGekFWQmdOVkJBb1REa0Z1ZEdoeWIzQnBZeXdnVUVKRE1Ta3dKd1lEVlFRREV5QkJiblJvY205d2FXTWdRMnhoZFdSbElFTnZiblJsYm5RZ1UybG5ibWx1WnpCWk1CTUdCeXFHU000OUFnRUdDQ3FHU000OUF3RUhBMElBQkpoNkNtdkxVQmdGRk5VMHZVS2xPVnRFNmRqZDE3TDVTdXdYMExlbUZpc0JNM2RrZC8zY3lqeEZBM1FvNVM0NmZYMC9paFkwVlo3bWZiOUtGNzAzdDVPaldEQldNQTRHQTFVZER3RUIvd1FFQXdJSGdEQVZCZ05WSFNVRURqQU1CZ29yQmdFRUFZUG9YZ0lCTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVemxIaUJJRk9aRnNqK09QRXo1bytuTUhYWE1Jd0NnWUlLb1pJemowRUF3TURad0F3WkFJd01YTWRGSjRCZXRMTFZZN09SdUU5bm9xYmJBWk9abi9hQXJYeVR3RkFaZktyUHp4RjJ2UG9KTmYxK1VDZGcxWEdBakJ3WDF6ZDlXR3FZa3FtTDVTRnF3MVF5U2pyMXpKZnBKTTkrMXJkRHdTUExNT1BPakt1aVhqb1UvcFVVZUc5UndtaFkzQmhaRmtObmdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFQWllRRnhsT096WUwvSU54QWNLbkZGcENXNWdVbHYxWDZCZHpub0xWRHBzS3ZqODk2aEYyRUpNa2dlRU1lVnJsQ2ZlWlczVFBhZnA0YllwR3JnU2pxM085N3M9PC9jMnBhOm1hbmlmZXN0PjwvbWV0YWRhdGE+PC9zdmc+" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQzMSAyNSAxNTAgMTUwIiB4bWxuczpjMnBhPSJodHRwOi8vYzJwYS5vcmcvbWFuaWZlc3QiPjxwYXRoIGQ9Ik01MDAuMDAgMjgwLjAwIEw1MTguMDAgMzQwLjAwIiBzdHJva2U9IiNlMmIzOGEiIHN0cm9rZS13aWR0aD0iNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUxOC4wMCAzNDAuMDAgTDUyNC4wMCA0MDAuMDAiIHN0cm9rZT0iI2UyYjM4YSIgc3Ryb2tlLXdpZHRoPSI3LjAwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iNTI4LjUwIiBjeT0iMzk4LjUwIiByeD0iMjIuMDAiIHJ5PSIxMC4wMCIgZmlsbD0iI2U5NDczYiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48cGF0aCBkPSJNNTAwLjAwIDI4MC4wMCBMNDgyLjAwIDM0MC4wMCIgc3Ryb2tlPSIjZTJiMzhhIiBzdHJva2Utd2lkdGg9IjcuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODIuMDAgMzQwLjAwIEw0NzYuMDAgNDAwLjAwIiBzdHJva2U9IiNlMmIzOGEiIHN0cm9rZS13aWR0aD0iNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQ4MC41MCIgY3k9IjM5OC41MCIgcng9IjIyLjAwIiByeT0iMTAuMDAiIGZpbGw9IiNlOTQ3M2IiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjAwIi8+PHBhdGggZD0iTTQ2MS4wMCAyNjIuMDAgTDUzOS4wMCAyNjIuMDAgTDUxNS4wMCAzMTYuMDAgTDQ4NS4wMCAzMTYuMDAgWiIgZmlsbD0iIzFkMjQzMyIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSI0NTUuNTAiIHk9IjE2Ni41MCIgd2lkdGg9Ijg5LjAwIiBoZWlnaHQ9IjEwNy4wMCIgZmlsbD0iI2Y0ZjdmYiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48cmVjdCB4PSI0NTUuMDAiIHk9IjE2Ny4wMCIgd2lkdGg9IjE4LjAwIiBoZWlnaHQ9IjEwNi4wMCIgZmlsbD0iIzc4YjRlNiIvPjxyZWN0IHg9IjQ5MS4wMCIgeT0iMTY3LjAwIiB3aWR0aD0iMTguMDAiIGhlaWdodD0iMTA2LjAwIiBmaWxsPSIjNzhiNGU2Ii8+PHJlY3QgeD0iNTI3LjAwIiB5PSIxNjcuMDAiIHdpZHRoPSIxOC4wMCIgaGVpZ2h0PSIxMDYuMDAiIGZpbGw9IiM3OGI0ZTYiLz48cmVjdCB4PSI0NTUuNTAiIHk9IjE2Ni41MCIgd2lkdGg9Ijg5LjAwIiBoZWlnaHQ9IjEwNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48dGV4dCB4PSI1MDAuMCIgeT0iMjM4LjMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxMTExMTEiIHN0eWxlPSJmb250LWZhbWlseTonVUlGJywgJ0RlamFWdSBTYW5zJywgJ05vdG8gQ29sb3IgRW1vamknO2ZvbnQtc2l6ZTo0NHB4O2ZvbnQtd2VpZ2h0OjcwMDtmb250LXN0eWxlOm5vcm1hbDs7d2hpdGUtc3BhY2U6cHJlIj4xMDwvdGV4dD48cGF0aCBkPSJNNTAwLjAwIDE3OC4wMCBMNDkxLjAwIDIyNi4wMCIgc3Ryb2tlPSIjNzhiNGU2IiBzdHJva2Utd2lkdGg9IjcuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00OTEuMDAgMjI2LjAwIEw0NTguMDAgMjUwLjAwIiBzdHJva2U9IiNmNmNmYTkiIHN0cm9rZS13aWR0aD0iNi4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQ1OC4wMCIgY3k9IjI1MC4wMCIgcng9IjExLjUwIiByeT0iMTEuNTAiIGZpbGw9IiNmNmNmYTkiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjAwIi8+PHBhdGggZD0iTTUwMC4wMCAxNzguMDAgTDUzNi4wMCAyMjMuMDAiIHN0cm9rZT0iIzc4YjRlNiIgc3Ryb2tlLXdpZHRoPSI3LjAwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTM2LjAwIDIyMy4wMCBMNTQ4LjAwIDI0NC4wMCIgc3Ryb2tlPSIjZjZjZmE5IiBzdHJva2Utd2lkdGg9IjYuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI1NDguMDAiIGN5PSIyNDQuMDAiIHJ4PSIxMS41MCIgcnk9IjExLjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxlbGxpcHNlIGN4PSI0NTUuMDAiIGN5PSIxMTIuMDAiIHJ4PSIxMS41MCIgcnk9IjExLjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxlbGxpcHNlIGN4PSI1MDYuMDAiIGN5PSIxMDYuMDAiIHJ4PSI1Ni41MCIgcnk9IjU2LjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxwYXRoIGQ9Ik00NDMuMDAgMTE4LjAwIEw0NDAuMDAgODIuMDAgTDQ1NS4wMCA1NS4wMCBMNDg4LjAwIDM0LjAwIEw1MzAuMDAgMzcuMDAgTDU2Ni4wMCA2NC4wMCBMNTcyLjAwIDg4LjAwIEw1NjYuMDAgOTEuMDAgTDQ2Ny4wMCA4NS4wMCBMNDYxLjAwIDEyNC4wMCBaIiBmaWxsPSIjZDQ1NjFjIiBzdHJva2U9IiNhODQwMGYiIHN0cm9rZS13aWR0aD0iMS4wMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODIuMDAgNTUuMDAgTDQ4Mi4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MDAuMDAgNTUuMDAgTDUwMC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MTguMDAgNTUuMDAgTDUxOC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MzYuMDAgNTUuMDAgTDUzNi4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01NTQuMDAgNTUuMDAgTDU1NC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI1MjEuMDAiIGN5PSIxMDkuMDAiIHJ4PSI2LjYwIiByeT0iNi42MCIgZmlsbD0iIzFhMWExYSIvPjxlbGxpcHNlIGN4PSI1NTEuMDAiIGN5PSIxMDkuMDAiIHJ4PSI2LjYwIiByeT0iNi42MCIgZmlsbD0iIzFhMWExYSIvPjxlbGxpcHNlIGN4PSI0OTcuMDAiIGN5PSIxMjcuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MDkuMDAiIGN5PSIxMzMuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MDMuMDAiIGN5PSIxMjEuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MzkuMDAiIGN5PSIxMjcuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1NDguMDAiIGN5PSIxMzMuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1NDIuMDAiIGN5PSIxMjEuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxwYXRoIGQ9Ik01MTYuMDkgMTQyLjEyIEExOC4wMCAxMy41MCAwIDAgMCA1NDkuOTEgMTQyLjEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS41MCIvPjxtZXRhZGF0YT48YzJwYTptYW5pZmVzdD5BQUFXZ21wMWJXSUFBQUFlYW5WdFpHTXljR0VBRVFBUWdBQUFxZ0E0bTNFRFl6SndZUUFBQUJaY2FuVnRZZ0FBQUVkcWRXMWtZekp0WVFBUkFCQ0FBQUNxQURpYmNRTjFjbTQ2WXpKd1lUb3daVFF5TjJFME15MDBOV1ppTFRRd01qRXRZV1F3TXkwNU9HVTNaakE1TVRnellXUUFBQUFEbDJwMWJXSUFBQUFwYW5WdFpHTXlZWE1BRVFBUWdBQUFxZ0E0bTNFRFl6SndZUzVoYzNObGNuUnBiMjV6QUFBQUFMeHFkVzFpQUFBQVJHcDFiV1JqWW05eUFCRUFFSUFBQUtvQU9KdHhFMk15Y0dFdWFXNW5jbVZrYVdWdWRDNTJNd0FBQUFBWVl6SnphQnlOeXgwb1pqSTYyNW9oZDlhZ3hIOEFBQUJ3WTJKdmNxTnBaR002Wm05eWJXRjBiV2x0WVdkbEwzTjJaeXQ0Yld4cWFXNXpkR0Z1WTJWSlJIZ3NlRzF3T21scFpEbzFORGd6TjJWaU9TMDNPR1kzTFRRMVlXTXRPV1JqTkMwd05qazJZV1ppWWpRNE9HRnNjbVZzWVhScGIyNXphR2x3YUhCaGNtVnVkRTltQUFBQjRtcDFiV0lBQUFCQmFuVnRaR05pYjNJQUVRQVFnQUFBcWdBNG0zRVRZekp3WVM1aFkzUnBiMjV6TG5ZeUFBQUFBQmhqTW5Ob2NGTmQvV0FIWklURzFrckpYRkZaR3dBQUFabGpZbTl5b21kaFkzUnBiMjV6Z3FKbVlXTjBhVzl1YTJNeWNHRXViM0JsYm1Wa2FuQmhjbUZ0WlhSbGNuT2hhMmx1WjNKbFpHbGxiblJ6Z2FKamRYSnNlQzF6Wld4bUkycDFiV0ptUFdNeWNHRXVZWE56WlhKMGFXOXVjeTlqTW5CaExtbHVaM0psWkdsbGJuUXVkak5rYUdGemFGZ2c2bEJZTWtJSXhOQktwb2VEZ1Z3UVhBdUg5OGltbUFiNHhLQitCSE9rSnFpa1ptRmpkR2x2Ym5nZFkyOXRMbUZ1ZEdoeWIzQnBZeTVqYkdGMVpHVXVjSEp2ZG1sa1pXUnFjR0Z5WVcxbGRHVnljNkY0SDJOdmJTNWhiblJvY205d2FXTXViM0pwWjJsdUxXTnZibVpwWkdWdVkyVm5kVzVyYm05M2JtdGtaWE5qY21sd2RHbHZibmhtUTJ4aGRXUmxJSEJ5YjNacFpHVmtJSFJvYVhNZ1ptbHNaU0JoZENCMGFHVWdjbVZ4ZFdWemRDQnZaaUJoSUhWelpYSWdZVzVrSUcxaGVTQm9ZWFpsSUdOeVpXRjBaV1FnYjNJZ2JXOWthV1pwWldRZ2RHaGxJR1pwYkdVZ1kyOXVkR1Z1ZEhNdWJYTnZablIzWVhKbFFXZGxiblNoWkc1aGJXVm1RMnhoZFdSbGNtRnNiRUZqZEdsdmJuTkpibU5zZFdSbFpQVUFBQURJYW5WdFlnQUFBRUJxZFcxa1kySnZjZ0FSQUJDQUFBQ3FBRGliY1JOak1uQmhMbWhoYzJndVpHRjBZUUFBQUFBWVl6SnphTVlVSHJHNElLd2M1Y1dlU0FPOTlPSUFBQUNBWTJKdmNxVmpZV3huWm5Ob1lUSTFObU53WVdSTUFBQUFBQUFBQUFBQUFBQUFaR2hoYzJoWUlBbTZCTkJzNlpjVWhZVUZGcG13MEcxQlFzV1VYWE5Bc0FieXUvUEE0ai9CWkc1aGJXVnVhblZ0WW1ZZ2JXRnVhV1psYzNScVpYaGpiSFZ6YVc5dWM0R2laWE4wWVhKMEdSQ0NabXhsYm1kMGFCa2VCQUFBQWo1cWRXMWlBQUFBSjJwMWJXUmpNbU5zQUJFQUVJQUFBS29BT0p0eEEyTXljR0V1WTJ4aGFXMHVkaklBQUFBQ0QyTmliM0tsWTJGc1oyWnphR0V5TlRacGMybG5ibUYwZFhKbGVFMXpaV3htSTJwMWJXSm1QUzlqTW5CaEwzVnlianBqTW5CaE9qQmxOREkzWVRRekxUUTFabUl0TkRBeU1TMWhaREF6TFRrNFpUZG1NRGt4T0ROaFpDOWpNbkJoTG5OcFoyNWhkSFZ5WldwcGJuTjBZVzVqWlVsRWVDeDRiWEE2YVdsa09qUXdaak00WXpNMkxUZ3dOREF0TkRVNE5pMWlZemRsTFRNNFpEQTBNR1V4WVRnd1pYSmpjbVZoZEdWa1gyRnpjMlZ5ZEdsdmJuT0RvbU4xY214NExYTmxiR1lqYW5WdFltWTlZekp3WVM1aGMzTmxjblJwYjI1ekwyTXljR0V1YVc1bmNtVmthV1Z1ZEM1Mk0yUm9ZWE5vV0NEcVVGZ3lRZ2pFMEVxbWg0T0JYQkJjQzRmM3lLYVlCdmpFb0g0RWM2UW1xS0pqZFhKc2VDcHpaV3htSTJwMWJXSm1QV015Y0dFdVlYTnpaWEowYVc5dWN5OWpNbkJoTG1GamRHbHZibk11ZGpKa2FHRnphRmdnQ1NkeFVtVWtRa0FFUWtyZjNac25IV3RQeWd0ZGhJVllwdkNjbDFVM2c5YWlZM1Z5YkhncGMyVnNaaU5xZFcxaVpqMWpNbkJoTG1GemMyVnlkR2x2Ym5Ndll6SndZUzVvWVhOb0xtUmhkR0ZrYUdGemFGZ2c3dndyZ2NuTmgvaWVQSWUycVFobU9VaG5MSjhJSG9TYW5TeFVPblRKZFIxMFkyeGhhVzFmWjJWdVpYSmhkRzl5WDJsdVptK2paRzVoYldWdlFXNTBhSEp2Y0dsaklFWnBiR1Z6WjNabGNuTnBiMjVsTVM0d0xqQnJjM0JsWTFabGNuTnBiMjVsTWk0MExqQUFBQkE0YW5WdFlnQUFBQ2hxZFcxa1l6Smpjd0FSQUJDQUFBQ3FBRGliY1FOak1uQmhMbk5wWjI1aGRIVnlaUUFBQUJBSVkySnZjdEtFV1FJU29nRW1HQ0ZaQWdvd2dnSUdNSUlCamFBREFnRUNBaFJBNWFBSzdzSTUwTDY0Zy9vR1FnVTlaMVVUQURBS0JnZ3Foa2pPUFFRREF6QkpNUmN3RlFZRFZRUUtFdzVCYm5Sb2NtOXdhV01zSUZCQ1F6RXVNQ3dHQTFVRUF4TWxRVzUwYUhKdmNHbGpJRU52Ym5SbGJuUWdRM0psWkdWdWRHbGhiSE1nVW05dmRDQkRRVEFlRncweU5qQTRNRGN4T0RRek5UWmFGdzB5T0RBNE1EWXhPVFF6TlRaYU1FUXhGekFWQmdOVkJBb1REa0Z1ZEdoeWIzQnBZeXdnVUVKRE1Ta3dKd1lEVlFRREV5QkJiblJvY205d2FXTWdRMnhoZFdSbElFTnZiblJsYm5RZ1UybG5ibWx1WnpCWk1CTUdCeXFHU000OUFnRUdDQ3FHU000OUF3RUhBMElBQkpoNkNtdkxVQmdGRk5VMHZVS2xPVnRFNmRqZDE3TDVTdXdYMExlbUZpc0JNM2RrZC8zY3lqeEZBM1FvNVM0NmZYMC9paFkwVlo3bWZiOUtGNzAzdDVPaldEQldNQTRHQTFVZER3RUIvd1FFQXdJSGdEQVZCZ05WSFNVRURqQU1CZ29yQmdFRUFZUG9YZ0lCTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVemxIaUJJRk9aRnNqK09QRXo1bytuTUhYWE1Jd0NnWUlLb1pJemowRUF3TURad0F3WkFJd01YTWRGSjRCZXRMTFZZN09SdUU5bm9xYmJBWk9abi9hQXJYeVR3RkFaZktyUHp4RjJ2UG9KTmYxK1VDZGcxWEdBakJ3WDF6ZDlXR3FZa3FtTDVTRnF3MVF5U2pyMXpKZnBKTTkrMXJkRHdTUExNT1BPakt1aVhqb1UvcFVVZUc5UndtaFkzQmhaRmtObmdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFQWllRRnhsT096WUwvSU54QWNLbkZGcENXNWdVbHYxWDZCZHpub0xWRHBzS3ZqODk2aEYyRUpNa2dlRU1lVnJsQ2ZlWlczVFBhZnA0YllwR3JnU2pxM085N3M9PC9jMnBhOm1hbmlmZXN0PjwvbWV0YWRhdGE+PC9zdmc+" x="41" y="16" width="68" height="68"/></svg>';
+  }
+
   // Back of a card: the Ben head on a dark blue card.
   function cardBackSVG() {
     return '<svg class="card-svg" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +
@@ -583,7 +915,7 @@ window.onerror = function (msg, src, line) {
 
   window.SetCards = {
     COLORS: COLORS, COLOR_NAMES: COLOR_NAMES, SHAPE_NAMES: SHAPE_NAMES, FILL_NAMES: FILL_NAMES,
-    ATTRS: ATTRS, ensureDefs: ensureDefs, cardSVG: cardSVG, cardBackSVG: cardBackSVG, shapePath: shapePath,
+    ATTRS: ATTRS, ensureDefs: ensureDefs, cardSVG: cardSVG, cardBackSVG: cardBackSVG, cardSVGWide: cardSVGWide, cardBackSVGWide: cardBackSVGWide, shapePath: shapePath,
     makeDeck: makeDeck, shuffle: shuffle, isSet: isSet, third: third, sameCard: sameCard,
     diffCount: diffCount, setPoints: setPoints, findSets: findSets, describe: describe
   };
@@ -701,7 +1033,23 @@ window.onerror = function (msg, src, line) {
       { key: 'mins', label: 'Time', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min'], [5, '5 min']], def: 1 },
       { key: 'level', label: 'Difficulty', choices: [[0, 'Easy'], [1, 'Medium'], [2, 'Hard'], [3, 'Extreme'], [4, 'Insane']], def: 1,
         help: 'Easy: 9 cards. Medium: 12 cards. Hard: 12 cards with only one set. Extreme: 15 cards with only one set. Insane: 19 cards with only one set. New cards are dealt after every set.' },
-      PENALTY, SCORING] }
+      PENALTY, SCORING] },
+    drop: { title: 'Setris', opts: [
+      { key: 'speed', label: 'Starting speed', choices: [['none', 'No falling'], ['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
+        help: 'Cards fall a little faster every 10 sets. No falling: each card waits at the top until you press Drop (good for learning).' },
+      { key: 'preview', label: 'Next cards shown', choices: [[1, '1'], [3, '3']], def: 1 }] },
+    son: { title: 'Set or Not', opts: [
+      { key: 'secs', label: 'Time limit', choices: [[30, '30 sec'], [60, '1 min'], [90, '90 sec'], [120, '2 min']], def: 1 },
+      { key: 'lives', label: 'Mistakes allowed', choices: [[3, '3'], [5, '5'], [10, '10'], [0, 'No limit']], def: 1 },
+      { key: 'fakes', label: 'Fake sets', choices: [['random', 'Easy'], ['mixed', 'Mixed'], ['tricky', 'Tricky']], def: 1,
+        help: 'About half the hands are real sets. Easy fakes are any three cards; tricky fakes get just one feature wrong.' }] },
+    slots: { title: 'Set Slots', opts: [
+      { key: 'credits', label: 'Starting credits', choices: [[10, '10'], [50, '50'], [100, '100']], def: 1,
+        help: 'Each spin costs your bet (1, 2 or 5). A set pays 12 per feature that differs (12 to 48). 3 of 4 features right pays 3, 2 of 4 gives your bet back. All times your bet. It pays back about what you put in, so luck decides.' },
+      { key: 'grid', label: 'Machine', choices: [[3, '3 cards'], [9, '3 x 3 grid']], def: 0,
+        help: '3 x 3 grid: nine cards, and every row, column and diagonal (8 lines) that is a set pays 4 per feature that differs, times your bet. About 1 spin in 10 hits a set, and some hit two or more.' },
+      { key: 'wild', label: 'Wild Bens', choices: [[false, 'Off'], [true, 'On']], def: 0,
+        help: 'Ben faces show up now and then and count as any card, so a line with a Ben is always a set. Three Bens is the jackpot. Payouts shift a little to keep it fair.' }] }
   };
   var chosen = {};   // mode -> {key: choiceIndex}, kept only while the page is open
   var currentMode = null;
@@ -757,7 +1105,7 @@ window.onerror = function (msg, src, line) {
     if (game.maxPoints === undefined) game.maxPoints = 0;
     var html = '';
     if (game.streak === undefined) { game.streak = 0; game.bestStreak = 0; game.fastest = null; game.markAt = Date.now(); }
-    stats = stats.concat([['Streak', 'st-streak', 0]]);
+    if (!game.noStreak) stats = stats.concat([['Streak', 'st-streak', 0]]);
     stats.forEach(function (s) { html += '<div class="stat">' + s[0] + ' <b id="' + s[1] + '">' + s[2] + '</b></div>'; });
     if (game.opt.timer) html += '<div class="stat">&#9201; <b id="clock">0:00</b></div>';
     html += '<div class="spacer"><div class="bar-msg" id="' + prefix + '-msg"></div></div>';
@@ -768,7 +1116,7 @@ window.onerror = function (msg, src, line) {
     setTimeout(syncBar, 0);
     wireFullscreen();
   }
-  function setStat(id, v) { var el = $(id); if (el) el.textContent = v; }
+  function setStat(id, v) { var el = $(id); if (el) el.textContent = v; el = $(id + '-big'); if (el) el.textContent = v; }
 
   // ---------- Board layout (fits any number of cards to the space) ----------
   // Beat the Clock / Time Attack always use a 21-spot table so cards stay the same size at every level.
@@ -843,7 +1191,7 @@ window.onerror = function (msg, src, line) {
   window.addEventListener('resize', function () {
     syncBar();
     if (game && !game.over && game.mode !== 'build')
-      layout(game.mode === 'classic' ? game.board.length : game.board.length, sideWidth());
+      if (game.board && game.mode !== 'drop') layout(game.board.length, sideWidth());
   });
 
   // ---------- Streak + fastest find (this game only) ----------
@@ -1555,6 +1903,9 @@ window.onerror = function (msg, src, line) {
     game.over = true;
     clearInterval(tick);
     clearInterval(rushTick);
+    clearInterval(dropTick);
+    clearInterval(dropClock);
+    clearInterval(sonTick);
     $('play-timebar').style.display = 'none';
     $('play-overlay').classList.remove('show');
     var ms = Date.now() - game.start, rows = [];
@@ -1591,6 +1942,31 @@ window.onerror = function (msg, src, line) {
       rows.push(['Sets by features different', [1, 2, 3, 4].map(function (d) { return d + ': ' + game.byType[d]; }).join(', ')]);
       rows.push(['Time', fmtTime(ms)]);
       if (game.sets) rows.push(['Average per set', (ms / game.sets / 1000).toFixed(1) + 's']);
+    } else if (game.mode === 'son') {
+      var answered = game.right + game.wrong;
+      rows.push(['Correct', game.right + ' of ' + answered + ' (' + pct(game.right, answered) + ')']);
+      rows.push(['Sets spotted', game.setsRight]);
+      rows.push(['Fakes spotted', game.fakesRight]);
+      rows.push(['Mistakes', game.wrong]);
+      rows.push(['Time', fmtTime(ms)]);
+      if (game.right) rows.push(['Average per hand', (ms / answered / 1000).toFixed(1) + 's']);
+    } else if (game.mode === 'slots') {
+      rows.push(['Started with', game.opt.credits + ' credits']);
+      rows.push(['Most credits', game.peak]);
+      rows.push(['Spins', game.spins]);
+      rows.push(['Sets hit', game.setsHit + (game.spins ? ' (1 in ' + (game.setsHit ? Math.round(game.spins / game.setsHit) : game.spins) + ' spins)' : '')]);
+      if (game.opt.grid !== 9) rows.push(['So close (3 of 4)', game.nears]);
+      rows.push(['Biggest win', game.bestWin]);
+      rows.push(['Time', fmtTime(ms)]);
+    } else if (game.mode === 'drop') {
+      rows.push(['Sets made', game.sets]);
+      rows.push(['Face-down cards cleared', game.backsCleared]);
+      rows.push(['Best move', game.bestMove + ' points']);
+      rows.push(['Most sets in one move', game.bestCombo]);
+      rows.push(['Level reached', game.level + 1]);
+      rows.push(['Cards dropped', game.moves]);
+      if (game.reshuffles) rows.push(['Times the discards were shuffled in', game.reshuffles]);
+      rows.push(['Time played', fmtTime(dropElapsed())]);
     } else if (game.mode === 'sheet') {
       rows.push(['Sheets played', game.sheetNo + ' of ' + game.opt.sheets]);
       if (game.opt.zero) rows.push(['Sheets with no sets', (game.emptySheets || 0) + ' (you called ' + (game.emptyRight || 0) + ')']);
@@ -1612,10 +1988,12 @@ window.onerror = function (msg, src, line) {
     }
     if (game.helps) rows.splice(rows.length - 1, 0, ['Help used', game.helps + (game.opt.help === 'cost' ? ' (-' + 2 * game.helps + ' points)' : '')]);
     if (game.opt.penalty) rows.splice(rows.length - 1, 0, ['Points lost to wrong guesses', game.penalty - (game.opt.help === 'cost' ? 2 * game.helps : 0)]);
-    rows.unshift(['Fastest find', game.fastest === null ? '-' : (game.fastest / 1000).toFixed(1) + 's']);
-    rows.unshift(['Longest streak (no mistakes)', game.bestStreak || 0]);
-    rows.unshift(['Best possible score', game.maxPoints]);
-    rows.unshift(['Your score', game.points]);
+    if (!SPECIAL[game.mode]) {
+      rows.unshift([game.mode === 'son' ? 'Fastest answer' : 'Fastest find', game.fastest === null ? '-' : (game.fastest / 1000).toFixed(1) + 's']);
+      rows.unshift(['Longest streak (no mistakes)', game.bestStreak || 0]);
+      if (game.mode !== 'son') rows.unshift(['Best possible score', game.maxPoints]);
+    }
+    rows.unshift([game.mode === 'slots' ? 'Credits at the end' : 'Your score', game.points]);
     $('res-title').textContent = title;
     buildReview();
     $('res-table').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="v">' + r[1] + '</td></tr>'; }).join('');
@@ -1722,6 +2100,7 @@ window.onerror = function (msg, src, line) {
   $('btn-download').onclick = function () { location.href = '/download'; };
   // Offline copy (one file, no server): hide the buttons that need the PC.
   if (window.SET_OFFLINE) {
+    [].forEach.call(document.querySelectorAll('.home-only'), function (el) { el.style.display = 'none'; });
     ['btn-refresh', 'btn-download', 'btn-studio', 'lnk-preview'].forEach(function (id) { if ($(id)) $(id).style.display = 'none'; });
     // A file opened on the device is an offline copy; served over the web it is the published site.
     $('version').textContent = (location.protocol === 'file:' ? 'Offline copy' : 'Published version') +
@@ -1783,6 +2162,9 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'build') startBuild(opt);
     else if (mode === 'levels' || mode === 'attack') startRush(mode, opt);
     else if (mode === 'memory') startMemory(opt);
+    else if (mode === 'drop') startDrop(opt);
+    else if (mode === 'slots') startSlots(opt);
+    else if (mode === 'son') startSon(opt);
     else startSheet(opt);
   }
   var mb = document.querySelectorAll('.mode-btn');
@@ -1792,6 +2174,603 @@ window.onerror = function (msg, src, line) {
   $('res-again').onclick = function () { startMode(currentMode); };
   $('res-menu').onclick = function () { showScreen('menu'); };
   $('res-options').onclick = function () { openSetup(currentMode); };
+
+  // ---------- Setris (home only for now): cards fall one at a time; any three touching cards that make a set clear ----------
+  var DROP_COLS = 6, DROP_ROWS = 9, dropTick = null, dropClock = null;
+  // Game clock: time played, not counting time spent paused.
+  function dropElapsed() { return Date.now() - game.start - game.pausedMs - (game.paused ? Date.now() - game.pauseAt : 0); }
+  var DROP_SPEEDS = { none: 1000, slow: 1000, normal: 700, fast: 450 };
+  function dropCell(r, c) { return game.grid[r] && game.grid[r][c]; }
+  function startDrop(opt) {
+    var deck = C.shuffle(C.makeDeck());
+    game = { mode: 'drop', opt: opt, start: Date.now(), over: false, points: 0, sets: 0, backsCleared: 0, moves: 0,
+      bestMove: 0, bestCombo: 0, level: 0, deck: deck, grid: [], cur: null, next: [], busy: false, paused: false,
+      helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [], pausedMs: 0, pauseAt: 0 };
+    for (var r = 0; r < DROP_ROWS; r++) { game.grid.push([]); for (var c = 0; c < DROP_COLS; c++) game.grid[r].push(null); }
+    game.discard = [];
+    for (var i = 0; i < opt.preview; i++) game.next.push(dropDraw());
+    bar('drop', [['Score', 'st-pts', 0], ['Sets', 'st-sets', 0], ['Level', 'st-level', 1], ['&#9201;', 'st-dtime', '0:00'], ['Deck', 'st-deck', 0]], [['btn-dpause', 'Pause'], ['btn-dend', 'End']]);
+    $('drop-bar').insertAdjacentHTML('afterbegin', '<div class="bar-title">Setris</div>');
+    $('btn-dend').onclick = function () { endGame('Game ended'); };
+    $('btn-dpause').onclick = dropPause;
+    $('drop-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
+    $('dp-resume').onclick = dropPause;
+    // Big Ben card + big score panel on the left (tablets); the top bar keeps a small copy for phones.
+    $('drop-left').innerHTML = '<div class="game-logo">' + 'SETRIS'.split('').map(function (ch, i) { return '<span class="c' + i % 3 + '">' + ch + '</span>'; }).join('') + '</div>' +
+      '<div class="dl-ben">' + C.cardBackSVG() + '</div>' +
+      '<div class="dl-stat"><span>Score</span><b id="st-pts-big">0</b></div>' +
+      '<div class="dl-row"><div class="dl-stat"><span>Level</span><b id="st-level-big">1</b></div><div class="dl-stat"><span>Sets</span><b id="st-sets-big">0</b></div></div>' +
+      '<div class="dl-stat dl-time"><span>Time</span><b id="st-dtime-big">0:00</b></div>' +
+      '<div class="dl-recent" id="dl-recent"></div>';
+    clearInterval(dropClock);
+    dropClock = setInterval(function () { if (game.mode === 'drop' && !game.over && !game.paused) setStat('st-dtime', fmtTime(dropElapsed())); }, 250);
+    $('drop-pause').querySelector('.dp-ben').innerHTML = C.cardBackSVG();
+    $('drop').classList.remove('paused');
+    showScreen('drop');
+    dropLayout();
+    dropSpawn();
+    dropTimer();
+  }
+  // Deck and discard: cards that clear go to the discard pile; a flipped card goes to the bottom of the deck.
+  // When the deck runs out, the upcoming spots show face-down Bens until the discard pile is shuffled in as the new deck.
+  function dropDraw() {
+    if (game.deck.length) return game.deck.pop();
+    return { pending: true };
+  }
+  function dropReshuffle() {
+    game.deck = game.deck.concat(C.shuffle(game.discard)); game.discard = [];   // any flipped cards stay at the bottom
+    if (!game.deck.length) {   // nothing discarded yet (only flips): use any card not in play
+      var used = {};
+      game.grid.forEach(function (row) { row.forEach(function (x) { if (x && x.card) used[cardId(x.card)] = 1; }); });
+      if (game.cur) used[cardId(game.cur.card)] = 1;
+      game.next.forEach(function (k) { if (!k.pending) used[cardId(k)] = 1; });
+      game.deck = C.shuffle(C.makeDeck().filter(function (k) { return !used[cardId(k)]; }));
+    }
+    game.reshuffles = (game.reshuffles || 0) + 1;
+    toast('drop', 'Discard pile shuffled in: new deck of ' + game.deck.length, 'info', 1600);
+  }
+  function dropCounts() {
+    setStat('st-deck', game.deck.length);
+    var el = $('drop-piles');
+    if (el) el.innerHTML = '<div><span>Deck</span><b>' + game.deck.length + '</b></div><div><span>Discard</span><b>' + game.discard.length + '</b></div>';
+  }
+  function dropSpeed() { return Math.max(160, Math.round(DROP_SPEEDS[game.opt.speed] * Math.pow(0.88, game.level))); }
+  function dropTimer() {
+    clearInterval(dropTick);
+    dropTick = setInterval(function () {
+      if (game.mode !== 'drop' || game.over || game.busy || game.paused || !game.cur || game.opt.speed === 'none') return;
+      dropStep();
+    }, dropSpeed());
+  }
+  function dropPause() {
+    if (game.over) return;
+    game.paused = !game.paused;
+    if (game.paused) game.pauseAt = Date.now(); else game.pausedMs += Date.now() - game.pauseAt;
+    $('btn-dpause').textContent = game.paused ? 'Resume' : 'Pause';
+    $('drop').classList.toggle('paused', game.paused);   // hides the board and next cards while paused
+  }
+  function dropSpawn() {
+    var col = Math.floor((DROP_COLS - 1) / 2);
+    if (dropCell(0, col)) { dropRender(); endGame('The stack reached the top!'); return; }
+    var card = game.next.shift();
+    if (card.pending) {
+      if (!game.deck.length) dropReshuffle();
+      card = game.deck.pop();
+      game.next = game.next.map(function (k) { return k.pending && game.deck.length ? game.deck.pop() : k; });
+    }
+    game.cur = { card: card, row: 0, col: col, flipped: false };
+    game.next.push(dropDraw());
+    dropRender();
+  }
+  function dropStep() {
+    var cur = game.cur;
+    if (cur.row + 1 < DROP_ROWS && !dropCell(cur.row + 1, cur.col)) { cur.row++; dropRenderCur(); }
+    else dropSettle();
+  }
+  function dropMove(dx) {
+    var cur = game.cur;
+    if (!cur || game.busy || game.paused || game.over) return;
+    var c = cur.col + dx;
+    if (c < 0 || c >= DROP_COLS || dropCell(cur.row, c)) return;
+    cur.col = c; dropRenderCur();
+  }
+  function dropHard() {
+    var cur = game.cur;
+    if (!cur || game.busy || game.paused || game.over) return;
+    while (cur.row + 1 < DROP_ROWS && !dropCell(cur.row + 1, cur.col)) cur.row++;
+    dropSettle();
+  }
+  function dropFlip() {
+    var cur = game.cur;
+    if (!cur || game.busy || game.paused || game.over) return;
+    cur.flipped = !cur.flipped; dropRenderCur();
+  }
+  function dropSettle() {
+    var cur = game.cur; game.cur = null;
+    if (cur.flipped) {
+      // A face-down card holds the spot; the card itself goes back into the deck.
+      game.grid[cur.row][cur.col] = { back: true };
+      game.deck.unshift(cur.card);
+    } else game.grid[cur.row][cur.col] = { card: cur.card };
+    game.moves++;
+    game.busy = true;
+    dropRender();
+    dropResolve({ sets: 0, pts: 0, backs: 0 });
+  }
+  // All groups of three touching face-up cards (side by side, above/below or diagonal, no gaps) that make a set.
+  function dropFindSets() {
+    var found = {}, out = [], g = game.grid;
+    function nb(r, c) {
+      var list = [];
+      for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        var rr = r + dr, cc = c + dc;
+        if (rr >= 0 && rr < DROP_ROWS && cc >= 0 && cc < DROP_COLS && g[rr][cc] && g[rr][cc].card) list.push(rr * DROP_COLS + cc);
+      }
+      return list;
+    }
+    for (var r = 0; r < DROP_ROWS; r++) for (var c = 0; c < DROP_COLS; c++) {
+      if (!g[r][c] || !g[r][c].card) continue;
+      var p = r * DROP_COLS + c, n1 = nb(r, c);
+      n1.forEach(function (q) {
+        var cand = n1.concat(nb(Math.floor(q / DROP_COLS), q % DROP_COLS));
+        cand.forEach(function (x) {
+          if (x === p || x === q) return;
+          var t = [p, q, x].sort(function (a, b) { return a - b; }), key = t.join(',');
+          if (found[key]) return;
+          found[key] = 1;
+          var k = t.map(function (i) { return g[Math.floor(i / DROP_COLS)][i % DROP_COLS].card; });
+          if (C.isSet(k[0], k[1], k[2])) out.push({ cells: t, cards: k });
+        });
+      });
+    }
+    return out;
+  }
+  function dropResolve(move) {
+    var sets = dropFindSets();
+    if (!sets.length) { dropFinishMove(move); return; }
+    var clear = {}, wavePts = move.pts;
+    sets.forEach(function (s) {
+      move.sets++; game.sets++;
+      move.pts += C.diffCount(s.cards[0], s.cards[1]);
+      collect(s.cards[0], s.cards[1], s.cards[2]);
+      s.cells.forEach(function (i) { clear[i] = 1; });
+    });
+    // Face-down cards touching anything that clears go too (+5 each).
+    Object.keys(clear).forEach(function (i) {
+      var r = Math.floor(i / DROP_COLS), c = i % DROP_COLS;
+      for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
+        var rr = r + dr, cc = c + dc;
+        if (rr >= 0 && rr < DROP_ROWS && cc >= 0 && cc < DROP_COLS && game.grid[rr][cc] && game.grid[rr][cc].back && !clear[rr * DROP_COLS + cc]) {
+          clear[rr * DROP_COLS + cc] = 2;
+        }
+      }
+    });
+    Object.keys(clear).forEach(function (i) { if (clear[i] === 2) { move.backs++; move.pts += 5; game.backsCleared++; } });
+    dropRender(clear);
+    dropFloat(clear, '+' + (move.pts - wavePts) + (move.sets > sets.length ? ' (chain)' : ''));
+    setStat('st-sets', game.sets);
+    setTimeout(function () {
+      if (game.mode !== 'drop' || game.over) return;
+      Object.keys(clear).forEach(function (i) {
+        var cell = game.grid[Math.floor(i / DROP_COLS)][i % DROP_COLS];
+        // Cleared cards go to the discard pile; it is shuffled in as a new deck when the deck runs out.
+        if (cell && cell.card) game.discard.push(cell.card);
+        game.grid[Math.floor(i / DROP_COLS)][i % DROP_COLS] = null;
+      });
+      // Cards above an empty spot fall straight down.
+      for (var c = 0; c < DROP_COLS; c++) {
+        var stack = [];
+        for (var r = DROP_ROWS - 1; r >= 0; r--) if (game.grid[r][c]) stack.push(game.grid[r][c]);
+        for (r = DROP_ROWS - 1; r >= 0; r--) game.grid[r][c] = stack[DROP_ROWS - 1 - r] || null;
+      }
+      dropRender();
+      setTimeout(function () { if (game.mode === 'drop' && !game.over) dropResolve(move); }, 220);
+    }, 550);
+  }
+  function dropFinishMove(move) {
+    if (move.sets) {
+      var mult = move.sets, total = move.pts * mult;
+      game.points += total;
+      if (total > game.bestMove) game.bestMove = total;
+      if (move.sets > game.bestCombo) game.bestCombo = move.sets;
+      var msg = (move.sets > 1 ? move.sets + ' sets! ' : 'Set! ') + '+' + move.pts + (mult > 1 ? ' x' + mult + ' = ' + total : '') +
+        (move.backs ? ' (' + move.backs + ' face-down cleared)' : '');
+      toast('drop', msg, 'good', 1600);
+      dropRecent('+' + move.pts + (mult > 1 ? ' &times;' + mult + ' = <b>' + total + '</b>' : ''), move.sets);
+      var lvl = Math.floor(game.sets / 10);
+      if (lvl > game.level) { game.level = lvl; setStat('st-level', lvl + 1); dropTimer(); toast('drop', msg + ' Level ' + (lvl + 1) + '!', 'good', 1800); }
+      setStat('st-pts', game.points);
+    }
+    game.busy = false;
+    dropSpawn();
+  }
+  // Points float up over the cards that cleared, then fade.
+  function dropFloat(clear, text) {
+    var keys = Object.keys(clear); if (!keys.length) return;
+    var x = 0, y = 0;
+    keys.forEach(function (i) { x += (i % DROP_COLS) * (dropSize.w + dropSize.gap); y += Math.floor(i / DROP_COLS) * (dropSize.h + dropSize.gap); });
+    x = x / keys.length + dropSize.w / 2; y = y / keys.length + dropSize.h / 2;
+    var el = document.createElement('div');
+    el.className = 'dfloat'; el.textContent = text;
+    var bd = $('drop-board');   // the board redraws itself, so the float lives on the area above it
+    el.style.left = (bd.offsetLeft + bd.clientLeft + 4 + x) + 'px'; el.style.top = (bd.offsetTop + bd.clientTop + 4 + y) + 'px';
+    $('drop-area').appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1900);
+  }
+  // Recent moves list on the left panel: newest on top, each one fades out slowly.
+  function dropRecent(html, sets) {
+    var box = $('dl-recent'); if (!box) return;
+    var el = document.createElement('div');
+    el.className = 'dl-move' + (sets > 1 ? ' combo' : '');
+    el.innerHTML = (sets > 1 ? sets + ' sets ' : 'Set ') + html;
+    box.insertBefore(el, box.firstChild);
+    while (box.children.length > 5) box.removeChild(box.lastChild);
+  }
+  // ----- drawing -----
+  var dropSize = { w: 60, h: 40, gap: 4 };
+  function dropLayout() {
+    var area = $('drop-area'), side = $('drop-side'), left = $('drop-left');
+    var narrow = window.innerWidth < 640 && window.innerHeight > window.innerWidth;
+    $('drop').classList.toggle('drop-narrow', narrow);
+    var W = left.offsetWidth ? area.clientWidth - 2 * (Math.max(left.offsetWidth, side.offsetWidth) + 24) : area.clientWidth - (narrow ? 12 : side.offsetWidth + 24), H = area.clientHeight - (narrow ? side.offsetHeight + 12 : 12);
+    var gap = window.innerHeight <= 500 || window.innerWidth <= 600 ? 3 : 5;
+    var w = Math.min((W - gap * (DROP_COLS - 1)) / DROP_COLS, ((H - gap * (DROP_ROWS - 1)) / DROP_ROWS) * 1.5, 150);
+    dropSize = { w: Math.floor(w), h: Math.floor(w / 1.5), gap: gap };
+    var b = $('drop-board');
+    b.style.width = (dropSize.w * DROP_COLS + gap * (DROP_COLS - 1)) + 'px';
+    b.style.height = (dropSize.h * DROP_ROWS + gap * (DROP_ROWS - 1)) + 'px';
+    if (game && game.mode === 'drop') dropRender();
+  }
+  function dropPos(r, c) { return 'left:' + c * (dropSize.w + dropSize.gap) + 'px;top:' + r * (dropSize.h + dropSize.gap) + 'px;width:' + dropSize.w + 'px;height:' + dropSize.h + 'px'; }
+  function dropRender(clear) {
+    var h = '';
+    for (var r = 0; r < DROP_ROWS; r++) for (var c = 0; c < DROP_COLS; c++) {
+      var x = game.grid[r][c], i = r * DROP_COLS + c;
+      if (!x) continue;
+      h += '<div class="dcard' + (x.back ? ' back' : '') + (clear && clear[i] ? ' clearing' : '') + '" style="' + dropPos(r, c) + '">' +
+        (x.back ? C.cardBackSVGWide() : C.cardSVGWide(x.card)) + '</div>';
+    }
+    h += '<div class="dcard falling" id="drop-cur" style="display:none"></div>';
+    $('drop-board').innerHTML = h;
+    var nx = '<div class="dlabel">Next</div>';
+    game.next.forEach(function (k, j) { nx += '<div class="dnext' + (j ? ' later' : '') + '">' + (k.pending ? C.cardBackSVGWide() : C.cardSVGWide(k)) + '</div>'; });
+    $('drop-next').innerHTML = '<div class="drop-piles" id="drop-piles"></div>' + nx;
+    dropCounts();
+    dropRenderCur();
+  }
+  function dropRenderCur() {
+    var el = $('drop-cur'), cur = game.cur;
+    if (!el) return;
+    if (!cur) { el.style.display = 'none'; return; }
+    el.style.cssText = dropPos(cur.row, cur.col);
+    el.className = 'dcard falling' + (cur.flipped ? ' back' : '');
+    el.innerHTML = cur.flipped ? C.cardBackSVGWide() : C.cardSVGWide(cur.card);
+    // Shadow showing where it would land.
+    var land = cur.row;
+    while (land + 1 < DROP_ROWS && !dropCell(land + 1, cur.col)) land++;
+    var gh = $('drop-ghost');
+    if (!gh) { gh = document.createElement('div'); gh.id = 'drop-ghost'; gh.className = 'dghost'; $('drop-board').appendChild(gh); }
+    gh.style.cssText = dropPos(land, cur.col);
+    gh.style.display = land > cur.row ? '' : 'none';
+  }
+  $('dc-left').onclick = function () { dropMove(-1); };
+  $('dc-right').onclick = function () { dropMove(1); };
+  $('dc-drop').onclick = $('dc-drop2').onclick = dropHard;
+  $('dc-flip1').onclick = $('dc-flip2').onclick = dropFlip;
+  $('dc-pause1').onclick = $('dc-pause2').onclick = dropPause;
+  document.addEventListener('keydown', function (e) {
+    if (!game || game.mode !== 'drop' || game.over || !$('drop').classList.contains('active')) return;
+    var k = e.key;
+    if (k === 'ArrowLeft') dropMove(-1);
+    else if (k === 'ArrowRight') dropMove(1);
+    else if (k === 'ArrowDown' || k === ' ') dropHard();
+    else if (k === 'ArrowUp' || k === 'f' || k === 'F') dropFlip();
+    else if (k === 'p' || k === 'P' || k === 'Escape') dropPause();
+    else return;
+    e.preventDefault();
+  });
+  window.addEventListener('resize', function () { if (game && game.mode === 'drop' && !game.over) setTimeout(dropLayout, 50); });
+
+  // ---------- Set Slots (home only for now): spin three cards, a set pays out ----------
+  // Odds: 3 random cards make a set 1 time in 79; 3 of the 4 features work about 1 time in 10.
+  // Pay table (times the bet), tuned to pay back about 100% so a bankroll lasts and swings both ways:
+  // set = 12 x features different (12 to 48), 3 of 4 features = 3, 2 of 4 features = 1 (bet back). About 4 spins in 10 win something.
+  var SLOT_SET_MULT = 12, SLOT_NEAR3 = 3, SLOT_NEAR2 = 1, slotSpinTimer = null;
+  // 3 x 3 grid: 8 lines, each a set 1 time in 79, so 4 per feature differing pays back a little over 100%.
+  var SLOT_GRID_MULT = 4, SLOT_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  var SLOT_LINE_NAMES = ['Top row', 'Middle row', 'Bottom row', 'Left column', 'Middle column', 'Right column', 'Diagonal', 'Diagonal'];
+  // Wild Bens (checked by simulation, both pay back about 100%):
+  //  3 cards: each card is a Ben 6% of the time. Set 10 per feature, 3 of 4 = 3, one Ben = 2, two Bens = 10, three Bens = 200.
+  //  3 x 3:   each spot is a Ben 2% of the time. Set line 2 per feature, a line with a Ben = 1, three or more Bens anywhere = 50.
+  var WILD3 = { q: 0.06, set: 10, near3: 3, one: 2, two: 10, three: 200 }, WILD9 = { q: 0.02, set: 2, line: 1, bonus: 50 };
+  // Pay table rows for the current machine, biggest first: [key, label, pays per 1 credit bet].
+  function slotsRows() {
+    var w = game.opt.wild, g9 = game.opt.grid === 9, m = g9 ? (w ? WILD9.set : SLOT_GRID_MULT) : (w ? WILD3.set : SLOT_SET_MULT), rows = [];
+    var pre = g9 ? 'Line set, ' : 'Set, ';
+    for (var d = 4; d >= 1; d--) rows.push(['set' + d, pre + d + ' different', m * d]);
+    if (g9 && w) { rows.push(['ben3', '3 Bens anywhere', WILD9.bonus]); rows.push(['benline', 'Line with a Ben', WILD9.line]); }
+    if (!g9 && w) { rows.push(['ben3', 'Three Bens', WILD3.three]); rows.push(['ben2', 'Two Bens', WILD3.two]); rows.push(['near3', '3 of 4 right', WILD3.near3]); rows.push(['ben1', 'One Ben', WILD3.one]); }
+    if (!g9 && !w) { rows.push(['near3', '3 of 4 right', SLOT_NEAR3]); rows.push(['near2', '2 of 4 right', SLOT_NEAR2]); }
+    return rows.sort(function (a, b) { return b[2] - a[2]; });
+  }
+  function slotsTable() {
+    var h = '<table class="pay-table"><tr><th>' + (game.opt.grid === 9 ? 'Any row, column or diagonal' : 'Pays') + '</th><th>Bet ' + game.bet + '</th></tr>';
+    slotsRows().forEach(function (r) { h += '<tr data-k="' + r[0] + '"><td>' + r[1] + '</td><td>' + r[2] * game.bet + '</td></tr>'; });
+    return h + '</table>';
+  }
+  function slotsMark(keys) {
+    var trs = $('slot-pay').querySelectorAll('tr[data-k]');
+    for (var i = 0; i < trs.length; i++) trs[i].classList.toggle('hit', keys.indexOf(trs[i].getAttribute('data-k')) >= 0);
+  }
+  // Big win banner over the reels; a top set at the max bet (or three Bens) sets off the jackpot party.
+  function slotsWinShow(win, jackpot) {
+    var el = $('slot-win');
+    el.className = 'slot-win';
+    if (!win) return;
+    el.innerHTML = '<span>WIN</span> +' + win;
+    void el.offsetWidth;
+    el.className = 'slot-win show' + (win >= 20 * game.bet ? ' big' : '');
+    if (jackpot) slotsJackpot(win);
+  }
+  function slotsJackpot(win) {
+    var j = $('slot-jackpot'), conf = '', cols = ['#e03131', '#2f9e44', '#7048e8', '#ffd43b', '#4dabf7'];
+    for (var i = 0; i < 60; i++) conf += '<i style="left:' + Math.random() * 100 + '%;background:' + cols[i % 5] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) +
+      's;animation-duration:' + (1.8 + Math.random() * 1.6).toFixed(2) + 's"></i>';
+    j.innerHTML = conf + '<div class="jp-box"><div class="jp-ben">' + C.cardBackSVG() + '</div><b>JACKPOT!</b><span>+' + win + ' credits</span></div>';
+    j.className = 'slot-jackpot show';
+    clearTimeout(slotsJackpot.t);
+    slotsJackpot.t = setTimeout(function () { j.className = 'slot-jackpot'; }, 4200);
+    j.onclick = function () { j.className = 'slot-jackpot'; };
+  }
+  function reelHTML(k) { return k ? C.cardSVG(k) : C.cardBackSVG(); }
+  function startSlots(opt) {
+    game = { mode: 'slots', opt: opt, start: Date.now(), over: false, points: opt.credits, credits: opt.credits, bet: 1,
+      spins: 0, setsHit: 0, nears: 0, bestWin: 0, peak: opt.credits, spinning: false, reel: [null, null, null],
+      helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [] };
+    bar('slots', [['Credits', 'st-cred', opt.credits], ['Spins', 'st-spins', 0], ['Sets', 'st-hits', 0]], [['btn-send', 'Cash out']]);
+    $('btn-send').onclick = function () { if (!game.spinning) slotsEnd('Cashed out'); };
+    $('slots-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
+    var reels = '', nCells = opt.grid === 9 ? 9 : 3;
+    for (var i = 0; i < nCells; i++) reels += '<div class="reel" id="reel' + i + '">' + C.cardBackSVG() + '</div>';
+    $('slot-reels').innerHTML = reels;
+    $('slot-reels').className = 'slot-reels' + (nCells === 9 ? ' grid9' : '');
+    $('slot-pay').innerHTML = slotsTable();
+    $('slot-why').innerHTML = '<p class="slot-hint">Tap Spin. A set pays big!</p>';
+    slotsBet(1);
+    showScreen('slots');
+  }
+  function slotsBet(b) {
+    if (game.spinning) return;
+    game.bet = b;
+    var bs = document.querySelectorAll('.slot-bet');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', +bs[i].getAttribute('data-bet') === b);
+    $('slot-pay').innerHTML = slotsTable();
+    $('slot-spin').disabled = game.credits < b;
+  }
+  function slotsSpin() {
+    if (!game || game.mode !== 'slots' || game.over || game.spinning) return;
+    if (game.credits < game.bet) { toast('slots', 'Not enough credits for that bet', 'bad', 1400); return; }
+    game.spinning = true; game.spins++;
+    game.credits -= game.bet; game.points = game.credits;
+    setStat('st-cred', game.credits); setStat('st-spins', game.spins);
+    $('slot-spin').disabled = true;
+    $('slot-why').innerHTML = '';
+    slotsMark([]); slotsWinShow(0); slotsDrawLines([]);
+    var n = game.opt.grid === 9 ? 9 : 3, deck = C.shuffle(C.makeDeck()), result = deck.slice(0, n), stopped = [], t0 = Date.now();
+    if (game.opt.wild) {
+      var q = n === 9 ? WILD9.q : WILD3.q;
+      result = result.map(function (k) { return Math.random() < q ? null : k; });   // null = a wild Ben
+    }
+    for (var i = 0; i < n; i++) { stopped.push(false); $('reel' + i).className = 'reel spinning'; }
+    clearInterval(slotSpinTimer);
+    slotSpinTimer = setInterval(function () {
+      var el = Date.now() - t0;
+      for (var i = 0; i < n; i++) {
+        if (stopped[i]) continue;
+        if (el > 700 + (n === 9 ? i % 3 : i) * 450) {          // reels stop left to right (whole columns on the grid)
+          stopped[i] = true;
+          $('reel' + i).className = 'reel stopped';
+          $('reel' + i).innerHTML = reelHTML(result[i]);
+          if (!result[i]) $('reel' + i).classList.add('ben');
+        } else $('reel' + i).innerHTML = game.opt.wild && Math.random() < 0.08 ? C.cardBackSVG() : C.cardSVG(deck[n + Math.floor(Math.random() * (81 - n))]);
+      }
+      if (stopped[n - 1]) { clearInterval(slotSpinTimer); if (n === 9) slotsGridResult(result); else slotsResult(result); }
+    }, 80);
+  }
+  function slotsResult(k) {
+    var bens = k.filter(function (x) { return !x; }).length;
+    if (bens) {
+      var bw = (bens === 3 ? WILD3.three : bens === 2 ? WILD3.two : WILD3.one) * game.bet;
+      for (var j = 0; j < 3; j++) $('reel' + j).classList.add('win');
+      slotsMark(['ben' + bens]);
+      slotsPay(bw, bens === 3 ? 'JACKPOT! Three Bens: +' + bw : (bens === 2 ? 'Two wild Bens: +' : 'Wild Ben makes a set: +') + bw,
+        bens === 1 ? '<p class="slot-hint">Ben fills in as whatever card completes the set.</p>' : '', bens === 3);
+      return;
+    }
+    var good = C.ATTRS.filter(function (a) { return (k[0][a] + k[1][a] + k[2][a]) % 3 === 0; }).length, win = 0, msg;
+    if (good === 4) {
+      var d = C.diffCount(k[0], k[1]);
+      win = (game.opt.wild ? WILD3.set : SLOT_SET_MULT) * d * game.bet;
+      game.setsHit++; collect(k[0], k[1], k[2]);
+      msg = 'SET! ' + d + ' feature' + (d > 1 ? 's' : '') + ' different: +' + win;
+      slotsMark(['set' + d]); var jack = d === 4 && game.bet === 5;
+      for (var i = 0; i < 3; i++) $('reel' + i).classList.add('win');
+    } else if (good === 3) {
+      win = (game.opt.wild ? WILD3.near3 : SLOT_NEAR3) * game.bet; game.nears++;
+      msg = 'So close! 3 of 4 features: +' + win; slotsMark(['near3']);
+    } else if (good === 2 && !game.opt.wild) {
+      win = SLOT_NEAR2 * game.bet;
+      msg = '2 of 4 features: bet back'; slotsMark(['near2']);
+    } else msg = good === 2 ? 'Two features worked' : (good === 1 ? 'Only one feature worked' : 'No features worked');
+    slotsPay(win, msg, learnWhy(k[0], k[1], k[2]), jack);
+  }
+  function slotsPay(win, msg, why, jackpot) {
+    slotsWinShow(win, jackpot);
+    game.credits += win; game.points = game.credits;
+    if (win > game.bestWin) game.bestWin = win;
+    if (game.credits > game.peak) game.peak = game.credits;
+    setStat('st-cred', game.credits); setStat('st-hits', game.setsHit);
+    toast('slots', msg, win > game.bet ? 'good' : (win ? 'info' : 'bad'), win > game.bet ? 2200 : 1200);
+    $('slot-why').innerHTML = why;
+    game.spinning = false;
+    if (game.credits < 1) { setTimeout(function () { slotsEnd('Out of credits'); }, 1300); return; }
+    if (game.credits < game.bet) slotsBet(game.credits >= 2 ? 2 : 1);
+    $('slot-spin').disabled = false;
+  }
+  function slotsGridResult(k) {
+    var win = 0, lines = [], hit = {}, keys = [], jack = false, draw = [];
+    var bens = k.filter(function (x) { return !x; }).length;
+    if (bens >= 3) {
+      var bonus = WILD9.bonus * game.bet; win += bonus; lines.push('Three Bens! Bonus +' + bonus); keys.push('ben3'); jack = true;
+      k.forEach(function (x, i) { if (!x) hit[i] = 1; });
+    }
+    SLOT_LINES.forEach(function (L, li) {
+      var a = k[L[0]], b = k[L[1]], c = k[L[2]];
+      if (!a || !b || !c) {
+        if (a || b || c) {                     // one or two Bens: they fill in as whatever completes the set
+          var lw = WILD9.line * game.bet; win += lw; lines.push(SLOT_LINE_NAMES[li] + ': wild Ben, +' + lw); keys.push('benline'); draw.push([li, lines.length - 1]);
+          L.forEach(function (i) { hit[i] = 1; });
+        }
+        return;
+      }
+      if (!C.isSet(a, b, c)) return;
+      var d = C.diffCount(a, b), w = (game.opt.wild ? WILD9.set : SLOT_GRID_MULT) * d * game.bet;
+      win += w; game.setsHit++; collect(a, b, c);
+      lines.push(SLOT_LINE_NAMES[li] + ': ' + d + ' different, +' + w); keys.push('set' + d); draw.push([li, lines.length - 1]);
+      if (d === 4 && game.bet === 5) jack = true;
+      L.forEach(function (i) { hit[i] = 1; });
+    });
+    Object.keys(hit).forEach(function (i) { $('reel' + i).classList.add('win'); });
+    slotsMark(keys); slotsWinShow(win, jack);
+    game.credits += win; game.points = game.credits;
+    if (win > game.bestWin) game.bestWin = win;
+    if (game.credits > game.peak) game.peak = game.credits;
+    setStat('st-cred', game.credits); setStat('st-hits', game.setsHit);
+    if (lines.length) toast('slots', (lines.length > 1 ? lines.length + ' SETS! +' : 'SET! +') + win, 'good', 2200);
+    else toast('slots', 'No sets this time', 'bad', 1000);
+    var dot = {};
+    draw.forEach(function (x, j) { dot[x[1]] = SLOT_LINE_COLORS[j % SLOT_LINE_COLORS.length]; });
+    $('slot-why').innerHTML = lines.length ? '<ul class="learn-why' + (lines.length > 3 ? ' cols2' : '') + '">' + lines.map(function (l, j) {
+      return '<li class="ok">' + (dot[j] ? '<i class="ldot" style="background:' + dot[j] + '"></i>' : '<span>&#10003;</span>') + l + '</li>'; }).join('') + '</ul>' : '';
+    slotsDrawLines(draw.map(function (x) { return x[0]; }));
+    game.spinning = false;
+    if (game.credits < 1) { setTimeout(function () { slotsEnd('Out of credits'); }, 1300); return; }
+    if (game.credits < game.bet) slotsBet(game.credits >= 2 ? 2 : 1);
+    $('slot-spin').disabled = false;
+  }
+  // Winning lines drawn over the 3x3 grid, one colour each (matching the dots in the list below).
+  var SLOT_LINE_COLORS = ['#ffd43b', '#ff6b6b', '#4dabf7', '#b197fc', '#ff922b', '#63e6be', '#f783ac', '#ffffff'];
+  function slotsDrawLines(list) {
+    var box = $('slot-reels'), old = box.querySelector('.slot-lines');
+    if (old) box.removeChild(old);
+    if (!list || !list.length) return;
+    var W = box.clientWidth, H = box.clientHeight, svg = '<svg class="slot-lines" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">';
+    function ctr(i) { var e = $('reel' + i); return [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight / 2]; }
+    list.forEach(function (li, j) {
+      var L = SLOT_LINES[li], a = ctr(L[0]), b = ctr(L[2]), dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ext = 0.28 * Math.min(box.querySelector('.reel').offsetWidth, 120), off = (j - (list.length - 1) / 2) * 3;
+      var ox = -dy / len * off, oy = dx / len * off;   // nudge overlapping lines apart a little
+      var x1 = a[0] - dx / len * ext + ox, y1 = a[1] - dy / len * ext + oy, x2 = b[0] + dx / len * ext + ox, y2 = b[1] + dy / len * ext + oy;
+      svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#000" stroke-opacity=".55" stroke-width="13" stroke-linecap="round"/>' +
+        '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + SLOT_LINE_COLORS[j % SLOT_LINE_COLORS.length] + '" stroke-width="7" stroke-linecap="round"/>';
+    });
+    box.insertAdjacentHTML('beforeend', svg + '</svg>');
+  }
+  function slotsEnd(title) {
+    clearInterval(slotSpinTimer);
+    endGame(title);
+  }
+  [].forEach.call(document.querySelectorAll('.slot-bet'), function (b) { b.onclick = function () { slotsBet(+b.getAttribute('data-bet')); }; });
+  $('slot-spin').onclick = slotsSpin;
+  document.addEventListener('keydown', function (e) {
+    if (!game || game.mode !== 'slots' || !$('slots').classList.contains('active')) return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); slotsSpin(); }
+  });
+
+  // ---------- Set or Not (home only for now): three cards flash up, call it as fast as you can ----------
+  var sonTick = null;
+  function sonFake(kind) {
+    var deck = C.shuffle(C.makeDeck()), a = deck[0], b = deck[1], t = C.third(a, b);
+    if (kind === 'tricky') {
+      // One feature off: take the real third card and change just one feature.
+      var k = C.ATTRS[Math.floor(Math.random() * 4)], c = { n: t.n, s: t.s, c: t.c, f: t.f };
+      c[k] = (c[k] + 1 + Math.floor(Math.random() * 2)) % 3;
+      if (C.sameCard(c, a) || C.sameCard(c, b)) return sonFake('tricky');   // never show the same card twice
+      return [a, b, c];
+    }
+    for (var i = 2; i < 81; i++) if (!C.isSet(a, b, deck[i])) return [a, b, deck[i]];
+  }
+  function sonDeal() {
+    var isSet = Math.random() < 0.5, cards;
+    if (isSet) { var d = C.shuffle(C.makeDeck()); cards = [d[0], d[1], C.third(d[0], d[1])]; }
+    else cards = sonFake(game.opt.fakes === 'mixed' ? (Math.random() < 0.5 ? 'tricky' : 'random') : game.opt.fakes);
+    game.hand = { cards: C.shuffle(cards), set: isSet, at: Date.now() };
+    $('son-cards').innerHTML = game.hand.cards.map(function (k) { return '<div class="son-card">' + C.cardSVG(k) + '</div>'; }).join('');
+    $('son-cards').className = 'son-cards';
+    $('son-why').innerHTML = '';
+    game.busy = false;
+  }
+  function startSon(opt) {
+    game = { mode: 'son', opt: opt, start: Date.now(), over: false, points: 0, right: 0, wrong: 0, setsRight: 0, fakesRight: 0,
+      lives: opt.lives, busy: false, maxPoints: 0, log: [], helps: 0, penalty: 0, endAt: Date.now() + opt.secs * 1000 };
+    bar('son', [['Correct', 'st-right', 0], ['Mistakes left', 'st-lives', opt.lives ? opt.lives : '&infin;']], [['btn-sonend', 'End']]);
+    if (!opt.lives) $('st-lives').innerHTML = '&infin;';
+    $('btn-sonend').onclick = function () { sonEnd('Game ended'); };
+    $('son-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
+    showScreen('son');
+    markStart();
+    sonDeal();
+    clearInterval(sonTick);
+    sonTick = setInterval(function () {
+      if (game.mode !== 'son' || game.over) { clearInterval(sonTick); return; }
+      var left = game.endAt - Date.now(), f = Math.max(0, left / (game.opt.secs * 1000));
+      var bar = $('son-time');
+      bar.firstChild.style.width = (f * 100) + '%';
+      bar.firstChild.className = left < 10000 ? 'low' : '';
+      bar.lastChild.textContent = Math.ceil(Math.max(0, left) / 1000) + 's';
+      if (left <= 0) sonEnd('Time!');
+    }, 100);
+  }
+  function sonAnswer(saysSet) {
+    if (!game || game.mode !== 'son' || game.over || game.busy) return;
+    var h = game.hand, ok = saysSet === h.set;
+    game.busy = true;
+    if (ok) {
+      game.right++; game.points++;
+      if (h.set) { game.setsRight++; collect(h.cards[0], h.cards[1], h.cards[2]); } else game.fakesRight++;
+      onRight();
+      setStat('st-right', game.right);
+      $('son-cards').className = 'son-cards good';
+      setTimeout(function () { if (!game.over) sonDeal(); }, 160);
+    } else {
+      game.wrong++; onWrong();
+      $('son-cards').className = 'son-cards bad';
+      toast('son', h.set ? 'That was a set!' : 'Not a set', 'bad', 1100);
+      $('son-why').innerHTML = learnWhy(h.cards[0], h.cards[1], h.cards[2]);
+      if (game.opt.lives) {
+        game.lives--; setStat('st-lives', game.lives);
+        if (game.lives <= 0) { setTimeout(function () { sonEnd('Out of mistakes'); }, 1100); return; }
+      }
+      setTimeout(function () { if (!game.over) { markStart(); sonDeal(); } }, 1100);
+    }
+  }
+  function sonEnd(title) { clearInterval(sonTick); endGame(title); }
+  $('son-yes').onclick = function () { sonAnswer(true); };
+  $('son-no').onclick = function () { sonAnswer(false); };
+  document.addEventListener('keydown', function (e) {
+    if (!game || game.mode !== 'son' || !$('son').classList.contains('active')) return;
+    if (e.key === 'ArrowLeft' || e.key === 's' || e.key === 'S') { e.preventDefault(); sonAnswer(true); }
+    else if (e.key === 'ArrowRight' || e.key === 'n' || e.key === 'N') { e.preventDefault(); sonAnswer(false); }
+  });
+
+  // Games with their own records (and set collections kept out of "All games", since luck plays a part).
+  var SPECIAL = {
+    drop: { cols: [['High score', 'best'], ['Highest level', 'level'], ['Best move', 'bestMove'], ['Most sets in one move', 'combo']],
+      extra: function () { return { level: game.level + 1, bestMove: game.bestMove, combo: game.bestCombo }; } },
+    slots: { cols: [['Most credits cashed out', 'best'], ['Highest credits', 'peak'], ['Biggest win', 'bestWin'], ['Most sets in a game', 'setsHit']],
+      extra: function () { return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit }; } }
+  };
 
   // ---------- Browse all 1080 sets, by how many features differ (help page and set collections) ----------
   var ALL_SETS = null;
@@ -1939,26 +2918,33 @@ window.onerror = function (msg, src, line) {
     if (mode === 'levels') parts.push('start ' + lv[o.startLevel], o.secs + 's', o.lives + ' mistakes');
     if (mode === 'memory') parts.push(o.size + ' cards');
     if (mode === 'attack') parts.push(o.mins + ' min', lv[o.level]);
+    if (mode === 'drop') parts.push(o.speed === 'none' ? 'No falling' : { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start');
+    if (mode === 'slots') parts.push(o.credits + ' credits', o.grid === 9 ? '3x3' : '3 cards');
+    if (mode === 'slots' && o.wild) parts.push('wild Bens');
+    if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
     if (o.weighted) parts.push('weighted');
     return parts.join(' · ');
   }
   function recordGame() {
     if (!player || window.SET_OFFLINE) return;
     if (game.mode === 'memory' && game.players && game.players.length > 1) return;   // pass and play isn't one person's score
-    if (!game.points && game.fastest === null) return;                               // ended before doing anything
+    if (!game.points && game.fastest === null && !game.spins) return;                               // ended before doing anything
     var who = player, tbl = $('res-table');
     tbl.insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2">' + esc(who) + '’s records: saving…</td></tr>');
-    api('POST', '/api/result', { player: who, game: gameKey(game.mode, game.opt), score: game.points, fastest: game.fastest, streak: game.bestStreak || 0,
-      mode: MODES[game.mode].title, sets: game.collected || [] }, function (r) {
+    api('POST', '/api/result', { player: who, game: gameKey(game.mode, game.opt), score: game.points, fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0),
+      mode: MODES[game.mode].title, sets: game.collected || [],
+      extra: SPECIAL[game.mode] ? SPECIAL[game.mode].extra() : null }, function (r) {
       var head = tbl.querySelector('.rec-head td');
       if (!r || !r.ok) { if (head) head.textContent = 'Could not save ' + who + '’s records (is the PC server running?)'; return; }
       var st = r.stats, nb = function (k) { return r.records.indexOf(k) >= 0 ? ' <span class="rec-new">New best!</span>' : ''; };
       head.textContent = who + '’s records for this game' + (r.first ? ' (first game)' : ', ' + st.games + ' played');
-      tbl.insertAdjacentHTML('beforeend',
+      var sp = SPECIAL[game.mode], rows = sp ? sp.cols.map(function (c) {
+        return '<tr class="rec"><td>' + c[0] + '</td><td class="v">' + (st[c[1]] == null ? 0 : st[c[1]]) + nb(c[1]) + '</td></tr>'; }).join('') : '';
+      tbl.insertAdjacentHTML('beforeend', rows ||
         '<tr class="rec"><td>Best score</td><td class="v">' + st.best + nb('best') + '</td></tr>' +
         '<tr class="rec"><td>Fastest find</td><td class="v">' + (st.fastest == null ? '-' : (st.fastest / 1000).toFixed(1) + 's') + nb('fastest') + '</td></tr>' +
-        '<tr class="rec"><td>Longest streak</td><td class="v">' + (st.streak || 0) + nb('streak') + '</td></tr>' +
-        (r.collection ? '<tr class="rec"><td>' + MODES[game.mode].title + ' set collection</td><td class="v">' + r.collection.have + ' of 1080' +
+        '<tr class="rec"><td>Longest streak</td><td class="v">' + (st.streak || 0) + nb('streak') + '</td></tr>');
+      tbl.insertAdjacentHTML('beforeend', (r.collection ? '<tr class="rec"><td>' + MODES[game.mode].title + ' set collection</td><td class="v">' + r.collection.have + ' of 1080' +
           (r.collection.added ? ' <span class="rec-new">+' + r.collection.added + ' new</span>' : '') + '</td></tr>' : ''));
     });
   }
@@ -1989,26 +2975,42 @@ window.onerror = function (msg, src, line) {
     });
   }
   function openPlayerStats(name) {
-    var st = (playersData && playersData.stats[name]) || {}, keys = Object.keys(st).sort();
+    var st = (playersData && playersData.stats[name]) || {}, allKeys = Object.keys(st).sort();
+    var specialOf = function (k) { var f = null; Object.keys(SPECIAL).forEach(function (m) { if (k.indexOf(MODES[m].title) === 0) f = m; }); return f; };
+    var keys = allKeys.filter(function (k) { return !specialOf(k); });
     $('players-title').textContent = name + '’s stats';
     var h = '';
-    if (!keys.length) h += '<p>No games recorded yet. Choose ' + esc(name) + ' on the player screen, then play.</p>';
+    if (!allKeys.length) h += '<p>No games recorded yet. Choose ' + esc(name) + ' on the player screen, then play.</p>';
     else {
-      h += '<table class="pl-table"><tr><th>Game</th><th>Played</th><th>Best score</th><th>Fastest find</th><th>Longest streak</th></tr>';
+      if (keys.length) h += '<table class="pl-table"><tr><th>Game</th><th>Played</th><th>Best score</th><th>Fastest find</th><th>Longest streak</th></tr>';
       keys.forEach(function (k) {
         var s = st[k];
         h += '<tr><td>' + esc(k) + '</td><td>' + s.games + '</td><td>' + (s.best == null ? '-' : s.best) + '</td><td>' +
           (s.fastest == null ? '-' : (s.fastest / 1000).toFixed(1) + 's') + '</td><td>' + (s.streak || 0) + '</td></tr>';
       });
-      h += '</table>';
+      if (keys.length) h += '</table>';
+      Object.keys(SPECIAL).forEach(function (m) {
+        var mk = allKeys.filter(function (k) { return specialOf(k) === m; }), sp = SPECIAL[m];
+        if (!mk.length) return;
+        h += '<h3 class="pl-h3">' + MODES[m].title + '</h3><table class="pl-table"><tr><th>Game</th><th>Played</th>' +
+          sp.cols.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>';
+        mk.forEach(function (k) {
+          var s = st[k];
+          h += '<tr><td>' + esc(k.replace(MODES[m].title + ' \u00b7 ', '')) + '</td><td>' + s.games + '</td>' +
+            sp.cols.map(function (c) { return '<td>' + (s[c[1]] == null ? '-' : s[c[1]]) + '</td>'; }).join('') + '</tr>';
+        });
+        h += '</table>';
+      });
     }
     var col = (playersData && playersData.sets && playersData.sets[name]) || {}, all = {};
-    var modeNames = Object.keys(MODES).map(function (m) { return MODES[m].title; });
+    var modeNames = Object.keys(MODES).filter(function (m) { return !SPECIAL[m]; }).map(function (m) { return MODES[m].title; });
+    var luckNames = Object.keys(SPECIAL).map(function (m) { return MODES[m].title; });
     h += '<h3 class="pl-h3">Set collection</h3><p class="pl-note">Every one of the 1080 possible sets you have ever found, in each game. Tap a row to see them.</p><div class="pl-col">';
-    modeNames.concat(['All games']).forEach(function (mn) {
+    modeNames.concat(['All games'], luckNames).forEach(function (mn) {
       var list = mn === 'All games' ? Object.keys(all) : (col[mn] || []);
-      if (mn !== 'All games') list.forEach(function (k) { all[k] = 1; });
+      if (mn !== 'All games' && luckNames.indexOf(mn) < 0) list.forEach(function (k) { all[k] = 1; });
       var pc = list.length / 10.8;
+      if (mn === luckNames[0]) h += '<p class="pl-note">' + luckNames.join(' and ') + ' keep their own counts and aren\'t in All games, since they bring some luck.</p>';
       h += '<button class="pl-colrow" data-mode="' + esc(mn) + '"><span class="t">' + esc(mn) + '</span><span class="b"><i style="width:' + pc.toFixed(1) + '%"></i></span>' +
         '<span class="n">' + list.length + ' / 1080 (' + (pc < 1 && pc > 0 ? pc.toFixed(1) : Math.round(pc)) + '%)</span></button>';
     });
@@ -2019,7 +3021,7 @@ window.onerror = function (msg, src, line) {
     var rows = document.querySelectorAll('.pl-colrow');
     for (var r = 0; r < rows.length; r++) rows[r].onclick = function () {
       var mn = this.getAttribute('data-mode'), have = {};
-      Object.keys(col).forEach(function (m) { if (mn === 'All games' || m === mn) col[m].forEach(function (k) { have[k] = 1; }); });
+      Object.keys(col).forEach(function (m) { if ((mn === 'All games' && luckNames.indexOf(m) < 0) || m === mn) col[m].forEach(function (k) { have[k] = 1; }); });
       $('players-title').textContent = name + ': ' + mn;
       $('players-body').innerHTML = '<div id="pl-browser"></div><div class="learn-end"><button id="pl-back2" class="primary">Back to stats</button></div>';
       setBrowser($('pl-browser'), have);
@@ -2038,7 +3040,7 @@ window.onerror = function (msg, src, line) {
 
   // Test hook: lets an automated check drive the game.
   window.SetGame = { getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
-    buildChoose: buildChoose, buildCheck: buildCheck, endGame: endGame, openLearn: openLearn, openPlayers: openPlayers, setPlayer: function (n) { player = n; playerLabel(); } };
+    buildChoose: buildChoose, buildCheck: buildCheck, endGame: endGame, openLearn: openLearn, dropStep: function () { dropStep(); }, dropMove: function (d) { dropMove(d); }, dropHard: function () { dropHard(); }, dropFlip: function () { dropFlip(); }, slotsSpin: function () { slotsSpin(); }, sonAnswer: function (x) { sonAnswer(x); }, openPlayers: openPlayers, setPlayer: function (n) { player = n; playerLabel(); } };
 })();
 
 </script>
