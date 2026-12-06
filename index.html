@@ -545,7 +545,7 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 @media (max-height: 500px), (max-width: 600px) { .drop-piles { display: none; } }
 
 /* Setris controls: a 2x2 square in each bottom corner, mirrored.
-   Left:  [Pause][Flip] over [<][Drop]     Right: [Flip][Pause] over [Drop][>]
+   Left:  [Flip][Pause] over [<][Drop]     Right: [Pause][Flip] over [Drop][>]
    Tablet: Ben/score column sits above the left square, Next above the right one, board centred between. */
 #drop .drop-ctrl { position: static; height: 0; padding: 0; }
 #drop .drop-ctrl .dbtn { position: absolute; margin: 0; height: 78px; }
@@ -553,12 +553,12 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 #drop .dbtn.act { width: 150px; }
 #drop .dbtn.dflip { background: #24415f; border-color: #5b86b3; }
 #drop .dbtn.dpause { background: #3a3f47; border-color: #6c7684; font-size: 18px; }
-#drop #dc-left, #drop #dc-pause1 { left: calc(env(safe-area-inset-left, 0px) + 10px); }
-#drop #dc-drop, #drop #dc-flip1 { left: calc(env(safe-area-inset-left, 0px) + 128px); }
-#drop #dc-right, #drop #dc-pause2 { right: calc(env(safe-area-inset-right, 0px) + 10px); }
-#drop #dc-drop2, #drop #dc-flip2 { right: calc(env(safe-area-inset-right, 0px) + 128px); }
+#drop #dc-left, #drop #dc-flip1 { left: calc(env(safe-area-inset-left, 0px) + 10px); }
+#drop #dc-drop, #drop #dc-pause1 { left: calc(env(safe-area-inset-left, 0px) + 128px); }
+#drop #dc-right, #drop #dc-flip2 { right: calc(env(safe-area-inset-right, 0px) + 10px); }
+#drop #dc-drop2, #drop #dc-pause2 { right: calc(env(safe-area-inset-right, 0px) + 128px); }
 #drop #dc-left, #drop #dc-drop, #drop #dc-right, #drop #dc-drop2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
-#drop #dc-pause1, #drop #dc-flip1, #drop #dc-pause2, #drop #dc-flip2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 94px); }
+#drop #dc-flip1, #drop #dc-pause1, #drop #dc-flip2, #drop #dc-pause2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 94px); }
 #drop .drop-area { bottom: 180px; }
 @media (min-width: 760px) and (min-height: 501px) {
   #drop .drop-area { bottom: 8px; }
@@ -568,22 +568,22 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 @media (max-height: 500px), (max-width: 600px) {
   #drop .drop-ctrl .dbtn { height: 54px; font-size: 16px; }
   #drop .dbtn.corner { width: 64px; font-size: 22px; } #drop .dbtn.act { width: 84px; } #drop .dbtn.dpause { font-size: 13px; padding: 0 4px; }
-  #drop #dc-drop, #drop #dc-flip1 { left: calc(env(safe-area-inset-left, 0px) + 76px); }
-  #drop #dc-drop2, #drop #dc-flip2 { right: calc(env(safe-area-inset-right, 0px) + 76px); }
-  #drop #dc-left, #drop #dc-pause1 { left: calc(env(safe-area-inset-left, 0px) + 6px); }
-  #drop #dc-right, #drop #dc-pause2 { right: calc(env(safe-area-inset-right, 0px) + 6px); }
+  #drop #dc-drop, #drop #dc-pause1 { left: calc(env(safe-area-inset-left, 0px) + 76px); }
+  #drop #dc-drop2, #drop #dc-pause2 { right: calc(env(safe-area-inset-right, 0px) + 76px); }
+  #drop #dc-left, #drop #dc-flip1 { left: calc(env(safe-area-inset-left, 0px) + 6px); }
+  #drop #dc-right, #drop #dc-flip2 { right: calc(env(safe-area-inset-right, 0px) + 6px); }
   #drop #dc-left, #drop #dc-drop, #drop #dc-right, #drop #dc-drop2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
-  #drop #dc-pause1, #drop #dc-flip1, #drop #dc-pause2, #drop #dc-flip2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); }
+  #drop #dc-flip1, #drop #dc-pause1, #drop #dc-flip2, #drop #dc-pause2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); }
   #drop .drop-area { bottom: 126px; }
 }
 /* Phone held sideways: each square sits beside the board */
 @media (max-height: 500px) and (orientation: landscape) {
   #drop .drop-area { bottom: 0; left: calc(env(safe-area-inset-left, 0px) + 166px); right: calc(env(safe-area-inset-right, 0px) + 166px); }
   #drop .dbtn.corner, #drop .dbtn.act { width: 74px; }
-  #drop #dc-drop, #drop #dc-flip1 { left: calc(env(safe-area-inset-left, 0px) + 86px); }
-  #drop #dc-drop2, #drop #dc-flip2 { right: calc(env(safe-area-inset-right, 0px) + 86px); }
+  #drop #dc-drop, #drop #dc-pause1 { left: calc(env(safe-area-inset-left, 0px) + 86px); }
+  #drop #dc-drop2, #drop #dc-pause2 { right: calc(env(safe-area-inset-right, 0px) + 86px); }
   #drop #dc-left, #drop #dc-drop, #drop #dc-right, #drop #dc-drop2 { bottom: 8px; }
-  #drop #dc-pause1, #drop #dc-flip1, #drop #dc-pause2, #drop #dc-flip2 { bottom: 68px; }
+  #drop #dc-flip1, #drop #dc-pause1, #drop #dc-flip2, #drop #dc-pause2 { bottom: 68px; }
 }
 @media (max-height: 500px), (max-width: 600px) { #drop .dpause .pl { display: none; } }
 /* Set or Not title sign (same look as the slot machine sign) */
@@ -670,12 +670,12 @@ window.onerror = function (msg, src, line) {
     <div class="drop-side" id="drop-side"><div id="drop-next"></div></div>
   </div>
   <div class="drop-ctrl">
-    <button id="dc-pause1" class="dbtn corner dpause">&#10074;&#10074;<span class="pl"> Pause</span></button>
-    <button id="dc-flip1" class="dbtn act dflip">Flip</button>
+    <button id="dc-pause1" class="dbtn act dpause">&#10074;&#10074;<span class="pl"> Pause</span></button>
+    <button id="dc-flip1" class="dbtn corner dflip">Flip</button>
     <button id="dc-left" class="dbtn corner">&#9664;</button>
     <button id="dc-drop" class="dbtn act">Drop &#9660;</button>
-    <button id="dc-flip2" class="dbtn act dflip">Flip</button>
-    <button id="dc-pause2" class="dbtn corner dpause">&#10074;&#10074;<span class="pl"> Pause</span></button>
+    <button id="dc-flip2" class="dbtn corner dflip">Flip</button>
+    <button id="dc-pause2" class="dbtn act dpause">&#10074;&#10074;<span class="pl"> Pause</span></button>
     <button id="dc-drop2" class="dbtn act">Drop &#9660;</button>
     <button id="dc-right" class="dbtn corner">&#9654;</button>
   </div>
@@ -737,7 +737,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 04:32"; window.SET_BUILD = 8;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 04:34"; window.SET_BUILD = 9;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
