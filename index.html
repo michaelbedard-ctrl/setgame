@@ -995,7 +995,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 15:41"; window.SET_BUILD = 21;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 18:06"; window.SET_BUILD = 22;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1335,11 +1335,11 @@ window.onerror = function (msg, src, line) {
       { key: 'input', label: 'Answer with', choices: [['buttons', 'Buttons'], ['swipe', 'Swipe'], ['both', 'Both']], def: 0,
         help: 'Swipe the cards right for SET, left for NOT.' }] },
     ride: { title: 'Set It Ride', opts: [
-      { key: 'credits', label: 'Starting credits', choices: [[50, '50'], [100, '100'], [200, '200']], def: 1 },
+      { key: 'credits', label: 'Buy-in', choices: [[50, '50'], [100, '100'], [200, '200']], def: 1, help: 'Credits you sit down with. Run out and you can buy in again. Signed in, each buy-in comes from your BenCoins.' },
       { key: 'hands', label: 'Hands at once', choices: [[1, '1'], [2, '2'], [3, '3']], def: 0,
         help: 'Each hand gets its own 3 cards and 3 bets; Ben\'s 2 cards are shared by every hand.' }] },
     slots: { title: 'Set Slots', opts: [
-      { key: 'credits', label: 'Starting credits', choices: [[10, '10'], [50, '50'], [100, '100']], def: 1,
+      { key: 'credits', label: 'Buy-in', choices: [[10, '10'], [50, '50'], [100, '100']], def: 1,
         help: 'Each spin costs your bet (1, 2 or 5). A set pays 12 per feature that differs (12 to 48). 3 of 4 features right pays 3, 2 of 4 gives your bet back. All times your bet. It pays back about what you put in, so luck decides.' },
       { key: 'grid', label: 'Machine', choices: [[3, '3 cards'], [9, '3 x 3 grid']], def: 0,
         help: '3 x 3 grid: nine cards, and every row, column and diagonal (8 lines) that is a set pays 4 per feature that differs, times your bet. About 1 spin in 10 hits a set, and some hit two or more.' },
@@ -1371,10 +1371,10 @@ window.onerror = function (msg, src, line) {
   var HOWTO_WHACK = "<h3>Whack-a-Set: how to play</h3><p>The board is full of cards that keep flipping over. A card turns to Ben for a moment, then comes back as a <b>different</b> card. The old card is shuffled back into the deck.</p><p>Tap three cards that make a set before any of them flips away. Tap a picked card again to un-pick it.</p><h4>Scoring</h4><p>Each set scores 1 point for every feature that is different (1 to 4 points). A wrong pick scores nothing and breaks your streak.</p><h4>Options</h4><p><b>Always a set on the board:</b> the game makes sure there's at least one set showing. <b>Cards you have picked:</b> \"Stay put\" keeps them still while you look for the rest; \"Flip after 2s\" flips any card you've held for 2 seconds, so you can't just sit on it. You can also show how many sets are on the board, and how many of each type.</p>";
   var BENCOIN_HELP = '<h4>&#128176; BenCoins</h4><p><b>BenCoins</b> are the family\'s betting money for Set Slots and Set It Ride.</p>' +
     '<ul><li>Everyone starts with <b>1000 BenCoins</b>.</li><li><b>100 more arrive every day at midnight</b> (Halifax time). If you skip a few days, they all arrive the next time you open the game.</li>' +
-    '<li>When you\'re <b>signed in</b>, Set Slots and Set It Ride bet your real BenCoins. Every bet and every win is saved as it happens, so quitting in the middle of a hand doesn\'t undo a loss.</li>' +
-    '<li>Run out? Wait for midnight: you\'ll get 100 more.</li><li>Not signed in? You play with free practice credits that don\'t count.</li>' +
+    '<li>When you\'re <b>signed in</b>, Set Slots and Set It Ride bet your real BenCoins. You sit down with a <b>buy-in</b> (an option, like 100): that\'s your <b>Credits</b> for the session, and the top bar shows your whole BenCoin balance too. Run out and tap <b>+ Buy in</b> for another round, as long as your balance covers it.</li><li>Every bet and every win is saved to your balance as it happens, so quitting in the middle of a hand doesn\'t undo a loss, and closing the game never loses your credits.</li>' +
+    '<li>Run out? Wait for midnight: you\'ll get 100 more.</li><li>Not signed in? You play with free practice credits that don\'t count, and can buy in as often as you like.</li>' +
     '<li>Your balance is on your name button on the main menu. <b>Leaderboards</b> shows who has the most, and each player\'s <b>Stats</b> page shows their balance plus their total won or lost.</li></ul>';
-  var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<p><b>Ben cards</b> (option, on to start): from level 2, now and then a Ben card comes along instead of a real card. It falls face down, can't be flipped, and clears like any face-down card (+5) when it touches a set. They come a bit more often at higher levels. <b>Speed up every level</b> can be turned off to keep the starting speed.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>A set with all 4 features different on a 5 bet sets off the jackpot. Cash out whenever you like; your score is the credits you finish with.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><h4>Keyboard</h4><p>&#9664; Left arrow = SET, &#9654; Right arrow = NOT (same sides as the buttons).</p>"};
+  var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<p><b>Ben cards</b> (option, on to start): from level 2, now and then a Ben card comes along instead of a real card. It falls face down, can't be flipped, and clears like any face-down card (+5) when it touches a set. They come a bit more often at higher levels. <b>Speed up every level</b> can be turned off to keep the starting speed.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>A set with all 4 features different on a 5 bet sets off the jackpot. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><h4>Keyboard</h4><p>&#9664; Left arrow = SET, &#9654; Right arrow = NOT (same sides as the buttons).</p>"};
   function openSetup(mode) {
     currentMode = mode;
     HOWTO.whack = HOWTO_WHACK;
@@ -1385,7 +1385,7 @@ window.onerror = function (msg, src, line) {
       '<p>Each hand is your 3 cards plus Ben\'s 2: five cards. Any 3 of them that make a set count. Every bet still riding is paid at the table below (you get your bet back too).</p>' +
       '<p><b>Almost-set</b> means 3 cards with 3 of 4 features right. You need at least 3 of them among your five cards.</p>' +
       '<p><b>Bonus:</b> an extra 1-bet side bet on just your first 3 cards. It is paid even if you take bets back, and it can\'t be taken back.</p>' + rideTables() +
-      '<p>Tip: pulling back bet 1 is usually right unless your 3 cards are already a set or you hold two cards that pair with lots of others. Cash out whenever you like; your score is the credits you finish with.</p>' + BENCOIN_HELP;
+      '<p>Tip: pulling back bet 1 is usually right unless your 3 cards are already a set or you hold two cards that pair with lots of others. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>' + BENCOIN_HELP;
     $('setup-help').style.display = HOWTO[mode] ? '' : 'none';
     $('setup-lb').style.display = window.setOnlineOn && window.setOnlineOn() ? '' : 'none';
     $('setup-lb').onclick = function () { window.setOpenGameBoards(mode, function () { openSetup(mode); }); };
@@ -2236,6 +2236,7 @@ window.onerror = function (msg, src, line) {
   // ---------- End of game ----------
   function endGame(title) {
     if (game.over) return;
+    if (game.mode === 'slots' || game.mode === 'ride') game.points = game.credits - (game.bought - game.opt.credits);   // extra buy-ins count against you
     game.over = true;
     clearInterval(tick);
     clearInterval(rushTick);
@@ -2295,7 +2296,6 @@ window.onerror = function (msg, src, line) {
       rows.push(['Time', fmtTime(ms)]);
       if (game.sets) rows.push(['Average per set', (ms / game.sets / 1000).toFixed(1) + 's']);
     } else if (game.mode === 'ride') {
-      rows.push(['Started with', game.opt.credits + (game.opt.coins === true ? ' BenCoins' : ' credits')]);
       rows.push(['Most credits', game.peak]);
       rows.push(['Hands played', game.handsPlayed]);
       rows.push(['Hands won', game.handsWon]);
@@ -2303,7 +2303,6 @@ window.onerror = function (msg, src, line) {
       rows.push(['Biggest win', game.bestWin]);
       rows.push(['Time', fmtTime(ms)]);
     } else if (game.mode === 'slots') {
-      rows.push(['Started with', game.opt.credits + (game.opt.coins === true ? ' BenCoins' : ' credits')]);
       rows.push(['Most credits', game.peak]);
       rows.push(['Spins', game.spins]);
       rows.push(['Sets hit', game.setsHit + (game.spins ? ' (1 in ' + (game.setsHit ? Math.round(game.spins / game.setsHit) : game.spins) + ' spins)' : '')]);
@@ -2345,7 +2344,13 @@ window.onerror = function (msg, src, line) {
       rows.unshift(['Longest streak (no mistakes)', game.bestStreak || 0]);
       if (game.mode !== 'son' && game.mode !== 'whack') rows.unshift(['Best possible score', game.maxPoints]);
     }
-    rows.unshift([game.mode === 'slots' || game.mode === 'ride' ? (game.opt.coins === true ? 'BenCoins now' : 'Credits at the end') : 'Your score', game.points]);
+    if (game.mode === 'slots' || game.mode === 'ride') {
+      var net = game.credits - game.bought;
+      rows.unshift(['Bought in', game.bought + (game.opt.coins === true ? ' BenCoins' : ' credits')]);
+      rows.unshift(['Cashed out', game.credits]);
+      rows.unshift([net >= 0 ? 'You won' : 'You lost', Math.abs(net) + (game.opt.coins === true ? ' BenCoins' : ' credits')]);
+      if (game.opt.coins === true && game.wallet != null) rows.push(['&#128176; BenCoin balance now', game.wallet]);
+    } else rows.unshift(['Your score', game.points]);
     $('res-title').textContent = title;
     buildReview();
     $('res-table').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="v">' + r[1] + '</td></tr>'; }).join('');
@@ -2550,7 +2555,7 @@ window.onerror = function (msg, src, line) {
       rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
         if (ok && r && r.coins != null) {
           var o2 = {}; for (var k in opt) o2[k] = opt[k];
-          o2.credits = +r.coins; o2.coins = true;
+          o2.wallet = +r.coins; o2.buyin = opt.credits; o2.credits = Math.min(opt.credits, +r.coins); o2.coins = true;
           if (o2.credits < (mode === 'ride' ? 3 : 1)) { toast('setup', 'You\'re out of BenCoins. 100 more arrive at midnight!', 'bad', 3000); return; }
           startModeWith(mode, o2);
           if (r.added) toast(mode, '+' + r.added + ' BenCoins arrived since your last visit!', 'good', 2600);
@@ -3013,10 +3018,11 @@ window.onerror = function (msg, src, line) {
   }
   function reelHTML(k) { return k ? C.cardSVG(k) : C.cardBackSVG(); }
   function startSlots(opt) {
-    game = { mode: 'slots', opt: opt, start: Date.now(), over: false, points: opt.credits, credits: opt.credits, bet: 1,
+    game = { mode: 'slots', opt: opt, start: Date.now(), over: false, points: opt.credits, credits: opt.credits, bought: opt.credits, wallet: opt.wallet, bet: 1,
       spins: 0, setsHit: 0, nears: 0, bestWin: 0, peak: opt.credits, spinning: false, reel: [null, null, null],
       helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [] };
-    bar('slots', [[opt.coins === true ? '&#128176; BenCoins' : 'Credits', 'st-cred', opt.credits], ['Spins', 'st-spins', 0], ['Sets', 'st-hits', 0]], [['btn-send', 'Cash out']]);
+    bar('slots', casinoStats(opt).concat([['Spins', 'st-spins', 0], ['Sets', 'st-hits', 0]]), [['btn-buy', '+ Buy in'], ['btn-send', 'Cash out']]);
+    $('btn-buy').onclick = function () { if (!game.spinning) casinoBuyIn(); };
     $('btn-send').onclick = function () { if (!game.spinning) slotsEnd('Cashed out'); };
     $('slots-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
     var reels = '', nCells = opt.grid === 9 ? 9 : 3;
@@ -3102,7 +3108,7 @@ window.onerror = function (msg, src, line) {
     toast('slots', msg, win > game.bet ? 'good' : (win ? 'info' : 'bad'), win > game.bet ? 2200 : 1200);
     $('slot-why').innerHTML = why;
     game.spinning = false;
-    if (game.credits < 1) { setTimeout(function () { slotsEnd('Out of credits'); }, 1300); return; }
+    if (game.credits < 1) { setTimeout(casinoBroke, 1300); return; }
     if (game.credits < game.bet) slotsBet(game.credits >= 2 ? 2 : 1);
     $('slot-spin').disabled = false;
   }
@@ -3143,7 +3149,7 @@ window.onerror = function (msg, src, line) {
       return '<li class="ok">' + (dot[j] ? '<i class="ldot" style="background:' + dot[j] + '"></i>' : '<span>&#10003;</span>') + l + '</li>'; }).join('') + '</ul>' : '';
     slotsDrawLines(draw.map(function (x) { return x[0]; }));
     game.spinning = false;
-    if (game.credits < 1) { setTimeout(function () { slotsEnd('Out of credits'); }, 1300); return; }
+    if (game.credits < 1) { setTimeout(casinoBroke, 1300); return; }
     if (game.credits < game.bet) slotsBet(game.credits >= 2 ? 2 : 1);
     $('slot-spin').disabled = false;
   }
@@ -3208,10 +3214,11 @@ window.onerror = function (msg, src, line) {
     [].forEach.call($(id).querySelectorAll('tr[data-k]'), function (tr) { tr.classList.toggle('hit', keys.indexOf(tr.getAttribute('data-k')) >= 0); });
   }
   function startRide(opt) {
-    game = { mode: 'ride', opt: opt, start: Date.now(), over: false, points: opt.credits, credits: opt.credits, cfg: [{ u: 1, b: false }, { u: 1, b: false }, { u: 1, b: false }],
+    game = { mode: 'ride', opt: opt, start: Date.now(), over: false, points: opt.credits, credits: opt.credits, bought: opt.credits, wallet: opt.wallet, cfg: [{ u: 1, b: false }, { u: 1, b: false }, { u: 1, b: false }],
       stage: 'bet', hands: [], dealer: [], handsPlayed: 0, handsWon: 0, setsHit: 0, doubles: 0, bestWin: 0, peak: opt.credits, spins: 0,
       helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [] };
-    bar('ride', [[opt.coins === true ? '&#128176; BenCoins' : 'Credits', 'st-cred', opt.credits], ['Hands', 'st-hands', 0]], [['btn-rpay', 'Pays'], ['btn-rend', 'Cash out']]);
+    bar('ride', casinoStats(opt).concat([['Hands', 'st-hands', 0]]), [['btn-rpay', 'Pays'], ['btn-buy', '+ Buy in'], ['btn-rend', 'Cash out']]);
+    $('btn-buy').onclick = function () { if (game.stage === 'bet' || game.stage === 'done') casinoBuyIn(); else toast('ride', 'Finish this hand first', 'bad', 1200); };
     $('btn-rend').onclick = function () { if (game.stage === 'bet' || game.stage === 'done') endGame('Cashed out'); else toast('ride', 'Finish this hand first', 'bad', 1200); };
     $('btn-rpay').onclick = function () { $('howto-body').innerHTML = '<h3>Set It Ride pays</h3>' + rideTables(); $('howto').classList.add('show'); };
     $('ride-paybtn').onclick = $('btn-rpay').onclick;
@@ -3278,7 +3285,7 @@ window.onerror = function (msg, src, line) {
     rideRender(true);
     if (total) { var w = $('ride-win'); w.innerHTML = '<span>WIN</span> +' + total; w.className = 'slot-win'; void w.offsetWidth; w.className = 'slot-win show' + (total >= 20 * game.hands[0].unit ? ' big' : ''); }
     if (best && best.pay >= RIDE_PAY.double) slotsJackpot(total, 'ride-jackpot');
-    if (game.credits < 3) setTimeout(function () { if (!game.over) endGame('Out of credits'); }, 2200);
+    if (game.credits < 3) setTimeout(function () { if (!game.over) casinoBroke(); }, 2200);
   }
   function rideCardsHTML(k, hl) {
     return k.map(function (c, i) { return '<div class="ride-card' + (hl && hl.indexOf(i) >= 0 ? ' hit' : '') + '">' + (c ? C.cardSVG(c) : C.cardBackSVG()) + '</div>'; }).join('');
@@ -3642,11 +3649,11 @@ window.onerror = function (msg, src, line) {
     // "tot..." records add up over every game (online stats): total won or lost, hands, sets.
     ride: { cols: [['Most cashed out', 'best'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Best game (won)', 'bestNet', '+'], ['Total won / lost', 'totNet', '+'],
         ['Hands', 'totHands'], ['Hands won', 'totWon'], ['Sets', 'totSets'], ['Double sets', 'totDoubles']],
-      extra: function () { var n = game.credits - game.opt.credits; return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit, bestNet: n, totNet: n,
+      extra: function () { var n = game.credits - game.bought; return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit, bestNet: n, totNet: n,
         totHands: game.handsPlayed, totWon: game.handsWon, totSets: game.setsHit, totDoubles: game.doubles }; } },
     slots: { cols: [['Most cashed out', 'best'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Best game (won)', 'bestNet', '+'], ['Total won / lost', 'totNet', '+'],
         ['Spins', 'totSpins'], ['Sets', 'totSets'], ['Near misses', 'totNears']],
-      extra: function () { var n = game.credits - game.opt.credits; return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit, bestNet: n, totNet: n,
+      extra: function () { var n = game.credits - game.bought; return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit, bestNet: n, totNet: n,
         totSpins: game.spins, totSets: game.setsHit, totNears: game.nears || 0 }; } }
   };
 
@@ -3797,8 +3804,8 @@ window.onerror = function (msg, src, line) {
     if (mode === 'memory') parts.push(o.size + ' cards');
     if (mode === 'attack') parts.push(o.mins + ' min', lv[o.level]);
     if (mode === 'drop') parts.push(o.speed === 'none' ? 'No falling' : { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.ldrops ? 'level drops' : '', o.bens === false ? 'no Ben cards' : '', o.speedup === false ? 'steady speed' : '');
-    if (mode === 'slots') parts.push(o.coins === true ? 'BenCoins' : o.credits + ' credits', o.grid === 9 ? '3x3' : '3 cards');
-    if (mode === 'ride') parts.push(o.coins === true ? 'BenCoins' : o.credits + ' credits', o.hands + ' hand' + (o.hands > 1 ? 's' : ''));
+    if (mode === 'slots') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.grid === 9 ? '3x3' : '3 cards');
+    if (mode === 'ride') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.hands + ' hand' + (o.hands > 1 ? 's' : ''));
     if (mode === 'slots' && o.wild) parts.push('wild Bens');
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
     if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
@@ -4206,11 +4213,38 @@ window.onerror = function (msg, src, line) {
         (r.added ? ' <span class="rec-new">+' + r.added + ' new</span>' : '') + '</td></tr>');
     });
   }
+  // Slots / Set It Ride buy-ins. Credits = this session's stack; signed in, the top bar also shows the whole
+  // BenCoin balance. Every win and loss is saved to the balance as it happens, so the balance always
+  // includes the stack and nothing is lost if the page is closed. A buy-in only moves the session limit.
+  function casinoStats(opt) {
+    var st = [['Credits', 'st-cred', opt.credits]];
+    if (opt.coins === true) st.unshift(['&#128176; BenCoins', 'st-wallet', opt.wallet]);
+    return st;
+  }
+  function casinoBuyIn() {
+    if (!game || game.over) return;
+    var want = game.opt.buyin || game.opt.credits, amt = want;
+    if (game.opt.coins === true) amt = Math.min(want, game.wallet - game.credits);
+    var need = game.mode === 'ride' ? 3 : 1;
+    if (amt < 1 || game.credits + amt < need) { toast(game.mode, 'No BenCoins left to buy in with. 100 more arrive at midnight!', 'bad', 2600); return; }
+    game.coinSynced = (game.coinSynced == null ? game.opt.credits : game.coinSynced) + amt;   // a buy-in moves no BenCoins
+    game.credits += amt; game.bought += amt; game.points = game.credits;
+    if (game.credits > game.peak) game.peak = game.credits;
+    setStat('st-cred', game.credits);
+    toast(game.mode, 'Bought in for ' + amt + (amt < want ? ' (all you had left)' : '') + '. You have ' + game.credits + ' credits.', 'good', 2200);
+    if (game.mode === 'slots') slotsBet(game.credits >= game.bet ? game.bet : 1); else rideRender();
+  }
+  function casinoBroke() {
+    if (!game || game.over) return;
+    var left = game.opt.coins === true ? game.wallet - game.credits : Infinity;
+    toast(game.mode, left >= (game.mode === 'ride' ? 3 : 1) ? 'Out of credits! Tap "+ Buy in" for more, or Cash out.' : 'Out of credits, and no BenCoins left to buy in. Cash out for now.', 'bad', 3500);
+  }
   // BenCoins: every change in Slots / Set It Ride credits goes straight to the player's balance.
   function coinSync() {
     var d = game.credits - (game.coinSynced == null ? game.opt.credits : game.coinSynced);
     if (!d || !me) return;
     game.coinSynced = game.credits;
+    if (game.wallet != null) { game.wallet += d; var w = $('st-wallet'); if (w) w.textContent = game.wallet; }
     rpc('coins_add', { p_name: me.name, p_pin: me.pin, p_delta: d }, function (ok) { if (!ok) toast(game.mode, 'BenCoins didn\'t save (no internet?)', 'bad', 1500); });
   }
   // Family high score for this game + settings, shown in the top bar while playing.
