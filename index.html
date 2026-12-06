@@ -794,6 +794,10 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .dl-hs { color: #ffd43b; font-size: 18px; text-align: center; margin-top: 6px; } .dl-hs .hs-who, .dl-hs .hs-me { color: #c9d4e0; font-size: 14px; } .dl-hs b { font-size: 22px; }
 .coin-line { font-size: 22px; color: #ffd43b; margin: 4px 0 8px; } .coin-line b { font-size: 28px; }
 #btn-player .btn-coins { color: #ffd43b; font-weight: bold; margin-left: 6px; }
+#upd-banner { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  z-index: 50; background: #f5c542; color: #222; font-weight: bold; border: 0; border-radius: 22px;
+  padding: 10px 18px; font-size: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.45); max-width: 92vw; animation: updPulse 2s ease-in-out infinite; }
+@keyframes updPulse { 50% { box-shadow: 0 3px 22px rgba(245,197,66,.9); } }
 
 </style>
 <title>SET Game</title>
@@ -837,6 +841,7 @@ window.onerror = function (msg, src, line) {
     <button id="btn-studio" style="display:none">Studio app &rarr;</button><!-- hidden for now: remove style to show -->
   </div>
   <div class="small version" id="version"></div>
+  <button id="upd-banner" style="display:none"></button>
 </div>
 
 <div id="learn" class="screen">
@@ -981,7 +986,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 15:05"; window.SET_BUILD = 18;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 15:09"; window.SET_BUILD = 19;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1185,6 +1190,7 @@ window.onerror = function (msg, src, line) {
     var s = document.querySelectorAll('.screen');
     for (var i = 0; i < s.length; i++) s[i].classList.toggle('active', s[i].id === id);
     if (id === 'menu' && window.setRefreshCoins) window.setRefreshCoins();
+    if (id === 'menu' && window.setUpdateCheck) window.setUpdateCheck(false);
   }
   // Tablets turn a long press into a "hold" (context menu) and then drop the click, so slow taps did nothing.
   // Everywhere in the game: a press of any length counts as one tap, as long as the finger didn't slide away.
@@ -2424,6 +2430,40 @@ window.onerror = function (msg, src, line) {
     p.onerror = function () { location.reload(); };
     p.send();
   }
+  // Website: look for a newer published version (on load, when the app comes back to the
+  // front, on return to the menu, every 10 minutes, or when the version line is tapped).
+  function setupUpdateCheck() {
+    var mine = window.SET_BUILD, last = 0, ban = $('upd-banner'), ver = $('version');
+    ver.style.cursor = 'pointer';
+    ver.title = 'Check for a new version';
+    function check(manual) {
+      if (!manual && Date.now() - last < 60000) return;
+      last = Date.now();
+      if (manual) ver.textContent = 'Checking for a new version...';
+      var x = new XMLHttpRequest();
+      x.open('GET', location.pathname + '?nocache=' + Date.now());
+      try { x.setRequestHeader('Cache-Control', 'no-cache'); } catch (e) { /* ignore */ }
+      x.onload = function () {
+        var m = /window\.SET_BUILD = (\d+)/.exec(x.responseText || ''), n = m ? +m[1] : 0;
+        if (n > mine) {
+          ban.textContent = '✨ New version v' + n + ' is out (you have v' + mine + '). Tap to update';
+          ban.style.display = '';
+          ban.onclick = function () { location.replace(location.pathname + '?v=' + n); };
+        }
+        if (manual) {
+          ver.textContent = (n > mine ? 'New version v' + n + ' available' : 'You have the latest version, v' + mine) +
+            ' (' + window.SET_VERSION + ')';
+        }
+      };
+      x.onerror = function () { if (manual) ver.textContent = 'Could not check for a new version (offline?)'; };
+      x.send();
+    }
+    ver.onclick = function () { check(true); };
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(false); });
+    setInterval(function () { check(false); }, 600000);
+    window.setUpdateCheck = check;
+    check(false);
+  }
   $('btn-refresh').onclick = refreshAll;
   $('btn-download').onclick = function () { location.href = '/download'; };
   // Offline copy (one file, no server): hide the buttons that need the PC.
@@ -2433,6 +2473,7 @@ window.onerror = function (msg, src, line) {
     // A file opened on the device is an offline copy; served over the web it is the published site.
     $('version').textContent = (location.protocol === 'file:' ? 'Offline copy' : 'Published version') +
       (window.SET_BUILD ? ' v' + window.SET_BUILD : '') + ' (' + window.SET_VERSION + ')';
+    if (location.protocol !== 'file:' && window.SET_BUILD) setupUpdateCheck();
   } else {
     var vx = new XMLHttpRequest();
     vx.open('GET', '/api/ping?t=' + Date.now());
