@@ -770,6 +770,8 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
   #drop.onehand #dc-pause1 { left: calc(env(safe-area-inset-left, 0px) + 6px); right: auto; width: 144px; height: 50px; bottom: 128px; }
   #drop.onehand #dc-pause2 { display: block; right: calc(env(safe-area-inset-right, 0px) + 6px); width: 144px; height: 50px; bottom: 128px; }
 }
+.on-lb tr.me td { background: rgba(255,212,59,.18); font-weight: bold; }
+.on-lb td:first-child { width: 2.5em; text-align: center; }
 
 </style>
 <title>SET Game</title>
@@ -787,6 +789,7 @@ window.onerror = function (msg, src, line) {
 <div id="err"></div>
 
 <div id="menu" class="screen active">
+  <div class="toast" id="menu-toast"></div>
   <div id="menu-deco"></div>
   <h1><span class="h1-ben"></span>SET<span class="h1-ben"></span></h1>
   <div class="sub">Find three cards where each feature is all the same or all different.</div>
@@ -954,7 +957,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 11:14"; window.SET_BUILD = 15;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 14:26"; window.SET_BUILD = 16;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2289,6 +2292,7 @@ window.onerror = function (msg, src, line) {
     buildReview();
     $('res-table').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="v">' + r[1] + '</td></tr>'; }).join('');
     recordGame();
+    onlineRecord();
     showScreen('results');
   }
 
@@ -3681,7 +3685,9 @@ window.onerror = function (msg, src, line) {
           (r.collection.added ? ' <span class="rec-new">+' + r.collection.added + ' new</span>' : '') + '</td></tr>' : ''));
     });
   }
+  var statsOnline = false;
   function openPlayers() {
+    statsOnline = false;
     $('players-title').textContent = 'Who\'s playing?';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     showScreen('players');
@@ -3713,7 +3719,7 @@ window.onerror = function (msg, src, line) {
     var keys = allKeys.filter(function (k) { return !specialOf(k); });
     $('players-title').textContent = name + '’s stats';
     var h = '';
-    if (!allKeys.length) h += '<p>No games recorded yet. Choose ' + esc(name) + ' on the player screen, then play.</p>';
+    if (!allKeys.length) h += '<p>No games recorded yet' + (statsOnline ? '.' : '. Choose ' + esc(name) + ' on the player screen, then play.') + '</p>';
     else {
       if (keys.length) h += '<table class="pl-table"><tr><th>Game</th><th>Played</th><th>Best score</th><th>Fastest find</th><th>Longest streak</th></tr>';
       keys.forEach(function (k) {
@@ -3750,7 +3756,8 @@ window.onerror = function (msg, src, line) {
     h += '</div>';
     h += '<div class="learn-end"><button id="pl-back" class="primary">Players</button> <button id="pl-remove">Remove ' + esc(name) + '</button></div>';
     $('players-body').innerHTML = h;
-    $('pl-back').onclick = openPlayers;
+    $('pl-back').onclick = statsOnline ? openStatsList : openPlayers;
+    if (statsOnline) { $('pl-back').textContent = 'Everyone'; $('pl-remove').style.display = 'none'; }
     var rows = document.querySelectorAll('.pl-colrow');
     for (var r = 0; r < rows.length; r++) rows[r].onclick = function () {
       var mn = this.getAttribute('data-mode'), have = {};
@@ -3766,8 +3773,153 @@ window.onerror = function (msg, src, line) {
       api('POST', '/api/players', { action: 'remove', name: name }, function () { if (player === name) { player = null; playerLabel(); } openPlayers(); });
     };
   }
-  if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); }
-  $('btn-player').onclick = openPlayers;
+  // ---------- Online family leaderboard (website + offline copy): name + PIN, scores kept in Supabase ----------
+  // The key below is Supabase's PUBLIC (publishable/anon) key; the tables are locked and only the PIN-checked functions are open.
+  var ONLINE = { url: 'https://lmataivwuermuqvzzofr.supabase.co', key: 'sb_publishable_b5GJ6R2MMBb8CpTN_OhIWQ_GuofEUZW' };
+  var onlineOn = !!(ONLINE.url && ONLINE.key);   // home PC and website both use the online players now
+  var me = null;
+  try { me = JSON.parse(localStorage.getItem('setOnlineMe') || 'null'); } catch (e) { me = null; }
+  function rpc(fn, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open('POST', ONLINE.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn);
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.setRequestHeader('apikey', ONLINE.key);
+    if (/^eyJ/.test(ONLINE.key)) x.setRequestHeader('Authorization', 'Bearer ' + ONLINE.key);   // older JWT-style anon keys
+    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) { /* ignore */ } cb(x.status >= 200 && x.status < 300, r); };
+    x.onerror = function () { cb(false, null); };
+    x.send(JSON.stringify(body || {}));
+  }
+  function meLabel() { $('btn-player').innerHTML = '&#128100; ' + (me ? esc(me.name) : 'Sign in'); }
+  function setMe(m) { me = m; try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
+  function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
+  function openOnline() {
+    $('players-title').textContent = me ? 'Hi, ' + me.name + '!' : 'Who are you?';
+    showScreen('players');
+    var h = '';
+    if (me) h += '<p class="pl-note">Your games are saved to the family leaderboard. This device remembers you.</p>' +
+      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-switch">Switch player</button> <button id="on-out">Sign out</button></div>';
+    else h += '<p class="pl-note">Pick your name, then type your 4-digit PIN. You only do this once on each device.</p><div class="pl-list" id="on-names"><p class="small">Loading names…</p></div>' +
+      '<div class="learn-end"><button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button></div>';
+    $('players-body').innerHTML = h;
+    $('on-boards').onclick = openBoards;
+    $('on-stats').onclick = openStatsList;
+    if (me) { $('on-switch').onclick = function () { setMe(null); openOnline(); }; $('on-out').onclick = function () { setMe(null); showScreen('menu'); }; return; }
+    rpc('player_names', {}, function (ok, names) {
+      var box = $('on-names'); if (!box) return;
+      if (!ok || !names) { box.innerHTML = '<p>Can\'t reach the leaderboard right now. Check the internet connection.</p>'; return; }
+      box.innerHTML = names.map(function (n) { return '<div class="pl-row"><button class="pl-pick" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('') || '<p>No players set up yet.</p>';
+      [].forEach.call(box.querySelectorAll('.pl-pick'), function (b) { b.onclick = function () { askPin(b.getAttribute('data-name')); }; });
+    });
+  }
+  function askPin(name) {
+    $('players-title').textContent = 'Hi, ' + name + '!';
+    $('players-body').innerHTML = '<p class="pl-note">Type your PIN.</p><div class="pl-add"><input id="on-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" autocomplete="off">' +
+      '<button id="on-go" class="primary">Sign in</button></div><p id="on-err" class="small"></p><div class="learn-end"><button id="on-back">Not me</button></div>';
+    var go = function () {
+      var pin = $('on-pin').value.trim(); if (!pin) return;
+      $('on-err').textContent = 'Checking…';
+      onlineSignIn(name, pin, function (ok, reached) {
+        if (ok) { showScreen('menu'); return; }
+        $('on-err').textContent = reached ? 'That PIN doesn\'t match. Try again.' : 'Can\'t reach the leaderboard. Check the internet connection.';
+        $('on-pin').value = ''; $('on-pin').focus();
+      });
+    };
+    $('on-go').onclick = go;
+    $('on-pin').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    $('on-back').onclick = openOnline;
+    setTimeout(function () { $('on-pin').focus(); }, 50);
+  }
+  // Everyone's stats are shared: pick a name, see their records and set collection.
+  function openStatsList() {
+    $('players-title').textContent = 'Stats';
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    rpc('player_names', {}, function (ok, names) {
+      if (!ok || !names) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p>'; return; }
+      var h = '<p class="pl-note">Everyone\'s records and set collections. Tap a name.</p><div class="pl-list">' +
+        names.map(function (n) { return '<div class="pl-row"><button class="pl-pick' + (me && me.name === n ? ' on' : '') + '" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('') +
+        '</div><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
+      $('players-body').innerHTML = h;
+      $('on-back').onclick = openOnline;
+      [].forEach.call(document.querySelectorAll('#players-body .pl-pick'), function (b) { b.onclick = function () { openOnlineStats(b.getAttribute('data-name')); }; });
+    });
+  }
+  function openOnlineStats(name) {
+    $('players-title').textContent = name + '’s stats';
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    rpc('player_stats', { p_name: name }, function (ok, r) {
+      if (!ok || !r) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p>'; return; }
+      playersData = { stats: {}, sets: {} }; playersData.stats[name] = r.stats || {}; playersData.sets[name] = r.sets || {};
+      statsOnline = true;
+      openPlayerStats(name);
+    });
+  }
+  function boardName(k) { return esc(k).replace(/ \u00b7 /g, ' &middot; '); }
+  function openBoards() {
+    $('players-title').textContent = 'Leaderboards';
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    rpc('boards', {}, function (ok, list) {
+      if (!ok || !list) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; $('on-back').onclick = openOnline; return; }
+      var h = list.length ? '<p class="pl-note">Each game and option mix has its own board. Tap one to see who\'s on top.</p><div class="pl-col">' : '<p>No scores yet. Go play!</p><div>';
+      list.forEach(function (b) {
+        h += '<button class="pl-colrow on-board" data-key="' + esc(b.game_key) + '"><span class="t">' + boardName(b.game_key) + '</span><span class="n">' + b.players + ' player' + (b.players == 1 ? '' : 's') + ', ' + b.games + ' game' + (b.games == 1 ? '' : 's') + '</span></button>';
+      });
+      h += '</div><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
+      $('players-body').innerHTML = h;
+      $('on-back').onclick = openOnline;
+      [].forEach.call(document.querySelectorAll('.on-board'), function (b) { b.onclick = function () { openBoard(b.getAttribute('data-key'), openBoards); }; });
+    });
+  }
+  function openBoard(key, back) {
+    $('players-title').textContent = 'Leaderboard';
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    rpc('leaderboard', { p_key: key }, function (ok, rows) {
+      var h = '<h3 class="pl-h3">' + boardName(key) + '</h3>';
+      if (!ok || !rows) h += '<p>Can\'t reach the leaderboard right now.</p>';
+      else {
+        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Best</th><th>Games</th></tr>';
+        rows.forEach(function (r, i) {
+          h += '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + (i < 3 ? ['&#129351;', '&#129352;', '&#129353;'][i] : i + 1) + '</td><td>' + esc(r.name) + '</td><td>' + (+r.best) + '</td><td>' + r.games + '</td></tr>';
+        });
+        h += '</table>';
+      }
+      h += '<div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
+      $('players-body').innerHTML = h;
+      $('on-back').onclick = back || openBoards;
+    });
+  }
+  function onlineRecord() {
+    if (!onlineOn || !me || !game) return;
+    if (game.mode === 'memory' && game.players && game.players.length > 1) return;
+    if (!game.points && game.fastest === null && !game.spins) return;
+    var tbl = $('res-table'), key = gameKey(game.mode, game.opt), who = me.name;
+    tbl.insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2" id="on-res">Saving to the leaderboard as ' + esc(who) + '…</td></tr>');
+    rpc('submit_result', { p_name: who, p_pin: me.pin, p_mode: MODES[game.mode].title, p_key: key, p_score: game.points,
+      p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: SPECIAL[game.mode] ? SPECIAL[game.mode].extra() : null },
+      p_sets: game.collected || [] }, function (ok, r) {
+      var td = $('on-res'); if (!td) return;
+      if (!ok || !r) { td.textContent = 'Couldn\'t save to the leaderboard' + (r && /PIN/.test(r.message || '') ? ' (PIN changed? Sign in again)' : ' (no internet?)'); return; }
+      td.innerHTML = esc(who) + ': ' + (r.newBest ? (r.first ? 'first score on this board' : '<span class="rec-new">New best!</span>') : 'best ' + (+r.best)) +
+        ' &middot; ' + (r.place === 1 ? '&#129351; top of the family' : 'number ' + r.place + ' of ' + r.players) + ' <button id="on-see" class="link-btn">See board</button>';
+      $('on-see').onclick = function () { openBoard(key, function () { showScreen('results'); }); };
+      if (r.have != null && (game.collected || []).length) tbl.insertAdjacentHTML('beforeend', '<tr class="rec"><td>' + MODES[game.mode].title + ' set collection</td><td class="v">' + r.have + ' of 1080' +
+        (r.added ? ' <span class="rec-new">+' + r.added + ' new</span>' : '') + '</td></tr>');
+    });
+  }
+  // Personal sign-in link: ...?who=Name&pin=1234 signs this device in once, then the link is tidied away.
+  (function () {
+    if (!onlineOn) return;
+    var q = location.search.match(/[?&]who=([^&]*)/), p = location.search.match(/[?&]pin=([^&]*)/);
+    if (!q || !p) return;
+    var name = decodeURIComponent(q[1].replace(/\+/g, ' ')), pin = decodeURIComponent(p[1]);
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* file:// */ }
+    onlineSignIn(name, pin, function (ok) { toast('menu', ok ? 'Signed in as ' + name : 'That sign-in link didn\'t work', ok ? 'good' : 'bad', 2500); });
+  })();
+
+  if (onlineOn) { player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; }
+  else if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); $('btn-player').onclick = openPlayers; }
   $('players-back').onclick = function () { showScreen('menu'); };
   wireFullscreen();
 
