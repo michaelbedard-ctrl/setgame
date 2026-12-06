@@ -798,6 +798,8 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
   z-index: 50; background: #f5c542; color: #222; font-weight: bold; border: 0; border-radius: 22px;
   padding: 10px 18px; font-size: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.45); max-width: 92vw; animation: updPulse 2s ease-in-out infinite; }
 @keyframes updPulse { 50% { box-shadow: 0 3px 22px rgba(245,197,66,.9); } }
+.pl-filter { display: block; width: min(420px, 92%); margin: 0 auto 10px; padding: 10px 14px; font-size: 17px; border-radius: 10px;
+  border: 1px solid #45586d; background: #18212c; color: #eee; }
 
 </style>
 <title>SET Game</title>
@@ -986,7 +988,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 15:09"; window.SET_BUILD = 19;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 15:13"; window.SET_BUILD = 20;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3939,19 +3941,63 @@ window.onerror = function (msg, src, line) {
     if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="pl-note">Your games are saved to the family leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
       '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-switch">Switch player</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>';
     else h += '<p class="pl-note">Pick your name, then type your 4-digit PIN. You only do this once on each device.</p><div class="pl-list" id="on-names"><p class="small">Loading names…</p></div>' +
-      '<div class="learn-end"><button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button></div>';
+      '<div class="learn-end"><button id="on-new" class="primary">&#10133; New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button></div>';
     $('players-body').innerHTML = h;
     $('on-boards').onclick = openBoards;
     $('on-stats').onclick = openStatsList;
     if (me) rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) { var c = $('on-coins'); if (c && ok && r) c.innerHTML = '&#128176; <b>' + r.coins + '</b> BenCoins' + (r.added ? ' <span class="rec-new">+' + r.added + ' today</span>' : ''); });
     if (me) $('on-coinhelp').onclick = function () { $('howto-body').innerHTML = BENCOIN_HELP.replace('<h4>', '<h3>').replace('</h4>', '</h3>'); $('howto').classList.add('show'); };
+    if (!me) $('on-new').onclick = newPlayer;
     if (me) { $('on-pin').onclick = changePin; $('on-switch').onclick = function () { setMe(null); openOnline(); }; $('on-out').onclick = function () { setMe(null); showScreen('menu'); }; return; }
     rpc('player_names', {}, function (ok, names) {
       var box = $('on-names'); if (!box) return;
       if (!ok || !names) { box.innerHTML = '<p>Can\'t reach the leaderboard right now. Check the internet connection.</p>'; return; }
       box.innerHTML = names.map(function (n) { return '<div class="pl-row"><button class="pl-pick" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('') || '<p>No players set up yet.</p>';
       [].forEach.call(box.querySelectorAll('.pl-pick'), function (b) { b.onclick = function () { askPin(b.getAttribute('data-name')); }; });
+      nameFilter(box);
     });
+  }
+  // Anyone can add themselves: name + PIN, starts with 1000 BenCoins (update6.sql).
+  function newPlayer() {
+    $('players-title').textContent = 'New player';
+    $('players-body').innerHTML = '<p class="pl-note">Pick a name the family will know you by, and a PIN of 4 to 8 digits. You start with 1000 BenCoins.</p>' +
+      '<div class="pl-add"><input id="np-name" type="text" maxlength="20" placeholder="Name" autocomplete="off" autocapitalize="off"></div>' +
+      '<div class="pl-add"><input id="np-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" autocomplete="off"></div>' +
+      '<div class="pl-add"><input id="np-pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN again" autocomplete="off"></div>' +
+      '<p id="np-err" class="small"></p><div class="learn-end"><button id="np-go" class="primary">Join</button> <button id="np-back">Back</button></div>';
+    $('np-back').onclick = openOnline;
+    $('np-go').onclick = function () {
+      var n = $('np-name').value.trim(), p = $('np-pin').value.trim(), err = $('np-err');
+      if (!/^[A-Za-z0-9][A-Za-z0-9 ._-]{1,19}$/.test(n)) { err.textContent = 'Name must be 2 to 20 letters or numbers.'; return; }
+      if (!/^[0-9]{4,8}$/.test(p)) { err.textContent = 'The PIN needs 4 to 8 digits.'; return; }
+      if (p !== $('np-pin2').value.trim()) { err.textContent = 'The two PINs don\'t match.'; return; }
+      err.textContent = 'Saving…';
+      rpc('new_player', { p_name: n, p_pin: p }, function (ok, r) {
+        if (!ok) { err.textContent = 'Couldn\'t save. Check the internet connection.'; return; }
+        if (r !== 'ok') { err.textContent = r; return; }
+        onlineSignIn(n, p, function (ok2) {
+          if (ok2) { showScreen('menu'); toast('menu', 'Welcome, ' + n + '! You have 1000 BenCoins.', 'good', 3000); }
+          else { err.textContent = 'You\'re added. Pick your name to sign in.'; setTimeout(openOnline, 1500); }
+        });
+      });
+    };
+    setTimeout(function () { $('np-name').focus(); }, 50);
+  }
+  // Type-to-filter box over a list of name buttons. Enter with one match picks it.
+  function nameFilter(box) {
+    var inp = document.createElement('input');
+    inp.type = 'search'; inp.className = 'pl-filter'; inp.placeholder = '🔎 Type your name';
+    inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'off');
+    box.parentNode.insertBefore(inp, box);
+    function shown() { return [].filter.call(box.querySelectorAll('.pl-row'), function (r) { return r.style.display !== 'none'; }); }
+    inp.oninput = function () {
+      var q = inp.value.trim().toLowerCase();
+      [].forEach.call(box.querySelectorAll('.pl-row'), function (r) {
+        r.style.display = !q || r.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+      });
+    };
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { var v = shown(); if (v.length === 1) v[0].querySelector('button').click(); } };
+    if (box.querySelectorAll('.pl-row').length > 8 && matchMedia('(hover: hover)').matches) setTimeout(function () { inp.focus(); }, 50);
   }
   function changePin() {
     $('players-title').textContent = 'Change PIN';
@@ -3998,12 +4044,13 @@ window.onerror = function (msg, src, line) {
     showScreen('players');
     rpc('player_names', {}, function (ok, names) {
       if (!ok || !names) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p>'; return; }
-      var h = '<p class="pl-note">Everyone\'s records and set collections. Tap a name.</p><div class="pl-list">' +
+      var h = '<p class="pl-note">Everyone\'s records and set collections. Tap a name.</p><div class="pl-list" id="st-names">' +
         names.map(function (n) { return '<div class="pl-row"><button class="pl-pick' + (me && me.name === n ? ' on' : '') + '" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('') +
         '</div><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
       $('players-body').innerHTML = h;
       $('on-back').onclick = openOnline;
       [].forEach.call(document.querySelectorAll('#players-body .pl-pick'), function (b) { b.onclick = function () { openOnlineStats(b.getAttribute('data-name')); }; });
+      nameFilter($('st-names'));
     });
   }
   function openOnlineStats(name) {
