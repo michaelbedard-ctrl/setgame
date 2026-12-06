@@ -736,6 +736,40 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
   .slot-area { justify-content: center; padding-top: 0; }
   .slot-why { width: 38%; flex: none; }
 }
+/* Setris one-hand buttons: the same square on both sides, Left/Right on top, Flip (outside) + Drop (inside) below, Pause in the middle */
+#drop .dbtn.oh { display: none; }
+#drop.onehand .dbtn.oh { display: block; }
+#drop.onehand .dbtn.corner, #drop.onehand .dbtn.act { width: 130px; }
+#drop.onehand #dc-left, #drop.onehand #dc-flip1 { left: calc(env(safe-area-inset-left, 0px) + 10px); }
+#drop.onehand #dc-right2, #drop.onehand #dc-drop { left: calc(env(safe-area-inset-left, 0px) + 148px); }
+#drop.onehand #dc-right, #drop.onehand #dc-flip2 { right: calc(env(safe-area-inset-right, 0px) + 10px); }
+#drop.onehand #dc-left2, #drop.onehand #dc-drop2 { right: calc(env(safe-area-inset-right, 0px) + 148px); }
+#drop.onehand #dc-left, #drop.onehand #dc-right2, #drop.onehand #dc-left2, #drop.onehand #dc-right { bottom: calc(env(safe-area-inset-bottom, 0px) + 94px); }
+#drop.onehand #dc-flip1, #drop.onehand #dc-drop, #drop.onehand #dc-drop2, #drop.onehand #dc-flip2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
+#drop.onehand #dc-pause2 { display: none; }
+#drop.onehand #dc-pause1 { left: 50%; transform: translateX(-50%); width: 120px; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); height: 164px; }
+@media (min-width: 760px) and (min-height: 501px) {
+  /* tablet: board runs to the bottom between the squares, so Pause sits over the left square instead */
+  #drop.onehand #dc-pause1 { left: calc(env(safe-area-inset-left, 0px) + 10px); transform: none; width: 268px; height: 60px; bottom: calc(env(safe-area-inset-bottom, 0px) + 180px); }
+  #drop.onehand:not(.drop-narrow) .drop-left { bottom: 250px; }
+  #drop.onehand #dc-pause2 { display: block; right: calc(env(safe-area-inset-right, 0px) + 10px); width: 268px; height: 60px; bottom: calc(env(safe-area-inset-bottom, 0px) + 180px); }
+  #drop.onehand:not(.drop-narrow) .drop-side { bottom: 250px; }
+}
+@media (max-height: 500px), (max-width: 600px) {
+  #drop.onehand .dbtn.corner, #drop.onehand .dbtn.act { width: 70px; font-size: 18px; }
+  #drop.onehand #dc-right2, #drop.onehand #dc-drop { left: calc(env(safe-area-inset-left, 0px) + 80px); }
+  #drop.onehand #dc-left2, #drop.onehand #dc-drop2 { right: calc(env(safe-area-inset-right, 0px) + 80px); }
+  #drop.onehand #dc-left, #drop.onehand #dc-right2, #drop.onehand #dc-left2, #drop.onehand #dc-right { bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); }
+  #drop.onehand #dc-flip1, #drop.onehand #dc-drop, #drop.onehand #dc-drop2, #drop.onehand #dc-flip2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
+  #drop.onehand #dc-pause1 { width: auto; left: calc(env(safe-area-inset-left, 0px) + 156px); right: calc(env(safe-area-inset-right, 0px) + 156px); transform: none; height: 114px; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #drop.onehand #dc-left, #drop.onehand #dc-right2, #drop.onehand #dc-left2, #drop.onehand #dc-right { bottom: 68px; }
+  #drop.onehand #dc-flip1, #drop.onehand #dc-drop, #drop.onehand #dc-drop2, #drop.onehand #dc-flip2 { bottom: 8px; }
+  /* board sits between the squares: one Pause above each square */
+  #drop.onehand #dc-pause1 { left: calc(env(safe-area-inset-left, 0px) + 6px); right: auto; width: 144px; height: 50px; bottom: 128px; }
+  #drop.onehand #dc-pause2 { display: block; right: calc(env(safe-area-inset-right, 0px) + 6px); width: 144px; height: 50px; bottom: 128px; }
+}
 
 </style>
 <title>SET Game</title>
@@ -831,6 +865,8 @@ window.onerror = function (msg, src, line) {
     <button id="dc-pause2" class="dbtn act dpause">&#10074;&#10074;<span class="pl"> Pause</span></button>
     <button id="dc-drop2" class="dbtn act">Drop &#9660;</button>
     <button id="dc-right" class="dbtn corner">&#9654;</button>
+    <button id="dc-left2" class="dbtn corner oh">&#9664;</button>
+    <button id="dc-right2" class="dbtn corner oh">&#9654;</button>
   </div>
 </div>
 
@@ -918,7 +954,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 06:26"; window.SET_BUILD = 14;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 11:14"; window.SET_BUILD = 15;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1229,7 +1265,13 @@ window.onerror = function (msg, src, line) {
       { key: 'breaks', label: 'Level breaks', choices: [[false, 'No'], [true, 'Yes']], def: 1,
         help: 'The game pauses after each level until you tap to start the next one.' },
       { key: 'ldrops', label: 'Level drops', choices: [[false, 'No'], [true, 'Yes']], def: 1,
-        help: 'After each level, face-down Ben cards drop into the lowest open spots: 1 after level 1, 2 after level 2, and so on.' }] },
+        help: 'After each level, face-down Ben cards drop into the lowest open spots: 1 after level 1, 2 after level 2, and so on.' },
+      { key: 'bens', label: 'Ben cards in the deck', choices: [[false, 'No'], [true, 'Yes']], def: 1,
+        help: 'From level 2, now and then the next card is a Ben card. It falls face down and can\'t be flipped over. Higher levels bring them a bit more often.' },
+      { key: 'speedup', label: 'Speed up every level', choices: [[true, 'Yes'], [false, 'No']], def: 0,
+        help: 'No: cards keep falling at the starting speed the whole game.' },
+      { key: 'hands', label: 'Buttons', choices: [['two', 'Two hands'], ['one', 'One hand']], def: 0,
+        help: 'Two hands: arrows in the outer corners, Drop inside, Flip and Pause above. One hand: each side has the same square, Left and Right on top, Flip (outside) and Drop (inside) below, with Pause in the middle, so either thumb can play.' }] },
     whack: { title: 'Whack-a-Set', opts: [
       { key: 'mins', label: 'Game length', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min']], def: 1 },
       { key: 'size', label: 'Cards on the board', choices: [[9, '9'], [12, '12'], [16, '16'], [20, '20'], [21, '21']], def: 1,
@@ -1277,7 +1319,7 @@ window.onerror = function (msg, src, line) {
 
   var HOWTO_MORE = {"classic": "<h3>Classic: how to play</h3><p>Play through the whole deck, like the card game. Find 3 cards that make a set: for each feature (number, shape, colour, shading) the three cards are either all the same or all different. Tap the 3 cards to take the set. New cards fill the spaces.</p><p><b>No set on the table?</b> Either the game deals 3 more cards for you, or (with \"I call No set\") you press <b>No set</b> yourself and the results show how accurate your calls were.</p><p>The game ends when the deck is used up and no sets are left.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set per tap.</p>", "build": "<h3>Build the Third Card: how to play</h3><p>You see two cards. Build the card that completes the set by choosing its number, shape, colour and shading, then check your answer.</p><p>Rule: for each feature, if the two cards match, the third is the same; if they differ, the third is the one that's left. (Red + green = purple, 1 + 2 = 3, and so on.)</p><p><b>Difficulty</b> is how many features differ between the two cards: Easy 1, Medium 2, Hard 3, Extreme 4.</p><h4>Scoring</h4><p>Each right answer is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a right answer is worth 1 point for every feature that differs: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong answer costs 1 point.</p>", "sheet": "<h3>Find All Sets: how to play</h3><p>A sheet of cards is laid out. Find <b>every</b> set on it, then tap <b>New sheet</b> to move on. You can show how many sets are on the sheet, and how many of each type (1, 2, 3 or 4 features different) you've found.</p><p>A set can share cards with another set, so keep looking after you find one. With \"Allow sheets with no sets\" on, a sheet might have none: tap New sheet if you think so.</p><p>The results show how many of all the sets you found.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set you haven't found yet.</p>", "levels": "<h3>Beat the Clock: how to play</h3><p>Find a set before the clock runs out. Each level is 10 sets, then the next level gets harder:</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><p>After Insane, the clock gets 5 seconds shorter every level, down to 10 seconds.</p><p>A wrong pick or running out of time uses up a mistake; when they're gone, the game ends. <b>Skip</b> deals new cards but the clock keeps running.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "memory": "<h3>Set Memory: how to play</h3><p>All the cards are face down (you get a quick peek at the start, if that option is on). Flip 3 cards. If they make a set, you keep it and go again. If not, they stay face up for a moment and then turn back over, so try to remember them.</p><p><b>9, 12 or 15 cards:</b> one deal; play until no sets are left. <b>21 cards:</b> each set you find is replaced from the deck until the deck runs out.</p><p><b>Pass and play:</b> with 2 to 4 players, finding a set means you go again, and a miss passes the tablet to the next player. Most points wins, or first to the target with 21 cards.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "attack": "<h3>Time Attack: how to play</h3><p>Find as many sets as you can before the time runs out. New cards are dealt after every set. <b>Skip</b> deals new cards for free.</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>"};
   var HOWTO_WHACK = "<h3>Whack-a-Set: how to play</h3><p>The board is full of cards that keep flipping over. A card turns to Ben for a moment, then comes back as a <b>different</b> card. The old card is shuffled back into the deck.</p><p>Tap three cards that make a set before any of them flips away. Tap a picked card again to un-pick it.</p><h4>Scoring</h4><p>Each set scores 1 point for every feature that is different (1 to 4 points). A wrong pick scores nothing and breaks your streak.</p><h4>Options</h4><p><b>Always a set on the board:</b> the game makes sure there's at least one set showing. <b>Cards you have picked:</b> \"Stay put\" keeps them still while you look for the rest; \"Flip after 2s\" flips any card you've held for 2 seconds, so you can't just sit on it. You can also show how many sets are on the board, and how many of each type.</p>";
-  var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>A set with all 4 features different on a 5 bet sets off the jackpot. Cash out whenever you like; your score is the credits you finish with.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><h4>Keyboard</h4><p>&#9664; Left arrow = SET, &#9654; Right arrow = NOT (same sides as the buttons).</p>"};
+  var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<p><b>Ben cards</b> (option, on to start): from level 2, now and then a Ben card comes along instead of a real card. It falls face down, can't be flipped, and clears like any face-down card (+5) when it touches a set. They come a bit more often at higher levels. <b>Speed up every level</b> can be turned off to keep the starting speed.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>A set with all 4 features different on a 5 bet sets off the jackpot. Cash out whenever you like; your score is the credits you finish with.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><h4>Keyboard</h4><p>&#9664; Left arrow = SET, &#9654; Right arrow = NOT (same sides as the buttons).</p>"};
   function openSetup(mode) {
     currentMode = mode;
     HOWTO.whack = HOWTO_WHACK;
@@ -2460,6 +2502,7 @@ window.onerror = function (msg, src, line) {
     dropClock = setInterval(function () { if (game.mode === 'drop' && !game.over && !game.paused) setStat('st-dtime', fmtTime(dropElapsed())); }, 250);
     $('drop-pause').querySelector('.dp-ben').innerHTML = C.cardBackSVG();
     $('drop').classList.remove('paused');
+    $('drop').classList.toggle('onehand', opt.hands === 'one');
     showScreen('drop');
     dropLayout();
     dropSpawn();
@@ -2467,7 +2510,11 @@ window.onerror = function (msg, src, line) {
   }
   // Deck and discard: cards that clear go to the discard pile; a flipped card goes to the bottom of the deck.
   // When the deck runs out, the upcoming spots show face-down Bens until the discard pile is shuffled in as the new deck.
+  function dropBenChance() {   // none on level 1, then a little more each level (capped)
+    return game.opt.bens && game.level >= 1 ? Math.min(0.15, 0.03 + 0.02 * (game.level - 1)) : 0;
+  }
   function dropDraw() {
+    if (Math.random() < dropBenChance()) return { ben: true };
     if (game.deck.length) return game.deck.pop();
     return { pending: true };
   }
@@ -2476,8 +2523,8 @@ window.onerror = function (msg, src, line) {
     if (!game.deck.length) {   // nothing discarded yet (only flips): use any card not in play
       var used = {};
       game.grid.forEach(function (row) { row.forEach(function (x) { if (x && x.card) used[cardId(x.card)] = 1; }); });
-      if (game.cur) used[cardId(game.cur.card)] = 1;
-      game.next.forEach(function (k) { if (!k.pending) used[cardId(k)] = 1; });
+      if (game.cur && game.cur.card) used[cardId(game.cur.card)] = 1;
+      game.next.forEach(function (k) { if (!k.pending && !k.ben) used[cardId(k)] = 1; });
       game.deck = C.shuffle(C.makeDeck().filter(function (k) { return !used[cardId(k)]; }));
     }
     game.reshuffles = (game.reshuffles || 0) + 1;
@@ -2488,7 +2535,7 @@ window.onerror = function (msg, src, line) {
     var el = $('drop-piles');
     if (el) el.innerHTML = '<div><span>Deck</span><b>' + game.deck.length + '</b></div><div><span>Discard</span><b>' + game.discard.length + '</b></div><div><span>Shuffles</span><b>' + (game.reshuffles || 0) + '</b></div>';
   }
-  function dropSpeed() { return Math.max(160, Math.round(DROP_SPEEDS[game.opt.speed] * Math.pow(0.88, game.level))); }
+  function dropSpeed() { return Math.max(160, Math.round(DROP_SPEEDS[game.opt.speed] * Math.pow(0.88, game.opt.speedup === false ? 0 : game.level))); }
   function dropTimer() {
     clearInterval(dropTick);
     dropTick = setInterval(function () {
@@ -2519,7 +2566,7 @@ window.onerror = function (msg, src, line) {
       card = game.deck.pop();
       game.next = game.next.map(function (k) { return k.pending && game.deck.length ? game.deck.pop() : k; });
     }
-    game.cur = { card: card, row: 0, col: col, flipped: false };
+    game.cur = card.ben ? { card: null, ben: true, row: 0, col: col, flipped: true } : { card: card, row: 0, col: col, flipped: false };
     game.next.push(dropDraw());
     dropRender();
   }
@@ -2544,6 +2591,7 @@ window.onerror = function (msg, src, line) {
   function dropFlip() {
     var cur = game.cur;
     if (!cur || game.busy || game.paused || game.over) return;
+    if (cur.ben) { toast('drop', 'Ben cards can\'t be flipped', 'info', 900); return; }
     cur.flipped = !cur.flipped; dropRenderCur();
   }
   function dropSettle() {
@@ -2551,7 +2599,7 @@ window.onerror = function (msg, src, line) {
     if (cur.flipped) {
       // A face-down card holds the spot; the card itself goes back into the deck.
       game.grid[cur.row][cur.col] = { back: true };
-      game.deck.unshift(cur.card);
+      if (cur.card) game.deck.unshift(cur.card);
     } else game.grid[cur.row][cur.col] = { card: cur.card };
     game.moves++;
     game.busy = true;
@@ -2752,7 +2800,7 @@ window.onerror = function (msg, src, line) {
     $('drop-board').innerHTML = h;
     var nx = '<div class="dlabel">Next</div>';
     if (!game.opt.preview) nx = '';
-    game.next.slice(0, game.opt.preview).forEach(function (k, j) { nx += '<div class="dnext' + (j ? ' later' : '') + '">' + (k.pending ? C.cardBackSVGWide() : C.cardSVGWide(k)) + '</div>'; });
+    game.next.slice(0, game.opt.preview).forEach(function (k, j) { nx += '<div class="dnext' + (j ? ' later' : '') + '">' + (k.pending || k.ben ? C.cardBackSVGWide() : C.cardSVGWide(k)) + '</div>'; });
     // The board edge pulses red once the stack is past halfway, faster the closer it gets to the top.
     var top = DROP_ROWS;
     for (var rr = 0; rr < DROP_ROWS && top === DROP_ROWS; rr++) for (var cc = 0; cc < DROP_COLS; cc++) if (game.grid[rr][cc]) { top = rr; break; }
@@ -2780,6 +2828,8 @@ window.onerror = function (msg, src, line) {
   }
   $('dc-left').onclick = function () { dropMove(-1); };
   $('dc-right').onclick = function () { dropMove(1); };
+  $('dc-left2').onclick = function () { dropMove(-1); };
+  $('dc-right2').onclick = function () { dropMove(1); };
   $('dc-drop').onclick = $('dc-drop2').onclick = dropHard;
   $('dc-flip1').onclick = $('dc-flip2').onclick = dropFlip;
   $('dc-pause1').onclick = $('dc-pause2').onclick = dropPause;
@@ -3599,7 +3649,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'levels') parts.push('start ' + lv[o.startLevel], o.secs + 's', o.lives + ' mistakes');
     if (mode === 'memory') parts.push(o.size + ' cards');
     if (mode === 'attack') parts.push(o.mins + ' min', lv[o.level]);
-    if (mode === 'drop') parts.push(o.speed === 'none' ? 'No falling' : { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.ldrops ? 'level drops' : '');
+    if (mode === 'drop') parts.push(o.speed === 'none' ? 'No falling' : { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.ldrops ? 'level drops' : '', o.bens === false ? 'no Ben cards' : '', o.speedup === false ? 'steady speed' : '');
     if (mode === 'slots') parts.push(o.credits + ' credits', o.grid === 9 ? '3x3' : '3 cards');
     if (mode === 'ride') parts.push(o.credits + ' credits', o.hands + ' hand' + (o.hands > 1 ? 's' : ''));
     if (mode === 'slots' && o.wild) parts.push('wild Bens');
