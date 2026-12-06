@@ -538,7 +538,7 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .reel.ben.win { box-shadow: 0 0 0 4px #ffd43b, 0 0 26px #ffd43b; }
 @media (min-width: 760px) and (min-height: 501px) and (max-height: 780px) { .dl-ben { width: 96px; margin-bottom: 8px; } .game-logo { font-size: 32px; margin-bottom: 8px; } .dl-stat b { font-size: 36px; } .dl-row .dl-stat b { font-size: 26px; } .dl-stat { margin-bottom: 4px; } }
 /* Setris deck / discard counters above Next */
-.drop-piles { display: flex; justify-content: center; gap: 18px; margin-bottom: 14px; }
+.drop-piles { display: flex; justify-content: center; gap: 14px; margin-bottom: 14px; }
 .drop-piles span { display: block; color: #9fb2c6; font-size: 14px; }
 .drop-piles b { display: block; font-size: 26px; color: #fff; }
 #drop.drop-narrow .drop-piles, .drop-side .drop-piles { }
@@ -589,6 +589,70 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 /* Set or Not title sign (same look as the slot machine sign) */
 .slot-sign.son-sign { position: static; transform: none; display: inline-block; margin-bottom: 16px; }
 @media (max-height: 500px) { .slot-sign.son-sign { margin-bottom: 6px; } }
+/* How to play & scoring (setup screen) */
+.setup-help-row { text-align: center; margin-top: 4px; }
+.link-btn { background: none; border: none; color: #74c0fc; font-size: 18px; text-decoration: underline; padding: 8px 12px; }
+.howto { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); align-items: center; justify-content: center; padding: 12px; }
+.howto.show { display: flex; }
+.howto-box { background: #1f2a36; border: 2px solid #34465a; border-radius: 16px; max-width: 640px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px 22px; text-align: left; line-height: 1.4; }
+.howto-box h3 { margin: 0 0 8px; color: #ffd43b; } .howto-box h4 { margin: 14px 0 6px; color: #ffd43b; }
+.howto-box p { margin: 6px 0; }
+.howto-table { border-collapse: collapse; width: 100%; } .howto-table td { border-top: 1px solid #34465a; padding: 6px 8px; vertical-align: top; } .howto-table td:first-child { font-weight: bold; white-space: nowrap; color: #8ce99a; }
+.howto-ex { background: #17212b; border-radius: 10px; padding: 8px 12px !important; }
+.howto-box > button { display: block; margin: 14px auto 0; font-size: 20px; padding: 10px 40px; }
+@media (max-height: 500px), (max-width: 600px) { .howto-box { padding: 12px 14px; font-size: 14px; } .howto-table td:first-child { white-space: normal; } }
+/* Set or Not: swipe answers */
+.son-swipe-hint { display: none; flex: 1; justify-content: space-between; font-size: 24px; font-weight: bold; padding: 0 20px; }
+.son-swipe-hint .n { color: #ff8787; } .son-swipe-hint .y { color: #8ce99a; }
+#son.son-swipe .son-btn { display: none; }
+#son.son-swipe .son-swipe-hint { display: flex; }
+#son.son-swipe .son-ctrl .dspace, #son.son-swipe .son-ctrl > span:not(.son-swipe-hint) { display: none; }
+#son.son-swipe, #son.son-both { touch-action: none; user-select: none; -webkit-user-select: none; }
+.son-cards { touch-action: none; }
+@media (max-height: 500px) and (orientation: landscape) { #son.son-swipe .son-ctrl { position: absolute; height: 50px; bottom: 0; } .son-swipe-hint { font-size: 18px; } }
+/* Whack-a-Set */
+.wh-area { position: absolute; top: calc(var(--barH, 58px) + 14px); left: 0; right: 0; bottom: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.wh-grid { display: grid; justify-content: center; }
+.wh-card svg { width: 100%; display: block; }
+.wh-card.down { cursor: default; }
+.wh-card.up-anim { animation: whup .3s ease-out; }
+@keyframes whup { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+.wh-card.good { box-shadow: 0 0 0 5px #51cf66; } .wh-card.bad { box-shadow: 0 0 0 5px #ff6b6b; }
+.wh-info { display: flex; gap: 22px; margin-top: 10px; min-height: 28px; font-size: 18px; color: #9fb2c6; flex-wrap: wrap; justify-content: center; }
+.wh-info b { color: #ffd43b; font-size: 22px; }
+@media (max-height: 500px), (max-width: 600px) { .wh-info { font-size: 13px; gap: 10px; margin-top: 4px; } .wh-info b { font-size: 15px; } .wh-area { top: calc(var(--barH, 44px) + 8px); } }
+/* Setris: danger pulse, game over hold, Ben drops, level break text */
+.drop-board.danger { animation: dpulse var(--pulse, 1.4s) ease-in-out infinite; }
+@keyframes dpulse { 0%, 100% { border-color: #34465a; box-shadow: none; } 50% { border-color: #ff6b6b; box-shadow: 0 0 22px #ff6b6b, inset 0 0 18px rgba(255,107,107,.35); } }
+.drop-over { display: none; position: absolute; inset: 0; z-index: 20; flex-direction: column; align-items: center; justify-content: center; background: rgba(10,14,20,.55); cursor: pointer; }
+.drop-over.show { display: flex; animation: doverin .5s ease-out; }
+.drop-over b { font-size: 64px; font-weight: 900; color: #ff6b6b; letter-spacing: 4px; text-shadow: 0 4px 0 #5c1a1a, 0 0 24px #000; }
+.drop-over span { font-size: 22px; margin-top: 6px; } .drop-over small { color: #9fb2c6; margin-top: 14px; font-size: 15px; }
+@keyframes doverin { from { opacity: 0; transform: scale(1.3); } to { opacity: 1; transform: scale(1); } }
+@media (max-height: 500px), (max-width: 600px) { .drop-over b { font-size: 38px; } .drop-over span { font-size: 16px; } }
+.dcard.ben-drop { z-index: 4; filter: drop-shadow(0 0 8px #ffd43b); }
+.drop-pause b small { display: block; font-size: 18px; font-weight: normal; color: #ffd43b; margin-top: 6px; }
+.dlevel { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 15; pointer-events: none; font-size: 72px; font-weight: 900; color: #ffd43b;
+  letter-spacing: 4px; text-shadow: 0 4px 0 #7a4b00, 0 0 26px #000; animation: dlevel 1.8s ease-out forwards; white-space: nowrap; }
+@keyframes dlevel { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-height: 500px), (max-width: 600px) { .dlevel { font-size: 42px; } }
+.wh-grid .card.filler { opacity: 0.3; filter: grayscale(1); cursor: default; } .wh-grid .card.filler svg { width: 100%; display: block; }
+/* Game name sign in the top bar */
+.bar-sign { flex: none; background: linear-gradient(#ffe066, #e0a526); color: #3a2200; font-weight: 900; font-size: 16px; letter-spacing: 2px; text-transform: uppercase;
+  padding: 4px 14px; border-radius: 16px; border: 2px solid #fff3bf; box-shadow: 0 0 10px rgba(255,212,59,.45); margin-right: 14px; white-space: nowrap; }
+@media (max-height: 500px), (max-width: 600px) { .bar-sign { font-size: 11px; letter-spacing: 1px; padding: 2px 8px; margin-right: 8px; border-width: 1px; } }
+/* Timed modes (Beat the Clock, Time Attack): time bars down both sides, game name above the cards */
+.timebar.vbar { top: var(--barH, 58px); bottom: 0; height: auto; width: 14px; right: auto; }
+.timebar.vbar.right { left: auto; right: 0; }
+.timebar.vbar div { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; transition: height .1s linear; }
+.play-sign { display: none; }
+#play.rush .play-sign { display: block; top: calc(var(--barH, 58px) + 10px); transform: translateX(-50%); }
+#play.rush .board { top: calc(var(--barH, 58px) + 52px); left: 20px; right: 20px !important; }
+@media (max-height: 500px), (max-width: 600px) {
+  .timebar.vbar { width: 8px; }
+  #play.rush .play-sign { top: calc(var(--barH, 44px) + 4px); }
+  #play.rush .board { top: calc(var(--barH, 44px) + 28px); left: 12px; right: 12px !important; }
+}
 
 </style>
 <title>SET Game</title>
@@ -620,6 +684,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="drop"><b>Setris <small>(new)</small></b><span>Cards fall one at a time. Line up three touching cards that make a set to clear them.</span></button>
   <button class="mode-btn" data-mode="slots"><b>Set Slots <small>(new)</small></b><span>Spin three cards. Hit a set and win credits.</span></button>
   <button class="mode-btn" data-mode="son"><b>Set or Not <small>(new)</small></b><span>Three cards flash up. Is it a set? Call it as fast as you can.</span></button>
+  <button class="mode-btn" data-mode="whack"><b>Whack-a-Set <small>(new)</small></b><span>Cards keep flipping over and changing. Grab a set before it disappears.</span></button>
   </div>
   <div class="menu-row">
     <button id="btn-player" style="display:none">&#128100; Guest</button>
@@ -648,13 +713,17 @@ window.onerror = function (msg, src, line) {
     <button id="setup-back">Back</button>
     <button id="setup-go" class="primary">Start</button>
   </div>
+  <div class="setup-help-row"><button id="setup-help" class="link-btn">&#10067; How to play &amp; scoring</button></div>
+  <div class="howto" id="howto"><div class="howto-box"><div id="howto-body"></div><button id="howto-close" class="primary">Got it</button></div></div>
 </div>
 
 <!-- Classic + Find All Sets share this board screen -->
 <div id="play" class="screen">
   <div class="bar" id="play-bar"></div>
   <div class="toast" id="play-toast"></div>
-  <div class="timebar" id="play-timebar" style="display:none"><div></div></div>
+  <div class="timebar vbar left" id="play-timebar" style="display:none"><div></div></div>
+  <div class="timebar vbar right" id="play-timebar2" style="display:none"><div></div></div>
+  <div class="slot-sign play-sign" id="play-sign"></div>
   <div class="board" id="play-board"><div class="grid" id="play-grid"></div></div>
   <div class="side" id="play-side" style="display:none"></div>
   <div class="overlay" id="play-overlay"><div class="box" id="play-overlay-box"></div></div>
@@ -667,6 +736,7 @@ window.onerror = function (msg, src, line) {
   <div class="drop-area" id="drop-area">
     <div class="drop-left" id="drop-left"></div>
     <div class="drop-board" id="drop-board"></div>
+    <div class="drop-over" id="drop-over"></div>
     <div class="drop-side" id="drop-side"><div id="drop-next"></div></div>
   </div>
   <div class="drop-ctrl">
@@ -681,6 +751,13 @@ window.onerror = function (msg, src, line) {
   </div>
 </div>
 
+<div id="whack" class="screen">
+  <div class="bar" id="whack-bar"></div>
+  <div class="toast" id="whack-toast"></div>
+  <div class="timebar son-time" id="wh-time"><div></div><span></span></div>
+  <div class="wh-area" id="wh-area"><div class="slot-sign son-sign" id="wh-sign">Whack-a-Set</div><div class="wh-grid" id="wh-grid"></div><div class="wh-info" id="wh-info"></div></div>
+</div>
+
 <div id="son" class="screen">
   <div class="bar" id="son-bar"></div>
   <div class="toast" id="son-toast"></div>
@@ -689,6 +766,7 @@ window.onerror = function (msg, src, line) {
   <div class="son-ctrl">
     <button id="son-yes" class="son-btn yes">SET &#10003;</button>
     <span class="dspace"></span>
+    <div class="son-swipe-hint"><span class="n">&#9664; swipe NOT</span><span class="y">swipe SET &#9654;</span></div>
     <button id="son-no" class="son-btn no">NOT &#10007;</button>
   </div>
 </div>
@@ -737,7 +815,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 04:34"; window.SET_BUILD = 9;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 05:25"; window.SET_BUILD = 10;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1037,12 +1115,30 @@ window.onerror = function (msg, src, line) {
     drop: { title: 'Setris', opts: [
       { key: 'speed', label: 'Starting speed', choices: [['none', 'No falling'], ['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
         help: 'Cards fall a little faster every 10 sets. No falling: each card waits at the top until you press Drop (good for learning).' },
-      { key: 'preview', label: 'Next cards shown', choices: [[1, '1'], [3, '3']], def: 1 }] },
+      { key: 'preview', label: 'Next cards shown', choices: [[0, '0'], [1, '1'], [3, '3'], [5, '5']], def: 2 },
+      { key: 'breaks', label: 'Level breaks', choices: [[false, 'No'], [true, 'Yes']], def: 1,
+        help: 'The game pauses after each level until you tap to start the next one.' },
+      { key: 'ldrops', label: 'Level drops', choices: [[false, 'No'], [true, 'Yes']], def: 1,
+        help: 'After each level, face-down Ben cards drop into the lowest open spots: 1 after level 1, 2 after level 2, and so on.' }] },
+    whack: { title: 'Whack-a-Set', opts: [
+      { key: 'mins', label: 'Game length', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min']], def: 1 },
+      { key: 'size', label: 'Cards on the board', choices: [[9, '9'], [12, '12'], [16, '16'], [20, '20'], [21, '21']], def: 1,
+        help: 'The table always has 21 spots, like Set Memory. Spots without a card show a greyed-out Ben.' },
+      { key: 'speed', label: 'Flip speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
+        help: 'How often a card flips over to a Ben and comes back as a different card.' },
+      { key: 'always', label: 'Always a set on the board', choices: [[true, 'Yes'], [false, 'No']], def: 0 },
+      { key: 'hold', label: 'Cards you have picked', choices: [['stay', 'Stay put'], ['flip', 'Flip after 2s']], def: 1,
+        help: 'With "Flip after 2s", a card you pick flips away (and is un-picked) if you hold it for 2 seconds, so you can\'t just sit on it.' },
+      { key: 'count', label: 'Show how many sets are on the board', choices: [[false, 'No'], [true, 'Yes']], def: 1 },
+      { key: 'bytype', label: 'Show sets by type', choices: [[false, 'No'], [true, 'Yes']], def: 1,
+        help: 'How many sets on the board have 1, 2, 3 or 4 features different.' }] },
     son: { title: 'Set or Not', opts: [
       { key: 'secs', label: 'Time limit', choices: [[30, '30 sec'], [60, '1 min'], [90, '90 sec'], [120, '2 min']], def: 1 },
       { key: 'lives', label: 'Mistakes allowed', choices: [[3, '3'], [5, '5'], [10, '10'], [0, 'No limit']], def: 1 },
       { key: 'fakes', label: 'Fake sets', choices: [['random', 'Easy'], ['mixed', 'Mixed'], ['tricky', 'Tricky']], def: 1,
-        help: 'About half the hands are real sets. Easy fakes are any three cards; tricky fakes get just one feature wrong.' }] },
+        help: 'About half the hands are real sets. Easy fakes are any three cards; tricky fakes get just one feature wrong.' },
+      { key: 'input', label: 'Answer with', choices: [['buttons', 'Buttons'], ['swipe', 'Swipe'], ['both', 'Both']], def: 0,
+        help: 'Swipe the cards right for SET, left for NOT.' }] },
     slots: { title: 'Set Slots', opts: [
       { key: 'credits', label: 'Starting credits', choices: [[10, '10'], [50, '50'], [100, '100']], def: 1,
         help: 'Each spin costs your bet (1, 2 or 5). A set pays 12 per feature that differs (12 to 48). 3 of 4 features right pays 3, 2 of 4 gives your bet back. All times your bet. It pays back about what you put in, so luck decides.' },
@@ -1065,8 +1161,15 @@ window.onerror = function (msg, src, line) {
     return out;
   }
 
+  var HOWTO_MORE = {"classic": "<h3>Classic: how to play</h3><p>Play through the whole deck, like the card game. Find 3 cards that make a set: for each feature (number, shape, colour, shading) the three cards are either all the same or all different. Tap the 3 cards to take the set. New cards fill the spaces.</p><p><b>No set on the table?</b> Either the game deals 3 more cards for you, or (with \"I call No set\") you press <b>No set</b> yourself and the results show how accurate your calls were.</p><p>The game ends when the deck is used up and no sets are left.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set per tap.</p>", "build": "<h3>Build the Third Card: how to play</h3><p>You see two cards. Build the card that completes the set by choosing its number, shape, colour and shading, then check your answer.</p><p>Rule: for each feature, if the two cards match, the third is the same; if they differ, the third is the one that's left. (Red + green = purple, 1 + 2 = 3, and so on.)</p><p><b>Difficulty</b> is how many features differ between the two cards: Easy 1, Medium 2, Hard 3, Extreme 4.</p><h4>Scoring</h4><p>Each right answer is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a right answer is worth 1 point for every feature that differs: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong answer costs 1 point.</p>", "sheet": "<h3>Find All Sets: how to play</h3><p>A sheet of cards is laid out. Find <b>every</b> set on it, then tap <b>New sheet</b> to move on. You can show how many sets are on the sheet, and how many of each type (1, 2, 3 or 4 features different) you've found.</p><p>A set can share cards with another set, so keep looking after you find one. With \"Allow sheets with no sets\" on, a sheet might have none: tap New sheet if you think so.</p><p>The results show how many of all the sets you found.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set you haven't found yet.</p>", "levels": "<h3>Beat the Clock: how to play</h3><p>Find a set before the clock runs out. Each level is 10 sets, then the next level gets harder:</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><p>After Insane, the clock gets 5 seconds shorter every level, down to 10 seconds.</p><p>A wrong pick or running out of time uses up a mistake; when they're gone, the game ends. <b>Skip</b> deals new cards but the clock keeps running.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "memory": "<h3>Set Memory: how to play</h3><p>All the cards are face down (you get a quick peek at the start, if that option is on). Flip 3 cards. If they make a set, you keep it and go again. If not, they stay face up for a moment and then turn back over, so try to remember them.</p><p><b>9, 12 or 15 cards:</b> one deal; play until no sets are left. <b>21 cards:</b> each set you find is replaced from the deck until the deck runs out.</p><p><b>Pass and play:</b> with 2 to 4 players, finding a set means you go again, and a miss passes the tablet to the next player. Most points wins, or first to the target with 21 cards.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "attack": "<h3>Time Attack: how to play</h3><p>Find as many sets as you can before the time runs out. New cards are dealt after every set. <b>Skip</b> deals new cards for free.</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>"};
+  var HOWTO_WHACK = "<h3>Whack-a-Set: how to play</h3><p>The board is full of cards that keep flipping over. A card turns to Ben for a moment, then comes back as a <b>different</b> card. The old card is shuffled back into the deck.</p><p>Tap three cards that make a set before any of them flips away. Tap a picked card again to un-pick it.</p><h4>Scoring</h4><p>Each set scores 1 point for every feature that is different (1 to 4 points). A wrong pick scores nothing and breaks your streak.</p><h4>Options</h4><p><b>Always a set on the board:</b> the game makes sure there's at least one set showing. <b>Cards you have picked:</b> \"Stay put\" keeps them still while you look for the rest; \"Flip after 2s\" flips any card you've held for 2 seconds, so you can't just sit on it. You can also show how many sets are on the board, and how many of each type.</p>";
+  var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>A set with all 4 features different on a 5 bet sets off the jackpot. Cash out whenever you like; your score is the credits you finish with.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p>"};
   function openSetup(mode) {
     currentMode = mode;
+    HOWTO.whack = HOWTO_WHACK;
+    for (var hk in HOWTO_MORE) HOWTO[hk] = HOWTO_MORE[hk];
+    $('setup-help').parentNode.style.display = HOWTO[mode] ? '' : 'none';
+    $('howto').classList.remove('show');
     if (!chosen[mode]) chosen[mode] = {};
     $('setup-title').textContent = MODES[mode].title;
     var box = $('setup-opts'); box.innerHTML = '';
@@ -1106,6 +1209,13 @@ window.onerror = function (msg, src, line) {
     var html = '';
     if (game.streak === undefined) { game.streak = 0; game.bestStreak = 0; game.fastest = null; game.markAt = Date.now(); }
     if (!game.noStreak) stats = stats.concat([['Streak', 'st-streak', 0]]);
+    // Game name sign in the top bar (the newer games have their own sign on the play area instead).
+    var rush = game.mode === 'levels' || game.mode === 'attack';
+    if (['drop', 'slots', 'son', 'whack', 'levels', 'attack'].indexOf(game.mode) < 0) html += '<div class="bar-sign">' + MODES[game.mode].title + '</div>';
+    if (prefix === 'play') {   // timed modes: time bars run down both sides, the name sits above the cards
+      $('play').classList.toggle('rush', rush);
+      $('play-sign').textContent = rush ? MODES[game.mode].title : '';
+    }
     stats.forEach(function (s) { html += '<div class="stat">' + s[0] + ' <b id="' + s[1] + '">' + s[2] + '</b></div>'; });
     if (game.opt.timer) html += '<div class="stat">&#9201; <b id="clock">0:00</b></div>';
     html += '<div class="spacer"><div class="bar-msg" id="' + prefix + '-msg"></div></div>';
@@ -1276,7 +1386,7 @@ window.onerror = function (msg, src, line) {
   // Spots stay put: when extra cards are out and a set is found, those spots turn into card backs
   // (no reordering) until the table is back to 12. New deals fill the empty spots first.
   function startClassic(opt) {
-    $('play-timebar').style.display = 'none';
+    $('play-timebar').style.display = $('play-timebar2').style.display = 'none';
     game = { mode: 'classic', opt: opt, start: Date.now(), sel: [], busy: false, over: false,
       deck: C.shuffle(C.makeDeck()), board: [], sets: 0, points: 0, misses: 0,
       calls: 0, callsRight: 0, autoDeals: 0, helps: 0, penalty: 0, hint: null, hiddenPenalty: 0 };
@@ -1394,7 +1504,7 @@ window.onerror = function (msg, src, line) {
 
   // ---------- Mode 3: Find all sets ----------
   function startSheet(opt) {
-    $('play-timebar').style.display = 'none';
+    $('play-timebar').style.display = $('play-timebar2').style.display = 'none';
     game = { mode: 'sheet', opt: opt, start: Date.now(), sel: [], busy: false, over: false,
       sheetNo: 0, board: [], all: [], found: [], points: 0, misses: 0, dupes: 0,
       totalFound: 0, totalSets: 0, maxPoints: 0, helps: 0, penalty: 0, hint: null };
@@ -1690,7 +1800,7 @@ window.onerror = function (msg, src, line) {
     $('btn-skip').onclick = function () { if (!game.busy && !game.over) { game.skips++; logPick(game.board, null, 0, 'Skipped'); rushDeal(false); } };
     $('btn-end').onclick = function () { endGame('Game ended'); };
     $('play-side').style.display = 'none';
-    $('play-timebar').style.display = 'block';
+    $('play-timebar').style.display = $('play-timebar2').style.display = 'block';
     showScreen('play');
     clearInterval(tick);
     if (mode === 'attack') game.deadline = Date.now() + opt.mins * 60000;
@@ -1724,9 +1834,10 @@ window.onerror = function (msg, src, line) {
     if (!game || game.over || (game.mode !== 'levels' && game.mode !== 'attack')) { clearInterval(rushTick); return; }
     var left = game.deadline - Date.now();
     var total = game.mode === 'levels' ? game.limit : game.opt.mins * 60000;
-    var fill = $('play-timebar').firstChild;
-    fill.style.width = Math.max(0, 100 * left / total) + '%';
-    fill.className = left < total * 0.25 || left < 5000 ? 'low' : '';
+    [$('play-timebar').firstChild, $('play-timebar2').firstChild].forEach(function (fill) {
+      fill.style.height = Math.max(0, 100 * left / total) + '%';
+      fill.className = left < total * 0.25 || left < 5000 ? 'low' : '';
+    });
     var secs = Math.max(0, Math.ceil(left / 1000));
     setStat('st-time', game.mode === 'attack' ? fmtTime(secs * 1000) : secs + 's');
     if (left > 0 || game.busy) return;
@@ -1793,7 +1904,7 @@ window.onerror = function (msg, src, line) {
     bar('play', stats, [['btn-end', 'End']]);
     $('btn-end').onclick = function () { endGame('Game ended'); };
     $('play-side').style.display = 'none';
-    $('play-timebar').style.display = 'none';
+    $('play-timebar').style.display = $('play-timebar2').style.display = 'none';
     showScreen('play');
     startClock();
     memoryStats();
@@ -1906,7 +2017,8 @@ window.onerror = function (msg, src, line) {
     clearInterval(dropTick);
     clearInterval(dropClock);
     clearInterval(sonTick);
-    $('play-timebar').style.display = 'none';
+    clearInterval(whTick); clearInterval(whClock);
+    $('play-timebar').style.display = $('play-timebar2').style.display = 'none';
     $('play-overlay').classList.remove('show');
     var ms = Date.now() - game.start, rows = [];
     if (game.mode === 'classic') {
@@ -1950,6 +2062,13 @@ window.onerror = function (msg, src, line) {
       rows.push(['Mistakes', game.wrong]);
       rows.push(['Time', fmtTime(ms)]);
       if (game.right) rows.push(['Average per hand', (ms / answered / 1000).toFixed(1) + 's']);
+    } else if (game.mode === 'whack') {
+      rows.push(['Sets whacked', game.sets]);
+      rows.push(['Wrong picks', game.misses]);
+      rows.push(['Sets by features different', [1, 2, 3, 4].map(function (d) { return d + ': ' + game.byType[d]; }).join(', ')]);
+      rows.push(['Cards that flipped', game.flips]);
+      rows.push(['Time', fmtTime(ms)]);
+      if (game.sets) rows.push(['Average per set', (ms / game.sets / 1000).toFixed(1) + 's']);
     } else if (game.mode === 'slots') {
       rows.push(['Started with', game.opt.credits + ' credits']);
       rows.push(['Most credits', game.peak]);
@@ -1991,7 +2110,7 @@ window.onerror = function (msg, src, line) {
     if (!SPECIAL[game.mode]) {
       rows.unshift([game.mode === 'son' ? 'Fastest answer' : 'Fastest find', game.fastest === null ? '-' : (game.fastest / 1000).toFixed(1) + 's']);
       rows.unshift(['Longest streak (no mistakes)', game.bestStreak || 0]);
-      if (game.mode !== 'son') rows.unshift(['Best possible score', game.maxPoints]);
+      if (game.mode !== 'son' && game.mode !== 'whack') rows.unshift(['Best possible score', game.maxPoints]);
     }
     rows.unshift([game.mode === 'slots' ? 'Credits at the end' : 'Your score', game.points]);
     $('res-title').textContent = title;
@@ -2165,12 +2284,16 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'drop') startDrop(opt);
     else if (mode === 'slots') startSlots(opt);
     else if (mode === 'son') startSon(opt);
+    else if (mode === 'whack') startWhack(opt);
     else startSheet(opt);
   }
   var mb = document.querySelectorAll('.mode-btn');
   for (var i = 0; i < mb.length; i++) mb[i].onclick = (function (m) { return function () { openSetup(m); }; })(mb[i].getAttribute('data-mode'));
   $('setup-back').onclick = function () { showScreen('menu'); };
   $('setup-go').onclick = function () { startMode(currentMode); };
+  $('setup-help').onclick = function () { $('howto-body').innerHTML = HOWTO[currentMode] || ''; $('howto').classList.add('show'); $('howto').querySelector('.howto-box').scrollTop = 0; };
+  $('howto-close').onclick = function () { $('howto').classList.remove('show'); };
+  $('howto').onclick = function (e) { if (e.target === this) this.classList.remove('show'); };
   $('res-again').onclick = function () { startMode(currentMode); };
   $('res-menu').onclick = function () { showScreen('menu'); };
   $('res-options').onclick = function () { openSetup(currentMode); };
@@ -2188,7 +2311,7 @@ window.onerror = function (msg, src, line) {
       helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [], pausedMs: 0, pauseAt: 0 };
     for (var r = 0; r < DROP_ROWS; r++) { game.grid.push([]); for (var c = 0; c < DROP_COLS; c++) game.grid[r].push(null); }
     game.discard = [];
-    for (var i = 0; i < opt.preview; i++) game.next.push(dropDraw());
+    for (var i = 0; i < Math.max(1, opt.preview); i++) game.next.push(dropDraw());
     bar('drop', [['Score', 'st-pts', 0], ['Sets', 'st-sets', 0], ['Level', 'st-level', 1], ['&#9201;', 'st-dtime', '0:00'], ['Deck', 'st-deck', 0]], [['btn-dpause', 'Pause'], ['btn-dend', 'End']]);
     $('drop-bar').insertAdjacentHTML('afterbegin', '<div class="bar-title">Setris</div>');
     $('btn-dend').onclick = function () { endGame('Game ended'); };
@@ -2230,9 +2353,9 @@ window.onerror = function (msg, src, line) {
     toast('drop', 'Discard pile shuffled in: new deck of ' + game.deck.length, 'info', 1600);
   }
   function dropCounts() {
-    setStat('st-deck', game.deck.length);
+    setStat('st-deck', game.deck.length + (game.reshuffles ? ' (' + game.reshuffles + '\u00d7)' : ''));
     var el = $('drop-piles');
-    if (el) el.innerHTML = '<div><span>Deck</span><b>' + game.deck.length + '</b></div><div><span>Discard</span><b>' + game.discard.length + '</b></div>';
+    if (el) el.innerHTML = '<div><span>Deck</span><b>' + game.deck.length + '</b></div><div><span>Discard</span><b>' + game.discard.length + '</b></div><div><span>Shuffles</span><b>' + (game.reshuffles || 0) + '</b></div>';
   }
   function dropSpeed() { return Math.max(160, Math.round(DROP_SPEEDS[game.opt.speed] * Math.pow(0.88, game.level))); }
   function dropTimer() {
@@ -2244,14 +2367,21 @@ window.onerror = function (msg, src, line) {
   }
   function dropPause() {
     if (game.over) return;
+    if (game.ending) return;
     game.paused = !game.paused;
     if (game.paused) game.pauseAt = Date.now(); else game.pausedMs += Date.now() - game.pauseAt;
+    if (!game.paused) {   // back from a pause or a level break
+      $('drop-pause').querySelector('b').textContent = 'Paused';
+      $('dp-resume').textContent = 'Resume';
+      var cont = game.onResume; game.onResume = null;
+      if (cont) setTimeout(cont, 150);
+    }
     $('btn-dpause').textContent = game.paused ? 'Resume' : 'Pause';
     $('drop').classList.toggle('paused', game.paused);   // hides the board and next cards while paused
   }
   function dropSpawn() {
     var col = Math.floor((DROP_COLS - 1) / 2);
-    if (dropCell(0, col)) { dropRender(); endGame('The stack reached the top!'); return; }
+    if (dropCell(0, col)) { dropRender(); dropGameOver('The stack reached the top!'); return; }
     var card = game.next.shift();
     if (card.pending) {
       if (!game.deck.length) dropReshuffle();
@@ -2379,11 +2509,67 @@ window.onerror = function (msg, src, line) {
       toast('drop', msg, 'good', 1600);
       dropRecent('+' + move.pts + (mult > 1 ? ' &times;' + mult + ' = <b>' + total + '</b>' : ''), move.sets);
       var lvl = Math.floor(game.sets / 10);
-      if (lvl > game.level) { game.level = lvl; setStat('st-level', lvl + 1); dropTimer(); toast('drop', msg + ' Level ' + (lvl + 1) + '!', 'good', 1800); }
+      var done = 0;
+      if (lvl > game.level) { done = game.level + 1; game.level = lvl; setStat('st-level', lvl + 1); dropTimer(); toast('drop', msg + ' Level ' + (lvl + 1) + '!', 'good', 1800); }
       setStat('st-pts', game.points);
+      if (done) { dropLevelDone(done); return; }
     }
     game.busy = false;
     dropSpawn();
+  }
+  // Level finished: optional break (game waits for you), then optional Ben drops, then play on.
+  function dropLevelDone(done) {
+    var ban = document.createElement('div');
+    ban.className = 'dlevel'; ban.innerHTML = 'LEVEL ' + (done + 1) + '!';
+    $('drop-area').appendChild(ban);
+    setTimeout(function () { if (ban.parentNode) ban.parentNode.removeChild(ban); }, 1800);
+    function play() { if (game.mode !== 'drop' || game.over || game.ending) return; game.busy = false; dropSpawn(); }
+    function drops() { if (game.opt.ldrops) dropBens(done, play); else play(); }
+    if (game.opt.breaks) {
+      game.onResume = drops;
+      setTimeout(function () { if (!game.over && !game.paused) { dropPause();
+      $('drop-pause').querySelector('b').innerHTML = 'Level ' + done + ' complete!' + (game.opt.ldrops ? '<br><small>' + done + ' Ben card' + (done > 1 ? 's' : '') + ' will drop in</small>' : '');
+      $('dp-resume').textContent = 'Start level ' + (done + 1); } }, 1300);
+    } else setTimeout(drops, 900);
+  }
+  // Face-down Ben cards slide along the top and drop into the lowest open spot (ties picked at random).
+  function dropBens(n, then) {
+    if (game.mode !== 'drop' || game.over || game.ending) return;
+    if (n <= 0) { then(); return; }
+    var best = -1, cols = [];
+    for (var c = 0; c < DROP_COLS; c++) {
+      if (game.grid[0][c]) continue;
+      var r = 0; while (r + 1 < DROP_ROWS && !game.grid[r + 1][c]) r++;
+      if (r > best) { best = r; cols = [c]; } else if (r === best) cols.push(c);
+    }
+    if (best < 0) { dropGameOver('No room for the Ben cards!'); return; }
+    var col = cols[Math.floor(Math.random() * cols.length)], start = Math.floor((DROP_COLS - 1) / 2);
+    var el = document.createElement('div');
+    el.className = 'dcard back ben-drop';
+    el.setAttribute('style', dropPos(0, start));
+    el.innerHTML = C.cardBackSVGWide();
+    $('drop-board').appendChild(el);
+    var slide = Math.abs(col - start) * 90;
+    setTimeout(function () { el.style.transition = 'left ' + slide + 'ms ease-in-out'; el.style.left = col * (dropSize.w + dropSize.gap) + 'px'; }, 120);
+    setTimeout(function () { el.style.transition = 'top ' + (120 + best * 45) + 'ms ease-in'; el.style.top = best * (dropSize.h + dropSize.gap) + 'px'; }, 200 + slide);
+    setTimeout(function () {
+      if (game.mode !== 'drop' || game.over) return;
+      game.grid[best][col] = { back: true };
+      dropRender();
+      dropBens(n - 1, then);
+    }, 380 + slide + 120 + best * 45);
+  }
+  // Game over: hold on the board for a moment before the results.
+  function dropGameOver(why) {
+    if (game.ending || game.over) return;
+    game.ending = true; game.busy = true;
+    clearInterval(dropTick);
+    var o = $('drop-over');
+    o.innerHTML = '<b>GAME OVER</b><span>' + why + '</span><small>Tap to see your results</small>';
+    o.className = 'drop-over show';
+    var go = function () { o.className = 'drop-over'; if (!game.over) endGame(why); };
+    o.onclick = go;
+    setTimeout(go, 3500);
   }
   // Points float up over the cards that cleared, then fade.
   function dropFloat(clear, text) {
@@ -2434,7 +2620,14 @@ window.onerror = function (msg, src, line) {
     h += '<div class="dcard falling" id="drop-cur" style="display:none"></div>';
     $('drop-board').innerHTML = h;
     var nx = '<div class="dlabel">Next</div>';
-    game.next.forEach(function (k, j) { nx += '<div class="dnext' + (j ? ' later' : '') + '">' + (k.pending ? C.cardBackSVGWide() : C.cardSVGWide(k)) + '</div>'; });
+    if (!game.opt.preview) nx = '';
+    game.next.slice(0, game.opt.preview).forEach(function (k, j) { nx += '<div class="dnext' + (j ? ' later' : '') + '">' + (k.pending ? C.cardBackSVGWide() : C.cardSVGWide(k)) + '</div>'; });
+    // The board edge pulses red once the stack is past halfway, faster the closer it gets to the top.
+    var top = DROP_ROWS;
+    for (var rr = 0; rr < DROP_ROWS && top === DROP_ROWS; rr++) for (var cc = 0; cc < DROP_COLS; cc++) if (game.grid[rr][cc]) { top = rr; break; }
+    var height = (DROP_ROWS - top) / DROP_ROWS, bd = $('drop-board');
+    bd.classList.toggle('danger', height > 0.5);
+    if (height > 0.5) bd.style.setProperty('--pulse', (1.6 - (height - 0.5) / 0.5 * 1.3).toFixed(2) + 's');
     $('drop-next').innerHTML = '<div class="drop-piles" id="drop-piles"></div>' + nx;
     dropCounts();
     dropRenderCur();
@@ -2689,6 +2882,156 @@ window.onerror = function (msg, src, line) {
   });
 
   // ---------- Set or Not (home only for now): three cards flash up, call it as fast as you can ----------
+  // ---------- Whack-a-Set: cards keep flipping to Ben and back as different cards; grab a set while it's there ----------
+  var whTick = null, whClock = null, WH_SPEED = { slow: 1800, normal: 1250, fast: 600 }, WH_DOWN = 420;
+  function whUp(i) { var x = game.wb[i]; return x && !x.down ? x.card : null; }
+  function whUpCards() { return game.wb.map(function (x, i) { return whUp(i); }); }
+  function whSets() { return C.findSets(whUpCards()); }
+  function startWhack(opt) {
+    var deck = C.shuffle(C.makeDeck());
+    game = { mode: 'whack', opt: opt, start: Date.now(), over: false, points: 0, sets: 0, misses: 0, flips: 0, deck: deck,
+      wb: [], sel: [], byType: { 1: 0, 2: 0, 3: 0, 4: 0 }, helps: 0, penalty: 0, maxPoints: 0, log: [], endAt: Date.now() + opt.mins * 60000 };
+    do {
+      game.deck = C.shuffle(C.makeDeck());
+      game.wb = game.deck.splice(0, opt.size).map(function (k) { return { card: k, down: false }; });
+    } while (opt.always && !whSets().length);
+    bar('whack', [['Sets', 'st-sets', 0], ['Points', 'st-pts', 0]], [['btn-whend', 'End']]);
+    $('btn-whend').onclick = function () { endGame('Game ended'); };
+    $('whack-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
+    showScreen('whack');
+    whLayout();
+    whRender();
+    markStart();
+    clearInterval(whTick); clearInterval(whClock);
+    whTick = setInterval(whFlipOne, WH_SPEED[opt.speed]);
+    whClock = setInterval(function () {
+      if (game.mode !== 'whack' || game.over) return;
+      var left = game.endAt - Date.now(), f = Math.max(0, left / (game.opt.mins * 60000)), tb = $('wh-time');
+      tb.firstChild.style.width = (f * 100) + '%';
+      tb.firstChild.className = left < 10000 ? 'low' : '';
+      tb.lastChild.textContent = fmtTime(Math.max(0, left));
+      if (left <= 0) { endGame('Time!'); return; }
+      if (game.opt.hold === 'flip') {   // a card held 2 seconds flips away on you
+        var now = Date.now();
+        game.sel.slice().forEach(function (i) { if (now - game.selAt[i] >= 2000) whFlip(i); });
+      }
+    }, 200);
+  }
+  // Next card from the deck. With "always a set", a card that completes a set is chosen when the board has none.
+  function whDraw(slot) {
+    if (game.opt.always && !whSets().length) {
+      var up = [];
+      game.wb.forEach(function (x, i) { if (i !== slot && whUp(i)) up.push(x.card); });
+      var pairs = [];
+      for (var a = 0; a < up.length; a++) for (var b = a + 1; b < up.length; b++) pairs.push([up[a], up[b]]);
+      C.shuffle(pairs);
+      for (var p = 0; p < pairs.length; p++) {
+        var t = C.third(pairs[p][0], pairs[p][1]);
+        for (var d = 0; d < game.deck.length; d++) if (C.sameCard(game.deck[d], t)) return game.deck.splice(d, 1)[0];
+      }
+    }
+    return game.deck.pop();
+  }
+  // Turn one spot over to Ben; its card is shuffled back into the deck and a different card comes up.
+  function whFlip(i) {
+    var x = game.wb[i];
+    if (!x || x.down) return;
+    x.down = true; game.flips++;
+    var j = game.sel.indexOf(i); if (j >= 0) game.sel.splice(j, 1);
+    var old = x.card;
+    whRender();
+    setTimeout(function () {
+      if (game.mode !== 'whack' || game.over) return;
+      x.card = whDraw(i);
+      game.deck.splice(Math.floor(Math.random() * (game.deck.length + 1)), 0, old);
+      x.down = false;
+      whRender(i);
+    }, WH_DOWN);
+  }
+  function whFlipOne() {
+    if (game.mode !== 'whack' || game.over) return;
+    var now = Date.now(), can = [];
+    game.wb.forEach(function (x, i) {
+      if (x.down) return;
+      var s = game.sel.indexOf(i);
+      if (s >= 0) return;
+      can.push(i);
+    });
+    if (!can.length) return;
+    C.shuffle(can);
+    var pick = can[0];
+    if (game.opt.always) {   // don't take away the last set if another card can go instead
+      for (var c = 0; c < can.length; c++) {
+        var keep = whUpCards(); keep[can[c]] = null;
+        if (C.findSets(keep).length) { pick = can[c]; break; }
+      }
+    }
+    whFlip(pick);
+  }
+  function whTap(i) {
+    if (!game || game.mode !== 'whack' || game.over || !whUp(i)) return;
+    game.selAt = game.selAt || {};
+    var j = game.sel.indexOf(i);
+    if (j >= 0) { game.sel.splice(j, 1); whRender(); return; }
+    game.sel.push(i); game.selAt[i] = Date.now();
+    if (game.sel.length < 3) { whRender(); return; }
+    var idx = game.sel.slice(), k = idx.map(function (n) { return game.wb[n].card; });
+    game.sel = [];
+    if (C.isSet(k[0], k[1], k[2])) {
+      var d = C.diffCount(k[0], k[1]);
+      game.sets++; game.points += d; game.byType[d]++;
+      collect(k[0], k[1], k[2]); onRight();
+      setStat('st-sets', game.sets); setStat('st-pts', game.points);
+      toast('whack', 'Whack! +' + d, 'good', 900);
+      whRender(null, idx, 'good');
+      setTimeout(function () { idx.forEach(function (n) { whFlip(n); }); }, 250);
+    } else {
+      game.misses++; onWrong();
+      toast('whack', 'Not a set', 'bad', 900);
+      whRender(null, idx, 'bad');
+      setTimeout(function () { if (!game.over) whRender(); }, 350);
+    }
+  }
+  function whLayout() {
+    var area = $('wh-area'), n = 21, info = $('wh-info');   // always the 21-spot table
+    var W = area.clientWidth - 16, H = area.clientHeight - ($('wh-sign').offsetHeight + 24) - (game.opt.count || game.opt.bytype ? 40 : 0);
+    var best = { w: 0, cols: 3 }, gap = window.innerHeight <= 500 || window.innerWidth <= 600 ? 6 : 12;
+    for (var cols = 2; cols <= 10; cols++) {
+      var rows = Math.ceil(n / cols);
+      var w = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) / 1.5, 170);
+      if (n % cols) w = w / 1.1;   // prefer 7 x 3 (or 3 x 7) with no leftover spots
+      if (w > best.w) best = { w: w, cols: cols };
+    }
+    var g = $('wh-grid');
+    g.style.gridTemplateColumns = 'repeat(' + best.cols + ', ' + Math.floor(best.w) + 'px)';
+    g.style.gap = gap + 'px';
+  }
+  function whRender(only, flash, kind) {
+    var g = $('wh-grid');
+    if (only === undefined || only === null || g.children.length !== 21) {
+      g.innerHTML = game.wb.map(function (x, i) {
+        return '<div class="card wh-card' + (x.down ? ' down' : '') + (game.sel.indexOf(i) >= 0 ? ' sel' : '') +
+          (flash && flash.indexOf(i) >= 0 ? ' ' + kind : '') + '" data-i="' + i + '">' + (x.down ? C.cardBackSVG() : C.cardSVG(x.card)) + '</div>';
+      }).join('') + new Array(21 - game.wb.length + 1).join('<div class="card back filler">' + C.cardBackSVG() + '</div>');
+    } else {
+      var el = g.children[only], x = game.wb[only];
+      el.className = 'card wh-card up-anim' + (game.sel.indexOf(only) >= 0 ? ' sel' : '');
+      el.innerHTML = x.down ? C.cardBackSVG() : C.cardSVG(x.card);
+    }
+    if (game.opt.count || game.opt.bytype) {
+      var sets = whSets(), by = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      sets.forEach(function (t) { by[C.diffCount(game.wb[t[0]].card, game.wb[t[1]].card)]++; });
+      var h = '';
+      if (game.opt.count) h += '<span class="wh-n"><b>' + sets.length + '</b> set' + (sets.length === 1 ? '' : 's') + ' on the board</span>';
+      if (game.opt.bytype) h += [1, 2, 3, 4].map(function (d) { return '<span class="wh-t">' + d + ' different: <b>' + by[d] + '</b></span>'; }).join('');
+      $('wh-info').innerHTML = h;
+    } else $('wh-info').innerHTML = '';
+  }
+  $('wh-grid').addEventListener('click', function (e) {
+    var el = e.target.closest('.wh-card'); if (el) whTap(+el.getAttribute('data-i'));
+  });
+  window.addEventListener('resize', function () { if (game && game.mode === 'whack' && !game.over) whLayout(); });
+
   var sonTick = null;
   function sonFake(kind) {
     var deck = C.shuffle(C.makeDeck()), a = deck[0], b = deck[1], t = C.third(a, b);
@@ -2718,6 +3061,7 @@ window.onerror = function (msg, src, line) {
     if (!opt.lives) $('st-lives').innerHTML = '&infin;';
     $('btn-sonend').onclick = function () { sonEnd('Game ended'); };
     $('son-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
+    $('son').className = $('son').className.replace(/ ?son-(buttons|swipe|both)/g, '') + ' son-' + (opt.input || 'buttons');
     showScreen('son');
     markStart();
     sonDeal();
@@ -2756,6 +3100,29 @@ window.onerror = function (msg, src, line) {
     }
   }
   function sonEnd(title) { clearInterval(sonTick); endGame(title); }
+  // Swipe: drag the cards right for SET, left for NOT (when the option allows it).
+  (function () {
+    var x0 = null, y0 = 0, area = $('son');
+    function ok() { return game && game.mode === 'son' && !game.over && game.opt.input && game.opt.input !== 'buttons'; }
+    area.addEventListener('pointerdown', function (e) {
+      if (!ok() || e.target.closest('button, .bar')) return;
+      x0 = e.clientX; y0 = e.clientY;
+    });
+    area.addEventListener('pointermove', function (e) {
+      if (x0 === null || !ok()) return;
+      var dx = e.clientX - x0, el = $('son-cards');
+      el.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 40 + 'deg)';
+      el.style.boxShadow = Math.abs(dx) > 60 ? (dx > 0 ? '0 0 0 5px #51cf66' : '0 0 0 5px #ff6b6b') : '';
+    });
+    function up(e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0, el = $('son-cards');
+      x0 = null; el.style.transform = ''; el.style.boxShadow = '';
+      if (ok() && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) sonAnswer(dx > 0);
+    }
+    area.addEventListener('pointerup', up);
+    area.addEventListener('pointercancel', function () { x0 = null; $('son-cards').style.transform = ''; $('son-cards').style.boxShadow = ''; });
+  })();
   $('son-yes').onclick = function () { sonAnswer(true); };
   $('son-no').onclick = function () { sonAnswer(false); };
   document.addEventListener('keydown', function (e) {
@@ -2918,12 +3285,13 @@ window.onerror = function (msg, src, line) {
     if (mode === 'levels') parts.push('start ' + lv[o.startLevel], o.secs + 's', o.lives + ' mistakes');
     if (mode === 'memory') parts.push(o.size + ' cards');
     if (mode === 'attack') parts.push(o.mins + ' min', lv[o.level]);
-    if (mode === 'drop') parts.push(o.speed === 'none' ? 'No falling' : { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start');
+    if (mode === 'drop') parts.push(o.speed === 'none' ? 'No falling' : { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.ldrops ? 'level drops' : '');
     if (mode === 'slots') parts.push(o.credits + ' credits', o.grid === 9 ? '3x3' : '3 cards');
     if (mode === 'slots' && o.wild) parts.push('wild Bens');
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
+    if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
     if (o.weighted) parts.push('weighted');
-    return parts.join(' · ');
+    return parts.filter(function (x) { return x; }).join(' · ');
   }
   function recordGame() {
     if (!player || window.SET_OFFLINE) return;
@@ -3039,7 +3407,7 @@ window.onerror = function (msg, src, line) {
   wireFullscreen();
 
   // Test hook: lets an automated check drive the game.
-  window.SetGame = { getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
+  window.SetGame = { whTap: function (i) { whTap(i); }, getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
     buildChoose: buildChoose, buildCheck: buildCheck, endGame: endGame, openLearn: openLearn, dropStep: function () { dropStep(); }, dropMove: function (d) { dropMove(d); }, dropHard: function () { dropHard(); }, dropFlip: function () { dropFlip(); }, slotsSpin: function () { slotsSpin(); }, sonAnswer: function (x) { sonAnswer(x); }, openPlayers: openPlayers, setPlayer: function (n) { player = n; playerLabel(); } };
 })();
 
