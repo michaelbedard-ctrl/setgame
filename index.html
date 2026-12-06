@@ -772,6 +772,28 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 }
 .on-lb tr.me td { background: rgba(255,212,59,.18); font-weight: bold; }
 .on-lb td:first-child { width: 2.5em; text-align: center; }
+.pl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; } .pl-scroll .pl-table th { white-space: nowrap; }
+
+/* Family high score in the top bar + end-of-game splash */
+.bar .bar-hs { color: #ffd43b; }
+.bar .bar-hs .hs-who { color: #c9d4e0; font-size: .85em; }
+.bar .bar-hs .hs-me { color: #9fb2c6; font-size: .85em; margin-left: 6px; }
+@media (max-height: 500px), (max-width: 600px) { .bar .bar-hs .hs-who, .bar .bar-hs .hs-me { display: none; } }
+.hs-splash { display: none; position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.55); align-items: center; justify-content: center; }
+.hs-splash.show { display: flex; animation: hsin .35s ease-out; }
+.hs-box { text-align: center; background: linear-gradient(#2b3a4c, #1b2633); border: 4px solid #ffd43b; border-radius: 24px; padding: 26px 40px; box-shadow: 0 0 40px rgba(255,212,59,.5); }
+.hs-box.personal { border-color: #74c0fc; box-shadow: 0 0 40px rgba(116,192,252,.45); }
+.hs-icon { font-size: 64px; line-height: 1; animation: hsbob 1s ease-in-out infinite alternate; }
+.hs-box b { display: block; font-size: 30px; color: #ffd43b; letter-spacing: 2px; margin-top: 8px; }
+.hs-box.personal b { color: #a5d8ff; }
+.hs-score { font-size: 72px; font-weight: 900; color: #fff; line-height: 1.1; }
+.hs-box span { color: #c9d4e0; font-size: 18px; }
+@keyframes hsin { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes hsbob { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-8px) rotate(6deg); } }
+@media (max-height: 500px), (max-width: 600px) { .hs-box { padding: 16px 20px; } .hs-box b { font-size: 20px; } .hs-score { font-size: 48px; } .hs-icon { font-size: 44px; } }
+.dl-hs { color: #ffd43b; font-size: 18px; text-align: center; margin-top: 6px; } .dl-hs .hs-who, .dl-hs .hs-me { color: #c9d4e0; font-size: 14px; } .dl-hs b { font-size: 22px; }
+.coin-line { font-size: 22px; color: #ffd43b; margin: 4px 0 8px; } .coin-line b { font-size: 28px; }
+#btn-player .btn-coins { color: #ffd43b; font-weight: bold; margin-left: 6px; }
 
 </style>
 <title>SET Game</title>
@@ -828,6 +850,7 @@ window.onerror = function (msg, src, line) {
 </div>
 
 <div id="setup" class="screen">
+  <div class="toast" id="setup-toast"></div>
   <h2 id="setup-title"></h2>
   <div id="setup-opts"></div>
   <div class="setup-actions">
@@ -908,6 +931,7 @@ window.onerror = function (msg, src, line) {
   </div>
 </div>
 
+  <div class="hs-splash" id="hs-splash"></div>
   <div class="howto" id="howto"><div class="howto-box"><div id="howto-body"></div><button id="howto-close" class="primary">Got it</button></div></div>
 <div id="ride" class="screen">
   <div class="bar" id="ride-bar"></div>
@@ -957,7 +981,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 14:26"; window.SET_BUILD = 16;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 15:01"; window.SET_BUILD = 17;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1160,6 +1184,7 @@ window.onerror = function (msg, src, line) {
   function showScreen(id) {
     var s = document.querySelectorAll('.screen');
     for (var i = 0; i < s.length; i++) s[i].classList.toggle('active', s[i].id === id);
+    if (id === 'menu' && window.setRefreshCoins) window.setRefreshCoins();
   }
   // Tablets turn a long press into a "hold" (context menu) and then drop the click, so slow taps did nothing.
   // Everywhere in the game: a press of any length counts as one tap, as long as the finger didn't slide away.
@@ -1393,7 +1418,9 @@ window.onerror = function (msg, src, line) {
     setTimeout(syncBar, 0);
     wireFullscreen();
   }
-  function setStat(id, v) { var el = $(id); if (el) el.textContent = v; el = $(id + '-big'); if (el) el.textContent = v; }
+  function setStat(id, v) {
+    if (id === 'st-cred' && game && game.opt && game.opt.coins === true) coinSync();
+    var el = $(id); if (el) el.textContent = v; el = $(id + '-big'); if (el) el.textContent = v; }
 
   // ---------- Board layout (fits any number of cards to the space) ----------
   // Beat the Clock / Time Attack always use a 21-spot table so cards stay the same size at every level.
@@ -2237,7 +2264,7 @@ window.onerror = function (msg, src, line) {
       rows.push(['Time', fmtTime(ms)]);
       if (game.sets) rows.push(['Average per set', (ms / game.sets / 1000).toFixed(1) + 's']);
     } else if (game.mode === 'ride') {
-      rows.push(['Started with', game.opt.credits + ' credits']);
+      rows.push(['Started with', game.opt.credits + (game.opt.coins === true ? ' BenCoins' : ' credits')]);
       rows.push(['Most credits', game.peak]);
       rows.push(['Hands played', game.handsPlayed]);
       rows.push(['Hands won', game.handsWon]);
@@ -2245,7 +2272,7 @@ window.onerror = function (msg, src, line) {
       rows.push(['Biggest win', game.bestWin]);
       rows.push(['Time', fmtTime(ms)]);
     } else if (game.mode === 'slots') {
-      rows.push(['Started with', game.opt.credits + ' credits']);
+      rows.push(['Started with', game.opt.credits + (game.opt.coins === true ? ' BenCoins' : ' credits')]);
       rows.push(['Most credits', game.peak]);
       rows.push(['Spins', game.spins]);
       rows.push(['Sets hit', game.setsHit + (game.spins ? ' (1 in ' + (game.setsHit ? Math.round(game.spins / game.setsHit) : game.spins) + ' spins)' : '')]);
@@ -2287,7 +2314,7 @@ window.onerror = function (msg, src, line) {
       rows.unshift(['Longest streak (no mistakes)', game.bestStreak || 0]);
       if (game.mode !== 'son' && game.mode !== 'whack') rows.unshift(['Best possible score', game.maxPoints]);
     }
-    rows.unshift([game.mode === 'slots' || game.mode === 'ride' ? 'Credits at the end' : 'Your score', game.points]);
+    rows.unshift([game.mode === 'slots' || game.mode === 'ride' ? (game.opt.coins === true ? 'BenCoins now' : 'Credits at the end') : 'Your score', game.points]);
     $('res-title').textContent = title;
     buildReview();
     $('res-table').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="v">' + r[1] + '</td></tr>'; }).join('');
@@ -2453,6 +2480,21 @@ window.onerror = function (msg, src, line) {
   // ---------- Wiring ----------
   function startMode(mode) {
     var opt = settingsFor(mode);
+    if ((mode === 'slots' || mode === 'ride') && onlineOn && me && !opt.coins) {   // signed in: bet your BenCoins
+      rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
+        if (ok && r && r.coins != null) {
+          var o2 = {}; for (var k in opt) o2[k] = opt[k];
+          o2.credits = +r.coins; o2.coins = true;
+          if (o2.credits < (mode === 'ride' ? 3 : 1)) { toast('setup', 'You\'re out of BenCoins. 100 more arrive at midnight!', 'bad', 3000); return; }
+          startModeWith(mode, o2);
+          if (r.added) toast(mode, '+' + r.added + ' BenCoins arrived since your last visit!', 'good', 2600);
+        } else { toast('setup', 'Can\'t reach your BenCoins, playing with practice credits', 'bad', 2200); var o3 = {}; for (var j in opt) o3[j] = opt[j]; o3.coins = 'off'; startModeWith(mode, o3); }
+      });
+      return;
+    }
+    startModeWith(mode, opt);
+  }
+  function startModeWith(mode, opt) {
     if (mode === 'classic') startClassic(opt);
     else if (mode === 'build') startBuild(opt);
     else if (mode === 'levels' || mode === 'attack') startRush(mode, opt);
@@ -2463,6 +2505,7 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'son') startSon(opt);
     else if (mode === 'whack') startWhack(opt);
     else startSheet(opt);
+    showHighScore();
   }
   var mb = document.querySelectorAll('.mode-btn');
   for (var i = 0; i < mb.length; i++) mb[i].onclick = (function (m) { return function () { openSetup(m); }; })(mb[i].getAttribute('data-mode'));
@@ -2907,7 +2950,7 @@ window.onerror = function (msg, src, line) {
     game = { mode: 'slots', opt: opt, start: Date.now(), over: false, points: opt.credits, credits: opt.credits, bet: 1,
       spins: 0, setsHit: 0, nears: 0, bestWin: 0, peak: opt.credits, spinning: false, reel: [null, null, null],
       helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [] };
-    bar('slots', [['Credits', 'st-cred', opt.credits], ['Spins', 'st-spins', 0], ['Sets', 'st-hits', 0]], [['btn-send', 'Cash out']]);
+    bar('slots', [[opt.coins === true ? '&#128176; BenCoins' : 'Credits', 'st-cred', opt.credits], ['Spins', 'st-spins', 0], ['Sets', 'st-hits', 0]], [['btn-send', 'Cash out']]);
     $('btn-send').onclick = function () { if (!game.spinning) slotsEnd('Cashed out'); };
     $('slots-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
     var reels = '', nCells = opt.grid === 9 ? 9 : 3;
@@ -3102,7 +3145,7 @@ window.onerror = function (msg, src, line) {
     game = { mode: 'ride', opt: opt, start: Date.now(), over: false, points: opt.credits, credits: opt.credits, cfg: [{ u: 1, b: false }, { u: 1, b: false }, { u: 1, b: false }],
       stage: 'bet', hands: [], dealer: [], handsPlayed: 0, handsWon: 0, setsHit: 0, doubles: 0, bestWin: 0, peak: opt.credits, spins: 0,
       helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [] };
-    bar('ride', [['Credits', 'st-cred', opt.credits], ['Hands', 'st-hands', 0]], [['btn-rpay', 'Pays'], ['btn-rend', 'Cash out']]);
+    bar('ride', [[opt.coins === true ? '&#128176; BenCoins' : 'Credits', 'st-cred', opt.credits], ['Hands', 'st-hands', 0]], [['btn-rpay', 'Pays'], ['btn-rend', 'Cash out']]);
     $('btn-rend').onclick = function () { if (game.stage === 'bet' || game.stage === 'done') endGame('Cashed out'); else toast('ride', 'Finish this hand first', 'bad', 1200); };
     $('btn-rpay').onclick = function () { $('howto-body').innerHTML = '<h3>Set It Ride pays</h3>' + rideTables(); $('howto').classList.add('show'); };
     $('ride-paybtn').onclick = $('btn-rpay').onclick;
@@ -3497,14 +3540,48 @@ window.onerror = function (msg, src, line) {
     else if (e.key === 'ArrowRight' || e.key === 'n' || e.key === 'N') { e.preventDefault(); sonAnswer(false); }
   });
 
+  // Extra records for the other games (kept online with each result). Keys starting with "low" keep the lowest value, the rest the highest.
+  function secsPer(n) { return n ? +((Date.now() - game.start) / n / 1000).toFixed(1) : null; }
+  function pctOf(a, b) { return b ? Math.round(100 * a / b) : null; }
+  var STATX = {
+    classic: { cols: [['Most sets', 'sets'], ['Best "No set" calls', 'callPct', '%'], ['Best time per set', 'lowAvg', 's']],
+      extra: function () { return { sets: game.sets, callPct: game.opt.noset === 'call' ? pctOf(game.callsRight, game.calls) : null, lowAvg: secsPer(game.sets) }; } },
+    build: { cols: [['Most right', 'right'], ['Best accuracy', 'pct', '%'], ['Best time per question', 'lowAvg', 's']],
+      extra: function () { var a = game.answered ? game.q : game.q - 1; return { right: game.right, pct: pctOf(game.right, a), lowAvg: secsPer(a) }; } },
+    sheet: { cols: [['Most sets', 'sets'], ['Best share found', 'pct', '%'], ['Best time per set', 'lowAvg', 's']],
+      extra: function () { return { sets: game.totalFound, pct: pctOf(game.totalFound, game.totalSets), lowAvg: secsPer(game.totalFound) }; } },
+    levels: { cols: [['Highest level', 'level', 'level'], ['Most sets', 'sets'], ['Best time per set', 'lowAvg', 's']],
+      extra: function () { return { level: game.level + 1, sets: game.sets, lowAvg: secsPer(game.sets) }; } },
+    memory: { cols: [['Most sets', 'sets'], ['Fewest misses', 'lowMiss'], ['Best time per set', 'lowAvg', 's']],
+      extra: function () { return { sets: game.sets, lowMiss: game.sets ? game.misses : null, lowAvg: secsPer(game.sets) }; } },
+    attack: { cols: [['Most sets', 'sets'], ['Fewest wrong picks', 'lowMiss'], ['Best time per set', 'lowAvg', 's']],
+      extra: function () { return { sets: game.sets, lowMiss: game.sets ? game.misses : null, lowAvg: secsPer(game.sets) }; } },
+    son: { cols: [['Most right', 'right'], ['Best accuracy', 'pct', '%'], ['Best time per hand', 'lowAvg', 's']],
+      extra: function () { var a = game.right + game.wrong; return { right: game.right, pct: pctOf(game.right, a), lowAvg: secsPer(a) }; } },
+    whack: { cols: [['Most sets', 'sets'], ['Fewest wrong picks', 'lowMiss'], ['Best time per set', 'lowAvg', 's']],
+      extra: function () { return { sets: game.sets, lowMiss: game.sets ? game.misses : null, lowAvg: secsPer(game.sets) }; } }
+  };
+  function statFmt(v, kind) {
+    if (v == null || v === '') return '-';
+    if (kind === '%') return v + '%';
+    if (kind === '+') return (v > 0 ? '+' : '') + v;
+    if (kind === 's') return (+v).toFixed(1) + 's';
+    if (kind === 'level') return levelName(v - 1);
+    return v;
+  }
   // Games with their own records (and set collections kept out of "All games", since luck plays a part).
   var SPECIAL = {
     drop: { cols: [['High score', 'best'], ['Highest level', 'level'], ['Best move', 'bestMove'], ['Most sets in one move', 'combo']],
       extra: function () { return { level: game.level + 1, bestMove: game.bestMove, combo: game.bestCombo }; } },
-    ride: { cols: [['Most credits cashed out', 'best'], ['Highest credits', 'peak'], ['Biggest win', 'bestWin'], ['Most sets in a game', 'setsHit']],
-      extra: function () { return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit }; } },
-    slots: { cols: [['Most credits cashed out', 'best'], ['Highest credits', 'peak'], ['Biggest win', 'bestWin'], ['Most sets in a game', 'setsHit']],
-      extra: function () { return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit }; } }
+    // "tot..." records add up over every game (online stats): total won or lost, hands, sets.
+    ride: { cols: [['Most cashed out', 'best'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Best game (won)', 'bestNet', '+'], ['Total won / lost', 'totNet', '+'],
+        ['Hands', 'totHands'], ['Hands won', 'totWon'], ['Sets', 'totSets'], ['Double sets', 'totDoubles']],
+      extra: function () { var n = game.credits - game.opt.credits; return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit, bestNet: n, totNet: n,
+        totHands: game.handsPlayed, totWon: game.handsWon, totSets: game.setsHit, totDoubles: game.doubles }; } },
+    slots: { cols: [['Most cashed out', 'best'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Best game (won)', 'bestNet', '+'], ['Total won / lost', 'totNet', '+'],
+        ['Spins', 'totSpins'], ['Sets', 'totSets'], ['Near misses', 'totNears']],
+      extra: function () { var n = game.credits - game.opt.credits; return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit, bestNet: n, totNet: n,
+        totSpins: game.spins, totSets: game.setsHit, totNears: game.nears || 0 }; } }
   };
 
   // ---------- Browse all 1080 sets, by how many features differ (help page and set collections) ----------
@@ -3654,11 +3731,18 @@ window.onerror = function (msg, src, line) {
     if (mode === 'memory') parts.push(o.size + ' cards');
     if (mode === 'attack') parts.push(o.mins + ' min', lv[o.level]);
     if (mode === 'drop') parts.push(o.speed === 'none' ? 'No falling' : { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.ldrops ? 'level drops' : '', o.bens === false ? 'no Ben cards' : '', o.speedup === false ? 'steady speed' : '');
-    if (mode === 'slots') parts.push(o.credits + ' credits', o.grid === 9 ? '3x3' : '3 cards');
-    if (mode === 'ride') parts.push(o.credits + ' credits', o.hands + ' hand' + (o.hands > 1 ? 's' : ''));
+    if (mode === 'slots') parts.push(o.coins === true ? 'BenCoins' : o.credits + ' credits', o.grid === 9 ? '3x3' : '3 cards');
+    if (mode === 'ride') parts.push(o.coins === true ? 'BenCoins' : o.credits + ' credits', o.hands + ' hand' + (o.hands > 1 ? 's' : ''));
     if (mode === 'slots' && o.wild) parts.push('wild Bens');
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
     if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
+    if (mode === 'classic' && o.noset === 'call') parts.push(o.callMode === 'deal' ? 'I call no set (deal anyway)' : 'I call no set');
+    if (mode === 'sheet' && o.zero) parts.push('empty sheets allowed');
+    if (mode === 'memory' && o.peek !== 5) parts.push(o.peek ? 'peek ' + o.peek + 's' : 'no peek');
+    if (mode === 'memory' && o.flipSecs !== 4) parts.push('misses show ' + o.flipSecs + 's');
+    if (o.help === 'free') parts.push('help on');
+    if (o.help === 'cost') parts.push('help costs 2');
+    if (o.penalty) parts.push('wrong-guess penalty');
     if (o.weighted) parts.push('weighted');
     return parts.filter(function (x) { return x; }).join(' · ');
   }
@@ -3715,32 +3799,28 @@ window.onerror = function (msg, src, line) {
   }
   function openPlayerStats(name) {
     var st = (playersData && playersData.stats[name]) || {}, allKeys = Object.keys(st).sort();
-    var specialOf = function (k) { var f = null; Object.keys(SPECIAL).forEach(function (m) { if (k.indexOf(MODES[m].title) === 0) f = m; }); return f; };
-    var keys = allKeys.filter(function (k) { return !specialOf(k); });
+    var modeOf = function (k) { var f = null, best = -1; Object.keys(MODES).forEach(function (m) { var t = MODES[m].title; if ((k === t || k.indexOf(t + ' \u00b7 ') === 0) && t.length > best) { f = m; best = t.length; } }); return f; };
     $('players-title').textContent = name + '’s stats';
     var h = '';
     if (!allKeys.length) h += '<p>No games recorded yet' + (statsOnline ? '.' : '. Choose ' + esc(name) + ' on the player screen, then play.') + '</p>';
-    else {
-      if (keys.length) h += '<table class="pl-table"><tr><th>Game</th><th>Played</th><th>Best score</th><th>Fastest find</th><th>Longest streak</th></tr>';
-      keys.forEach(function (k) {
-        var s = st[k];
-        h += '<tr><td>' + esc(k) + '</td><td>' + s.games + '</td><td>' + (s.best == null ? '-' : s.best) + '</td><td>' +
-          (s.fastest == null ? '-' : (s.fastest / 1000).toFixed(1) + 's') + '</td><td>' + (s.streak || 0) + '</td></tr>';
+    Object.keys(MODES).forEach(function (m) {
+      var mk = allKeys.filter(function (k) { return modeOf(k) === m; });
+      if (!mk.length) return;
+      var sp = SPECIAL[m], cols = sp ? sp.cols :
+        [['Best score', 'best'], ['Fastest find', 'fastest', 'ms'], ['Longest streak', 'streak']].concat(STATX[m] ? STATX[m].cols : []);
+      h += '<h3 class="pl-h3">' + MODES[m].title + '</h3><div class="pl-scroll"><table class="pl-table"><tr><th>Settings</th><th>Played</th>' +
+        cols.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>';
+      mk.forEach(function (k) {
+        var s = st[k], label = k === MODES[m].title ? 'Standard' : k.slice(MODES[m].title.length + 3);
+        h += '<tr><td>' + esc(label) + '</td><td>' + s.games + '</td>' + cols.map(function (c) {
+          var v = s[c[1]];
+          if (c[2] === 'ms') return '<td>' + (v == null ? '-' : (v / 1000).toFixed(1) + 's') + '</td>';
+          if (c[1] === 'streak' && v == null) v = 0;
+          return '<td>' + statFmt(v, c[2]) + '</td>';
+        }).join('') + '</tr>';
       });
-      if (keys.length) h += '</table>';
-      Object.keys(SPECIAL).forEach(function (m) {
-        var mk = allKeys.filter(function (k) { return specialOf(k) === m; }), sp = SPECIAL[m];
-        if (!mk.length) return;
-        h += '<h3 class="pl-h3">' + MODES[m].title + '</h3><table class="pl-table"><tr><th>Game</th><th>Played</th>' +
-          sp.cols.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>';
-        mk.forEach(function (k) {
-          var s = st[k];
-          h += '<tr><td>' + esc(k.replace(MODES[m].title + ' \u00b7 ', '')) + '</td><td>' + s.games + '</td>' +
-            sp.cols.map(function (c) { return '<td>' + (s[c[1]] == null ? '-' : s[c[1]]) + '</td>'; }).join('') + '</tr>';
-        });
-        h += '</table>';
-      });
-    }
+      h += '</table></div>';
+    });
     var col = (playersData && playersData.sets && playersData.sets[name]) || {}, all = {};
     var modeNames = Object.keys(MODES).filter(function (m) { return !SPECIAL[m]; }).map(function (m) { return MODES[m].title; });
     var luckNames = Object.keys(SPECIAL).map(function (m) { return MODES[m].title; });
@@ -3789,27 +3869,61 @@ window.onerror = function (msg, src, line) {
     x.onerror = function () { cb(false, null); };
     x.send(JSON.stringify(body || {}));
   }
-  function meLabel() { $('btn-player').innerHTML = '&#128100; ' + (me ? esc(me.name) : 'Sign in'); }
-  function setMe(m) { me = m; try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
+  var myCoins = null, coinToast = 0;
+  function meLabel() {
+    $('btn-player').innerHTML = '&#128100; ' + (me ? esc(me.name) + (myCoins != null ? ' <span class="btn-coins">&#128176; ' + myCoins + '</span>' : '') : 'Sign in');
+  }
+  // Balance on the menu button: fetched on load, after signing in and whenever the menu comes back.
+  function refreshCoins() {
+    if (!onlineOn || !me) { myCoins = null; return; }
+    rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
+      if (!ok || !r || r.coins == null) return;
+      myCoins = +r.coins; meLabel();
+      if (r.added && Date.now() - coinToast > 5000) { coinToast = Date.now(); toast('menu', '+' + r.added + ' BenCoins arrived! You have ' + r.coins + '.', 'good', 3000); }
+    });
+  }
+  window.setRefreshCoins = refreshCoins;
+  function setMe(m) { me = m; myCoins = null; if (m) setTimeout(refreshCoins, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
   function openOnline() {
     $('players-title').textContent = me ? 'Hi, ' + me.name + '!' : 'Who are you?';
     showScreen('players');
     var h = '';
-    if (me) h += '<p class="pl-note">Your games are saved to the family leaderboard. This device remembers you.</p>' +
-      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-switch">Switch player</button> <button id="on-out">Sign out</button></div>';
+    if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="pl-note">Your games are saved to the family leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight.</p>' +
+      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-switch">Switch player</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>';
     else h += '<p class="pl-note">Pick your name, then type your 4-digit PIN. You only do this once on each device.</p><div class="pl-list" id="on-names"><p class="small">Loading names…</p></div>' +
       '<div class="learn-end"><button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button></div>';
     $('players-body').innerHTML = h;
     $('on-boards').onclick = openBoards;
     $('on-stats').onclick = openStatsList;
-    if (me) { $('on-switch').onclick = function () { setMe(null); openOnline(); }; $('on-out').onclick = function () { setMe(null); showScreen('menu'); }; return; }
+    if (me) rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) { var c = $('on-coins'); if (c && ok && r) c.innerHTML = '&#128176; <b>' + r.coins + '</b> BenCoins' + (r.added ? ' <span class="rec-new">+' + r.added + ' today</span>' : ''); });
+    if (me) { $('on-pin').onclick = changePin; $('on-switch').onclick = function () { setMe(null); openOnline(); }; $('on-out').onclick = function () { setMe(null); showScreen('menu'); }; return; }
     rpc('player_names', {}, function (ok, names) {
       var box = $('on-names'); if (!box) return;
       if (!ok || !names) { box.innerHTML = '<p>Can\'t reach the leaderboard right now. Check the internet connection.</p>'; return; }
       box.innerHTML = names.map(function (n) { return '<div class="pl-row"><button class="pl-pick" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('') || '<p>No players set up yet.</p>';
       [].forEach.call(box.querySelectorAll('.pl-pick'), function (b) { b.onclick = function () { askPin(b.getAttribute('data-name')); }; });
     });
+  }
+  function changePin() {
+    $('players-title').textContent = 'Change PIN';
+    $('players-body').innerHTML = '<p class="pl-note">Pick a new PIN of 4 to 8 digits.</p>' +
+      '<div class="pl-add"><input id="cp-old" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Current PIN" autocomplete="off"></div>' +
+      '<div class="pl-add"><input id="cp-new" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="New PIN" autocomplete="off"></div>' +
+      '<div class="pl-add"><input id="cp-new2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="New PIN again" autocomplete="off"></div>' +
+      '<p id="cp-err" class="small"></p><div class="learn-end"><button id="cp-go" class="primary">Change PIN</button> <button id="cp-back">Back</button></div>';
+    $('cp-back').onclick = openOnline;
+    $('cp-go').onclick = function () {
+      var o = $('cp-old').value.trim(), n = $('cp-new').value.trim(), err = $('cp-err');
+      if (!/^[0-9]{4,8}$/.test(n)) { err.textContent = 'The new PIN needs 4 to 8 digits.'; return; }
+      if (n !== $('cp-new2').value.trim()) { err.textContent = 'The two new PINs don\'t match.'; return; }
+      err.textContent = 'Saving…';
+      rpc('change_pin', { p_name: me.name, p_old: o, p_new: n }, function (ok, r) {
+        if (ok && r === true) { setMe({ name: me.name, pin: n }); err.textContent = ''; $('players-body').innerHTML = '<p>Your PIN is changed. This device already knows the new one.</p><div class="learn-end"><button id="cp-done" class="primary">OK</button></div>'; $('cp-done').onclick = openOnline; }
+        else err.textContent = ok ? 'The current PIN is wrong.' : 'Couldn\'t save. Check the internet connection.';
+      });
+    };
+    setTimeout(function () { $('cp-old').focus(); }, 50);
   }
   function askPin(name) {
     $('players-title').textContent = 'Hi, ' + name + '!';
@@ -3852,6 +3966,7 @@ window.onerror = function (msg, src, line) {
       playersData = { stats: {}, sets: {} }; playersData.stats[name] = r.stats || {}; playersData.sets[name] = r.sets || {};
       statsOnline = true;
       openPlayerStats(name);
+      if (r.coins != null) $('players-body').insertAdjacentHTML('afterbegin', '<p class="coin-line">&#128176; <b>' + r.coins + '</b> BenCoins</p>');
     });
   }
   function boardName(k) { return esc(k).replace(/ \u00b7 /g, ' &middot; '); }
@@ -3861,13 +3976,18 @@ window.onerror = function (msg, src, line) {
     showScreen('players');
     rpc('boards', {}, function (ok, list) {
       if (!ok || !list) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; $('on-back').onclick = openOnline; return; }
-      var h = list.length ? '<p class="pl-note">Each game and option mix has its own board. Tap one to see who\'s on top.</p><div class="pl-col">' : '<p>No scores yet. Go play!</p><div>';
+      var h = '<div id="coin-board"></div>' + (list.length ? '<p class="pl-note">Each game and option mix has its own board. Tap one to see who\'s on top.</p><div class="pl-col">' : '<p>No scores yet. Go play!</p><div>');
       list.forEach(function (b) {
         h += '<button class="pl-colrow on-board" data-key="' + esc(b.game_key) + '"><span class="t">' + boardName(b.game_key) + '</span><span class="n">' + b.players + ' player' + (b.players == 1 ? '' : 's') + ', ' + b.games + ' game' + (b.games == 1 ? '' : 's') + '</span></button>';
       });
       h += '</div><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
       $('players-body').innerHTML = h;
       $('on-back').onclick = openOnline;
+      rpc('coin_board', {}, function (ok2, cb) {
+        var box = $('coin-board'); if (!box || !ok2 || !cb || !cb.length) return;
+        box.innerHTML = '<h3 class="pl-h3">&#128176; BenCoins</h3><table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>BenCoins</th></tr>' + cb.map(function (r, i) {
+          return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + (i < 3 ? ['&#129351;', '&#129352;', '&#129353;'][i] : i + 1) + '</td><td>' + esc(r.name) + '</td><td>' + r.coins + '</td></tr>'; }).join('') + '</table>';
+      });
       [].forEach.call(document.querySelectorAll('.on-board'), function (b) { b.onclick = function () { openBoard(b.getAttribute('data-key'), openBoards); }; });
     });
   }
@@ -3897,9 +4017,13 @@ window.onerror = function (msg, src, line) {
     var tbl = $('res-table'), key = gameKey(game.mode, game.opt), who = me.name;
     tbl.insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2" id="on-res">Saving to the leaderboard as ' + esc(who) + '…</td></tr>');
     rpc('submit_result', { p_name: who, p_pin: me.pin, p_mode: MODES[game.mode].title, p_key: key, p_score: game.points,
-      p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: SPECIAL[game.mode] ? SPECIAL[game.mode].extra() : null },
+      p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: SPECIAL[game.mode] ? SPECIAL[game.mode].extra() : (STATX[game.mode] ? STATX[game.mode].extra() : null) },
       p_sets: game.collected || [] }, function (ok, r) {
       var td = $('on-res'); if (!td) return;
+      if (ok && r && r.newBest && !r.first || ok && r && r.first && r.players > 1 && r.place === 1) {
+        if (r.place === 1 && r.players > 1) hsSplash('family', +r.best, esc(who) + ' is top of ' + r.players + ' players');
+        else if (!r.first) hsSplash('personal', +r.best, 'Number ' + r.place + ' of ' + r.players + ' in the family');
+      }
       if (!ok || !r) { td.textContent = 'Couldn\'t save to the leaderboard' + (r && /PIN/.test(r.message || '') ? ' (PIN changed? Sign in again)' : ' (no internet?)'); return; }
       td.innerHTML = esc(who) + ': ' + (r.newBest ? (r.first ? 'first score on this board' : '<span class="rec-new">New best!</span>') : 'best ' + (+r.best)) +
         ' &middot; ' + (r.place === 1 ? '&#129351; top of the family' : 'number ' + r.place + ' of ' + r.players) + ' <button id="on-see" class="link-btn">See board</button>';
@@ -3907,6 +4031,40 @@ window.onerror = function (msg, src, line) {
       if (r.have != null && (game.collected || []).length) tbl.insertAdjacentHTML('beforeend', '<tr class="rec"><td>' + MODES[game.mode].title + ' set collection</td><td class="v">' + r.have + ' of 1080' +
         (r.added ? ' <span class="rec-new">+' + r.added + ' new</span>' : '') + '</td></tr>');
     });
+  }
+  // BenCoins: every change in Slots / Set It Ride credits goes straight to the player's balance.
+  function coinSync() {
+    var d = game.credits - (game.coinSynced == null ? game.opt.credits : game.coinSynced);
+    if (!d || !me) return;
+    game.coinSynced = game.credits;
+    rpc('coins_add', { p_name: me.name, p_pin: me.pin, p_delta: d }, function (ok) { if (!ok) toast(game.mode, 'BenCoins didn\'t save (no internet?)', 'bad', 1500); });
+  }
+  // Family high score for this game + settings, shown in the top bar while playing.
+  function showHighScore() {
+    if (!onlineOn || !game) return;
+    var g = game, key = gameKey(g.mode, g.opt);
+    if (g.mode === 'memory' && g.players && g.players.length > 1) return;
+    rpc('leaderboard', { p_key: key }, function (ok, rows) {
+      if (!ok || !rows || game !== g || g.over) return;
+      var bar = document.querySelector('.screen.active .bar'); if (!bar) return;
+      var mine = null; if (me) rows.forEach(function (r) { if (r.name === me.name) mine = +r.best; });
+      g.familyTop = rows.length ? +rows[0].best : null; g.myBest = mine;
+      var h = rows.length ? '&#127942; <b>' + (+rows[0].best) + '</b> <span class="hs-who">' + esc(rows[0].name) + '</span>' : '&#127942; <span class="hs-who">no high score yet</span>';
+      if (me && mine != null && rows[0].name !== me.name) h += ' <span class="hs-me">you <b>' + mine + '</b></span>';
+      var el = document.createElement('div'); el.className = 'stat bar-hs'; el.title = 'Family high score for these settings'; el.innerHTML = h;
+      var sp = bar.querySelector('.spacer'); bar.insertBefore(el, sp || null);
+      var rec = g.mode === 'drop' && $('dl-recent');   // Setris on a tablet: the bar stats are hidden, so show it in the left panel too
+      if (rec) rec.insertAdjacentHTML('beforebegin', '<div class="dl-hs">' + h + '</div>');
+    });
+  }
+  // End-of-game splash for a new family high score or personal best.
+  function hsSplash(kind, score, sub) {
+    var el = $('hs-splash');
+    el.innerHTML = '<div class="hs-box ' + kind + '"><div class="hs-icon">' + (kind === 'family' ? '&#127942;' : '&#11088;') + '</div><b>' + (kind === 'family' ? 'NEW FAMILY HIGH SCORE!' : 'NEW PERSONAL BEST!') +
+      '</b><div class="hs-score">' + score + '</div><span>' + sub + '</span></div>';
+    el.className = 'hs-splash show';
+    clearTimeout(hsSplash.t); hsSplash.t = setTimeout(function () { el.className = 'hs-splash'; }, 5000);
+    el.onclick = function () { el.className = 'hs-splash'; };
   }
   // Personal sign-in link: ...?who=Name&pin=1234 signs this device in once, then the link is tidied away.
   (function () {
@@ -3918,7 +4076,7 @@ window.onerror = function (msg, src, line) {
     onlineSignIn(name, pin, function (ok) { toast('menu', ok ? 'Signed in as ' + name : 'That sign-in link didn\'t work', ok ? 'good' : 'bad', 2500); });
   })();
 
-  if (onlineOn) { player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; }
+  if (onlineOn) { player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); }
   else if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); $('btn-player').onclick = openPlayers; }
   $('players-back').onclick = function () { showScreen('menu'); };
   wireFullscreen();
