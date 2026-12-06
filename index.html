@@ -615,8 +615,11 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .wh-grid { display: grid; justify-content: center; }
 .wh-card svg { width: 100%; display: block; }
 .wh-card.down { cursor: default; }
-.wh-card.up-anim { animation: whup .3s ease-out; }
-@keyframes whup { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+/* The flip animates the Ben back only; the new card face appears whole (striped patterns can draw late mid-animation). */
+.wh-card.down svg { animation: whdown .25s ease-out; }
+@keyframes whdown { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.wh-card.up-anim { animation: whup .35s ease-out; }
+@keyframes whup { from { box-shadow: 0 0 0 4px #74c0fc, 0 0 16px #74c0fc; } to { box-shadow: none; } }
 .wh-card.good { box-shadow: 0 0 0 5px #51cf66; } .wh-card.bad { box-shadow: 0 0 0 5px #ff6b6b; }
 .wh-info { display: flex; gap: 22px; margin-top: 10px; min-height: 28px; font-size: 18px; color: #9fb2c6; flex-wrap: wrap; justify-content: center; }
 .wh-info b { color: #ffd43b; font-size: 22px; }
@@ -815,7 +818,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 05:25"; window.SET_BUILD = 10;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 05:41"; window.SET_BUILD = 11;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3006,18 +3009,22 @@ window.onerror = function (msg, src, line) {
     g.style.gridTemplateColumns = 'repeat(' + best.cols + ', ' + Math.floor(best.w) + 'px)';
     g.style.gap = gap + 'px';
   }
+  // Redraw only what changed: rebuilding every card each flip made striped cards flash blank while they redrew.
+  function whFace(x) { return x.down ? 'down' : String(cardId(x.card)); }
   function whRender(only, flash, kind) {
     var g = $('wh-grid');
-    if (only === undefined || only === null || g.children.length !== 21) {
+    if (g.children.length !== 21 || !g.children[0].hasAttribute('data-i')) {
       g.innerHTML = game.wb.map(function (x, i) {
-        return '<div class="card wh-card' + (x.down ? ' down' : '') + (game.sel.indexOf(i) >= 0 ? ' sel' : '') +
-          (flash && flash.indexOf(i) >= 0 ? ' ' + kind : '') + '" data-i="' + i + '">' + (x.down ? C.cardBackSVG() : C.cardSVG(x.card)) + '</div>';
+        return '<div class="card wh-card' + (x.down ? ' down' : '') + '" data-i="' + i + '" data-face="' + whFace(x) + '">' + (x.down ? C.cardBackSVG() : C.cardSVG(x.card)) + '</div>';
       }).join('') + new Array(21 - game.wb.length + 1).join('<div class="card back filler">' + C.cardBackSVG() + '</div>');
-    } else {
-      var el = g.children[only], x = game.wb[only];
-      el.className = 'card wh-card up-anim' + (game.sel.indexOf(only) >= 0 ? ' sel' : '');
-      el.innerHTML = x.down ? C.cardBackSVG() : C.cardSVG(x.card);
     }
+    game.wb.forEach(function (x, i) {
+      var el = g.children[i], face = whFace(x), changed = el.getAttribute('data-face') !== face;
+      if (changed) { el.innerHTML = x.down ? C.cardBackSVG() : C.cardSVG(x.card); el.setAttribute('data-face', face); }
+      var cls = 'card wh-card' + (x.down ? ' down' : '') + (changed && !x.down ? ' up-anim' : (!changed && / up-anim/.test(el.className) ? ' up-anim' : '')) +
+        (game.sel.indexOf(i) >= 0 ? ' sel' : '') + (flash && flash.indexOf(i) >= 0 ? ' ' + kind : '');
+      if (el.className !== cls) el.className = cls;
+    });
     if (game.opt.count || game.opt.bytype) {
       var sets = whSets(), by = { 1: 0, 2: 0, 3: 0, 4: 0 };
       sets.forEach(function (t) { by[C.diffCount(game.wb[t[0]].card, game.wb[t[1]].card)]++; });
