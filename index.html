@@ -260,6 +260,21 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 }
 .learn-feats .lc { width: 50px; margin: 0 3px; }
 @media (max-height: 500px), (max-width: 600px) { .learn-feats .lc { width: 40px; margin: 0 2px; } }
+/* Wide screens (tablet): modes in two columns so the menu fits without scrolling */
+@media (min-width: 700px) {
+  .mode-grid { max-width: 920px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; grid-gap: 10px; gap: 10px; margin-bottom: 12px; }
+  .mode-grid .mode-btn { max-width: none; margin: 0; }
+  .learn-btn, .menu-row { max-width: 920px; }
+}
+#learn-all-btn { display: block; margin: 8px auto 4px; }
+.learn-all-row { display: flex; flex-wrap: wrap; justify-content: center; margin: 6px 0; }
+.learn-all-row .lc { width: 52px; margin: 2px; }
+.learn-all-row .lc svg { width: 100%; display: block; }
+@media (max-width: 600px) { .learn-all-row .lc { width: 36px; margin: 1px; } }
+/* Phone held sideways: keep the menu clear of the Ben cards along the edges */
+@media (min-width: 700px) and (max-height: 500px) {
+  .mode-grid, .learn-btn, .menu-row { max-width: 660px; }
+}
 
 </style>
 <title>SET Game</title>
@@ -281,19 +296,20 @@ window.onerror = function (msg, src, line) {
   <h1><span class="h1-ben"></span>SET<span class="h1-ben"></span></h1>
   <div class="sub">Find three cards where each feature is all the same or all different.</div>
   <button id="btn-learn" class="learn-btn">New to the game? <b>What is a set?</b></button>
+  <div class="mode-grid">
   <button class="mode-btn" data-mode="classic"><b>Classic</b><span>Play through the whole deck. Find sets, call "no set" when you're stuck.</span></button>
   <button class="mode-btn" data-mode="build"><b>Build the Third Card</b><span>See two cards and build the one that completes the set.</span></button>
   <button class="mode-btn" data-mode="sheet"><b>Find All Sets</b><span>21 cards per sheet. Find every set, then ask for a new sheet.</span></button>
   <button class="mode-btn" data-mode="levels"><b>Beat the Clock</b><span>Find a set before time runs out. 10 sets per level, Easy to Extreme, then the clock gets shorter.</span></button>
   <button class="mode-btn" data-mode="memory"><b>Set Memory</b><span>Cards are face down. Flip three at a time and find a set from memory.</span></button>
   <button class="mode-btn" data-mode="attack"><b>Time Attack</b><span>How many sets can you find before the time is up?</span></button>
+  </div>
   <div class="menu-row">
     <button class="fs-btn">Full screen</button>
     <button id="btn-refresh">&#x21bb; Refresh</button>
     <button id="btn-download">&#x2B07; Download for offline</button>
     <button id="btn-studio" style="display:none">Studio app &rarr;</button><!-- hidden for now: remove style to show -->
   </div>
-  <div class="small"><a id="lnk-preview" href="preview.html" style="color:#9cf">See all 81 cards</a></div>
   <div class="small version" id="version"></div>
 </div>
 
@@ -350,7 +366,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-05 19:17"; window.SET_BUILD = 3;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-05 19:20"; window.SET_BUILD = 4;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1648,7 +1664,7 @@ window.onerror = function (msg, src, line) {
       html += '<div class="deco" style="width:' + cw + 'px;right:' + (12 + ((i + 1) % 2) * 6) + 'px;top:' + (i * step + 8 + step / 2) + 'px;transform:rotate(' + (-rot) + 'deg)">' + C.cardBackSVG() + '</div>';
     }
     // Scatter shapes in the open space between the edge cards and the menu.
-    var side = (W - 560) / 2, x0 = cw + 40, x1 = side - 30;
+    var mg = document.querySelector('.mode-grid'), side = (W - ((mg && mg.offsetWidth) || 560)) / 2, x0 = cw + 40, x1 = side - 30;
     if (x1 - x0 > 60) {
       var cols = Math.max(1, Math.floor((x1 - x0) / 95)), cellW = (x1 - x0) / cols, cellH = 90;
       for (var y = 10; y < H - 40; y += cellH) {
@@ -1739,9 +1755,20 @@ window.onerror = function (msg, src, line) {
     h += '<div class="learn-ex"><div class="learn-ex-title">Points</div><p>With <b>Weighted</b> scoring, a set earns one point for each feature that is all different: ' +
       'from 1 point (only one feature changes) up to 4 (everything changes). Otherwise every set is 1 point.</p>' +
       '<p>There can be a table with no set at all, even with 20 cards out. With 21 cards there is always at least one.</p></div>';
+    h += '<div class="learn-ex"><div class="learn-ex-title">All 81 cards</div><p>Every card in the deck, grouped by color and shading.</p>' +
+      '<button id="learn-all-btn" class="primary">Show all 81 cards</button><div id="learn-all"></div></div>';
     h += '<div class="learn-end"><button id="learn-try" class="primary">Practice: Build the Third Card</button> <button id="learn-back2">Menu</button></div>';
     $('learn-body').innerHTML = h;
     $('learn-show').onclick = function () { $('learn-third').innerHTML = learnCards([a, b, t]); this.style.display = 'none'; };
+    $('learn-all-btn').onclick = function () {
+      var out = '';
+      for (var c = 0; c < 3; c++) for (var f = 0; f < 3; f++) {
+        var row = [];
+        for (var sh = 0; sh < 3; sh++) for (var n = 0; n < 3; n++) row.push(K(n, sh, c, f));
+        out += '<div class="learn-all-row">' + row.map(function (k) { return '<div class="lc">' + C.cardSVG(k) + '</div>'; }).join('') + '</div>';
+      }
+      $('learn-all').innerHTML = out; this.style.display = 'none';
+    };
     $('learn-try').onclick = function () { openSetup('build'); };
     $('learn-back2').onclick = function () { showScreen('menu'); };
     $('learn').scrollTop = 0;
