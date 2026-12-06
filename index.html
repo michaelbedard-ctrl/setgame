@@ -728,6 +728,14 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
   .mode-grid .mode-btn span { font-size: 15px; }
 }
 .howto-box .pay-table { width: 100%; margin-bottom: 10px; }
+/* Phones: pin the slot machine to the top so the result text below doesn't move it */
+@media (max-height: 500px), (max-width: 600px) {
+  .slot-area { justify-content: flex-start; padding-top: 22px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .slot-area { justify-content: center; padding-top: 0; }
+  .slot-why { width: 38%; flex: none; }
+}
 
 </style>
 <title>SET Game</title>
@@ -910,7 +918,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 06:02"; window.SET_BUILD = 12;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 06:14"; window.SET_BUILD = 13;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1333,6 +1341,8 @@ window.onerror = function (msg, src, line) {
     html += '<div class="spacer"><div class="bar-msg" id="' + prefix + '-msg"></div></div>';
     html += '<button class="fs-btn" title="Full screen">&#x26F6;</button>';
     buttons.forEach(function (b) { html += '<button id="' + b[0] + '" class="' + (b[2] || '') + '">' + b[1] + '</button>'; });
+    // Empty the bars of the other screens: a stat id left over from an earlier game (st-sets, st-cred...) would be found first and updated instead.
+    [].forEach.call(document.querySelectorAll('.bar'), function (b) { if (b.id !== prefix + '-bar') b.innerHTML = ''; });
     $(prefix + '-bar').innerHTML = html;
     $(prefix + '-bar').style.borderBottom = '';
     setTimeout(syncBar, 0);
@@ -3199,7 +3209,8 @@ window.onerror = function (msg, src, line) {
     whRender();
     markStart();
     clearInterval(whTick); clearInterval(whClock);
-    whTick = setInterval(whFlipOne, WH_SPEED[opt.speed]);
+    var phone = window.innerHeight <= 500 || window.innerWidth <= 600;   // small cards are harder to read, so phones flip a bit slower
+    whTick = setInterval(whFlipOne, Math.round(WH_SPEED[opt.speed] * (phone ? 1.35 : 1)));
     whClock = setInterval(function () {
       if (game.mode !== 'whack' || game.over) return;
       var left = game.endAt - Date.now(), f = Math.max(0, left / (game.opt.mins * 60000)), tb = $('wh-time');
