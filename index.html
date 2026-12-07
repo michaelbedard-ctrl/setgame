@@ -821,6 +821,18 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .vol-row { display: flex; align-items: center; gap: 14px; }
 .vol-row input[type=range] { flex: 1; max-width: 420px; height: 28px; accent-color: #f5c542; }
 .vol-row b { min-width: 52px; font-size: 18px; }
+/* Stats navigation (new): trail of crumbs, tappable rows and names */
+.lb-crumbs { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 8px; background: #22303f; border-radius: 10px; font-size: 15px; }
+.lb-trail { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.lb-crumb { background: none; border: none; color: #8fd0ff; padding: 4px 6px; font-size: 15px; min-height: 0; text-decoration: underline; cursor: pointer; }
+.lb-crumbs b { color: #fff; padding: 4px 6px; }
+.lb-sep { color: #6c8299; }
+.lb-other { white-space: nowrap; text-decoration: none; border: 1px solid #3f5a74; border-radius: 8px; }
+.lb-name { background: none; border: none; padding: 0; min-height: 0; font: inherit; color: #8fd0ff; text-decoration: underline; cursor: pointer; }
+tr.lb-click { cursor: pointer; }
+tr.lb-click:hover td, tr.lb-click:active td { background: #2a3b4e; }
+.nav-switch { margin-top: 18px; text-align: center; }
+.pg-table td:first-child { white-space: nowrap; }
 
 </style>
 <title>SET Game</title>
@@ -1009,7 +1021,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 22:22"; window.SET_BUILD = 31;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 07:52"; window.SET_BUILD = 32;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2498,6 +2510,7 @@ window.onerror = function (msg, src, line) {
     } else rows.unshift(['Your score', game.points]);
     $('res-title').textContent = title;
     buildReview();
+    game.resRows = rows.map(function (r) { return [plain(r[0]), plain(r[1])]; });
     $('res-table').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="v">' + r[1] + '</td></tr>'; }).join('');
     recordGame();
     onlineRecord();
@@ -4054,11 +4067,12 @@ window.onerror = function (msg, src, line) {
       if (!mk.length) return;
       var sp = SPECIAL[m], cols = sp ? sp.cols :
         [['Best score', 'best'], ['Fastest find', 'fastest', 'ms'], ['Longest streak', 'streak']].concat(STATX[m] ? STATX[m].cols : []);
-      h += '<h3 class="pl-h3">' + MODES[m].title + '</h3><div class="pl-scroll"><table class="pl-table"><tr><th>Settings</th><th>Played</th>' +
+      var nav = NAV2 && statsOnline;
+      h += '<h3 class="pl-h3">' + MODES[m].title + (nav ? ' <button class="link-btn st-lb" data-mode="' + m + '">&#127942; Leaderboard</button>' : '') + '</h3><div class="pl-scroll"><table class="pl-table"><tr><th>Settings</th><th>Played</th>' +
         cols.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>';
       mk.forEach(function (k) {
         var s = st[k], label = k === MODES[m].title ? 'Standard' : k.slice(MODES[m].title.length + 3);
-        h += '<tr><td>' + esc(label) + '</td><td>' + s.games + '</td>' + cols.map(function (c) {
+        h += '<tr' + (nav ? ' class="lb-click" data-key="' + esc(k) + '"' : '') + '><td>' + esc(label) + '</td><td>' + s.games + '</td>' + cols.map(function (c) {
           var v = s[c[1]];
           if (c[2] === 'ms') return '<td>' + (v == null ? '-' : (v / 1000).toFixed(1) + 's') + '</td>';
           if (c[1] === 'streak' && v == null) v = 0;
@@ -4084,6 +4098,12 @@ window.onerror = function (msg, src, line) {
     $('players-body').innerHTML = h;
     $('pl-back').onclick = statsOnline ? openStatsList : openPlayers;
     if (statsOnline) { $('pl-back').textContent = 'Everyone'; $('pl-remove').style.display = 'none'; }
+    if (NAV2 && statsOnline) {
+      if (allKeys.length) $('players-body').insertAdjacentHTML('afterbegin', '<p class="pl-note">Tap a settings row to see each game played with it.</p>');
+      [].forEach.call(document.querySelectorAll('#players-body tr.lb-click'), function (tr) { tr.onclick = function () {
+        openPlayerGames(name, tr.getAttribute('data-key'), [ST_ROOT, [esc(name), function () { openOnlineStats(name); }]]); }; });
+      [].forEach.call(document.querySelectorAll('#players-body .st-lb'), function (b) { b.onclick = function () { openGameBoards(b.getAttribute('data-mode')); }; });
+    }
     var rows = document.querySelectorAll('.pl-colrow');
     for (var r = 0; r < rows.length; r++) rows[r].onclick = function () {
       var mn = this.getAttribute('data-mode'), have = {};
@@ -4260,17 +4280,21 @@ window.onerror = function (msg, src, line) {
       $('on-back').onclick = openOnline;
       [].forEach.call(document.querySelectorAll('#players-body .pl-pick'), function (b) { b.onclick = function () { openOnlineStats(b.getAttribute('data-name')); }; });
       nameFilter($('st-names'));
+      navTop([ST_ROOT]);
+      navSwitch(openStatsList);
     });
   }
   function openOnlineStats(name) {
     $('players-title').textContent = name + '’s stats';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
     rpc('player_stats', { p_name: name }, function (ok, r) {
       if (!ok || !r) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p>'; return; }
       playersData = { stats: {}, sets: {} }; playersData.stats[name] = r.stats || {}; playersData.sets[name] = r.sets || {};
       statsOnline = true;
       openPlayerStats(name);
       if (r.coins != null) $('players-body').insertAdjacentHTML('afterbegin', '<p class="coin-line">&#128176; <b>' + r.coins + '</b> BenCoins</p>');
+      navTop([ST_ROOT, [esc(name), null]]);
     });
   }
   function boardName(k) { return esc(k).replace(/ \u00b7 /g, ' &middot; '); }
@@ -4296,6 +4320,8 @@ window.onerror = function (msg, src, line) {
       h += '</div><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
       $('players-body').innerHTML = h;
       $('on-back').onclick = openOnline;
+      navTop([LB_ROOT]);
+      navSwitch(openBoards);
       $('lb-coins').onclick = openCoinBoard;
       $('lb-sets').onclick = function () { openSetBoard(null); };
       [].forEach.call(document.querySelectorAll('.lb-game[data-mode]'), function (b) { b.onclick = function () { openGameBoards(b.getAttribute('data-mode'), openBoards); }; });
@@ -4316,10 +4342,12 @@ window.onerror = function (msg, src, line) {
       h += '<p class="pl-note">' + (mode ? 'Different sets found in ' + esc(mode) + '.' : 'Different sets found in any game (Setris doesn\'t count, it\'s luck).') + ' There are 1080 in all.</p>';
       h += !list.length ? '<p>No sets found yet. Go play!</p>' :
         '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Sets</th><th>of 1080</th></tr>' + list.map(function (r, i) {
-          return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + esc(r.name) + '</td><td>' + r.n + '</td><td>' +
+          return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + r.n + '</td><td>' +
             '<span class="lb-bar"><i style="width:' + Math.max(1, Math.round(r.n / 10.8)) + '%"></i></span> ' + (r.n / 10.8).toFixed(1) + '%</td></tr>'; }).join('') + '</table>';
       $('players-body').innerHTML = h + '<div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
       $('on-back').onclick = openBoards;
+      navTop([LB_ROOT, ['Sets found', null]]);
+      bindNames();
       [].forEach.call(document.querySelectorAll('.lb-tab'), function (b) { b.onclick = function () { openSetBoard(b.getAttribute('data-m') || null); }; });
     });
   }
@@ -4329,9 +4357,11 @@ window.onerror = function (msg, src, line) {
     rpc('coin_board', {}, function (ok, cb) {
       var h = !ok || !cb ? '<p>Can\'t reach the leaderboard right now.</p>' :
         '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>BenCoins</th></tr>' + cb.map(function (r, i) {
-          return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + esc(r.name) + '</td><td>' + r.coins + '</td></tr>'; }).join('') + '</table>';
+          return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + r.coins + '</td></tr>'; }).join('') + '</table>';
       $('players-body').innerHTML = h + '<div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
       $('on-back').onclick = openBoards;
+      navTop([LB_ROOT, ['BenCoins', null]]);
+      bindNames();
     });
   }
   // Option-mix label without the game name: "Setris · Fast start" -> "Fast start".
@@ -4354,12 +4384,12 @@ window.onerror = function (msg, src, line) {
       else {
         h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>High score</th>' + (hasLevel ? '<th>Highest level</th>' : '') + (hasStreak ? '<th>' + sl + '</th>' : '') + (hasFast ? '<th>Fastest find</th>' : '') + '<th>Games</th></tr>' +
           pl.map(function (r, i) {
-            return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + esc(r.name) + '</td><td>' + (+r.best) + '</td>' + (hasLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') +
+            return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.best) + '</td>' + (hasLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') +
               (hasStreak ? '<td>' + (r.streak > 0 ? +r.streak : '') + '</td>' : '') + (hasFast ? '<td>' + (r.fastest > 0 ? (r.fastest / 1000).toFixed(1) + 's' : '') + '</td>' : '') + '<td>' + r.games + '</td></tr>';
           }).join('') + '</table>';
-        h += '<h3 class="pl-h3">Top 10 games</h3><table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th><th>Options</th></tr>' +
+        h += '<h3 class="pl-h3">Top 10 games</h3>' + (NAV2 ? '<p class="pl-note">Tap a game to see everything it saved.</p>' : '') + '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th><th>Options</th></tr>' +
           top.map(function (r, i) {
-            return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + esc(r.name) + '</td><td>' + (+r.score) + '</td><td class="lb-mix">' + mixName(r.game_key, title) + '</td></tr>';
+            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.score) + '</td><td class="lb-mix">' + mixName(r.game_key, title) + '</td></tr>';
           }).join('') + '</table>';
       }
       var mine = list.filter(function (b) { return b.mode === title; });
@@ -4374,10 +4404,114 @@ window.onerror = function (msg, src, line) {
       h += '<div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
       $('players-body').innerHTML = h;
       $('on-back').onclick = back || openBoards;
-      [].forEach.call(document.querySelectorAll('.on-board'), function (b) { b.onclick = function () { openBoard(b.getAttribute('data-key'), function () { openGameBoards(mode, back); }); }; });
+      navTop([LB_ROOT, [title, null]]);
+      bindNames();
+      if (NAV2) [].forEach.call(document.querySelectorAll('#players-body tr.lb-click'), function (tr) { tr.onclick = function () { openResult(tr.getAttribute('data-id'), [LB_ROOT, gameCrumb(mode)]); }; });
+      [].forEach.call(document.querySelectorAll('.on-board'), function (b) { b.onclick = function () { openBoard(b.getAttribute('data-key'), NAV2 ? null : function () { openGameBoards(mode, back); }); }; });
     }
     rpc('game_overview', { p_mode: title }, function (ok, r) { ov = ok ? r : null; draw(); });
     rpc('boards', {}, function (ok, r) { list = ok ? r : null; draw(); });
+  }
+  // ---------- Stats navigation ----------
+  // "New" (default): a trail at the top of every Leaderboards/Stats page (Leaderboards > Setris > Fast start > name > game),
+  // and tapping a player, a board row or a game dives in. "Original" = how it worked before 2026-12-07 (Back buttons only).
+  // The switch is at the bottom of the Leaderboards and Stats pages; it is kept per device.
+  var NAV2 = true;
+  try { NAV2 = localStorage.getItem('setNav') !== 'original'; } catch (e) { /* ignore */ }
+  function keyMode(k) { var f = null, best = -1; Object.keys(MODES).forEach(function (m) { var t = MODES[m].title; if ((k === t || k.indexOf(t + ' \u00b7 ') === 0) && t.length > best) { f = m; best = t.length; } }); return f; }
+  var LB_ROOT = ['&#127942; Leaderboards', function () { openBoards(); }], ST_ROOT = ['&#128202; Stats', function () { openStatsList(); }];
+  function gameCrumb(mode) { return [MODES[mode].title, function () { openGameBoards(mode); }]; }
+  function boardCrumb(key) { var m = keyMode(key); return [m ? mixName(key, MODES[m].title) : boardName(key), function () { openBoard(key); }]; }
+  function lbTrail(key) { var m = keyMode(key); return m ? [LB_ROOT, gameCrumb(m), boardCrumb(key)] : [LB_ROOT, boardCrumb(key)]; }
+  // Trail of crumbs: every item but the last can be tapped. The other root (Stats / Leaderboards) sits on the right.
+  function navTop(items) {
+    if (!NAV2) return;
+    var other = items[0] === ST_ROOT ? LB_ROOT : ST_ROOT, fns = [];
+    var h = '<div class="lb-crumbs"><span class="lb-trail">' + items.map(function (it, i) {
+      if (i === items.length - 1) return '<b>' + it[0] + '</b>';
+      fns.push(it[1]); return '<button class="lb-crumb" data-i="' + (fns.length - 1) + '">' + it[0] + '</button><span class="lb-sep">&rsaquo;</span>';
+    }).join('') + '</span>';
+    fns.push(other[1]);
+    h += '<button class="lb-crumb lb-other" data-i="' + (fns.length - 1) + '">' + other[0] + '</button></div>';
+    $('players-body').insertAdjacentHTML('afterbegin', h);
+    [].forEach.call(document.querySelectorAll('#players-body .lb-crumb'), function (b) { b.onclick = function () { fns[+b.getAttribute('data-i')](); $('players').scrollTop = 0; }; });
+  }
+  function navSwitch(again) {
+    $('players-body').insertAdjacentHTML('beforeend', '<p class="pl-note nav-switch">Stats navigation: <b>' + (NAV2 ? 'New' : 'Original') + '</b> <button id="nav-sw" class="link-btn">Switch to ' + (NAV2 ? 'original' : 'new') + '</button></p>');
+    $('nav-sw').onclick = function () { NAV2 = !NAV2; try { localStorage.setItem('setNav', NAV2 ? 'new' : 'original'); } catch (e) { /* ignore */ } again(); };
+  }
+  // Tapping a player's name (new navigation): their stats page.
+  function nameLink(n) { return NAV2 ? '<button class="lb-name" data-name="' + esc(n) + '">' + esc(n) + '</button>' : esc(n); }
+  function bindNames(trail) {
+    if (!NAV2) return;
+    [].forEach.call(document.querySelectorAll('#players-body .lb-name'), function (b) { b.onclick = function (e) { e.stopPropagation(); openOnlineStats(b.getAttribute('data-name')); }; });
+  }
+  function when(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+  // One player's games on one board (newest first); tap a game for everything it saved.
+  function openPlayerGames(name, key, trail) {
+    var m = keyMode(key), title = m ? MODES[m].title : key;
+    trail = trail || lbTrail(key);
+    $('players-title').textContent = name + ': ' + title;
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    rpc('player_games', { p_name: name, p_key: key }, function (ok, rows) {
+      var h = '<h3 class="pl-h3">' + esc(name) + ' &middot; ' + boardName(key) + '</h3>';
+      if (!ok || !rows) h += '<p>Can\'t reach the leaderboard right now.</p>';
+      else if (!rows.length) h += '<p>No games yet.</p>';
+      else {
+        var best = Math.max.apply(null, rows.map(function (r) { return +r.score; }));
+        h += '<p class="pl-note">Tap a game to see everything it saved.</p><table class="pl-table on-lb pg-table"><tr><th>Played</th><th>Score</th><th>Time</th></tr>' + rows.map(function (r) {
+          return '<tr class="lb-click" data-id="' + r.id + '"><td>' + (r.games > 1 ? r.games + ' games (imported)' : when(r.played_at)) + '</td><td>' + (+r.score === best ? '&#11088; ' : '') + (+r.score) + '</td><td>' +
+            (r.ms ? fmtTime(+r.ms) : '') + '</td></tr>'; }).join('') + '</table>';
+      }
+      h += '<div class="learn-end"><button id="on-pst" class="primary">All of ' + esc(name) + '\'s stats</button> <button id="on-pbd">' + title + ' leaderboard</button></div>';
+      $('players-body').innerHTML = h;
+      navTop(trail.concat([[esc(name), null]]));
+      $('on-pst').onclick = function () { openOnlineStats(name); };
+      $('on-pbd').onclick = function () { openBoard(key); };
+      if (!m) $('on-pbd').style.display = 'none';
+      [].forEach.call(document.querySelectorAll('#players-body .lb-click'), function (tr) { tr.onclick = function () {
+        openResult(tr.getAttribute('data-id'), trail.concat([[esc(name), function () { openPlayerGames(name, key, trail); }]])); }; });
+    });
+  }
+  // One saved game: score, when, options, and whatever the game recorded (newer games keep the whole results screen).
+  function openResult(id, trail) {
+    $('players-title').textContent = 'Game';
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    rpc('result_detail', { p_id: +id }, function (ok, r) {
+      var h = '';
+      if (!ok || !r) h = '<p>Can\'t load that game right now.</p>';
+      else {
+        var m = keyMode(r.game_key), ex = r.extra || {}, mo = ex.more || null;
+        trail = trail || lbTrail(r.game_key).concat([[esc(r.name), function () { openPlayerGames(r.name, r.game_key); }]]);
+        $('players-title').textContent = r.name + '\'s game';
+        h += '<h3 class="pl-h3">' + nameLink(r.name) + ' &middot; ' + (m ? MODES[m].title : esc(r.mode)) + ' &middot; ' + (+r.score) + ' points</h3>';
+        h += '<p class="pl-note">' + (r.games > 1 ? r.games + ' games imported from the PC' : 'Played ' + when(r.played_at)) + '</p>';
+        var rows = [['Options', mixName(r.game_key, m ? MODES[m].title : r.mode)]];
+        if (mo && mo.opt && m) MODES[m].opts.forEach(function (o) {
+          if (!(o.key in mo.opt)) return;
+          var c = o.choices.filter(function (x) { return x[0] === mo.opt[o.key]; })[0];
+          if (c) rows.push([esc(o.label), esc(String(c[1]))]);
+        });
+        if (mo && mo.rows) mo.rows.forEach(function (x) { rows.push([esc(x[0]), esc(x[1])]); });
+        else {
+          rows.push(['Score', +r.score]);
+          if (ex.streak) rows.push([m === 'drop' ? 'Most sets in a move' : 'Longest streak', ex.streak]);
+          if (ex.fastest) rows.push(['Fastest find', (ex.fastest / 1000).toFixed(1) + 's']);
+          if (ex.special) Object.keys(ex.special).forEach(function (k) { if (ex.special[k] != null) rows.push([esc(k), esc(String(ex.special[k]))]); });
+        }
+        h += '<table class="pl-table">' + rows.map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td></tr>'; }).join('') + '</table>';
+        if (!mo) h += '<p class="pl-note">This game was saved before full details were kept, so only its records are here.</p>';
+        h += '<div class="learn-end"><button id="on-rbd" class="primary">This board</button></div>';
+      }
+      $('players-body').innerHTML = h;
+      if (ok && r) {
+        navTop(trail.concat([['Game', null]]));
+        bindNames();
+        $('on-rbd').onclick = function () { openBoard(r.game_key); };
+      }
+    });
   }
   function openBoard(key, back) {
     $('players-title').textContent = 'Leaderboard';
@@ -4387,16 +4521,46 @@ window.onerror = function (msg, src, line) {
       var h = '<h3 class="pl-h3">' + boardName(key) + '</h3>';
       if (!ok || !rows) h += '<p>Can\'t reach the leaderboard right now.</p>';
       else {
+        if (NAV2 && rows.length) h += '<p class="pl-note">Tap a row to see that player\'s games here, or a name for all their stats.</p>';
         h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Best</th><th>Games</th></tr>';
         rows.forEach(function (r, i) {
-          h += '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + esc(r.name) + '</td><td>' + (+r.best) + '</td><td>' + r.games + '</td></tr>';
+          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 ? ' lb-click' : '') + '" data-name="' + esc(r.name) + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.best) + '</td><td>' + r.games + '</td></tr>';
         });
         h += '</table>';
       }
       h += '<div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
       $('players-body').innerHTML = h;
-      $('on-back').onclick = back || openBoards;
+      $('on-back').onclick = back || (NAV2 && keyMode(key) ? function () { openGameBoards(keyMode(key)); } : openBoards);
+      navTop(lbTrail(key));
+      bindNames();
+      if (NAV2) [].forEach.call(document.querySelectorAll('#players-body tr.lb-click'), function (tr) { tr.onclick = function () { openPlayerGames(tr.getAttribute('data-name'), key); }; });
     });
+  }
+  // Everything else we know about the game, saved with the result even if nothing shows it yet:
+  // best possible score, every plain number/flag on the game, the options, the results-screen rows,
+  // and the review log (cards as ids n*27+s*9+c*3+f), dropped if it gets too big.
+  function plain(x) { return String(x).replace(/<[^>]*>/g, '').replace(/&middot;/g, '·').replace(/&times;/g, 'x').replace(/&[#a-z0-9]+;/gi, '').trim(); }
+  function compact(v, depth) {
+    if (v === null || typeof v !== 'object') return typeof v === 'function' ? undefined : v;
+    if (depth > 4) return undefined;
+    if (v.n !== undefined && v.s !== undefined && v.c !== undefined && v.f !== undefined) return v.n * 27 + v.s * 9 + v.c * 3 + v.f;
+    if (Array.isArray(v)) return v.map(function (x) { return compact(x, depth + 1); });
+    var o = {}; for (var k in v) { var c = compact(v[k], depth + 1); if (c !== undefined) o[k] = c; } return o;
+  }
+  function gameDetail() {
+    try {
+      var d = { v: window.SET_BUILD || null, ms: game.mode === 'drop' ? dropElapsed() : Date.now() - game.start, opt: compact(game.opt, 0), stats: {} };
+      for (var k in game) {
+        var v = game[k];
+        if (k === 'start' || k === 'pauseAt' || k === 'born') continue;
+        if (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length < 40)) d.stats[k] = v;
+      }
+      ['byType', 'attrMiss'].forEach(function (k) { if (game[k] && typeof game[k] === 'object') d[k] = compact(game[k], 0); });
+      if (game.players && game.players.length) d.players = game.players.map(function (p) { return { name: p.name, points: p.points, sets: p.sets, misses: p.misses }; });
+      if (game.resRows) d.rows = game.resRows;
+      if (game.log && game.log.length) { var lg = compact(game.log, 0); if (JSON.stringify(lg).length < 25000) d.log = lg; else d.logLen = game.log.length; }
+      return d;
+    } catch (e) { return null; }
   }
   function resultPayload() {
     var sp = null;
@@ -4404,7 +4568,7 @@ window.onerror = function (msg, src, line) {
     var pts = game.points;
     if ((game.mode === 'slots' || game.mode === 'ride') && game.bought != null) pts = game.credits - (game.bought - game.opt.credits);
     return { p_mode: MODES[game.mode].title, p_key: gameKey(game.mode, game.opt), p_score: pts,
-      p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: sp },
+      p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: sp, more: gameDetail() },
       p_sets: game.collected || [] };
   }
   // Phones can reload the page or drop it from memory when you switch apps. Whenever the game is
