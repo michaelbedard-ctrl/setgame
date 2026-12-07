@@ -838,6 +838,10 @@ tr.lb-click:hover td, tr.lb-click:active td { background: #2a3b4e; }
 #results tr.guest-beat td { color: #ffd43b; }
 .guest-note { font-size: 16px; }
 .quit-n { font-size: 12px; color: #9fb2c6; white-space: nowrap; }
+.top-menu { max-width: 900px; margin: 0 auto 6px; text-align: left; }
+.top-menu .to-menu, #learn-back, #players-back { background: none; border: none; box-shadow: none; color: #9fb2c6; font-size: 15px; padding: 6px 4px; min-height: 0; flex: none; }
+.top-menu .to-menu:hover, #learn-back:hover, #players-back:hover { color: #fff; text-decoration: underline; }
+#setup .top-menu { max-width: 720px; }
 
 </style>
 <title>SET Game</title>
@@ -896,10 +900,11 @@ window.onerror = function (msg, src, line) {
 
 <div id="setup" class="screen">
   <div class="toast" id="setup-toast"></div>
+  <div class="top-menu"><button class="to-menu">&larr; Menu</button></div>
   <h2 id="setup-title"></h2>
   <div id="setup-opts"></div>
   <div class="setup-actions">
-    <button id="setup-back">Back</button>
+    <button id="setup-back">Menu</button>
     <button id="setup-go" class="primary">Start</button>
   </div>
   <div class="setup-help-row"><button id="setup-help" class="link-btn">&#10067; How to play &amp; scoring</button> <button id="setup-def" class="link-btn">&#8634; Default options</button> <button id="setup-lb" class="link-btn">&#127942; Leaderboard</button></div>
@@ -1017,6 +1022,7 @@ window.onerror = function (msg, src, line) {
 </div>
 
 <div id="results" class="screen">
+  <div class="top-menu"><button class="to-menu">&larr; Menu</button></div>
   <h2 id="res-title">Game over</h2>
   <table id="res-table"></table>
   <button id="res-review-btn">Review game</button>
@@ -1026,7 +1032,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 14:07"; window.SET_BUILD = 37;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 14:17"; window.SET_BUILD = 38;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2777,6 +2783,7 @@ window.onerror = function (msg, src, line) {
   $('howto').onclick = function (e) { if (e.target === this) this.classList.remove('show'); };
   $('res-again').onclick = function () { startMode(currentMode); };
   $('res-menu').onclick = function () { showScreen('menu'); };
+  [].forEach.call(document.querySelectorAll('.to-menu'), function (b) { b.onclick = function () { showScreen('menu'); }; });   // Menu at the top of every page; Back/Menu stay at the bottom
   $('res-options').onclick = function () { openSetup(currentMode); };
 
   // ---------- Setris (home only for now): cards fall one at a time; any three touching cards that make a set clear ----------
@@ -4224,11 +4231,13 @@ window.onerror = function (msg, src, line) {
     showScreen('players');
     var h = '';
     if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="pl-note">Your games are saved to the family leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
-      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>';
+      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
+      '<div class="learn-end"><button id="on-menu">Menu</button></div>';
     else h += (guestWaiting() ? '<p class="coin-line guest-note">&#128190; Sign in, or tap <b>New player</b>, and your ' + esc(guestWaiting().p_mode) + ' game (' + guestWaiting().p_score + ') will be saved to the leaderboard.</p>' : '') +
       '<p class="pl-note">Pick your name, then type your 4-digit PIN. You only do this once on each device.</p><div class="pl-list" id="on-names"><p class="small">Loading names…</p></div>' +
-      '<div class="learn-end"><button id="on-new" class="primary">&#10133; New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button></div>';
+      '<div class="learn-end"><button id="on-new" class="primary">&#10133; New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button></div><div class="learn-end"><button id="on-menu">Menu</button></div>';
     $('players-body').innerHTML = h;
+    $('on-menu').onclick = function () { showScreen('menu'); };
     $('on-boards').onclick = openBoards;
     $('on-stats').onclick = function () { if (NAV2 && me) openOnlineStats(me.name); else openStatsList(); };   // new navigation: your own stats first, Everyone for the rest
     if (me) rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) { var c = $('on-coins'); if (c && ok && r) c.innerHTML = '&#128176; <b>' + r.coins + '</b> BenCoins' + (r.added ? ' <span class="rec-new">+' + r.added + ' today</span>' : ''); });
