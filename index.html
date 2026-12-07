@@ -1009,7 +1009,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 21:41"; window.SET_BUILD = 29;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 22:18"; window.SET_BUILD = 30;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4319,13 +4319,13 @@ window.onerror = function (msg, src, line) {
       var casino = mode === 'slots' || mode === 'ride', drop = mode === 'drop';
       var sl = drop ? 'Most sets in a move' : 'Best streak';
       var pl = ov.players || [], top = ov.top || [];
-      var hasStreak = !casino && pl.some(function (r) { return r.streak > 0; }), hasFast = !casino && pl.some(function (r) { return r.fastest > 0; });
+      var hasStreak = !casino && pl.some(function (r) { return r.streak > 0; }), hasFast = !casino && pl.some(function (r) { return r.fastest > 0; }), hasLevel = pl.some(function (r) { return r.level > 0; });
       var h = '<h3 class="pl-h3">&#127942; Overall, any options</h3>';
       if (!pl.length) h += '<p>No scores yet. Go play!</p>';
       else {
-        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>High score</th>' + (hasStreak ? '<th>' + sl + '</th>' : '') + (hasFast ? '<th>Fastest find</th>' : '') + '<th>Games</th></tr>' +
+        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>High score</th>' + (hasLevel ? '<th>Highest level</th>' : '') + (hasStreak ? '<th>' + sl + '</th>' : '') + (hasFast ? '<th>Fastest find</th>' : '') + '<th>Games</th></tr>' +
           pl.map(function (r, i) {
-            return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + esc(r.name) + '</td><td>' + (+r.best) + '</td>' +
+            return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + esc(r.name) + '</td><td>' + (+r.best) + '</td>' + (hasLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') +
               (hasStreak ? '<td>' + (r.streak > 0 ? +r.streak : '') + '</td>' : '') + (hasFast ? '<td>' + (r.fastest > 0 ? (r.fastest / 1000).toFixed(1) + 's' : '') + '</td>' : '') + '<td>' + r.games + '</td></tr>';
           }).join('') + '</table>';
         h += '<h3 class="pl-h3">Top 10 games</h3><table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th><th>Options</th></tr>' +
