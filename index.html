@@ -814,6 +814,13 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .lb-bar i { display: block; height: 100%; background: #f5c542; }
 
 .screen { overscroll-behavior: contain; }
+.dp-music { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; }
+.drop-pause .dp-music button { font-size: 17px; padding: 8px 16px; }
+.dp-music label { font-size: 16px; color: #c8d4e0; display: flex; align-items: center; gap: 8px; }
+.dp-music input[type=range] { width: 170px; accent-color: #f5c542; }
+.vol-row { display: flex; align-items: center; gap: 14px; }
+.vol-row input[type=range] { flex: 1; max-width: 420px; height: 28px; accent-color: #f5c542; }
+.vol-row b { min-width: 52px; font-size: 18px; }
 
 </style>
 <title>SET Game</title>
@@ -896,7 +903,7 @@ window.onerror = function (msg, src, line) {
 <div id="drop" class="screen">
   <div class="bar" id="drop-bar"></div>
   <div class="toast" id="drop-toast"></div>
-  <div class="drop-pause" id="drop-pause"><div class="dp-ben"></div><b>Paused</b><button id="dp-resume" class="primary">Resume</button></div>
+  <div class="drop-pause" id="drop-pause"><div class="dp-ben"></div><b>Paused</b><button id="dp-resume" class="primary">Resume</button><div class="dp-music"><button id="dp-music">&#127925; Music: On</button><label>Volume <input id="dp-vol" type="range" min="5" max="100" step="5" value="50"></label></div></div>
   <div class="drop-area" id="drop-area">
     <div class="drop-left" id="drop-left"></div>
     <div class="drop-board" id="drop-board"></div>
@@ -1002,7 +1009,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 19:40"; window.SET_BUILD = 26;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 20:25"; window.SET_BUILD = 27;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1205,6 +1212,7 @@ window.onerror = function (msg, src, line) {
   function showScreen(id) {
     var s = document.querySelectorAll('.screen');
     for (var i = 0; i < s.length; i++) s[i].classList.toggle('active', s[i].id === id);
+    if (id !== 'drop' && window.setMusicStop) window.setMusicStop();
     if (id === 'menu' && window.setRefreshCoins) window.setRefreshCoins();
     if (id === 'menu' && window.setUpdateCheck) window.setUpdateCheck(false);
   }
@@ -1320,6 +1328,8 @@ window.onerror = function (msg, src, line) {
         help: 'From level 2, now and then the next card is a Ben card. It falls face down and can\'t be flipped over. Higher levels bring them a bit more often.' },
       { key: 'speedup', label: 'Speed up every level', choices: [[true, 'Yes'], [false, 'No']], def: 0,
         help: 'No: cards keep falling at the starting speed the whole game.' },
+      { key: 'music', label: 'Music', choices: [[true, 'On'], [false, 'Off']], def: 0,
+        help: 'A different tune for each level (up to level 10), with a quiet break between levels. You can change it on the Pause screen too.' },
       { key: 'hands', label: 'Buttons', choices: [['two', 'Two hands'], ['one', 'One hand']], def: 0,
         help: 'Two hands: arrows in the outer corners, Drop inside, Flip and Pause above. One hand: each side has the same square, Left and Right on top, Flip (outside) and Drop (inside) below, with Pause in the middle, so either thumb can play.' }] },
     whack: { title: 'Whack-a-Set', opts: [
@@ -1355,6 +1365,73 @@ window.onerror = function (msg, src, line) {
   };
   var chosen = {};   // mode -> {key: choiceIndex}, kept only while the page is open
   var currentMode = null;
+  // ---------- Setris music: web/music/setris/level1..level10 (.mp3, .m4a, .ogg or .wav), one looping tune per level ----------
+  var Music = (function () {
+    // Web Audio buffers loop with no gap (an <audio> loop clicks/pauses at the seam). loops.json gives each
+    // tune's true length, so the MP3 encoder's padding at the start and end is skipped.
+    var ctx = null, gain = null, src = null, bufs = {}, loops = null, cur = 0, token = 0, on = true, vol = 0.5, info = {};
+    var EXTS = ['mp3', 'm4a', 'ogg', 'wav'], DIR = 'music/setris/';
+    try { var st = JSON.parse(localStorage.getItem('setMusic') || '{}'); if (st.on === false) on = false; if (st.vol) vol = st.vol; } catch (e) { /* ignore */ }
+    function ensure() {
+      if (ctx) return true;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || location.protocol === 'file:') return false;
+      try { ctx = new AC(); gain = ctx.createGain(); gain.connect(ctx.destination); apply(); return true; } catch (e) { ctx = null; return false; }
+    }
+    function apply() { if (gain) gain.gain.value = on ? vol : 0; }
+    function get(url, type, cb) {
+      var x = new XMLHttpRequest(); x.open('GET', url); x.responseType = type;
+      x.onload = function () { cb(x.status === 200 ? x.response : null); }; x.onerror = function () { cb(null); }; x.send();
+    }
+    function withLoops(cb) { if (loops) cb(); else get(DIR + 'loops.json', 'text', function (t) { try { loops = JSON.parse(t) || {}; } catch (e) { loops = {}; } cb(); }); }
+    function buf(n, cb, i) {
+      i = i || 0;
+      if (bufs[n] !== undefined) { cb(bufs[n], n); return; }
+      if (i >= EXTS.length) { if (n > 1) buf(n - 1, cb); else cb(null, n); return; }   // no tune for this level: use the one before
+      get(DIR + 'level' + n + '.' + EXTS[i], 'arraybuffer', function (ab) {
+        if (!ab) { buf(n, cb, i + 1); return; }
+        var done = function (b) { bufs[n] = b; cb(b, n); }, fail = function () { buf(n, cb, i + 1); };
+        var p = ctx.decodeAudioData(ab, done, fail); if (p && p.catch) p.catch(function () {});
+      });
+    }
+    function stopSrc() { if (src) { try { src.stop(); } catch (e) { /* ignore */ } src.disconnect(); src = null; } }
+    function start(b, n) {
+      stopSrc();
+      src = ctx.createBufferSource(); src.buffer = b; src.loop = true;
+      var dur = loops && loops['level' + n], at = 0;
+      if (dur && b.duration > dur + 0.002) {   // decoder kept the encoder delay: skip it
+        at = Math.min(b.duration - dur, 1105 / b.sampleRate);
+        src.loopStart = at; src.loopEnd = at + dur;
+      } else if (dur && b.duration > dur - 0.002) { src.loopStart = 0; src.loopEnd = dur; }
+      src.connect(gain); src.start(0, at);
+      info = { level: n, duration: b.duration, loopStart: src.loopStart, loopEnd: src.loopEnd };
+    }
+    return {
+      play: function (level) {
+        if (!ensure()) return;
+        if (ctx.state === 'suspended') ctx.resume();
+        var n = Math.max(1, Math.min(10, level));
+        if (cur === n && src) return;
+        cur = n; var t = ++token;
+        withLoops(function () { buf(n, function (b, m) {
+          if (t !== token || !b) return;
+          start(b, m);
+          if (n < 10) buf(n + 1, function () {});   // get the next level's tune ready
+        }); });
+      },
+      pause: function () { if (ctx && ctx.state === 'running') ctx.suspend(); },
+      resume: function () { if (ctx && ctx.state === 'suspended') ctx.resume(); },
+      stop: function () { token++; stopSrc(); cur = 0; },
+      set: function (o, v) { on = o; vol = v; apply(); },
+      isOn: function () { return on; }, vol: function () { return vol; }, info: function () { return info; },
+      save: function (ch) {   // from the setup choices
+        var mo = MODES.drop.opts.filter(function (x) { return x.key === 'music'; })[0];
+        on = mo.choices[ch.music === undefined ? mo.def : ch.music][0];
+        apply(); localStorage.setItem('setMusic', JSON.stringify({ on: on, vol: vol }));
+      },
+      store: function () { localStorage.setItem('setMusic', JSON.stringify({ on: on, vol: vol })); }
+    };
+  })();
 
   function settingsFor(mode) {
     var out = {}, opts = MODES[mode].opts;
@@ -1399,6 +1476,11 @@ window.onerror = function (msg, src, line) {
     $('setup-def').onclick = function () { chosen[mode] = {}; openSetup(mode); toast('setup', 'Back to the default options', 'good', 1500); };
     $('howto').classList.remove('show');
     if (!chosen[mode]) chosen[mode] = {};
+    if (mode === 'drop') {   // music choices follow the last setting (setup or Pause screen)
+      MODES.drop.opts.forEach(function (o) {
+        if (o.key === 'music') chosen.drop.music = Music.isOn() ? 0 : 1;
+      });
+    }
     $('setup-title').textContent = MODES[mode].title;
     var box = $('setup-opts'); box.innerHTML = '';
     MODES[mode].opts.forEach(function (o) {
@@ -1412,12 +1494,21 @@ window.onerror = function (msg, src, line) {
         if (idx === cur) b.className = 'on';
         b.onclick = function () {
           chosen[mode][o.key] = idx;
+          if (mode === 'drop' && o.key === 'music') Music.save(chosen.drop);
           var all = seg.querySelectorAll('button');
           for (var j = 0; j < all.length; j++) all[j].className = j === idx ? 'on' : '';
         };
         seg.appendChild(b);
       });
       box.appendChild(div);
+      if (mode === 'drop' && o.key === 'music') {   // volume slider right under Music (same as the Pause screen)
+        var vd = document.createElement('div'); vd.className = 'opt';
+        vd.innerHTML = '<div class="label">Music volume</div><div class="vol-row"><input id="setup-vol" type="range" min="5" max="100" step="5"><b id="setup-vol-n"></b></div>';
+        box.appendChild(vd);
+        var sv = vd.querySelector('input'), sn = vd.querySelector('b');
+        sv.value = Math.round(Music.vol() * 100); sn.textContent = sv.value + '%';
+        sv.oninput = function () { Music.set(Music.isOn(), sv.value / 100); Music.store(); sn.textContent = sv.value + '%'; };
+      }
     });
     showScreen('setup');
   }
@@ -2632,6 +2723,9 @@ window.onerror = function (msg, src, line) {
     dropLayout();
     dropSpawn();
     dropTimer();
+    Music.set(opt.music !== false, Music.vol()); Music.store();
+    Music.play(1);
+    dropMusicUI();
   }
   // Deck and discard: cards that clear go to the discard pile; a flipped card goes to the bottom of the deck.
   // When the deck runs out, the upcoming spots show face-down Bens until the discard pile is shuffled in as the new deck.
@@ -2680,7 +2774,17 @@ window.onerror = function (msg, src, line) {
       if (cont) setTimeout(cont, 150);
     }
     $('btn-dpause').textContent = game.paused ? 'Resume' : 'Pause';
-    $('drop').classList.toggle('paused', game.paused);   // hides the board and next cards while paused
+    $('drop').classList.toggle('paused', game.paused);
+
+    if (game.paused) { Music.pause(); dropMusicUI(); } else if (!game.musicWait) Music.resume();
+  }
+  // Music controls on the Pause screen.
+  function dropMusicUI() {
+    var b = $('dp-music'), v = $('dp-vol'); if (!b) return;
+    b.textContent = Music.isOn() ? '\uD83C\uDFB5 Music: On' : '\uD83D\uDD07 Music: Off';
+    v.value = Math.round(Music.vol() * 100);
+    b.onclick = function () { Music.set(!Music.isOn(), Music.vol()); Music.store(); dropMusicUI(); };
+    v.oninput = function () { Music.set(Music.isOn(), Math.max(0.05, v.value / 100)); Music.store(); };
   }
   function dropSpawn() {
     var col = Math.floor((DROP_COLS - 1) / 2);
@@ -2828,7 +2932,8 @@ window.onerror = function (msg, src, line) {
     ban.className = 'dlevel'; ban.innerHTML = 'LEVEL ' + (done + 1) + '!';
     $('drop-area').appendChild(ban);
     setTimeout(function () { if (ban.parentNode) ban.parentNode.removeChild(ban); }, 1800);
-    function play() { if (game.mode !== 'drop' || game.over || game.ending) return; game.busy = false; dropSpawn(); }
+    Music.stop(); game.musicWait = true;   // quiet between levels
+    function play() { if (game.mode !== 'drop' || game.over || game.ending) return; game.busy = false; game.musicWait = false; Music.play(game.level + 1); dropSpawn(); }
     function drops() { if (game.opt.ldrops) dropBens(done, play); else play(); }
     if (game.opt.breaks) {
       game.onResume = drops;
@@ -2869,6 +2974,7 @@ window.onerror = function (msg, src, line) {
     if (game.ending || game.over) return;
     game.ending = true; game.busy = true;
     clearInterval(dropTick);
+    Music.stop();
     var o = $('drop-over');
     o.innerHTML = '<b>GAME OVER</b><span>' + why + '</span><small>Tap to see your results</small>';
     o.className = 'drop-over show';
@@ -3970,6 +4076,12 @@ window.onerror = function (msg, src, line) {
     });
   }
   window.setRefreshCoins = refreshCoins;
+  window.setMusicStop = function () { Music.stop(); };
+  window.setMusicInfo = function () { return Music.info(); };
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) Music.pause();
+    else if (game && game.mode === 'drop' && !game.over && !game.paused && !game.musicWait && $('drop').classList.contains('active')) Music.resume();
+  });
   window.setOpenGameBoards = openGameBoards;
   window.setOnlineOn = function () { return onlineOn; };
   function setMe(m) { me = m; myCoins = null; if (m) setTimeout(refreshCoins, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
