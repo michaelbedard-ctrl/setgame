@@ -1009,7 +1009,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 22:18"; window.SET_BUILD = 30;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 22:22"; window.SET_BUILD = 31;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1372,6 +1372,7 @@ window.onerror = function (msg, src, line) {
     // Web Audio buffers loop with no gap (an <audio> loop clicks/pauses at the seam). loops.json gives each
     // tune's true length, so the MP3 encoder's padding at the start and end is skipped.
     var ctx = null, gain = null, src = null, bufs = {}, loops = null, cur = 0, token = 0, on = true, vol = 0.5, info = {};
+    var startAt = 0, loopDur = 0, want = 0, qTimer = null;   // queued tune switches wait for the playing loop to end
     var EXTS = ['mp3', 'm4a', 'ogg', 'wav'], DIR = 'music/setris/';
     try { var st = JSON.parse(localStorage.getItem('setMusic') || '{}'); if (st.on === false) on = false; if (st.vol) vol = st.vol; } catch (e) { /* ignore */ }
     function ensure() {
@@ -1398,15 +1399,18 @@ window.onerror = function (msg, src, line) {
       });
     }
     function stopSrc() { if (src) { try { src.stop(); } catch (e) { /* ignore */ } src.disconnect(); src = null; } }
-    function start(b, n) {
-      stopSrc();
+    function start(b, n, when) {
+      if (!when) stopSrc();
       src = ctx.createBufferSource(); src.buffer = b; src.loop = true;
       var dur = loops && loops['level' + n], at = 0;
       if (dur && b.duration > dur + 0.002) {   // decoder kept the encoder delay: skip it
         at = Math.min(b.duration - dur, 1105 / b.sampleRate);
         src.loopStart = at; src.loopEnd = at + dur;
       } else if (dur && b.duration > dur - 0.002) { src.loopStart = 0; src.loopEnd = dur; }
-      src.connect(gain); src.start(0, at);
+      src.connect(gain); src.start(when || 0, at);
+      startAt = when || ctx.currentTime;
+      loopDur = src.loopEnd > src.loopStart ? src.loopEnd - src.loopStart : b.duration - at;
+      cur = n;
       info = { level: n, duration: b.duration, loopStart: src.loopStart, loopEnd: src.loopEnd };
     }
     return {
@@ -1414,6 +1418,7 @@ window.onerror = function (msg, src, line) {
         if (!ensure()) return;
         if (ctx.state === 'suspended') ctx.resume();
         var n = Math.max(1, Math.min(10, level));
+        clearTimeout(qTimer); want = n;
         if (cur === n && src) return;
         cur = n; var t = ++token;
         withLoops(function () { buf(n, function (b, m) {
@@ -1422,10 +1427,31 @@ window.onerror = function (msg, src, line) {
           if (n < 10) buf(n + 1, function () {});   // get the next level's tune ready
         }); });
       },
+      // Switch tunes only when the playing loop reaches its end, so the pieces flow into each other.
+      queue: function (level) {
+        if (!ensure()) return;
+        var n = Math.max(1, Math.min(10, level));
+        if (!src) { this.play(n); return; }
+        if (n === want) return;
+        want = n; clearTimeout(qTimer);
+        if (n === cur) return;
+        var t = token;
+        buf(n, function (b, m) {
+          if (t !== token || want !== n || !b || m === cur) return;
+          (function check() {
+            if (t !== token || want !== n || !src) return;
+            var now = ctx.currentTime, k = Math.ceil((now - startAt + 0.05) / loopDur), at = startAt + k * loopDur;
+            if (at - now > 0.4) { qTimer = setTimeout(check, (at - now - 0.3) * 1000); return; }
+            var old = src; old.stop(at); old.onended = function () { old.disconnect(); };
+            start(b, m, at);
+            if (m < 10) buf(m + 1, function () {});
+          })();
+        });
+      },
       pause: function () { if (ctx && ctx.state === 'running') ctx.suspend(); },
       wake: function () { if (ctx && ctx.state !== 'running' && cur) ctx.resume(); },
       resume: function () { if (ctx && ctx.state === 'suspended') ctx.resume(); },
-      stop: function () { token++; stopSrc(); cur = 0; },
+      stop: function () { token++; clearTimeout(qTimer); stopSrc(); cur = 0; want = 0; },
       set: function (o, v) { on = o; vol = v; apply(); },
       isOn: function () { return on; }, vol: function () { return vol; }, info: function () { return info; },
       save: function (ch) {   // from the setup choices
@@ -2797,7 +2823,7 @@ window.onerror = function (msg, src, line) {
     $('btn-dpause').textContent = game.paused ? 'Resume' : 'Pause';
     $('drop').classList.toggle('paused', game.paused);
 
-    if (game.paused) { Music.pause(); dropMusicUI(); } else if (!game.musicWait) Music.resume();
+    if (game.paused) { if (!game.levelBreak) Music.pause(); dropMusicUI(); } else Music.resume();
   }
   // Music controls on the Pause screen.
   function dropMusicUI() {
@@ -2943,18 +2969,21 @@ window.onerror = function (msg, src, line) {
       if (lvl > game.level) { done = game.level + 1; game.level = lvl; setStat('st-level', lvl + 1); dropTimer(); toast('drop', msg + ' Level ' + (lvl + 1) + '!', 'good', 1800); }
       setStat('st-pts', game.points);
       if (done) { dropLevelDone(done); return; }
+      dropMusicTrack();
     }
     game.busy = false;
     dropSpawn();
   }
+  // Music follows the level: level N's tune, then halfway through (5 sets in) the next level's tune.
+  function dropMusicTrack() { Music.queue(game.level + 1 + (game.sets % 10 >= 5 ? 1 : 0)); }
   // Level finished: optional break (game waits for you), then optional Ben drops, then play on.
   function dropLevelDone(done) {
     var ban = document.createElement('div');
     ban.className = 'dlevel'; ban.innerHTML = 'LEVEL ' + (done + 1) + '!';
     $('drop-area').appendChild(ban);
     setTimeout(function () { if (ban.parentNode) ban.parentNode.removeChild(ban); }, 1800);
-    Music.stop(); game.musicWait = true;   // quiet between levels
-    function play() { if (game.mode !== 'drop' || game.over || game.ending) return; game.busy = false; game.musicWait = false; Music.play(game.level + 1); dropSpawn(); }
+    Music.queue(1); game.levelBreak = true;   // the level 1 tune plays between levels
+    function play() { if (game.mode !== 'drop' || game.over || game.ending) return; game.busy = false; game.levelBreak = false; dropMusicTrack(); dropSpawn(); }
     function drops() { if (game.opt.ldrops) dropBens(done, play); else play(); }
     if (game.opt.breaks) {
       game.onResume = drops;
@@ -4103,12 +4132,12 @@ window.onerror = function (msg, src, line) {
   window.setMusicStop = function () { Music.stop(); };
   // Some phones only let sound start from a tap: any tap during play wakes the music up.
   document.addEventListener('pointerdown', function () {
-    if (game && game.mode === 'drop' && !game.over && !game.paused && !game.musicWait && $('drop').classList.contains('active')) Music.wake();
+    if (game && game.mode === 'drop' && !game.over && (!game.paused || game.levelBreak) && $('drop').classList.contains('active')) Music.wake();
   }, true);
   window.setMusicInfo = function () { return Music.info(); };
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) Music.pause();
-    else if (game && game.mode === 'drop' && !game.over && !game.paused && !game.musicWait && $('drop').classList.contains('active')) Music.resume();
+    else if (game && game.mode === 'drop' && !game.over && (!game.paused || game.levelBreak) && $('drop').classList.contains('active')) Music.resume();
   });
   window.setOpenGameBoards = openGameBoards;
   window.setOnlineOn = function () { return onlineOn; };
