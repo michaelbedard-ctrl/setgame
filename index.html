@@ -837,6 +837,7 @@ tr.lb-click:hover td, tr.lb-click:active td { background: #2a3b4e; }
 .my-link { -webkit-touch-callout: default; width: 100%; box-sizing: border-box; font-size: 15px; padding: 10px; border-radius: 8px; border: 1px solid #3f5a74; background: #15202b; color: #e8f1fa; resize: none; -webkit-user-select: text; user-select: text; }
 #results tr.guest-beat td { color: #ffd43b; }
 .guest-note { font-size: 16px; }
+.quit-n { font-size: 12px; color: #9fb2c6; white-space: nowrap; }
 
 </style>
 <title>SET Game</title>
@@ -1025,7 +1026,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 11:40"; window.SET_BUILD = 35;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 14:02"; window.SET_BUILD = 36;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2422,6 +2423,7 @@ window.onerror = function (msg, src, line) {
   // ---------- End of game ----------
   function endGame(title) {
     if (game.over) return;
+    game.quitEarly = title === 'Game ended';   // the End button (Cash out in Slots / Set It Ride is their normal finish)
     if (game.mode === 'slots' || game.mode === 'ride') game.points = game.credits - (game.bought - game.opt.credits);   // extra buy-ins count against you
     game.over = true;
     clearInterval(tick);
@@ -4098,11 +4100,12 @@ window.onerror = function (msg, src, line) {
       var sp = SPECIAL[m], cols = sp ? sp.cols :
         [['Best score', 'best'], ['Fastest find', 'fastest', 'ms'], ['Longest streak', 'streak']].concat(STATX[m] ? STATX[m].cols : []);
       var nav = NAV2 && statsOnline;
-      h += '<h3 class="pl-h3">' + MODES[m].title + (nav ? ' <button class="link-btn st-lb" data-mode="' + m + '">&#127942; Leaderboard</button>' : '') + '</h3><div class="pl-scroll"><table class="pl-table"><tr><th>Settings</th><th>Played</th>' +
+      h += '<h3 class="pl-h3">' + MODES[m].title + (nav ? ' <button class="link-btn st-lb" data-mode="' + m + '">&#127942; Leaderboard</button>' : '') + '</h3><div class="pl-scroll"><table class="pl-table"><tr><th>Settings</th><th>Played</th>' + (statsOnline ? '<th>Avg score (played out)</th>' : '') +
         cols.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>';
       mk.forEach(function (k) {
         var s = st[k], label = k === MODES[m].title ? 'Standard' : k.slice(MODES[m].title.length + 3);
-        h += '<tr' + (nav ? ' class="lb-click" data-key="' + esc(k) + '"' : '') + '><td>' + esc(label) + '</td><td>' + s.games + '</td>' + cols.map(function (c) {
+        h += '<tr' + (nav ? ' class="lb-click" data-key="' + esc(k) + '"' : '') + '><td>' + esc(label) + '</td><td>' + s.games + (s.quit ? ' <span class="quit-n">(' + s.quit + ' ended early)</span>' : '') + '</td>' +
+          (statsOnline ? '<td>' + (s.avgdone != null ? (+s.avgdone) + ' <span class="quit-n">(' + s.done + ' game' + (s.done == 1 ? '' : 's') + ')</span>' : '-') + '</td>' : '') + cols.map(function (c) {
           var v = s[c[1]];
           if (c[2] === 'ms') return '<td>' + (v == null ? '-' : (v / 1000).toFixed(1) + 's') + '</td>';
           if (c[1] === 'streak' && v == null) v = 0;
@@ -4516,7 +4519,7 @@ window.onerror = function (msg, src, line) {
       else {
         var best = Math.max.apply(null, rows.map(function (r) { return +r.score; }));
         h += '<p class="pl-note">Tap a game to see everything it saved.</p><table class="pl-table on-lb pg-table"><tr><th>Played</th><th>Score</th><th>Time</th></tr>' + rows.map(function (r) {
-          return '<tr class="lb-click" data-id="' + r.id + '"><td>' + (r.games > 1 ? r.games + ' games (imported)' : when(r.played_at)) + '</td><td>' + (+r.score === best ? '&#11088; ' : '') + (+r.score) + '</td><td>' +
+          return '<tr class="lb-click" data-id="' + r.id + '"><td>' + (r.games > 1 ? r.games + ' games (imported)' : when(r.played_at)) + '</td><td>' + (+r.score === best ? '&#11088; ' : '') + (+r.score) + (r.how === 'quit' ? ' <span class="quit-n">ended early</span>' : r.how === 'left' ? ' <span class="quit-n">left mid-game</span>' : '') + '</td><td>' +
             (r.ms ? fmtTime(+r.ms) : '') + '</td></tr>'; }).join('') + '</table>';
       }
       h += '<div class="learn-end"><button id="on-pst" class="primary">All of ' + esc(name) + '\'s stats</button> <button id="on-pbd">' + title + ' leaderboard</button></div>';
@@ -4542,7 +4545,8 @@ window.onerror = function (msg, src, line) {
         trail = trail || lbTrail(r.game_key).concat([[esc(r.name), function () { openPlayerGames(r.name, r.game_key); }]]);
         $('players-title').textContent = r.name + '\'s game';
         h += '<h3 class="pl-h3">' + nameLink(r.name) + ' &middot; ' + (m ? MODES[m].title : esc(r.mode)) + ' &middot; ' + (+r.score) + ' points</h3>';
-        h += '<p class="pl-note">' + (r.games > 1 ? r.games + ' games imported from the PC' : 'Played ' + when(r.played_at)) + '</p>';
+        var how = { done: 'played out', quit: 'ended early with End', left: 'left mid-game (saved when the page came back)' }[ex.end];
+        h += '<p class="pl-note">' + (r.games > 1 ? r.games + ' games imported from the PC' : 'Played ' + when(r.played_at)) + (how ? ', ' + how : '') + '</p>';
         var rows = [['Options', mixName(r.game_key, m ? MODES[m].title : r.mode)]];
         if (mo && mo.opt && m) MODES[m].opts.forEach(function (o) {
           if (!(o.key in mo.opt)) return;
@@ -4623,7 +4627,7 @@ window.onerror = function (msg, src, line) {
     var pts = game.points;
     if ((game.mode === 'slots' || game.mode === 'ride') && game.bought != null) pts = game.credits - (game.bought - game.opt.credits);
     return { p_mode: MODES[game.mode].title, p_key: gameKey(game.mode, game.opt), p_score: pts,
-      p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: sp, more: gameDetail() },
+      p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: sp, more: gameDetail(), end: game.over ? (game.quitEarly ? 'quit' : 'done') : 'left' },
       p_sets: game.collected || [] };
   }
   // Phones can reload the page or drop it from memory when you switch apps. Whenever the game is
