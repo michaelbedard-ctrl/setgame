@@ -1037,7 +1037,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 15:44"; window.SET_BUILD = 39;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 18:11"; window.SET_BUILD = 40;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4679,7 +4679,7 @@ window.onerror = function (msg, src, line) {
     var pay; try { pay = resultPayload(); } catch (e) { return; }
     pay.at = Date.now();
     try { localStorage.setItem('setGuestGame', JSON.stringify(pay)); } catch (e) { return; }
-    // Every guest game is recorded too (not on any leaderboard), grouped by a random id kept on this device.
+    // Every guest game is recorded and shows on the leaderboards as "Guest" (update15); grouped by a random id kept on this device.
     var dev = guestDevice(), at = pay.at;
     if (dev) rpc('submit_guest', { p_device: dev, p_mode: pay.p_mode, p_key: pay.p_key, p_score: pay.p_score, p_extra: pay.p_extra }, function (ok, id) {
       if (!ok || !id) return;
@@ -4688,7 +4688,7 @@ window.onerror = function (msg, src, line) {
     var top = game.familyTop, beat = pay.p_score > 0 && (top == null || pay.p_score > top);
     var msg = beat ? (top == null ? '&#127942; Nobody has a score on this board yet: this would be the first!' : '&#127942; ' + pay.p_score + ' beats the family high score of ' + top + '!') : '';
     $('res-table').insertAdjacentHTML('beforeend', '<tr class="rec-head' + (beat ? ' guest-beat' : '') + '"><td colspan="2">' + (msg ? msg + '<br>' : '') +
-      'You\'re playing as a guest, so this game isn\'t saved. <button id="gs-save" class="link-btn">Sign in or join to save it</button></td></tr>');
+      'You\'re playing as a guest, so this game shows on the leaderboards as Guest. <button id="gs-save" class="link-btn">Sign in or join to save it under your name</button></td></tr>');
     $('gs-save').onclick = function () {
       try { var g = JSON.parse(localStorage.getItem('setGuestGame')); g.want = true; localStorage.setItem('setGuestGame', JSON.stringify(g)); } catch (e) { /* ignore */ }
       openOnline();
