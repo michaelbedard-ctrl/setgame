@@ -1009,7 +1009,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 20:41"; window.SET_BUILD = 28;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 21:41"; window.SET_BUILD = 29;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1270,6 +1270,8 @@ window.onerror = function (msg, src, line) {
     help: 'Weighted: 1 point for each feature that is all different across the set.' };
   var HELP = { key: 'help', label: 'Help button', choices: [['off', 'Off'], ['free', 'On'], ['cost', 'On, costs 2 points']], def: 0,
     help: 'Each tap of Help highlights one more card of a set: first one card, then a second, then the third.' };
+  var FILL = { key: 'fill', label: 'Deal the cards', choices: [['middle', 'Middle out'], ['top', 'Top left first']], def: 0,
+    help: 'Middle out: with fewer than 21 cards, they sit as a block in the middle of the table and spread out to the sides. Top left first: they fill the table row by row.' };
   var PENALTY = { key: 'penalty', label: 'Wrong guess penalty', choices: [[false, 'Off'], [true, 'Lose 1 point']], def: 0 };
   var MODES = {
     classic: { title: 'Classic', opts: [
@@ -1277,7 +1279,7 @@ window.onerror = function (msg, src, line) {
         help: '"I call it" gives you a No Set button, and the results show how accurate your calls were.' },
       { key: 'callMode', label: 'When I call "No set"', choices: [['tell', 'Tell me if I was right'], ['deal', 'Deal anyway, don\'t tell']], def: 0,
         help: 'Deal anyway: 3 more cards are dealt on every call, like the real game, and you only find out how your calls went at the end.' },
-      HELP, PENALTY, TIMER, SCORING] },
+      FILL, HELP, PENALTY, TIMER, SCORING] },
     build: { title: 'Build the Third Card', opts: [
       { key: 'count', label: 'Questions', choices: [[10, '10'], [20, '20'], [50, '50']], def: 0 },
       { key: 'diff', label: 'Difficulty', choices: [[1, 'Easy'], [2, 'Medium'], [3, 'Hard'], [4, 'Extreme']], def: 1,
@@ -1292,14 +1294,14 @@ window.onerror = function (msg, src, line) {
       { key: 'showCount', label: 'How many sets are on the sheet', choices: [[true, 'Show'], [false, 'Hide']], def: 0 },
       { key: 'showTypes', label: 'Sets by type (how many features differ)', choices: [[true, 'Show'], [false, 'Hide']], def: 0,
         help: 'A panel showing, for sets where 1, 2, 3 or all 4 features differ, how many are on the sheet and how many you have found.' },
-      HELP, PENALTY, TIMER, SCORING] },
+      FILL, HELP, PENALTY, TIMER, SCORING] },
     levels: { title: 'Beat the Clock', opts: [
       { key: 'startLevel', label: 'Start at', choices: [[0, 'Easy'], [1, 'Medium'], [2, 'Hard'], [3, 'Extreme'], [4, 'Insane']], def: 0,
         help: 'Easy: 9 cards. Medium: 12 cards. Hard: 12 cards with only one set. Extreme: 15 cards with only one set. Insane: 19 cards with only one set (the most cards that can hold just one). Each level is 10 sets; after Insane the clock gets 5 seconds shorter each level, down to 10.' },
       { key: 'secs', label: 'Seconds per set', choices: [[30, '30'], [20, '20'], [15, '15']], def: 0 },
       { key: 'lives', label: 'Mistakes allowed', choices: [[3, '3'], [5, '5'], [10, '10']], def: 0,
         help: 'A wrong pick or running out of time is a mistake. Skip deals new cards but the clock keeps running.' },
-      PENALTY, SCORING] },
+      FILL, PENALTY, SCORING] },
     memory: { title: 'Set Memory', opts: [
       { key: 'players', label: 'Players (pass and play)', choices: [[1, '1'], [2, '2'], [3, '3'], [4, '4']], def: 0,
         help: 'Find a set and you go again. Miss and the tablet passes to the next player.' },
@@ -1310,12 +1312,12 @@ window.onerror = function (msg, src, line) {
       { key: 'peek', label: 'Peek at the start', choices: [[0, 'No peek'], [3, '3 seconds'], [5, '5 seconds'], [10, '10 seconds']], def: 2,
         help: 'All cards show face up for a moment at the start, and when new cards are dealt.' },
       { key: 'flipSecs', label: 'How long a miss stays face up', choices: [[2, '2 seconds'], [4, '4 seconds'], [6, '6 seconds']], def: 1 },
-      PENALTY, TIMER, SCORING] },
+      FILL, PENALTY, TIMER, SCORING] },
     attack: { title: 'Time Attack', opts: [
       { key: 'mins', label: 'Time', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min'], [5, '5 min']], def: 1 },
       { key: 'level', label: 'Difficulty', choices: [[0, 'Easy'], [1, 'Medium'], [2, 'Hard'], [3, 'Extreme'], [4, 'Insane']], def: 1,
         help: 'Easy: 9 cards. Medium: 12 cards. Hard: 12 cards with only one set. Extreme: 15 cards with only one set. Insane: 19 cards with only one set. New cards are dealt after every set.' },
-      PENALTY, SCORING] },
+      FILL, PENALTY, SCORING] },
     drop: { title: 'Setris', opts: [
       { key: 'speed', label: 'Starting speed', choices: [['none', 'No falling'], ['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
         help: 'Cards fall a little faster every 10 sets. No falling: each card waits at the top until you press Drop (good for learning).' },
@@ -1343,7 +1345,7 @@ window.onerror = function (msg, src, line) {
         help: 'With "Flip after 2s", a card you pick flips away (and is un-picked) if you hold it for 2 seconds, so you can\'t just sit on it.' },
       { key: 'count', label: 'Show how many sets are on the board', choices: [[false, 'No'], [true, 'Yes']], def: 1 },
       { key: 'bytype', label: 'Show sets by type', choices: [[false, 'No'], [true, 'Yes']], def: 1,
-        help: 'How many sets on the board have 1, 2, 3 or 4 features different.' }] },
+        help: 'How many sets on the board have 1, 2, 3 or 4 features different.' }, FILL] },
     son: { title: 'Set or Not', opts: [
       { key: 'secs', label: 'Time limit', choices: [[30, '30 sec'], [60, '1 min'], [90, '90 sec'], [120, '2 min']], def: 1 },
       { key: 'lives', label: 'Mistakes allowed', choices: [[3, '3'], [5, '5'], [10, '10'], [0, 'No limit']], def: 1 },
@@ -1581,6 +1583,7 @@ window.onerror = function (msg, src, line) {
     var cw = Math.floor(Math.min((W - gap * (best.cols - 1)) / best.cols, ((H - gap * (bestRows - 1)) / bestRows) * 2 / 3, 240));
     grid.style.gridGap = gap + 'px'; grid.style.gap = gap + 'px';
     grid.style.gridTemplateColumns = 'repeat(' + best.cols + ', ' + cw + 'px)';
+    placeCards(grid, cardCount, best.cols, bestRows);
     // Fill empty spots in the last row with card backs.
     var old = grid.querySelectorAll('.filler');
     for (var k = 0; k < old.length; k++) grid.removeChild(old[k]);
@@ -1590,6 +1593,22 @@ window.onerror = function (msg, src, line) {
       f.className = 'card back filler';
       f.innerHTML = C.cardBackSVG();
       grid.appendChild(f);
+    }
+  }
+  // "Deal from the middle" option: on the 21-spot 7x3 table, the first 9 cards are a 3x3 block in the
+  // middle, then a column on the left, then on the right, then the outside columns. On a tall screen
+  // (3 across, 7 down) it's the same turned on its side. Other shapes just fill from the top left.
+  var MIDCOLS = [2, 3, 4, 1, 5, 0, 6];
+  function placeCards(grid, count, cols, rows) {
+    var on = game && game.opt && game.opt.fill === 'middle' && count < 21 && ((cols === 7 && rows === 3) || (cols === 3 && rows === 7));
+    var kids = grid.children, q = 0;
+    for (var k = 0; k < kids.length; k++) {
+      var el = kids[k];
+      if (el.classList.contains('filler')) { el.style.gridColumn = el.style.gridRow = ''; continue; }
+      var c7 = q < 9 ? MIDCOLS[q % 3] : MIDCOLS[3 + Math.floor((q - 9) / 3)], r3 = q < 9 ? Math.floor(q / 3) : (q - 9) % 3;
+      el.style.gridColumn = on ? String((cols === 7 ? c7 : r3) + 1) : '';
+      el.style.gridRow = on ? String((cols === 7 ? r3 : c7) + 1) : '';
+      q++;
     }
   }
   function renderBoard(cards, sideW) {
@@ -3605,6 +3624,8 @@ window.onerror = function (msg, src, line) {
     var g = $('wh-grid');
     g.style.gridTemplateColumns = 'repeat(' + best.cols + ', ' + Math.floor(best.w) + 'px)';
     g.style.gap = gap + 'px';
+    game.whCols = best.cols;
+    placeCards(g, game.wb.length, best.cols, Math.ceil(21 / best.cols));
   }
   // Redraw only what changed: rebuilding every card each flip made striped cards flash blank while they redrew.
   function whFace(x) { return x.down ? 'down' : String(cardId(x.card)); }
@@ -3614,6 +3635,7 @@ window.onerror = function (msg, src, line) {
       g.innerHTML = game.wb.map(function (x, i) {
         return '<div class="card wh-card' + (x.down ? ' down' : '') + '" data-i="' + i + '" data-face="' + whFace(x) + '">' + (x.down ? C.cardBackSVG() : C.cardSVG(x.card)) + '</div>';
       }).join('') + new Array(21 - game.wb.length + 1).join('<div class="card back filler">' + C.cardBackSVG() + '</div>');
+      if (game.whCols) placeCards(g, game.wb.length, game.whCols, Math.ceil(21 / game.whCols));
     }
     game.wb.forEach(function (x, i) {
       var el = g.children[i], face = whFace(x), changed = el.getAttribute('data-face') !== face;
