@@ -1009,7 +1009,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 20:25"; window.SET_BUILD = 27;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-06 20:41"; window.SET_BUILD = 28;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1376,6 +1376,7 @@ window.onerror = function (msg, src, line) {
       if (ctx) return true;
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC || location.protocol === 'file:') return false;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ }   // iPhone: play even with the silent switch on
       try { ctx = new AC(); gain = ctx.createGain(); gain.connect(ctx.destination); apply(); return true; } catch (e) { ctx = null; return false; }
     }
     function apply() { if (gain) gain.gain.value = on ? vol : 0; }
@@ -1420,6 +1421,7 @@ window.onerror = function (msg, src, line) {
         }); });
       },
       pause: function () { if (ctx && ctx.state === 'running') ctx.suspend(); },
+      wake: function () { if (ctx && ctx.state !== 'running' && cur) ctx.resume(); },
       resume: function () { if (ctx && ctx.state === 'suspended') ctx.resume(); },
       stop: function () { token++; stopSrc(); cur = 0; },
       set: function (o, v) { on = o; vol = v; apply(); },
@@ -4077,6 +4079,10 @@ window.onerror = function (msg, src, line) {
   }
   window.setRefreshCoins = refreshCoins;
   window.setMusicStop = function () { Music.stop(); };
+  // Some phones only let sound start from a tap: any tap during play wakes the music up.
+  document.addEventListener('pointerdown', function () {
+    if (game && game.mode === 'drop' && !game.over && !game.paused && !game.musicWait && $('drop').classList.contains('active')) Music.wake();
+  }, true);
   window.setMusicInfo = function () { return Music.info(); };
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) Music.pause();
