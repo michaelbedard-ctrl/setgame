@@ -847,6 +847,26 @@ tr.lb-click:hover td, tr.lb-click:active td { background: #2a3b4e; }
 .mode-btn.lb-mode { border-color: #ffd43b; }
 .mode-btn.lb-mode b { color: #ffd43b; }
 
+/* Sign in link at the top (only when signed out on the online version) */
+.top-menu { display: flex; justify-content: space-between; align-items: center; }
+.top-signin { display: none; background: none; border: none; box-shadow: none; color: #9fb2c6; font-size: 15px; padding: 6px 4px; min-height: 0; flex: none; }
+.top-signin:hover { color: #fff; text-decoration: underline; }
+body.need-signin .top-signin { display: inline-block; }
+#menu > #menu-signin { position: absolute; top: 8px; right: 12px; z-index: 5; }
+/* Time ran out: show the sets that were on the board, tap anywhere to go on */
+#reveal { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 900; cursor: pointer; }
+#reveal .reveal-msg { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: rgba(20, 30, 42, .94); border: 2px solid #ffd43b;
+  color: #ffd43b; border-radius: 12px; padding: 8px 18px; font-size: 18px; text-align: center; white-space: nowrap; }
+#reveal .reveal-msg small { display: block; color: #b9c8d8; font-size: 13px; }
+.card.reveal { box-shadow: 0 0 0 6px #ffd43b, 0 0 22px 6px rgba(255, 212, 59, .7) !important; animation: revealPulse .55s ease-in-out infinite alternate; }
+@keyframes revealPulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+/* Setris set finder */
+#drop-finder { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; z-index: 1; }
+.dfind-badge { position: absolute; right: 4px; top: 4px; background: rgba(20, 30, 42, .85); color: #9fb2c6; border: 1px solid #4a6178; border-radius: 8px; padding: 2px 8px; font-size: 13px; z-index: 3; }
+.dfind-badge.yes { color: #8ce99a; border-color: #51cf66; }
+.dspot { position: absolute; border: 3px solid #51cf66; border-radius: 8px; background: rgba(81, 207, 102, .18); box-shadow: 0 0 12px rgba(81, 207, 102, .6); }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -861,10 +881,12 @@ window.onerror = function (msg, src, line) {
 </head>
 <body>
 <div id="err"></div>
+<div id="reveal" style="display:none"><div class="reveal-msg"></div></div>
 
 <div id="menu" class="screen active">
   <div class="toast" id="menu-toast"></div>
   <div id="menu-deco"></div>
+  <button id="menu-signin" class="top-signin">&#128100; Sign in</button>
   <h1><span class="h1-ben"></span>SET<span class="h1-ben"></span></h1>
   <div class="sub">Find three cards where each feature is all the same or all different.</div>
   <button id="btn-learn" class="learn-btn">New to the game? <b>What is a set?</b></button>
@@ -905,7 +927,7 @@ window.onerror = function (msg, src, line) {
 
 <div id="setup" class="screen">
   <div class="toast" id="setup-toast"></div>
-  <div class="top-menu"><button class="to-menu">&larr; Menu</button></div>
+  <div class="top-menu"><button class="to-menu">&larr; Menu</button><button class="top-signin">&#128100; Sign in</button></div>
   <h2 id="setup-title"></h2>
   <div id="setup-opts"></div>
   <div class="setup-actions">
@@ -1027,7 +1049,7 @@ window.onerror = function (msg, src, line) {
 </div>
 
 <div id="results" class="screen">
-  <div class="top-menu"><button class="to-menu">&larr; Menu</button></div>
+  <div class="top-menu"><button class="to-menu">&larr; Menu</button><button class="top-signin">&#128100; Sign in</button></div>
   <h2 id="res-title">Game over</h2>
   <table id="res-table"></table>
   <button id="res-review-btn">Review game</button>
@@ -1037,7 +1059,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 18:11"; window.SET_BUILD = 40;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 18:18"; window.SET_BUILD = 41;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1358,6 +1380,8 @@ window.onerror = function (msg, src, line) {
         help: 'After each level, face-down Ben cards drop into the lowest open spots: 1 after level 1, 2 after level 2, and so on.' },
       { key: 'bens', label: 'Ben cards in the deck', choices: [[false, 'No'], [true, 'Yes']], def: 1,
         help: 'From level 2, now and then the next card is a Ben card. It falls face down and can\'t be flipped over. Higher levels bring them a bit more often.' },
+      { key: 'finder', label: 'Set finder', choices: [['off', 'Off'], ['count', 'How many spots'], ['show', 'Show the spots']], def: 0,
+        help: 'Helps with the falling card. How many spots: a badge on the board says how many columns it could land in to make a set right away. Show the spots: those landing spots also glow green. Games with the set finder on get their own leaderboard.' },
       { key: 'speedup', label: 'Speed up every level', choices: [[true, 'Yes'], [false, 'No']], def: 0,
         help: 'No: cards keep falling at the starting speed the whole game.' },
       { key: 'music', label: 'Music', choices: [[true, 'On'], [false, 'Off']], def: 0,
@@ -2264,9 +2288,10 @@ window.onerror = function (msg, src, line) {
     var secs = Math.max(0, Math.ceil(left / 1000));
     setStat('st-time', game.mode === 'attack' ? fmtTime(secs * 1000) : secs + 's');
     if (left > 0 || game.busy) return;
-    if (game.mode === 'attack') { endGame('Time is up!'); return; }
+    if (game.mode === 'attack') { revealSets('Time is up!', cardEls(), game.board); return; }
     game.timeouts++; onWrong();
     logPick(game.board, null, 0, 'Out of time');
+    if (game.mode === 'levels' && game.lives <= 1) { game.lives--; rushStats(); revealSets('Game over', cardEls(), game.board); return; }   // last life: show the set before the summary
     toast('play', 'Out of time!', 'bad', 1300);
     rushMistake();
     if (!game.over) rushDeal(true);
@@ -2432,6 +2457,28 @@ window.onerror = function (msg, src, line) {
   }
 
   // ---------- End of game ----------
+  // Time ran out: light up the sets that were still on the board for a few seconds (one set at a time),
+  // then go to the summary. A tap anywhere goes on straight away.
+  function revealSets(title, els, cards) {
+    var sets = C.findSets(cards), n = sets.length;
+    if (!n) { endGame(title); return; }
+    game.busy = true; game.revealing = true;
+    var ov = $('reveal'), k = 0, t0 = Date.now(), done = false, iv, to;
+    ov.firstChild.innerHTML = (n === 1 ? 'Out of time! Here\'s the set you missed' : 'Out of time! ' + n + ' sets were on the board') + '<small>Tap anywhere to see your results</small>';
+    ov.style.display = 'block';
+    function clear() { for (var j = 0; j < els.length; j++) els[j].classList.remove('reveal'); }
+    function show() { clear(); sets[k % n].forEach(function (i) { if (els[i]) els[i].classList.add('reveal'); }); k++; }
+    function go() {
+      if (done) return; done = true;
+      clearInterval(iv); clearTimeout(to); clear(); ov.style.display = 'none'; ov.onclick = null;
+      game.busy = false; game.revealing = false;
+      endGame(title);
+    }
+    show();
+    if (n > 1) iv = setInterval(show, 1100);
+    to = setTimeout(go, Math.max(3000, Math.min(n, 4) * 1100));
+    ov.onclick = function () { if (Date.now() - t0 > 300) go(); };   // ignore a tap that was already on its way
+  }
   function endGame(title) {
     if (game.over) return;
     game.quitEarly = title === 'Game ended';   // the End button (Cash out in Slots / Set It Ride is their normal finish)
@@ -2788,7 +2835,9 @@ window.onerror = function (msg, src, line) {
   $('howto').onclick = function (e) { if (e.target === this) this.classList.remove('show'); };
   $('res-again').onclick = function () { startMode(currentMode); };
   $('res-menu').onclick = function () { showScreen('menu'); };
-  [].forEach.call(document.querySelectorAll('.to-menu'), function (b) { b.onclick = function () { showScreen('menu'); }; });   // Menu at the top of every page; Back/Menu stay at the bottom
+  [].forEach.call(document.querySelectorAll('.to-menu'), function (b) { b.onclick = function () { showScreen('menu'); }; });
+  // Sign in link at the top when signed out. On the results screen it also offers to save the guest game just played.
+  [].forEach.call(document.querySelectorAll('.top-signin'), function (b) { b.onclick = function () { var g = $('gs-save'); if (g && $('results').classList.contains('active')) g.click(); else if (window.setOpenOnline) window.setOpenOnline(); }; });   // Menu at the top of every page; Back/Menu stay at the bottom
   $('res-options').onclick = function () { openSetup(currentMode); };
 
   // ---------- Setris (home only for now): cards fall one at a time; any three touching cards that make a set clear ----------
@@ -3150,9 +3199,35 @@ window.onerror = function (msg, src, line) {
     dropCounts();
     dropRenderCur();
   }
+  // Set finder: the columns where the falling card would make a set the moment it lands (not counting chain reactions).
+  function dropSetSpots(card) {
+    var out = [];
+    for (var c = 0; c < DROP_COLS; c++) {
+      var land = -1;
+      while (land + 1 < DROP_ROWS && !dropCell(land + 1, c)) land++;
+      if (land < 0) continue;
+      game.grid[land][c] = { card: card };
+      var cell = land * DROP_COLS + c;
+      if (dropFindSets().some(function (f) { return f.cells.indexOf(cell) >= 0; })) out.push([land, c]);
+      game.grid[land][c] = null;
+    }
+    return out;
+  }
+  function dropFinder() {
+    var cur = game.cur, f = game.opt.finder, bd = $('drop-board');
+    var box = $('drop-finder');
+    if (!f || f === 'off' || !bd) { if (box) box.innerHTML = ''; return; }
+    if (!box) { box = document.createElement('div'); box.id = 'drop-finder'; bd.appendChild(box); }
+    if (!cur || cur.ben) { box.innerHTML = ''; return; }
+    if (!cur.spots) cur.spots = dropSetSpots(cur.card);
+    var n = cur.spots.length, h = '<div class="dfind-badge' + (n ? ' yes' : '') + '">' + (n ? '&#10004; ' + n + ' set spot' + (n > 1 ? 's' : '') : 'No set spot') + '</div>';
+    if (f === 'show' && !cur.flipped) cur.spots.forEach(function (sp) { h += '<div class="dspot" style="' + dropPos(sp[0], sp[1]) + '"></div>'; });
+    box.innerHTML = h;
+  }
   function dropRenderCur() {
     var el = $('drop-cur'), cur = game.cur;
     if (!el) return;
+    dropFinder();
     if (!cur) { el.style.display = 'none'; return; }
     el.style.cssText = dropPos(cur.row, cur.col);
     el.className = 'dcard falling' + (cur.flipped ? ' back' : '');
@@ -3615,7 +3690,7 @@ window.onerror = function (msg, src, line) {
       tb.firstChild.style.width = (f * 100) + '%';
       tb.firstChild.className = left < 10000 ? 'low' : '';
       tb.lastChild.textContent = fmtTime(Math.max(0, left));
-      if (left <= 0) { endGame('Time!'); return; }
+      if (left <= 0) { clearInterval(whTick); clearInterval(whClock); game.sel = []; whRender(); revealSets('Time!', $('wh-grid').children, game.wb.map(function (x) { return x.down ? null : x.card; })); return; }
       if (game.opt.hold === 'flip') {   // a card held 2 seconds flips away on you
         var now = Date.now();
         game.sel.slice().forEach(function (i) { if (now - game.selAt[i] >= 2000) whFlip(i); });
@@ -3674,7 +3749,7 @@ window.onerror = function (msg, src, line) {
     whFlip(pick);
   }
   function whTap(i) {
-    if (!game || game.mode !== 'whack' || game.over || !whUp(i)) return;
+    if (!game || game.mode !== 'whack' || game.over || game.revealing || !whUp(i)) return;
     game.selAt = game.selAt || {};
     var j = game.sel.indexOf(i);
     if (j >= 0) { game.sel.splice(j, 1); whRender(); return; }
@@ -4033,7 +4108,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'levels') parts.push('start ' + lv[o.startLevel], o.secs + 's', o.lives + ' mistakes');
     if (mode === 'memory') parts.push(o.size + ' cards');
     if (mode === 'attack') parts.push(o.mins + ' min', lv[o.level]);
-    if (mode === 'drop') parts.push(o.speed === 'none' ? 'No falling' : { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.ldrops ? 'level drops' : '', o.bens === false ? 'no Ben cards' : '', o.speedup === false ? 'steady speed' : '');
+    if (mode === 'drop') parts.push(o.speed === 'none' ? 'No falling' : { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.ldrops ? 'level drops' : '', o.bens === false ? 'no Ben cards' : '', o.speedup === false ? 'steady speed' : '', o.finder === 'count' ? 'set finder (count)' : o.finder === 'show' ? 'set finder (spots)' : '');
     if (mode === 'slots') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.grid === 9 ? '3x3' : '3 cards');
     if (mode === 'ride') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.hands + ' hand' + (o.hands > 1 ? 's' : ''));
     if (mode === 'slots' && o.wild) parts.push('wild Bens');
@@ -4182,6 +4257,7 @@ window.onerror = function (msg, src, line) {
   }
   var myCoins = null, coinToast = 0;
   function meLabel() {
+    document.body.classList.toggle('need-signin', !!onlineOn && !me);
     $('btn-player').innerHTML = '&#128100; ' + (me ? esc(me.name) + (myCoins != null ? ' <span class="btn-coins">&#128176; ' + myCoins + '</span>' : '') : 'Sign in');
   }
   // Balance on the menu button: fetched on load, after signing in and whenever the menu comes back.
@@ -4206,6 +4282,7 @@ window.onerror = function (msg, src, line) {
   });
   window.setOpenGameBoards = openGameBoards;
   window.setOnlineOn = function () { return onlineOn; };
+  window.setOpenOnline = function () { openOnline(); };
   function setMe(m) { me = m; myCoins = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(saveGuestGame, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
   // Personal link: opens the game signed in as you on any device. Shown in a popup to select and copy.
