@@ -843,6 +843,10 @@ tr.lb-click:hover td, tr.lb-click:active td { background: #2a3b4e; }
 .top-menu .to-menu:hover, #learn-back:hover, #players-back:hover { color: #fff; text-decoration: underline; }
 #setup .top-menu { max-width: 720px; }
 
+/* Leaderboards shortcut in the menu's game grid */
+.mode-btn.lb-mode { border-color: #ffd43b; }
+.mode-btn.lb-mode b { color: #ffd43b; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -876,6 +880,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="slots"><b>Set Slots <small>(new)</small></b><span>Spin three cards. Hit a set, win credits.</span></button>
   <button class="mode-btn" data-mode="son"><b>Set or Not <small>(new)</small></b><span>Is it a set? Call it as fast as you can.</span></button>
   <button class="mode-btn" data-mode="whack"><b>Whack-a-Set <small>(new)</small></b><span>Grab a set before the cards flip away.</span></button>
+  <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><b>&#127942; Leaderboards</b><span>Family high scores and stats for every game.</span></button>
   </div>
   <div class="menu-row">
     <button id="btn-player" style="display:none">&#128100; Guest</button>
@@ -1032,7 +1037,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 14:17"; window.SET_BUILD = 38;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 15:44"; window.SET_BUILD = 39;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2774,7 +2779,7 @@ window.onerror = function (msg, src, line) {
     else startSheet(opt);
     showHighScore();
   }
-  var mb = document.querySelectorAll('.mode-btn');
+  var mb = document.querySelectorAll('.mode-btn[data-mode]');
   for (var i = 0; i < mb.length; i++) mb[i].onclick = (function (m) { return function () { openSetup(m); }; })(mb[i].getAttribute('data-mode'));
   $('setup-back').onclick = function () { showScreen('menu'); };
   $('setup-go').onclick = function () { startMode(currentMode); };
@@ -4238,7 +4243,7 @@ window.onerror = function (msg, src, line) {
       '<div class="learn-end"><button id="on-new" class="primary">&#10133; New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button></div><div class="learn-end"><button id="on-menu">Menu</button></div>';
     $('players-body').innerHTML = h;
     $('on-menu').onclick = function () { showScreen('menu'); };
-    $('on-boards').onclick = openBoards;
+    $('on-boards').onclick = function () { lbFromMenu = false; openBoards(); };
     $('on-stats').onclick = function () { if (NAV2 && me) openOnlineStats(me.name); else openStatsList(); };   // new navigation: your own stats first, Everyone for the rest
     if (me) rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) { var c = $('on-coins'); if (c && ok && r) c.innerHTML = '&#128176; <b>' + r.coins + '</b> BenCoins' + (r.added ? ' <span class="rec-new">+' + r.added + ' today</span>' : ''); });
     if (me) $('on-coinhelp').onclick = function () { $('howto-body').innerHTML = BENCOIN_HELP.replace('<h4>', '<h3>').replace('</h4>', '</h3>'); $('howto').classList.add('show'); };
@@ -4368,12 +4373,14 @@ window.onerror = function (msg, src, line) {
   function medal(i) { return i < 3 ? ['&#129351;', '&#129352;', '&#129353;'][i] : i + 1; }
   // Leaderboards: BenCoins, then one button per game. Each game page has its overall records
   // (across every option mix) and a link to each option mix's own board.
+  var lbFromMenu = false;   // Leaderboards opened from the menu's grid button: its bottom button goes back to the menu
+  function lbHome() { $('on-back').textContent = lbFromMenu ? 'Menu' : 'Back'; $('on-back').onclick = lbFromMenu ? function () { showScreen('menu'); } : openOnline; }
   function openBoards() {
     $('players-title').textContent = 'Leaderboards';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     showScreen('players');
     rpc('boards', {}, function (ok, list) {
-      if (!ok || !list) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; $('on-back').onclick = openOnline; return; }
+      if (!ok || !list) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; lbHome(); return; }
       var per = {};
       list.forEach(function (b) { var g = per[b.mode] || (per[b.mode] = { boards: 0, games: 0 }); g.boards++; g.games += +b.games; });
       var h = '<p class="pl-note">Tap a game for its overall high scores and a board for each option mix.</p><div class="lb-games">' +
@@ -4386,7 +4393,7 @@ window.onerror = function (msg, src, line) {
       });
       h += '</div><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
       $('players-body').innerHTML = h;
-      $('on-back').onclick = openOnline;
+      lbHome();
       navTop([LB_ROOT]);
       navSwitch(openBoards);
       $('lb-coins').onclick = openCoinBoard;
@@ -4802,7 +4809,7 @@ window.onerror = function (msg, src, line) {
     onlineSignIn(name, pin, function (ok) { toast('menu', ok ? 'Signed in as ' + name : 'That sign-in link didn\'t work', ok ? 'good' : 'bad', 2500); });
   })();
 
-  if (onlineOn) { player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); }
+  if (onlineOn) { $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); }; player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); }
   else if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); $('btn-player').onclick = openPlayers; }
   $('players-back').onclick = function () { showScreen('menu'); };
   wireFullscreen();
