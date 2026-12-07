@@ -905,6 +905,15 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .lb-view button { border: none; border-radius: 0; padding: 5px 12px; font-size: 14px; min-height: 0; background: #2b3a4a; }
 .lb-view button.on { background: #3b82f6; color: #fff; }
 
+/* Find All Sets: filter the found list by type */
+.type-row { cursor: pointer; border: 2px solid transparent; border-radius: 8px; padding: 2px 4px; margin: 0 -4px; }
+.type-row:hover { border-color: #4a6178; }
+.type-row.picked { border-color: #ffd43b; background: rgba(255, 212, 59, .12); }
+.type-row.dim { opacity: .45; }
+.type-filter { margin: 8px 0 6px; padding: 6px 8px; border-radius: 8px; background: #ffd43b; color: #1b2530; font-size: 14px; }
+.type-filter .tf-clear { display: block; margin-top: 4px; padding: 3px 8px; font-size: 13px; min-height: 0; background: #1b2530; color: #ffd43b; border-color: #1b2530; }
+#play-side.filtered { box-shadow: inset 3px 0 0 #ffd43b; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1110,7 +1119,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 19:16"; window.SET_BUILD = 43;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 19:31"; window.SET_BUILD = 44;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2044,7 +2053,7 @@ window.onerror = function (msg, src, line) {
   }
   function sheetNew() {
     markStart();
-    game.sheetNo++;
+    game.sheetNo++; game.typeFilter = 0;
     var deck = C.shuffle(C.makeDeck());
     var n = game.opt.cards || 21;        // 21 cards always hold at least one set
     game.board = deck.slice(0, n);
@@ -2062,6 +2071,15 @@ window.onerror = function (msg, src, line) {
     return '<div class="trip">' + C.cardSVG(a) + C.cardSVG(b) + C.cardSVG(c) + '</div>' +
       (showPts ? '<div class="trip pts">+' + C.setPoints(a, b, c, true) + '</div>' : '');
   }
+  // Sets by type: tap a type to list only those found sets; tap it again (or Show all) to see them all.
+  $('play-side').addEventListener('click', function (e) {
+    if (!game || game.mode !== 'sheet' || !game.opt.showTypes) return;
+    var row = e.target.closest('.type-row'), clr = e.target.closest('.tf-clear');
+    if (!row && !clr) return;
+    var d = row ? +row.getAttribute('data-d') : 0;
+    game.typeFilter = clr || game.typeFilter === d ? 0 : d;
+    sheetUpdate();
+  });
   function sheetUpdate() {
     setStat('st-sheet', game.sheetNo + ' / ' + game.opt.sheets);
     setStat('st-found', game.opt.showCount ? game.found.length + ' / ' + game.all.length : game.found.length);
@@ -2074,14 +2092,18 @@ window.onerror = function (msg, src, line) {
       html += '<div class="title">Sets by type</div>';
       for (var d = 1; d <= 4; d++) {
         var w = tot[d] ? Math.round(100 * got[d] / tot[d]) : 0;
-        html += '<div class="type-row' + (tot[d] && got[d] === tot[d] ? ' done' : '') + '"><div class="type-lbl">' +
+        var tf = game.typeFilter;
+        html += '<div class="type-row' + (tot[d] && got[d] === tot[d] ? ' done' : '') + (tf === d ? ' picked' : tf ? ' dim' : '') + '" data-d="' + d + '" title="Show only these sets"><div class="type-lbl">' +
           (d === 4 ? 'All 4 different' : d + ' different') + '<span>' + got[d] + ' / ' + tot[d] + '</span></div>' +
           '<div class="type-bar"><div style="width:' + w + '%"></div></div></div>';
       }
     }
-    html += '<div class="title">Sets found' + (game.opt.showCount ? ' (' + game.found.length + ' of ' + game.all.length + ')' : '') + '</div>';
-    for (var i = game.found.length - 1; i >= 0; i--) html += trioHTML(game.found[i], game.board, false);
+    var f = game.opt.showTypes ? game.typeFilter : 0, list = game.found.filter(function (t) { return !f || C.diffCount(game.board[t[0]], game.board[t[1]]) === f; });
+    if (f) html += '<div class="type-filter">Showing only <b>' + (f === 4 ? 'all 4 different' : f + ' different') + '</b> (' + list.length + ') <button class="tf-clear">&#10005; Show all</button></div>';
+    else html += '<div class="title">Sets found' + (game.opt.showCount ? ' (' + game.found.length + ' of ' + game.all.length + ')' : '') + '</div>';
+    for (var i = list.length - 1; i >= 0; i--) html += trioHTML(list[i], game.board, false);
     $('play-side').innerHTML = html;
+    $('play-side').classList.toggle('filtered', !!f);
   }
   function sheetPick(idx) {
     var a = game.board[idx[0]], b = game.board[idx[1]], c = game.board[idx[2]];
