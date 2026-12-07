@@ -894,6 +894,16 @@ body.need-signin .top-signin { display: inline-block; }
 .rp-find button { padding: 5px 12px; }
 .rp-mini { padding: 1px 7px; font-size: 12px; min-height: 0; margin-left: 6px; border-radius: 7px; border-color: #ffd43b; color: #ffd43b; background: #2b3a4a; vertical-align: middle; }
 .rp-mini.rp-big { font-size: 16px; padding: 8px 16px; margin: 4px 0; color: #fff; }
+/* Leaderboards: Watch button stays on the score's line; sortable headings; Best per player / Every game */
+.on-lb td:not(.lb-mix) { white-space: nowrap; }
+.on-lb .rp-mini { padding: 0 5px; font-size: 10px; margin-left: 4px; line-height: 16px; }
+th.lb-sort, th.lb-srv { cursor: pointer; text-decoration: underline dotted rgba(185,200,216,.5); text-underline-offset: 3px; }
+th.lb-sort.sorted, th.lb-srv.sorted { color: #ffd43b; }
+th.sorted[data-dir="desc"]::after { content: " \25BC"; font-size: 70%; }
+th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
+.lb-view { display: inline-flex; margin: 0 0 8px; border: 2px solid #4a6178; border-radius: 10px; overflow: hidden; }
+.lb-view button { border: none; border-radius: 0; padding: 5px 12px; font-size: 14px; min-height: 0; background: #2b3a4a; }
+.lb-view button.on { background: #3b82f6; color: #fff; }
 
 </style>
 <title>SET Game</title>
@@ -1100,7 +1110,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 18:30"; window.SET_BUILD = 42;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 19:16"; window.SET_BUILD = 43;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1374,6 +1384,8 @@ window.onerror = function (msg, src, line) {
         help: '"I call it" gives you a No Set button, and the results show how accurate your calls were.' },
       { key: 'callMode', label: 'When I call "No set"', choices: [['tell', 'Tell me if I was right'], ['deal', 'Deal anyway, don\'t tell']], def: 0,
         help: 'Deal anyway: 3 more cards are dealt on every call, like the real game, and you only find out how your calls went at the end.' },
+      { key: 'callPen', label: 'Wrong "No set" call', choices: [[false, 'No penalty'], [true, 'Lose 1 point']], def: 0,
+        help: 'Only when you call "No set" yourself: calling it while a set is on the table costs 1 point. With Deal anyway, it comes off quietly and shows in your final score. Wrong picks are covered by Wrong guess penalty below.' },
       FILL, REARR, HELP, PENALTY, TIMER, SCORING] },
     build: { title: 'Build the Third Card', opts: [
       { key: 'count', label: 'Questions', choices: [[10, '10'], [20, '20'], [50, '50']], def: 0 },
@@ -1578,7 +1590,7 @@ window.onerror = function (msg, src, line) {
     return out;
   }
 
-  var HOWTO_MORE = {"classic": "<h3>Classic: how to play</h3><p>Play through the whole deck, like the card game. Find 3 cards that make a set: for each feature (number, shape, colour, shading) the three cards are either all the same or all different. Tap the 3 cards to take the set. New cards fill the spaces.</p><p><b>No set on the table?</b> Either the game deals 3 more cards for you, or (with \"I call No set\") you press <b>No set</b> yourself and the results show how accurate your calls were.</p><p>The game ends when the deck is used up and no sets are left.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set per tap.</p>", "build": "<h3>Build the Third Card: how to play</h3><p>You see two cards. Build the card that completes the set by choosing its number, shape, colour and shading, then check your answer.</p><p>Rule: for each feature, if the two cards match, the third is the same; if they differ, the third is the one that's left. (Red + green = purple, 1 + 2 = 3, and so on.)</p><p><b>Difficulty</b> is how many features differ between the two cards: Easy 1, Medium 2, Hard 3, Extreme 4.</p><h4>Scoring</h4><p>Each right answer is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a right answer is worth 1 point for every feature that differs: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong answer costs 1 point.</p>", "sheet": "<h3>Find All Sets: how to play</h3><p>A sheet of cards is laid out. Find <b>every</b> set on it, then tap <b>New sheet</b> to move on. You can show how many sets are on the sheet, and how many of each type (1, 2, 3 or 4 features different) you've found.</p><p>A set can share cards with another set, so keep looking after you find one. With \"Allow sheets with no sets\" on, a sheet might have none: tap New sheet if you think so.</p><p>The results show how many of all the sets you found.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set you haven't found yet.</p>", "levels": "<h3>Beat the Clock: how to play</h3><p>Find a set before the clock runs out. Each level is 10 sets, then the next level gets harder:</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><p>After Insane, the clock gets 5 seconds shorter every level, down to 10 seconds.</p><p>A wrong pick or running out of time uses up a mistake; when they're gone, the game ends. <b>Skip</b> deals new cards but the clock keeps running.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "memory": "<h3>Set Memory: how to play</h3><p>All the cards are face down (you get a quick peek at the start, if that option is on). Flip 3 cards. If they make a set, you keep it and go again. If not, they stay face up for a moment and then turn back over, so try to remember them.</p><p><b>9, 12 or 15 cards:</b> one deal; play until no sets are left. <b>21 cards:</b> each set you find is replaced from the deck until the deck runs out.</p><p><b>Pass and play:</b> with 2 to 4 players, finding a set means you go again, and a miss passes the tablet to the next player. Most points wins, or first to the target with 21 cards.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "attack": "<h3>Time Attack: how to play</h3><p>Find as many sets as you can before the time runs out. New cards are dealt after every set. <b>Skip</b> deals new cards for free.</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>"};
+  var HOWTO_MORE = {"classic": "<h3>Classic: how to play</h3><p>Play through the whole deck, like the card game. Find 3 cards that make a set: for each feature (number, shape, colour, shading) the three cards are either all the same or all different. Tap the 3 cards to take the set. New cards fill the spaces.</p><p><b>No set on the table?</b> Either the game deals 3 more cards for you, or (with \"I call No set\") you press <b>No set</b> yourself and the results show how accurate your calls were.</p><p>The game ends when the deck is used up and no sets are left.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point. With <b>Wrong \"No set\" call</b> set to lose a point, calling No set while a set is on the table costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set per tap.</p>", "build": "<h3>Build the Third Card: how to play</h3><p>You see two cards. Build the card that completes the set by choosing its number, shape, colour and shading, then check your answer.</p><p>Rule: for each feature, if the two cards match, the third is the same; if they differ, the third is the one that's left. (Red + green = purple, 1 + 2 = 3, and so on.)</p><p><b>Difficulty</b> is how many features differ between the two cards: Easy 1, Medium 2, Hard 3, Extreme 4.</p><h4>Scoring</h4><p>Each right answer is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a right answer is worth 1 point for every feature that differs: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong answer costs 1 point.</p>", "sheet": "<h3>Find All Sets: how to play</h3><p>A sheet of cards is laid out. Find <b>every</b> set on it, then tap <b>New sheet</b> to move on. You can show how many sets are on the sheet, and how many of each type (1, 2, 3 or 4 features different) you've found.</p><p>A set can share cards with another set, so keep looking after you find one. With \"Allow sheets with no sets\" on, a sheet might have none: tap New sheet if you think so.</p><p>The results show how many of all the sets you found.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set you haven't found yet.</p>", "levels": "<h3>Beat the Clock: how to play</h3><p>Find a set before the clock runs out. Each level is 10 sets, then the next level gets harder:</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><p>After Insane, the clock gets 5 seconds shorter every level, down to 10 seconds.</p><p>A wrong pick or running out of time uses up a mistake; when they're gone, the game ends. <b>Skip</b> deals new cards but the clock keeps running.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "memory": "<h3>Set Memory: how to play</h3><p>All the cards are face down (you get a quick peek at the start, if that option is on). Flip 3 cards. If they make a set, you keep it and go again. If not, they stay face up for a moment and then turn back over, so try to remember them.</p><p><b>9, 12 or 15 cards:</b> one deal; play until no sets are left. <b>21 cards:</b> each set you find is replaced from the deck until the deck runs out.</p><p><b>Pass and play:</b> with 2 to 4 players, finding a set means you go again, and a miss passes the tablet to the next player. Most points wins, or first to the target with 21 cards.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "attack": "<h3>Time Attack: how to play</h3><p>Find as many sets as you can before the time runs out. New cards are dealt after every set. <b>Skip</b> deals new cards for free.</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>"};
   var HOWTO_WHACK = "<h3>Whack-a-Set: how to play</h3><p>The board is full of cards that keep flipping over. A card turns to Ben for a moment, then comes back as a <b>different</b> card. The old card is shuffled back into the deck.</p><p>Tap three cards that make a set before any of them flips away. Tap a picked card again to un-pick it.</p><h4>Scoring</h4><p>Each set scores 1 point for every feature that is different (1 to 4 points). A wrong pick scores nothing and breaks your streak.</p><h4>Options</h4><p><b>Always a set on the board:</b> the game makes sure there's at least one set showing. <b>Cards you have picked:</b> \"Stay put\" keeps them still while you look for the rest; \"Flip after 2s\" flips any card you've held for 2 seconds, so you can't just sit on it. You can also show how many sets are on the board, and how many of each type.</p>";
   var BENCOIN_HELP = '<h4>&#128176; BenCoins</h4><p><b>BenCoins</b> are the family\'s betting money for Set Slots and Set It Ride.</p>' +
     '<ul><li>Everyone starts with <b>1000 BenCoins</b>.</li><li><b>100 more arrive every day at midnight</b> (Halifax time). If you skip a few days, they all arrive the next time you open the game.</li>' +
@@ -1718,19 +1730,40 @@ window.onerror = function (msg, src, line) {
       grid.appendChild(f);
     }
   }
-  // "Deal from the middle" option: on the 21-spot 7x3 table, the first 9 cards are a 3x3 block in the
-  // middle, then a column on the left, then on the right, then the outside columns. On a tall screen
-  // (3 across, 7 down) it's the same turned on its side. Other shapes just fill from the top left.
-  var MIDCOLS = [2, 3, 4, 1, 5, 0, 6];
+  // "Deal from the middle" option: the first 9 cards are a 3x3 block in the middle of the table; more cards
+  // grow it in lines of 3 along the table's long side, one side then the other (on the 7x3 table: a column on
+  // the left, then the right, then the outside columns), then across the short side (phone tables 5 wide).
+  function midOrder(cols, rows) {
+    var c0 = Math.floor((cols - 3) / 2), r0 = Math.floor((rows - 3) / 2), out = [], seen = {};
+    function add(r, c) { var k = r * cols + c; if (r >= 0 && r < rows && c >= 0 && c < cols && !seen[k]) { seen[k] = 1; out.push([r, c]); } }
+    var r, c, d;
+    for (r = r0; r < r0 + 3; r++) for (c = c0; c < c0 + 3; c++) add(r, c);
+    // Lines go on the side with more room first (left before right when it's even).
+    function colLines() {
+      var rightFirst = cols - (c0 + 3) > c0;
+      for (d = 1; c0 - d >= 0 || c0 + 2 + d < cols; d++) [rightFirst ? c0 + 2 + d : c0 - d, rightFirst ? c0 - d : c0 + 2 + d].forEach(function (cc) { for (r = r0; r < r0 + 3; r++) add(r, cc); });
+    }
+    function rowLines() {
+      var downFirst = rows - (r0 + 3) > r0;
+      for (d = 1; r0 - d >= 0 || r0 + 2 + d < rows; d++) [downFirst ? r0 + 2 + d : r0 - d, downFirst ? r0 - d : r0 + 2 + d].forEach(function (rr) { for (c = c0; c < c0 + 3; c++) add(rr, c); });
+    }
+    if (cols > rows) { colLines(); rowLines(); } else { rowLines(); colLines(); }
+    var rest = [];
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) if (!seen[r * cols + c]) rest.push([r, c]);
+    var cr = (rows - 1) / 2, cc = (cols - 1) / 2;
+    rest.sort(function (a, b) { return Math.abs(a[0] - cr) + Math.abs(a[1] - cc) - Math.abs(b[0] - cr) - Math.abs(b[1] - cc); });
+    return out.concat(rest);
+  }
   function placeCards(grid, count, cols, rows) {
-    var on = game && game.opt && game.opt.fill === 'middle' && count < 21 && ((cols === 7 && rows === 3) || (cols === 3 && rows === 7));
+    var on = game && game.opt && game.opt.fill === 'middle' && cols >= 3 && rows >= 3 && count < cols * rows;
+    var order = on ? midOrder(cols, rows) : null;
     var kids = grid.children, q = 0;
     for (var k = 0; k < kids.length; k++) {
       var el = kids[k];
       if (el.classList.contains('filler')) { el.style.gridColumn = el.style.gridRow = ''; continue; }
-      var c7 = q < 9 ? MIDCOLS[q % 3] : MIDCOLS[3 + Math.floor((q - 9) / 3)], r3 = q < 9 ? Math.floor(q / 3) : (q - 9) % 3;
-      el.style.gridColumn = on ? String((cols === 7 ? c7 : r3) + 1) : '';
-      el.style.gridRow = on ? String((cols === 7 ? r3 : c7) + 1) : '';
+      var spot = on ? order[q] : null;
+      el.style.gridColumn = spot ? String(spot[1] + 1) : '';
+      el.style.gridRow = spot ? String(spot[0] + 1) : '';
       q++;
     }
   }
@@ -1831,8 +1864,8 @@ window.onerror = function (msg, src, line) {
     for (var j = 0; j < els.length; j++) els[j].classList.toggle('hint', hintShows(j));
     refreshStats();
   }
-  function wrongGuess() {
-    if (!game.opt.penalty) return '';
+  function wrongGuess(noSetCall) {
+    if (!(noSetCall ? game.opt.callPen : game.opt.penalty)) return '';
     game.points -= 1; game.penalty += 1;
     refreshStats();
     return ' (-1)';
@@ -1965,7 +1998,7 @@ window.onerror = function (msg, src, line) {
     if (right) game.callsRight++;
     if (silent) {
       // Deal anyway: say nothing about whether a set was there.
-      if (!right && game.opt.penalty) game.hiddenPenalty++;
+      if (!right && game.opt.callPen) game.hiddenPenalty++;
       if (game.deck.length) {
         classicDeal3();
         toast('play', 'Dealt 3 more.', 'info', 1200);
@@ -1988,7 +2021,7 @@ window.onerror = function (msg, src, line) {
       }
     } else {
       onWrong();
-      toast('play', 'There is a set' + wrongGuess() + '. Keep looking!', 'bad', 1500);
+      toast('play', 'There is a set' + wrongGuess(true) + '. Keep looking!', 'bad', 1500);
     }
   }
 
@@ -4160,6 +4193,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
     if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
     if (mode === 'classic' && o.noset === 'call') parts.push(o.callMode === 'deal' ? 'I call no set (deal anyway)' : 'I call no set');
+    if (mode === 'classic' && o.noset === 'call' && o.callPen) parts.push('no-set call penalty');
     if (mode === 'sheet' && o.zero) parts.push('empty sheets allowed');
     if (mode === 'memory' && o.peek !== 5) parts.push(o.peek ? 'peek ' + o.peek + 's' : 'no peek');
     if (mode === 'memory' && o.flipSecs !== 4) parts.push('misses show ' + o.flipSecs + 's');
@@ -4497,6 +4531,35 @@ window.onerror = function (msg, src, line) {
   }
   function boardName(k) { return esc(k).replace(/ \u00b7 /g, ' &middot; '); }
   function medal(i) { return i < 3 ? ['&#129351;', '&#129352;', '&#129353;'][i] : i + 1; }
+  var lbView = 'best', lbSort = 'score';   // Every game view: which measure picks the 25 games (asked of the server, so it looks at all games)
+  try { lbView = localStorage.getItem('setLbView') === 'all' ? 'all' : 'best'; } catch (e) { /* private mode */ }
+  // Leaderboard tables: tap a column heading to sort by it (tap again to flip). Score order is the default.
+  // Fastest find sorts low to high first; names A to Z; everything else high to low.
+  function bindSortables() {
+    [].forEach.call(document.querySelectorAll('#players-body table.on-lb'), function (tbl) {
+      var head = tbl.rows[0]; if (!head || tbl.classList.contains('srv-sort')) return;
+      [].forEach.call(head.cells, function (th, ci) {
+        var t = th.textContent;
+        if (ci === 0 || /^(Options|#)$/.test(t)) return;
+        th.className = 'lb-sort';
+        th.onclick = function () {
+          var asc0 = /Fastest|Player/.test(t), cur = th.getAttribute('data-dir');
+          var asc = cur ? cur !== 'asc' : asc0;
+          [].forEach.call(head.cells, function (x) { x.removeAttribute('data-dir'); x.classList.remove('sorted'); });
+          th.setAttribute('data-dir', asc ? 'asc' : 'desc'); th.classList.add('sorted');
+          var rows = [].slice.call(tbl.rows, 1);
+          rows.sort(function (a, b) {
+            var x = a.cells[ci].textContent.trim(), y = b.cells[ci].textContent.trim();
+            if (/Player/.test(t)) return (asc ? 1 : -1) * x.toLowerCase().localeCompare(y.toLowerCase());
+            var nx = parseFloat(x), ny = parseFloat(y);
+            if (isNaN(nx) && isNaN(ny)) return 0; if (isNaN(nx)) return 1; if (isNaN(ny)) return -1;
+            return asc ? nx - ny : ny - nx;
+          });
+          rows.forEach(function (r, i) { r.cells[0].innerHTML = medal(i); tbl.tBodies[0].appendChild(r); });
+        };
+      });
+    });
+  }
   // Leaderboards: BenCoins, then one button per game. Each game page has its overall records
   // (across every option mix) and a link to each option mix's own board.
   var lbFromMenu = false;   // Leaderboards opened from the menu's grid button: its bottom button goes back to the menu
@@ -4571,11 +4634,13 @@ window.onerror = function (msg, src, line) {
     $('players-title').textContent = title + ' leaderboards';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     showScreen('players');
-    var got = 0, ov = null, list = null, ovf = null, need = mode === 'drop' ? 3 : 2;
+    var srvSort = lbView === 'all' && lbSort !== 'score', topBy = null;
+    var got = 0, ov = null, list = null, ovf = null, need = (mode === 'drop' ? 3 : 2) + (srvSort ? 1 : 0);
     function draw() {
       if (++got < need) return;
       if (!ov || !list) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; $('on-back').onclick = back || openBoards; return; }
       var casino = mode === 'slots' || mode === 'ride', drop = mode === 'drop';
+      if (srvSort && topBy) ov.top = topBy;
       var h = ovTables(ov, '&#127942; Overall, any options', true);
       if (drop && ovf && (ovf.players || []).length) h += '<h3 class="pl-h3 lb-sep-h">&#128269; Games with the set finder on</h3><p class="pl-note">Kept apart: these scores and sets found don\'t count toward the main Setris boards above.</p>' + ovTables(ovf, 'Overall, set finder', false);
       function ovTables(ov, head, main) {
@@ -4583,15 +4648,27 @@ window.onerror = function (msg, src, line) {
       var pl = ov.players || [], top = ov.top || [];
       var hasStreak = !casino && pl.some(function (r) { return r.streak > 0; }), hasFast = !casino && pl.some(function (r) { return r.fastest > 0; }), hasLevel = pl.some(function (r) { return r.level > 0; });
       var h = '<h3 class="pl-h3">' + head + '</h3>';
+      if (pl.length && main) h += '<div class="lb-view"><button data-v="best"' + (lbView === 'best' ? ' class="on"' : '') + '>Best per player</button><button data-v="all"' + (lbView === 'all' ? ' class="on"' : '') + '>Every game</button></div>';
       if (!pl.length) h += main ? '<p>No scores yet. Go play!</p>' : '';
-      else {
+      else if (lbView === 'all') {
+        // Every game: the best games, a player can show up more than once.
+        var tLevel = top.some(function (r) { return r.level > 0; }), tStreak = !casino && top.some(function (r) { return r.streak > 0; }), tFast = !casino && top.some(function (r) { return r.fastest > 0; });
+        var sh = function (k, label) { return '<th class="lb-srv' + (main && lbSort === k ? ' sorted' : '') + '" data-s="' + k + '"' + (main && lbSort === k ? ' data-dir="' + (k === 'fastest' ? 'asc' : 'desc') + '"' : '') + '>' + label + '</th>'; };
+        if (main && lbSort !== 'score') { tLevel = tLevel || lbSort === 'level'; tStreak = tStreak || lbSort === 'streak'; tFast = tFast || lbSort === 'fastest'; }
+        h += '<table class="pl-table on-lb' + (main ? ' srv-sort' : '') + '"><tr><th>#</th><th>Player</th>' + sh('score', 'Score') + (tLevel ? sh('level', 'Level') : '') + (tStreak ? sh('streak', drop ? 'Most sets in a move' : 'Streak') : '') + (tFast ? sh('fastest', 'Fastest find') : '') + '<th>Options</th></tr>' +
+          top.map(function (r, i) {
+            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.score) + rpBtn(r.replay) + '</td>' +
+              (tLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') + (tStreak ? '<td>' + (r.streak > 0 ? +r.streak : '') + '</td>' : '') + (tFast ? '<td>' + (r.fastest > 0 ? (r.fastest / 1000).toFixed(1) + 's' : '') + '</td>' : '') +
+              '<td class="lb-mix">' + mixName(r.game_key, title) + '</td></tr>';
+          }).join('') + '</table>';
+      } else {
         h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>High score</th>' + (hasLevel ? '<th>Highest level</th>' : '') + (hasStreak ? '<th>' + sl + '</th>' : '') + (hasFast ? '<th>Fastest find</th>' : '') + '<th>Games</th></tr>' +
           pl.map(function (r, i) {
             return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.best) + rpBtn(r.replay) + '</td>' + (hasLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') +
               (hasStreak ? '<td>' + (r.streak > 0 ? +r.streak : '') + '</td>' : '') + (hasFast ? '<td>' + (r.fastest > 0 ? (r.fastest / 1000).toFixed(1) + 's' : '') + '</td>' : '') + '<td>' + r.games + '</td></tr>';
           }).join('') + '</table>';
-        h += '<h3 class="pl-h3">Top 10 games</h3>' + (NAV2 ? '<p class="pl-note">Tap a game to see everything it saved.</p>' : '') + '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th><th>Options</th></tr>' +
-          top.map(function (r, i) {
+        if (lbView !== 'all') h += '<h3 class="pl-h3">Top 10 games</h3>' + (NAV2 ? '<p class="pl-note">Tap a game to see everything it saved.</p>' : '') + '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th><th>Options</th></tr>' +
+          top.slice(0, 10).map(function (r, i) {
             return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.score) + rpBtn(r.replay) + '</td><td class="lb-mix">' + mixName(r.game_key, title) + '</td></tr>';
           }).join('') + '</table>';
       }
@@ -4612,11 +4689,19 @@ window.onerror = function (msg, src, line) {
       navTop([LB_ROOT, [title, null]]);
       bindNames();
       bindRpBtns(function () { openGameBoards(mode, back); });
+      bindSortables();
+      [].forEach.call(document.querySelectorAll('#players-body table.srv-sort th.lb-srv'), function (th) {
+        th.onclick = function () { lbSort = th.getAttribute('data-s'); openGameBoards(mode, back); };
+      });
+      [].forEach.call(document.querySelectorAll('#players-body .lb-view button'), function (b) {
+        b.onclick = function () { lbView = b.getAttribute('data-v'); try { localStorage.setItem('setLbView', lbView); } catch (e) { /* ignore */ } openGameBoards(mode, back); };
+      });
       if (NAV2) [].forEach.call(document.querySelectorAll('#players-body tr.lb-click'), function (tr) { tr.onclick = function () { openResult(tr.getAttribute('data-id'), [LB_ROOT, gameCrumb(mode)]); }; });
       [].forEach.call(document.querySelectorAll('.on-board'), function (b) { b.onclick = function () { openBoard(b.getAttribute('data-key'), NAV2 ? null : function () { openGameBoards(mode, back); }); }; });
     }
     rpc('game_overview', { p_mode: title }, function (ok, r) { ov = ok ? r : null; draw(); });
     if (mode === 'drop') rpc('game_overview', { p_mode: title + ' (set finder)' }, function (ok, r) { ovf = ok ? r : null; draw(); });
+    if (srvSort) rpc('game_top', { p_mode: title, p_sort: lbSort }, function (ok, r) { topBy = ok ? r : null; draw(); });
     rpc('boards', {}, function (ok, r) { list = ok ? r : null; draw(); });
   }
   // ---------- Stats navigation ----------
@@ -4748,6 +4833,7 @@ window.onerror = function (msg, src, line) {
       navTop(lbTrail(key));
       bindNames();
       bindRpBtns(function () { openBoard(key, back); });
+      bindSortables();
       if (NAV2) [].forEach.call(document.querySelectorAll('#players-body tr.lb-click'), function (tr) { tr.onclick = function () { openPlayerGames(tr.getAttribute('data-name'), key); }; });
       });
     });
