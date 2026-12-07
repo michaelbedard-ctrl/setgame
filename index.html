@@ -834,6 +834,7 @@ tr.lb-click { cursor: pointer; }
 tr.lb-click:hover td, tr.lb-click:active td { background: #2a3b4e; }
 .nav-switch { margin-top: 18px; text-align: center; }
 .pg-table td:first-child { white-space: nowrap; }
+.my-link { -webkit-touch-callout: default; width: 100%; box-sizing: border-box; font-size: 15px; padding: 10px; border-radius: 8px; border: 1px solid #3f5a74; background: #15202b; color: #e8f1fa; resize: none; -webkit-user-select: text; user-select: text; }
 
 </style>
 <title>SET Game</title>
@@ -1022,7 +1023,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 08:12"; window.SET_BUILD = 33;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 10:08"; window.SET_BUILD = 34;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1249,7 +1250,7 @@ window.onerror = function (msg, src, line) {
   document.addEventListener('click', function (e) {
     if (e.isTrusted && Date.now() < swallowUntil) { e.stopPropagation(); e.preventDefault(); swallowUntil = 0; }
   }, true);
-  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('contextmenu', function (e) { if (!(e.target && e.target.closest && e.target.closest('textarea, input'))) e.preventDefault(); });
   function fmtTime(ms) {
     var t = Math.round(ms / 1000), m = Math.floor(t / 60), s = t % 60;
     return m + ':' + (s < 10 ? '0' : '') + s;
@@ -1285,6 +1286,8 @@ window.onerror = function (msg, src, line) {
     help: 'Each tap of Help highlights one more card of a set: first one card, then a second, then the third.' };
   var FILL = { key: 'fill', label: 'Deal the cards', choices: [['middle', 'Middle out'], ['top', 'Top left first']], def: 0,
     help: 'Middle out: with fewer than 21 cards, they sit as a block in the middle of the table and spread out to the sides. Top left first: they fill the table row by row.' };
+  var REARR = { key: 'rearrange', label: 'Rearrange button', choices: [[false, 'Off'], [true, 'On']], def: 0,
+    help: 'Adds a Rearrange button that moves the cards to new spots on the table, to help you see them fresh. The cards stay the same, and it doesn\'t change your score.' };
   var PENALTY = { key: 'penalty', label: 'Wrong guess penalty', choices: [[false, 'Off'], [true, 'Lose 1 point']], def: 0 };
   var MODES = {
     classic: { title: 'Classic', opts: [
@@ -1292,7 +1295,7 @@ window.onerror = function (msg, src, line) {
         help: '"I call it" gives you a No Set button, and the results show how accurate your calls were.' },
       { key: 'callMode', label: 'When I call "No set"', choices: [['tell', 'Tell me if I was right'], ['deal', 'Deal anyway, don\'t tell']], def: 0,
         help: 'Deal anyway: 3 more cards are dealt on every call, like the real game, and you only find out how your calls went at the end.' },
-      FILL, HELP, PENALTY, TIMER, SCORING] },
+      FILL, REARR, HELP, PENALTY, TIMER, SCORING] },
     build: { title: 'Build the Third Card', opts: [
       { key: 'count', label: 'Questions', choices: [[10, '10'], [20, '20'], [50, '50']], def: 0 },
       { key: 'diff', label: 'Difficulty', choices: [[1, 'Easy'], [2, 'Medium'], [3, 'Hard'], [4, 'Extreme']], def: 1,
@@ -1307,7 +1310,7 @@ window.onerror = function (msg, src, line) {
       { key: 'showCount', label: 'How many sets are on the sheet', choices: [[true, 'Show'], [false, 'Hide']], def: 0 },
       { key: 'showTypes', label: 'Sets by type (how many features differ)', choices: [[true, 'Show'], [false, 'Hide']], def: 0,
         help: 'A panel showing, for sets where 1, 2, 3 or all 4 features differ, how many are on the sheet and how many you have found.' },
-      FILL, HELP, PENALTY, TIMER, SCORING] },
+      FILL, REARR, HELP, PENALTY, TIMER, SCORING] },
     levels: { title: 'Beat the Clock', opts: [
       { key: 'startLevel', label: 'Start at', choices: [[0, 'Easy'], [1, 'Medium'], [2, 'Hard'], [3, 'Extreme'], [4, 'Insane']], def: 0,
         help: 'Easy: 9 cards. Medium: 12 cards. Hard: 12 cards with only one set. Extreme: 15 cards with only one set. Insane: 19 cards with only one set (the most cards that can hold just one). Each level is 10 sets; after Insane the clock gets 5 seconds shorter each level, down to 10.' },
@@ -1762,8 +1765,31 @@ window.onerror = function (msg, src, line) {
   }
   function helpButton(buttons) {
     if (game.opt.help && game.opt.help !== 'off') buttons.unshift(['btn-help', 'Help', 'help']);
+    if (game.opt.rearrange && (game.mode === 'classic' || game.mode === 'sheet')) buttons.unshift(['btn-rearr', 'Rearrange']);
   }
-  function wireHelp() { if ($('btn-help')) $('btn-help').onclick = useHelp; }
+  function wireHelp() { if ($('btn-help')) $('btn-help').onclick = useHelp; if ($('btn-rearr')) $('btn-rearr').onclick = rearrange; }
+  // "Rearrange" option (Classic, Find All Sets): the cards on the table move to new spots among the spots
+  // that hold cards (empty spots stay put). Everything that remembers spots (sets on the sheet, found sets, help) follows.
+  function rearrange() {
+    if (!game || game.busy || game.over || !game.board) return;
+    var pos = [], map = {};
+    game.board.forEach(function (c, i) { if (c) pos.push(i); });
+    if (pos.length < 2) return;
+    var to = pos.slice();
+    for (var tries = 0; tries < 5; tries++) { to = C.shuffle(pos.slice()); if (to.some(function (t, k) { return t !== pos[k]; })) break; }
+    pos.forEach(function (p, k) { map[p] = to[k]; });
+    var nb = game.board.slice();
+    pos.forEach(function (p) { nb[map[p]] = game.board[p]; });
+    game.board = nb;
+    var re = function (t) { return t.map(function (i) { return map[i] !== undefined ? map[i] : i; }).sort(function (a, b) { return a - b; }); };
+    if (game.all) game.all = game.all.map(re);
+    if (game.found) game.found = game.found.map(re);
+    if (game.hint) game.hint.set = game.hint.set.map(function (i) { return map[i] !== undefined ? map[i] : i; });
+    game.sel = [];
+    game.rearranges = (game.rearranges || 0) + 1;
+    renderBoard(game.board, game.mode === 'sheet' ? 200 : 0);
+    if (game.mode === 'sheet') sheetUpdate();
+  }
 
   // ---------- Mode 1: Classic ----------
   // Spots stay put: when extra cards are out and a set is found, those spots turn into card backs
@@ -4164,12 +4190,35 @@ window.onerror = function (msg, src, line) {
   window.setOnlineOn = function () { return onlineOn; };
   function setMe(m) { me = m; myCoins = null; if (m) setTimeout(refreshCoins, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
+  // Personal link: opens the game signed in as you on any device. Shown in a popup to select and copy.
+  function myLink() {
+    var base = /^https?:$/.test(location.protocol) && /github\.io$/.test(location.hostname) ? location.origin + location.pathname : 'https://michaelbedard-ctrl.github.io/setgame/';
+    return base + '?who=' + encodeURIComponent(me.name) + '&pin=' + encodeURIComponent(me.pin);
+  }
+  function showMyLink() {
+    if (!me) return;
+    var url = myLink();
+    $('howto-body').innerHTML = '<h3>&#128279; Your personal link</h3><p>Bookmark this, or open it on another phone or tablet: it opens the game already signed in as <b>' + esc(me.name) + '</b>.</p>' +
+      '<textarea id="my-link" class="my-link" readonly rows="3">' + esc(url) + '</textarea>' +
+      '<p><button id="my-link-copy" class="primary">Copy link</button> <span id="my-link-msg" class="small"></span></p>' +
+      '<p class="small">It has your PIN in it, so only share it with someone you\'d let play as you.</p>';
+    $('howto').classList.add('show');
+    var ta = $('my-link');
+    var pick = function () { ta.focus(); ta.select(); try { ta.setSelectionRange(0, url.length); } catch (e) { /* ignore */ } };
+    ta.onclick = pick; setTimeout(pick, 50);
+    $('my-link-copy').onclick = function () {
+      var done = function (ok) { $('my-link-msg').textContent = ok ? 'Copied!' : 'Press and hold the link to copy it.'; };
+      pick();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { try { done(document.execCommand('copy')); } catch (e) { done(false); } });
+      else { try { done(document.execCommand('copy')); } catch (e) { done(false); } }
+    };
+  }
   function openOnline() {
     $('players-title').textContent = me ? 'Hi, ' + me.name + '!' : 'Who are you?';
     showScreen('players');
     var h = '';
     if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="pl-note">Your games are saved to the family leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
-      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-switch">Switch player</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>';
+      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>';
     else h += '<p class="pl-note">Pick your name, then type your 4-digit PIN. You only do this once on each device.</p><div class="pl-list" id="on-names"><p class="small">Loading names…</p></div>' +
       '<div class="learn-end"><button id="on-new" class="primary">&#10133; New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button></div>';
     $('players-body').innerHTML = h;
@@ -4178,6 +4227,7 @@ window.onerror = function (msg, src, line) {
     if (me) rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) { var c = $('on-coins'); if (c && ok && r) c.innerHTML = '&#128176; <b>' + r.coins + '</b> BenCoins' + (r.added ? ' <span class="rec-new">+' + r.added + ' today</span>' : ''); });
     if (me) $('on-coinhelp').onclick = function () { $('howto-body').innerHTML = BENCOIN_HELP.replace('<h4>', '<h3>').replace('</h4>', '</h3>'); $('howto').classList.add('show'); };
     if (!me) $('on-new').onclick = newPlayer;
+    if (me) $('on-link').onclick = showMyLink;
     if (me) { $('on-pin').onclick = changePin; $('on-switch').onclick = function () { setMe(null); openOnline(); }; $('on-out').onclick = function () { setMe(null); showScreen('menu'); }; return; }
     rpc('player_names', {}, function (ok, names) {
       var box = $('on-names'); if (!box) return;
