@@ -867,6 +867,34 @@ body.need-signin .top-signin { display: inline-block; }
 .dfind-badge.yes { color: #8ce99a; border-color: #51cf66; }
 .dspot { position: absolute; border: 3px solid #51cf66; border-radius: 8px; background: rgba(81, 207, 102, .18); box-shadow: 0 0 12px rgba(81, 207, 102, .6); }
 
+/* Replays */
+#replay { display: none; flex-direction: column; background: #1b2530; }
+#replay.active { display: flex; }
+.rp-top { display: flex; align-items: center; gap: 10px; padding: 6px 10px; color: #b9c8d8; font-size: 15px; }
+.rp-top .to-back { background: none; border: none; box-shadow: none; color: #9fb2c6; font-size: 15px; padding: 6px 4px; min-height: 0; }
+.rp-stage { position: relative; flex: 1; overflow: hidden; margin: 0 8px; border: 2px solid #34465a; border-radius: 10px; }
+#rp-frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #1f2a36; }
+.rp-ctrl { display: flex; align-items: center; gap: 8px; padding: 8px 10px; flex-wrap: wrap; justify-content: center; }
+.rp-ctrl button { min-width: 52px; padding: 8px 12px; }
+#rp-seek { flex: 1; min-width: 160px; }
+#rp-time { color: #b9c8d8; font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+.rp-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.rp-f { padding: 5px 10px; font-size: 14px; }
+.rp-f.on { border-color: #ffd43b; color: #ffd43b; }
+.rp-list td { vertical-align: middle; }
+.rp-acts { white-space: nowrap; }
+.rp-watch { padding: 5px 10px; font-size: 14px; }
+.rp-open-line { margin: 4px 0 8px; }
+#res-replay { border-color: #ffd43b; }
+.rp-list td, .rp-list th { text-align: left; }
+.rp-list td.v, .rp-list th:nth-child(4) { text-align: right; }
+.rp-list .rp-id { color: #9fb2c6; }
+.rp-find { margin: 2px 0 8px; color: #b9c8d8; }
+.rp-find input { width: 90px; font: inherit; padding: 5px 8px; border-radius: 8px; border: 2px solid #4a6178; background: #17212b; color: #eef2f7; }
+.rp-find button { padding: 5px 12px; }
+.rp-mini { padding: 1px 7px; font-size: 12px; min-height: 0; margin-left: 6px; border-radius: 7px; border-color: #ffd43b; color: #ffd43b; background: #2b3a4a; vertical-align: middle; }
+.rp-mini.rp-big { font-size: 16px; padding: 8px 16px; margin: 4px 0; color: #fff; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1048,10 +1076,23 @@ window.onerror = function (msg, src, line) {
   </div>
 </div>
 
+<div id="replay" class="screen">
+  <div class="rp-top"><button id="rp-back" class="to-back">&larr; Back</button><span id="rp-title"></span></div>
+  <div class="rp-stage" id="rp-stage"><iframe id="rp-frame" title="Replay" scrolling="no"></iframe></div>
+  <div class="rp-ctrl">
+    <button id="rp-start" title="Start">&#9198;</button><button id="rp-prev" title="Step back">&#9664;&#9664;</button>
+    <button id="rp-play" class="primary" title="Play / pause">&#9654;</button><button id="rp-next" title="Step forward">&#9654;&#9654;</button>
+    <button id="rp-speed" title="Speed">1x</button>
+    <input id="rp-seek" type="range" min="0" max="0" step="1" value="0"><span id="rp-time">0:00</span>
+  </div>
+</div>
+
 <div id="results" class="screen">
   <div class="top-menu"><button class="to-menu">&larr; Menu</button><button class="top-signin">&#128100; Sign in</button></div>
+  <div class="toast" id="results-toast"></div>
   <h2 id="res-title">Game over</h2>
   <table id="res-table"></table>
+  <button id="res-replay" style="display:none">&#128190; Save replay</button>
   <button id="res-review-btn">Review game</button>
   <button id="res-again" class="primary">Play again</button>
   <button id="res-options">Game options</button>
@@ -1059,7 +1100,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 18:18"; window.SET_BUILD = 41;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 18:30"; window.SET_BUILD = 42;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1134,7 +1175,7 @@ window.onerror = function (msg, src, line) {
       parts += shapePath(card.s, 50, startY + gap * i) +
         ' fill="' + fill + '" stroke="' + color + '" stroke-width="3.5"/>';
     }
-    return '<svg class="card-svg" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">' +
+    return '<svg class="card-svg" data-k="' + card.n + card.s + card.c + card.f + '" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">' +
       '<rect x="1.5" y="1.5" width="97" height="147" rx="10" fill="#fff" stroke="#c9ccd3" stroke-width="2"/>' +
       parts + '</svg>';
   }
@@ -1149,11 +1190,11 @@ window.onerror = function (msg, src, line) {
       parts += '<g transform="rotate(90 ' + cx + ' 50)">' + shapePath(card.s, cx, 50) +
         ' fill="' + fill + '" stroke="' + color + '" stroke-width="3.5"/></g>';
     }
-    return '<svg class="card-svg" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg">' +
+    return '<svg class="card-svg" data-k="w' + card.n + card.s + card.c + card.f + '" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg">' +
       '<rect x="1.5" y="1.5" width="147" height="97" rx="10" fill="#fff" stroke="#c9ccd3" stroke-width="2"/>' + parts + '</svg>';
   }
   function cardBackSVGWide() {
-    return '<svg class="card-svg" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +
+    return '<svg class="card-svg" data-k="BW" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +
       '<rect x="1.5" y="1.5" width="147" height="97" rx="10" fill="#24415f" stroke="#c9ccd3" stroke-width="2"/>' +
       '<rect x="8" y="8" width="134" height="84" rx="6" fill="none" stroke="#5b86b3" stroke-width="1.5" stroke-dasharray="4 3"/>' +
       '<circle cx="75" cy="50" r="36" fill="#f4f7fb"/>' +
@@ -1169,7 +1210,7 @@ window.onerror = function (msg, src, line) {
   }
   // Back of a card: the Ben head on a dark blue card.
   function cardBackSVG() {
-    return '<svg class="card-svg" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +
+    return '<svg class="card-svg" data-k="B" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +
       '<rect x="1.5" y="1.5" width="97" height="147" rx="10" fill="#24415f" stroke="#c9ccd3" stroke-width="2"/>' +
       '<rect x="8" y="8" width="84" height="134" rx="6" fill="none" stroke="#5b86b3" stroke-width="1.5" stroke-dasharray="4 3"/>' +
       '<circle cx="50" cy="75" r="36" fill="#f4f7fb"/>' +
@@ -1263,6 +1304,8 @@ window.onerror = function (msg, src, line) {
     var s = document.querySelectorAll('.screen');
     for (var i = 0; i < s.length; i++) s[i].classList.toggle('active', s[i].id === id);
     if (id !== 'drop' && window.setMusicStop) window.setMusicStop();
+    recMaybe(id);
+    if (id !== 'replay') rpStop();
     if (id === 'menu' && window.setRefreshCoins) window.setRefreshCoins();
     if (id === 'menu' && window.setUpdateCheck) window.setUpdateCheck(false);
   }
@@ -2484,6 +2527,7 @@ window.onerror = function (msg, src, line) {
     game.quitEarly = title === 'Game ended';   // the End button (Cash out in Slots / Set It Ride is their normal finish)
     if (game.mode === 'slots' || game.mode === 'ride') game.points = game.credits - (game.bought - game.opt.credits);   // extra buy-ins count against you
     game.over = true;
+    game.replay = recFinish();
     clearInterval(tick);
     clearInterval(rushTick);
     clearInterval(dropTick);
@@ -2604,6 +2648,7 @@ window.onerror = function (msg, src, line) {
     recordGame();
     onlineRecord();
     guestOffer();
+    replayOffer();
     showScreen('results');
   }
 
@@ -4204,6 +4249,7 @@ window.onerror = function (msg, src, line) {
     var col = (playersData && playersData.sets && playersData.sets[name]) || {}, all = {};
     var modeNames = Object.keys(MODES).filter(function (m) { return !SPECIAL[m]; }).map(function (m) { return MODES[m].title; });
     var luckNames = Object.keys(SPECIAL).map(function (m) { return MODES[m].title; });
+    if (col['Setris (set finder)']) luckNames.push('Setris (set finder)');   // set finder games keep their own collection
     h += '<h3 class="pl-h3">Set collection</h3><p class="pl-note">Every one of the 1080 possible sets you have ever found, in each game. Tap a row to see them.</p><div class="pl-col">';
     modeNames.concat(['All games'], luckNames).forEach(function (mn) {
       var list = mn === 'All games' ? Object.keys(all) : (col[mn] || []);
@@ -4313,7 +4359,7 @@ window.onerror = function (msg, src, line) {
     showScreen('players');
     var h = '';
     if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="pl-note">Your games are saved to the family leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
-      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
+      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
     else h += (guestWaiting() ? '<p class="coin-line guest-note">&#128190; Sign in, or tap <b>New player</b>, and your ' + esc(guestWaiting().p_mode) + ' game (' + guestWaiting().p_score + ') will be saved to the leaderboard.</p>' : '') +
       '<p class="pl-note">Pick your name, then type your 4-digit PIN. You only do this once on each device.</p><div class="pl-list" id="on-names"><p class="small">Loading names…</p></div>' +
@@ -4326,6 +4372,7 @@ window.onerror = function (msg, src, line) {
     if (me) $('on-coinhelp').onclick = function () { $('howto-body').innerHTML = BENCOIN_HELP.replace('<h4>', '<h3>').replace('</h4>', '</h3>'); $('howto').classList.add('show'); };
     if (!me) $('on-new').onclick = newPlayer;
     if (me) $('on-link').onclick = showMyLink;
+    if (me) $('on-replays').onclick = function () { openReplays(me.name, openOnline); };
     if (me) { $('on-pin').onclick = changePin; $('on-switch').onclick = function () { setMe(null); openOnline(); }; $('on-out').onclick = function () { setMe(null); showScreen('menu'); }; return; }
     rpc('player_names', {}, function (ok, names) {
       var box = $('on-names'); if (!box) return;
@@ -4442,7 +4489,9 @@ window.onerror = function (msg, src, line) {
       playersData = { stats: {}, sets: {} }; playersData.stats[name] = r.stats || {}; playersData.sets[name] = r.sets || {};
       statsOnline = true;
       openPlayerStats(name);
+      $('players-body').insertAdjacentHTML('afterbegin', '<p class="rp-open-line"><button class="link-btn" id="st-replays">&#127916; Saved games (replays)</button></p>');
       if (r.coins != null) $('players-body').insertAdjacentHTML('afterbegin', '<p class="coin-line">&#128176; <b>' + r.coins + '</b> BenCoins</p>');
+      $('st-replays').onclick = function () { openReplays(name, function () { openOnlineStats(name); }); };
       navTop([ST_ROOT, [esc(name), null]]);
     });
   }
@@ -4522,28 +4571,33 @@ window.onerror = function (msg, src, line) {
     $('players-title').textContent = title + ' leaderboards';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     showScreen('players');
-    var got = 0, ov = null, list = null;
+    var got = 0, ov = null, list = null, ovf = null, need = mode === 'drop' ? 3 : 2;
     function draw() {
-      if (++got < 2) return;
+      if (++got < need) return;
       if (!ov || !list) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; $('on-back').onclick = back || openBoards; return; }
       var casino = mode === 'slots' || mode === 'ride', drop = mode === 'drop';
+      var h = ovTables(ov, '&#127942; Overall, any options', true);
+      if (drop && ovf && (ovf.players || []).length) h += '<h3 class="pl-h3 lb-sep-h">&#128269; Games with the set finder on</h3><p class="pl-note">Kept apart: these scores and sets found don\'t count toward the main Setris boards above.</p>' + ovTables(ovf, 'Overall, set finder', false);
+      function ovTables(ov, head, main) {
       var sl = drop ? 'Most sets in a move' : 'Best streak';
       var pl = ov.players || [], top = ov.top || [];
       var hasStreak = !casino && pl.some(function (r) { return r.streak > 0; }), hasFast = !casino && pl.some(function (r) { return r.fastest > 0; }), hasLevel = pl.some(function (r) { return r.level > 0; });
-      var h = '<h3 class="pl-h3">&#127942; Overall, any options</h3>';
-      if (!pl.length) h += '<p>No scores yet. Go play!</p>';
+      var h = '<h3 class="pl-h3">' + head + '</h3>';
+      if (!pl.length) h += main ? '<p>No scores yet. Go play!</p>' : '';
       else {
         h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>High score</th>' + (hasLevel ? '<th>Highest level</th>' : '') + (hasStreak ? '<th>' + sl + '</th>' : '') + (hasFast ? '<th>Fastest find</th>' : '') + '<th>Games</th></tr>' +
           pl.map(function (r, i) {
-            return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.best) + '</td>' + (hasLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') +
+            return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.best) + rpBtn(r.replay) + '</td>' + (hasLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') +
               (hasStreak ? '<td>' + (r.streak > 0 ? +r.streak : '') + '</td>' : '') + (hasFast ? '<td>' + (r.fastest > 0 ? (r.fastest / 1000).toFixed(1) + 's' : '') + '</td>' : '') + '<td>' + r.games + '</td></tr>';
           }).join('') + '</table>';
         h += '<h3 class="pl-h3">Top 10 games</h3>' + (NAV2 ? '<p class="pl-note">Tap a game to see everything it saved.</p>' : '') + '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th><th>Options</th></tr>' +
           top.map(function (r, i) {
-            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.score) + '</td><td class="lb-mix">' + mixName(r.game_key, title) + '</td></tr>';
+            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.score) + rpBtn(r.replay) + '</td><td class="lb-mix">' + mixName(r.game_key, title) + '</td></tr>';
           }).join('') + '</table>';
       }
-      var mine = list.filter(function (b) { return b.mode === title; });
+      return h;
+      }
+      var mine = list.filter(function (b) { return b.mode === title || b.mode === title + ' (set finder)'; });
       var defKey = gameKey(mode, defaultOpts(mode));
       mine.sort(function (a, b) { return (b.game_key === defKey) - (a.game_key === defKey) || b.games - a.games; });
       if (mine.length) {
@@ -4557,10 +4611,12 @@ window.onerror = function (msg, src, line) {
       $('on-back').onclick = back || openBoards;
       navTop([LB_ROOT, [title, null]]);
       bindNames();
+      bindRpBtns(function () { openGameBoards(mode, back); });
       if (NAV2) [].forEach.call(document.querySelectorAll('#players-body tr.lb-click'), function (tr) { tr.onclick = function () { openResult(tr.getAttribute('data-id'), [LB_ROOT, gameCrumb(mode)]); }; });
       [].forEach.call(document.querySelectorAll('.on-board'), function (b) { b.onclick = function () { openBoard(b.getAttribute('data-key'), NAV2 ? null : function () { openGameBoards(mode, back); }); }; });
     }
     rpc('game_overview', { p_mode: title }, function (ok, r) { ov = ok ? r : null; draw(); });
+    if (mode === 'drop') rpc('game_overview', { p_mode: title + ' (set finder)' }, function (ok, r) { ovf = ok ? r : null; draw(); });
     rpc('boards', {}, function (ok, r) { list = ok ? r : null; draw(); });
   }
   // ---------- Stats navigation ----------
@@ -4612,7 +4668,7 @@ window.onerror = function (msg, src, line) {
       else {
         var best = Math.max.apply(null, rows.map(function (r) { return +r.score; }));
         h += '<p class="pl-note">Tap a game to see everything it saved.</p><table class="pl-table on-lb pg-table"><tr><th>Played</th><th>Score</th><th>Time</th></tr>' + rows.map(function (r) {
-          return '<tr class="lb-click" data-id="' + r.id + '"><td>' + (r.games > 1 ? r.games + ' games (imported)' : when(r.played_at)) + '</td><td>' + (+r.score === best ? '&#11088; ' : '') + (+r.score) + (r.how === 'quit' ? ' <span class="quit-n">ended early</span>' : r.how === 'left' ? ' <span class="quit-n">left mid-game</span>' : '') + '</td><td>' +
+          return '<tr class="lb-click" data-id="' + r.id + '"><td>' + (r.games > 1 ? r.games + ' games (imported)' : when(r.played_at)) + '</td><td>' + (+r.score === best ? '&#11088; ' : '') + (+r.score) + rpBtn(r.replay) + (r.how === 'quit' ? ' <span class="quit-n">ended early</span>' : r.how === 'left' ? ' <span class="quit-n">left mid-game</span>' : '') + '</td><td>' +
             (r.ms ? fmtTime(+r.ms) : '') + '</td></tr>'; }).join('') + '</table>';
       }
       h += '<div class="learn-end"><button id="on-pst" class="primary">All of ' + esc(name) + '\'s stats</button> <button id="on-pbd">' + title + ' leaderboard</button></div>';
@@ -4621,6 +4677,7 @@ window.onerror = function (msg, src, line) {
       $('on-pst').onclick = function () { openOnlineStats(name); };
       $('on-pbd').onclick = function () { openBoard(key); };
       if (!m) $('on-pbd').style.display = 'none';
+      bindRpBtns(function () { openPlayerGames(name, key, trail); });
       [].forEach.call(document.querySelectorAll('#players-body .lb-click'), function (tr) { tr.onclick = function () {
         openResult(tr.getAttribute('data-id'), trail.concat([[esc(name), function () { openPlayerGames(name, key, trail); }]])); }; });
     });
@@ -4640,6 +4697,7 @@ window.onerror = function (msg, src, line) {
         h += '<h3 class="pl-h3">' + nameLink(r.name) + ' &middot; ' + (m ? MODES[m].title : esc(r.mode)) + ' &middot; ' + (+r.score) + ' points</h3>';
         var how = { done: 'played out', quit: 'ended early with End', left: 'left mid-game (saved when the page came back)' }[ex.end];
         h += '<p class="pl-note">' + (r.games > 1 ? r.games + ' games imported from the PC' : 'Played ' + when(r.played_at)) + (how ? ', ' + how : '') + '</p>';
+        if (r.replay) h += '<p><button class="primary rp-mini rp-big" data-rp="' + r.replay + '">&#9654; Watch replay #' + r.replay + '</button></p>';
         var rows = [['Options', mixName(r.game_key, m ? MODES[m].title : r.mode)]];
         if (mo && mo.opt && m) MODES[m].opts.forEach(function (o) {
           if (!(o.key in mo.opt)) return;
@@ -4661,6 +4719,7 @@ window.onerror = function (msg, src, line) {
       if (ok && r) {
         navTop(trail.concat([['Game', null]]));
         bindNames();
+        bindRpBtns(function () { openResult(id, trail); });
         $('on-rbd').onclick = function () { openBoard(r.game_key); };
       }
     });
@@ -4670,13 +4729,16 @@ window.onerror = function (msg, src, line) {
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     showScreen('players');
     rpc('leaderboard', { p_key: key }, function (ok, rows) {
+      rpc('board_replays', { p_key: key }, function (ok2, reps) {
+      var rmap = {};
+      (ok2 && reps || []).forEach(function (x) { rmap[x.name] = x.replay; });
       var h = '<h3 class="pl-h3">' + boardName(key) + '</h3>';
       if (!ok || !rows) h += '<p>Can\'t reach the leaderboard right now.</p>';
       else {
         if (NAV2 && rows.length) h += '<p class="pl-note">Tap a row to see that player\'s games here, or a name for all their stats.</p>';
         h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Best</th><th>Games</th></tr>';
         rows.forEach(function (r, i) {
-          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 ? ' lb-click' : '') + '" data-name="' + esc(r.name) + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.best) + '</td><td>' + r.games + '</td></tr>';
+          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 ? ' lb-click' : '') + '" data-name="' + esc(r.name) + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.best) + rpBtn(rmap[r.name]) + '</td><td>' + r.games + '</td></tr>';
         });
         h += '</table>';
       }
@@ -4685,7 +4747,9 @@ window.onerror = function (msg, src, line) {
       $('on-back').onclick = back || (NAV2 && keyMode(key) ? function () { openGameBoards(keyMode(key)); } : openBoards);
       navTop(lbTrail(key));
       bindNames();
+      bindRpBtns(function () { openBoard(key, back); });
       if (NAV2) [].forEach.call(document.querySelectorAll('#players-body tr.lb-click'), function (tr) { tr.onclick = function () { openPlayerGames(tr.getAttribute('data-name'), key); }; });
+      });
     });
   }
   // Everything else we know about the game, saved with the result even if nothing shows it yet:
@@ -4719,7 +4783,7 @@ window.onerror = function (msg, src, line) {
     try { sp = SPECIAL[game.mode] ? SPECIAL[game.mode].extra() : (STATX[game.mode] ? STATX[game.mode].extra() : null); } catch (e) { sp = null; }
     var pts = game.points;
     if ((game.mode === 'slots' || game.mode === 'ride') && game.bought != null) pts = game.credits - (game.bought - game.opt.credits);
-    return { p_mode: MODES[game.mode].title, p_key: gameKey(game.mode, game.opt), p_score: pts,
+    return { p_mode: MODES[game.mode].title + (game.mode === 'drop' && game.opt.finder && game.opt.finder !== 'off' ? ' (set finder)' : ''), p_key: gameKey(game.mode, game.opt), p_score: pts,
       p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: sp, more: gameDetail(), end: game.over ? (game.quitEarly ? 'quit' : 'done') : 'left' },
       p_sets: game.collected || [] };
   }
@@ -4803,6 +4867,7 @@ window.onerror = function (msg, src, line) {
     rpc('submit_result', pay, function (ok, r) {
       var td = $('on-res'); if (!td) return;
       if (ok && r && r.newBest && !r.first || ok && r && r.first && r.players > 1 && r.place === 1) {
+        saveReplayNow(true);
         if (r.place === 1 && r.players > 1) hsSplash('family', +r.best, esc(who) + ' is top of ' + r.players + ' players');
         else if (!r.first) hsSplash('personal', +r.best, 'Number ' + r.place + ' of ' + r.players + ' in the family');
       }
@@ -4875,6 +4940,223 @@ window.onerror = function (msg, src, line) {
     clearTimeout(hsSplash.t); hsSplash.t = setTimeout(function () { el.className = 'hs-splash'; }, 5000);
     el.onclick = function () { el.className = 'hs-splash'; };
   }
+
+  // ---------- Game recording and replays ----------
+  // While a game runs, its screen is snapshotted (card pictures shortened to a code) whenever it changes.
+  // Pieces of HTML are stored once in a pool; each frame only keeps what changed since the frame before.
+  var REC_SCREENS = { play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1 };
+  function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && (!Rec || !Rec.on || Rec.game !== game)) recStart(id); }
+  var Rec = { on: false }, recObs = window.MutationObserver ? new MutationObserver(function () {
+    if (!Rec.on || Rec.wait) return;
+    Rec.wait = true;
+    setTimeout(function () { Rec.wait = false; recSnap(); }, 120);
+  }) : null;
+  function recTok(html) { return html.replace(/<svg class="card-svg" data-k="([^"]+)"[\s\S]*?<\/svg>/g, '<svg data-k="$1"></svg>'); }
+  function recStart(sid) {
+    if (!recObs) return;
+    recObs.disconnect();
+    Rec = { on: true, game: game, sid: sid, el: $(sid), t0: Date.now(), pool: [], idx: {}, frames: [], prev: [], size: 0,
+      w: window.innerWidth, h: window.innerHeight };
+    recObs.observe(Rec.el, { subtree: true, childList: true, attributes: true, characterData: true });
+    recSnap();
+  }
+  function recSnap() {
+    if (!Rec.on) return;
+    if (Rec.game !== game) { recStop(); return; }
+    var html = recTok(Rec.el.innerHTML);
+    if (html === Rec.last) return;
+    Rec.last = html;
+    var parts = html.split(/(?=<)/), ids = new Array(parts.length), i;
+    for (i = 0; i < parts.length; i++) {
+      var id = Rec.idx[parts[i]];
+      if (id === undefined) { id = Rec.idx[parts[i]] = Rec.pool.length; Rec.pool.push(parts[i]); Rec.size += parts[i].length + 3; }
+      ids[i] = id;
+    }
+    var a = Rec.prev, s = 0, e = 0;
+    while (s < a.length && s < ids.length && a[s] === ids[s]) s++;
+    while (e < a.length - s && e < ids.length - s && a[a.length - 1 - e] === ids[ids.length - 1 - e]) e++;
+    var ins = ids.slice(s, ids.length - e);
+    Rec.frames.push([Date.now() - Rec.t0, s, a.length - s - e].concat(ins));
+    Rec.prev = ids;
+    Rec.size += 12 + ins.length * 4;
+    if (Rec.size > 2500000) { Rec.cut = true; recStop(); }   // very long game: keep what we have
+  }
+  function recStop() { if (recObs) recObs.disconnect(); Rec.on = false; }
+  // Called by endGame: last snapshot, then pack it up for the Save replay button.
+  function recFinish() {
+    if (!Rec.on || Rec.game !== game) return null;
+    recSnap(); recStop();
+    if (Rec.frames.length < 2) return null;
+    return { v: 1, sid: Rec.sid, w: Rec.w, h: Rec.h, pool: Rec.pool, frames: Rec.frames, cut: !!Rec.cut };
+  }
+  function recSecs(d) { var f = d.frames; return f.length ? Math.round(f[f.length - 1][0] / 1000) : 0; }
+
+  // Results screen: Save replay (signed in only).
+  function replayOffer() {
+    var b = $('res-replay');
+    b.style.display = 'none'; b.disabled = false;
+    if (!game || !game.replay || !onlineOn) return;
+    if (!me) return;
+    b.style.display = '';
+    b.innerHTML = '&#128190; Save replay';
+    b.onclick = function () { saveReplayNow(false); };
+  }
+  // Saves this game's replay. Record games (new personal best or top of the family) are saved automatically.
+  function saveReplayNow(auto) {
+    var g = game, d = g && g.replay, b = $('res-replay');
+    if (!d || !me || g.replayId || g.replaySaving) return;
+    g.replaySaving = true;
+    b.disabled = true; b.textContent = 'Saving replay…';
+    var pay = resultPayload();
+    rpc('save_replay', { p_name: me.name, p_pin: me.pin, p_mode: pay.p_mode, p_key: pay.p_key, p_score: pay.p_score,
+      p_title: $('res-title').textContent, p_secs: recSecs(d), p_data: d }, function (ok, id) {
+      g.replaySaving = false;
+      if (game !== g) return;
+      if (!ok || !id) { b.disabled = false; b.innerHTML = '&#128190; Save replay (try again)'; if (!auto) toast('results', 'Couldn\'t save the replay', 'bad', 2000); return; }
+      g.replayId = id;
+      b.disabled = false;
+      b.onclick = function () { openReplay(id, function () { showScreen('results'); }); };
+      b.innerHTML = '&#9654; Watch replay #' + id;
+      toast('results', (auto ? 'Record game, so its replay was saved' : 'Saved') + ' as replay #' + id + '. Find it under Saved games or on the leaderboard.', 'good', 3500);
+    });
+  }
+
+  // Small Watch button for leaderboard rows that have a saved replay.
+  function rpBtn(id) { return id ? ' <button class="rp-mini" data-rp="' + id + '" title="Watch replay #' + id + '">&#9654;</button>' : ''; }
+  function bindRpBtns(back) {
+    [].forEach.call(document.querySelectorAll('#players-body .rp-mini'), function (b) {
+      b.onclick = function (e) { e.stopPropagation(); openReplay(+b.getAttribute('data-rp'), back); };
+    });
+  }
+  // Saved games list for one player (anyone's can be watched; only your own can be deleted).
+  function openReplays(name, back, filter) {
+    $('players-title').textContent = name + '’s saved games';
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    rpc('list_replays', { p_name: name }, function (ok, list) {
+      var endBtn = '<div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
+      if (!ok || !list) { $('players-body').innerHTML = '<p>Can\'t reach the saved games right now.</p>' + endBtn; $('on-back').onclick = back; return; }
+      var mine = me && me.name === name, modes = {};
+      list.forEach(function (r) { modes[r.mode] = (modes[r.mode] || 0) + 1; });
+      var h = '<div class="rp-find"><label>Find replay # <input id="rp-find-n" type="number" inputmode="numeric" min="1" placeholder="e.g. 12"></label> <button id="rp-find-go">Watch</button></div>';
+      if (!list.length) h += '<p>No saved games yet. At the end of a game, tap <b>&#128190; Save replay</b> to keep it here.</p>';
+      else {
+        h += '<div class="rp-filter"><button class="rp-f' + (!filter ? ' on' : '') + '" data-m="">All (' + list.length + ')</button>' +
+          Object.keys(modes).sort().map(function (m) { return '<button class="rp-f' + (filter === m ? ' on' : '') + '" data-m="' + esc(m) + '">' + esc(m) + ' (' + modes[m] + ')</button>'; }).join('') + '</div>';
+        h += '<div class="pl-scroll"><table class="pl-table rp-list"><tr><th>#</th><th>When</th><th>Game</th><th>Score</th><th>Length</th><th></th></tr>';
+        list.filter(function (r) { return !filter || r.mode === filter; }).forEach(function (r) {
+          var opts = r.game_key.split(' · ').slice(1).join(' · ');
+          h += '<tr><td class="rp-id">' + r.id + '</td><td>' + esc(new Date(r.played_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + '</td>' +
+            '<td><b>' + esc(r.mode) + '</b>' + (r.title ? ' <span class="small">' + esc(r.title) + '</span>' : '') + (opts ? '<br><span class="small">' + esc(opts) + '</span>' : '') + '</td>' +
+            '<td class="v">' + (r.score == null ? '' : +r.score) + '</td><td>' + fmtTime((r.secs || 0) * 1000) + '</td>' +
+            '<td class="rp-acts"><button class="rp-watch primary" data-id="' + r.id + '">&#9654; Watch</button>' +
+            (mine ? ' <button class="rp-del link-btn" data-id="' + r.id + '">Delete</button>' : '') + '</td></tr>';
+        });
+        h += '</table></div>';
+      }
+      $('players-body').innerHTML = h + endBtn;
+      $('on-back').onclick = back;
+      var again = function () { openReplays(name, back, filter); };
+      var find = function () { var n = parseInt($('rp-find-n').value, 10); if (n > 0) openReplay(n, again); };
+      $('rp-find-go').onclick = find;
+      $('rp-find-n').onkeydown = function (e) { if (e.key === 'Enter') find(); };
+      [].forEach.call(document.querySelectorAll('#players-body .rp-f'), function (b) { b.onclick = function () { openReplays(name, back, b.getAttribute('data-m') || null); }; });
+      [].forEach.call(document.querySelectorAll('#players-body .rp-watch'), function (b) { b.onclick = function () { openReplay(+b.getAttribute('data-id'), again); }; });
+      [].forEach.call(document.querySelectorAll('#players-body .rp-del'), function (b) {
+        b.onclick = function () {
+          if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = 'Tap again to delete'; return; }
+          rpc('delete_replay', { p_name: me.name, p_pin: me.pin, p_id: +b.getAttribute('data-id') }, function () { again(); });
+        };
+      });
+    });
+  }
+
+  // Replay viewer: the recorded screen is redrawn inside a frame at its recorded size, scaled to fit.
+  var RP = null;
+  function rpCSS() {
+    var out = '';
+    [].forEach.call(document.styleSheets, function (sh) { try { [].forEach.call(sh.cssRules, function (r) { out += r.cssText + '\n'; }); } catch (e) { /* other origin */ } });
+    return out;
+  }
+  function rpCard(k) {
+    if (k === 'B') return C.cardBackSVG();
+    if (k === 'BW') return C.cardBackSVGWide();
+    var wide = k.charAt(0) === 'w', d = wide ? k.slice(1) : k, card = { n: +d.charAt(0), s: +d.charAt(1), c: +d.charAt(2), f: +d.charAt(3) };
+    return wide ? C.cardSVGWide(card) : C.cardSVG(card);
+  }
+  function openReplay(id, back) {
+    showScreen('replay');
+    $('rp-title').textContent = 'Loading replay…';
+    $('rp-frame').style.visibility = 'hidden';
+    rpc('get_replay', { p_id: id }, function (ok, r) {
+      if (!ok || !r || !r.data) { $('rp-title').textContent = ok ? 'There\'s no replay #' + id + '.' : 'Can\'t load this replay right now.'; $('rp-back').onclick = back; return; }
+      rpPlay(r, back);
+    });
+    $('rp-back').onclick = function () { rpStop(); back(); };
+  }
+  function rpPlay(r, back) {
+    var d = r.data, pool = d.pool, list = [], cur = [], t = [], last = 0, play = 0;
+    d.frames.forEach(function (f) {
+      cur = cur.slice(0, f[1]).concat(f.slice(3), cur.slice(f[1] + f[2]));
+      list.push(cur);
+      play += Math.min(f[0] - last, 2000);   // long idle gaps (pauses, thinking) play as 2 seconds
+      last = f[0]; t.push(play);
+    });
+    RP = { list: list, t: t, i: 0, playing: false, speed: 1, timer: null, sid: d.sid, d: d, back: back };
+    $('rp-title').textContent = 'Replay #' + r.id + ' · ' + (r.name || '') + ' · ' + (r.mode || '') + (r.score != null ? ' · score ' + (+r.score) : '') +
+      (r.played_at ? ' · ' + new Date(r.played_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '');
+    var fr = $('rp-frame'), doc = fr.contentDocument;
+    fr.style.width = d.w + 'px'; fr.style.height = d.h + 'px';
+    doc.open();
+    doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + esc(location.href) + '"><style>' + rpCSS() +
+      '\nhtml, body { overflow: hidden; } body * { pointer-events: none !important; }</style></head><body>' + ($('set-defs') ? $('set-defs').outerHTML : '') +
+      '<div id="' + d.sid + '" class="screen active"></div></body></html>');
+    doc.close();
+    $('rp-seek').max = list.length - 1;
+    rpFit(); rpShow(0); fr.style.visibility = '';
+    rpToggle(true);
+  }
+  function rpFit() {
+    if (!RP) return;
+    var st = $('rp-stage'), fr = $('rp-frame'), k = Math.min(st.clientWidth / RP.d.w, st.clientHeight / RP.d.h);
+    fr.style.transform = 'scale(' + k + ')';
+    fr.style.left = Math.max(0, (st.clientWidth - RP.d.w * k) / 2) + 'px';
+  }
+  window.addEventListener('resize', function () { if ($('replay').classList.contains('active')) rpFit(); });
+  function rpShow(i) {
+    if (!RP) return;
+    RP.i = Math.max(0, Math.min(RP.list.length - 1, i));
+    var doc = $('rp-frame').contentDocument, el = doc && doc.getElementById(RP.sid);
+    if (el) el.innerHTML = RP.list[RP.i].map(function (x) { return RP.d.pool[x]; }).join('').replace(/<svg data-k="([^"]+)"><\/svg>/g, function (m, k) { return rpCard(k); });
+    $('rp-seek').value = RP.i;
+    $('rp-time').textContent = fmtTime(RP.t[RP.i]) + ' / ' + fmtTime(RP.t[RP.t.length - 1]);
+  }
+  function rpNext() {
+    clearTimeout(RP.timer);
+    if (!RP.playing) return;
+    if (RP.i >= RP.list.length - 1) { rpToggle(false); return; }
+    RP.timer = setTimeout(function () { rpShow(RP.i + 1); rpNext(); }, Math.max(16, (RP.t[RP.i + 1] - RP.t[RP.i]) / RP.speed));
+  }
+  function rpToggle(on) {
+    if (!RP) return;
+    if (on && RP.i >= RP.list.length - 1) rpShow(0);
+    RP.playing = on;
+    $('rp-play').innerHTML = on ? '&#10074;&#10074;' : '&#9654;';
+    rpNext();
+  }
+  function rpStop() { if (RP) { clearTimeout(RP.timer); RP.playing = false; } RP = null; }
+  $('rp-play').onclick = function () { rpToggle(!(RP && RP.playing)); };
+  $('rp-prev').onclick = function () { if (RP) { rpToggle(false); rpShow(RP.i - 1); } };
+  $('rp-next').onclick = function () { if (RP) { rpToggle(false); rpShow(RP.i + 1); } };
+  $('rp-start').onclick = function () { if (RP) { rpToggle(false); rpShow(0); } };
+  $('rp-seek').oninput = function () { if (RP) { var p = RP.playing; RP.playing = false; clearTimeout(RP.timer); rpShow(+this.value); RP.playing = p; rpNext(); } };
+  $('rp-speed').onclick = function () {
+    if (!RP) return;
+    RP.speed = RP.speed >= 4 ? 1 : RP.speed * 2;
+    this.textContent = RP.speed + 'x';
+    rpNext();
+  };
+
   if (onlineOn) setTimeout(savePending, 800);
   // Personal sign-in link: ...?who=Name&pin=1234 signs this device in once, then the link is tidied away.
   (function () {
