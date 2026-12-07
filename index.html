@@ -828,7 +828,8 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .lb-crumbs b { color: #fff; padding: 4px 6px; }
 .lb-sep { color: #6c8299; }
 .lb-other { white-space: nowrap; text-decoration: none; border: 1px solid #3f5a74; border-radius: 8px; }
-.lb-name { background: none; border: none; padding: 0; min-height: 0; font: inherit; color: #8fd0ff; text-decoration: underline; cursor: pointer; }
+.lb-name { background: none; border: none; padding: 0; min-height: 0; font: inherit; color: inherit; text-decoration: none; cursor: pointer; box-shadow: none; }
+.lb-name:hover { text-decoration: underline; }
 tr.lb-click { cursor: pointer; }
 tr.lb-click:hover td, tr.lb-click:active td { background: #2a3b4e; }
 .nav-switch { margin-top: 18px; text-align: center; }
@@ -1021,7 +1022,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 07:52"; window.SET_BUILD = 32;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 08:12"; window.SET_BUILD = 33;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
