@@ -980,6 +980,12 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 #slot-auto.on { background: #ffd43b; color: #3a2200; border-color: #fff3bf; box-shadow: 0 0 14px rgba(255,212,59,.6); }
 @media (max-height: 500px), (max-width: 600px) { #slot-auto { height: 58px; font-size: 15px; padding: 0 12px; margin-left: 8px; } }
 
+/* Set Square dragging */
+#sq .sq-area.sq-dragmode, #sq .sq-area.sq-dragmode .card { touch-action: none; user-select: none; -webkit-user-select: none; }
+#sq .sq-area.sq-dragmode .card { cursor: grab; }
+.card.sq-ghost { position: fixed; z-index: 50; pointer-events: none; opacity: .92; transform: scale(1.06); box-shadow: 0 10px 24px rgba(0,0,0,.55); }
+#sq .card.sq-lift { opacity: .3; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1007,16 +1013,16 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="classic"><i class="mi">&#127183;</i><b>Classic</b><span>Play the whole deck. Call "no set" when stuck.</span></button>
   <button class="mode-btn" data-mode="build"><i class="mi">&#128736;&#65039;</i><b>Build the Third Card</b><span>Build the card that completes the set.</span></button>
   <button class="mode-btn" data-mode="sheet"><i class="mi">&#128269;</i><b>Find All Sets</b><span>Find every set on a 21-card sheet.</span></button>
+  <button class="mode-btn" data-mode="split"><i class="mi">&#9986;&#65039;</i><b>Set Split <small>(new)</small></b><span>Use every card on the table to make the sets.</span></button>
   <button class="mode-btn" data-mode="levels"><i class="mi">&#9200;</i><b>Beat the Clock</b><span>Find a set before the clock runs out.</span></button>
-  <button class="mode-btn" data-mode="memory"><i class="mi">&#129504;</i><b>Set Memory</b><span>Cards face down. Find sets from memory.</span></button>
   <button class="mode-btn" data-mode="attack"><i class="mi">&#9201;&#65039;</i><b>Time Attack</b><span>How many sets before time is up?</span></button>
-  <button class="mode-btn" data-mode="drop"><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span> <small>(new)</small></b><span>Falling cards. Touch three in a set to clear.</span></button>
-  <button class="mode-btn" data-mode="ride"><i class="mi">&#128176;</i><b>Set It Ride <small>(new)</small></b><span>Three bets, Ben deals. Ride into a set.</span></button>
-  <button class="mode-btn" data-mode="slots"><i class="mi">&#127920;</i><b>Set Slots <small>(new)</small></b><span>Spin three cards. Hit a set, win credits.</span></button>
-  <button class="mode-btn" data-mode="son"><i class="mi">&#129300;</i><b>Set or Not <small>(new)</small></b><span>Is it a set? Call it as fast as you can.</span></button>
-  <button class="mode-btn" data-mode="whack"><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle"><g transform="rotate(45 20 20)"><path d="M20 -6c5 0 7 3 6.6 8L24 31h-8L13.4 2C13 -3 15 -6 20 -6z" fill="#d9a066" stroke="#7a4b20" stroke-width="1.4"/><path d="M22.5 -2.5c1.3.8 1.9 2.2 1.7 4.2L22.4 24" stroke="#f6d8a8" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="17.2" y="31" width="5.6" height="9" rx="1.2" fill="#3b2a1a"/><ellipse cx="20" cy="41.5" rx="5" ry="2.2" fill="#7a4b20"/></g></svg></i><b>Whack-a-Set <small>(new)</small></b><span>Grab a set before the cards flip away.</span></button>
-  <button class="mode-btn" data-mode="split"><i class="mi">&#9986;&#65039;</i><b>Set Split <small class="beta">BETA</small></b><span>Use every card on the table to make the sets.</span></button>
-  <button class="mode-btn" data-mode="square"><i class="mi">&#128307;</i><b>Set Square <small class="beta">BETA</small></b><span>A 3 x 3 grid where every line is a set.</span></button>
+  <button class="mode-btn" data-mode="memory"><i class="mi">&#129504;</i><b>Set Memory</b><span>Cards face down. Find sets from memory.</span></button>
+  <button class="mode-btn" data-mode="square"><i class="mi">&#128307;</i><b>Set Square <small>(new)</small></b><span>A 3 x 3 grid where every line is a set.</span></button>
+  <button class="mode-btn" data-mode="son"><i class="mi">&#129300;</i><b>Set or Not</b><span>Is it a set? Call it as fast as you can.</span></button>
+  <button class="mode-btn" data-mode="whack"><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle"><g transform="rotate(45 20 20)"><path d="M20 -6c5 0 7 3 6.6 8L24 31h-8L13.4 2C13 -3 15 -6 20 -6z" fill="#d9a066" stroke="#7a4b20" stroke-width="1.4"/><path d="M22.5 -2.5c1.3.8 1.9 2.2 1.7 4.2L22.4 24" stroke="#f6d8a8" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="17.2" y="31" width="5.6" height="9" rx="1.2" fill="#3b2a1a"/><ellipse cx="20" cy="41.5" rx="5" ry="2.2" fill="#7a4b20"/></g></svg></i><b>Whack-a-Set</b><span>Grab a set before the cards flip away.</span></button>
+  <button class="mode-btn" data-mode="slots"><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
+  <button class="mode-btn" data-mode="ride"><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
+  <button class="mode-btn" data-mode="drop"><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>Family high scores and stats for every game.</span></button>
   </div>
   <div class="menu-row">
@@ -1195,7 +1201,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 23:54"; window.SET_BUILD = 51;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 00:14"; window.SET_BUILD = 52;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1564,7 +1570,9 @@ window.onerror = function (msg, src, line) {
         help: 'Fill the grid: some cards are placed (none on Insane), pick the rest from the spare cards. Unscramble: swap cards until every line is a set.' },
       { key: 'level', label: 'Difficulty', choices: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['insane', 'Insane']], def: 0,
         help: 'Fill: Easy places 5 cards (2 spares below), Medium 4 (3 spares), Hard 3 (4 spares), Insane none (6 spares: build the whole square yourself). Unscramble: Easy mixes 4 cards, Medium 6, Hard 8, Insane all 9.' },
-      { key: 'puzzles', label: 'Puzzles', choices: [[1, '1'], [3, '3'], [5, '5']], def: 0 }, TIMER_ON] },
+      { key: 'puzzles', label: 'Puzzles', choices: [[1, '1'], [3, '3'], [5, '5']], def: 0 },
+      { key: 'drag', label: 'Move cards by', choices: [[false, 'Tapping'], [true, 'Dragging (tapping works too)']], def: 0,
+        help: 'Dragging: press a card and slide it where it goes. Drop a placed card off the grid to send it back to the spares.' }, TIMER_ON] },
     ride: { title: 'Set It Ride', opts: [
       { key: 'credits', label: 'Buy-in', choices: [[50, '50'], [100, '100'], [200, '200']], def: 1, help: 'Credits you sit down with. Run out and you can buy in again. Signed in, each buy-in comes from your BenCoins.' },
       { key: 'hands', label: 'Hands at once', choices: [[1, '1'], [2, '2'], [3, '3']], def: 0,
@@ -4488,6 +4496,7 @@ window.onerror = function (msg, src, line) {
       t += sqCardHTML(k, (sel ? 'sel' : '') + (game.flash && o.kind === 'spot' && game.flash.indexOf(i) >= 0 ? ' bad' : ''), 'data-t="' + i + '"');
     });
     $('sq-tray').innerHTML = t;
+    $('sq-area').classList.toggle('sq-dragmode', !!o.drag);
     $('sq-tray').style.display = game.tray.length ? '' : 'none';
     $('sq-msg2').textContent = o.kind === 'spot' ? 'Picked ' + game.sel.length + ' of 9' : o.kind === 'fill' ? 'Tap a spare card, then an empty spot' : 'Tap two cards to swap them';
     sqLayout();
@@ -4525,6 +4534,7 @@ window.onerror = function (msg, src, line) {
   window.addEventListener('resize', sqLayout);
   function sqTap(e) {
     if (!game || game.mode !== 'square' || game.busy || game.over) return;
+    if (game.noClickUntil && Date.now() < game.noClickUntil) return;
     var el = e.target.closest('[data-g],[data-t]'); if (!el) return;
     var o = game.opt, gi = el.getAttribute('data-g'), ti = el.getAttribute('data-t');
     if (o.kind === 'spot') {
@@ -4558,14 +4568,71 @@ window.onerror = function (msg, src, line) {
       sqDraw(); return;
     }
     if (!game.pick) return;
-    game.grid[gi] = game.tray[game.pick.i]; game.tray[game.pick.i] = null; game.pick = null; game.moves++;
+    sqPlace(game.pick.i, gi);
+  }
+  // Fill: spare card ti goes into grid spot gi (a placed card already there goes back to the spares).
+  function sqPlace(ti, gi) {
+    if (game.fixed[gi] || !game.tray[ti]) return;
+    var old = game.grid[gi];
+    game.grid[gi] = game.tray[ti]; game.tray[ti] = old || null; game.pick = null; game.moves++;
     sqDraw();
+    sqFillCheck();
+  }
+  function sqFillCheck() {
     if (game.grid.indexOf(null) < 0) {
       var bad = sqBadLines(game.grid);
       if (!bad.length) sqSolved();
       else { var cells = []; bad.forEach(function (l) { l.forEach(function (i) { if (cells.indexOf(i) < 0) cells.push(i); }); }); sqMiss(cells, bad.length + ' line' + (bad.length > 1 ? 's are' : ' is') + ' not a set yet'); }
     }
   }
+  // Dragging (option): press a card, slide it, let go on a spot. A short press with no slide is still a tap.
+  var sqDrag = null;
+  function sqDragStart(e) {
+    if (!game || game.mode !== 'square' || !game.opt.drag || game.busy || game.over || game.opt.kind === 'spot') return;
+    var el = e.target.closest('[data-g],[data-t]'); if (!el) return;
+    var gi = el.getAttribute('data-g'), ti = el.getAttribute('data-t');
+    if (ti != null && !game.tray[+ti]) return;
+    if (gi != null && (!game.grid[+gi] || game.fixed[+gi])) return;
+    var r = el.getBoundingClientRect();
+    sqDrag = { el: el, gi: gi == null ? null : +gi, ti: ti == null ? null : +ti, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height, ghost: null, id: e.pointerId };
+  }
+  function sqDragMove(e) {
+    var d = sqDrag; if (!d || e.pointerId !== d.id) return;
+    if (!d.ghost) {
+      if (Math.abs(e.clientX - d.x0) + Math.abs(e.clientY - d.y0) < 10) return;
+      d.ghost = d.el.cloneNode(true); d.ghost.className = 'card sq-ghost';
+      d.ghost.style.width = d.w + 'px'; d.ghost.style.height = d.h + 'px';
+      document.body.appendChild(d.ghost); d.el.classList.add('sq-lift');
+      game.pick = null;
+    }
+    d.ghost.style.left = (e.clientX - d.dx) + 'px'; d.ghost.style.top = (e.clientY - d.dy) + 'px';
+    e.preventDefault();
+  }
+  function sqDragEnd(e) {
+    var d = sqDrag; if (!d || e.pointerId !== d.id) return;
+    sqDrag = null;
+    if (!d.ghost) return;                     // no slide: the click handler treats it as a tap
+    d.ghost.parentNode.removeChild(d.ghost); d.el.classList.remove('sq-lift');
+    game.noClickUntil = Date.now() + 400;     // the drag shouldn't also count as a tap
+    var under = document.elementFromPoint(e.clientX, e.clientY), t = under && under.closest('[data-g]');
+    var to = t ? +t.getAttribute('data-g') : null;
+    if (game.opt.kind === 'swap') {
+      if (to != null && to !== d.gi) { var tmp = game.grid[d.gi]; game.grid[d.gi] = game.grid[to]; game.grid[to] = tmp; game.moves++; }
+      sqDraw();
+      if (!sqBadLines(game.grid).length) sqSolved();
+      return;
+    }
+    if (d.ti != null) { if (to != null) sqPlace(d.ti, to); else sqDraw(); return; }
+    // a placed card: onto another spot = move (or swap with a placed card there); off the grid = back to the spares
+    if (to == null) { var back = game.grid[d.gi]; game.grid[d.gi] = null; var hole = game.tray.indexOf(null); if (hole >= 0) game.tray[hole] = back; else game.tray.push(back); sqDraw(); return; }
+    if (to === d.gi || game.fixed[to]) { sqDraw(); return; }
+    var t2 = game.grid[to]; game.grid[to] = game.grid[d.gi]; game.grid[d.gi] = t2; game.moves++;
+    sqDraw(); sqFillCheck();
+  }
+  $('sq-area').addEventListener('pointerdown', sqDragStart);
+  window.addEventListener('pointermove', sqDragMove, { passive: false });
+  window.addEventListener('pointerup', sqDragEnd);
+  window.addEventListener('pointercancel', function (e) { if (sqDrag && sqDrag.ghost) { sqDrag.ghost.parentNode.removeChild(sqDrag.ghost); sqDrag.el.classList.remove('sq-lift'); } sqDrag = null; if (game && game.mode === 'square') sqDraw(); });
   function sqMiss(cells, msg) {
     game.misses++; game.pMiss++; onWrong(); wrongGuess();
     toast('sq', msg, 'bad', 1300);
