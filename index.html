@@ -918,6 +918,11 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 
 .rp-ctrl .rp-set { background: #ffd43b; color: #1b2530; border-color: #ffd43b; font-weight: 700; }
 
+/* Set or Not: the answer line is only shown in replays */
+.son-last { display: none; margin: 4px auto; padding: 4px 12px; border-radius: 10px; font-size: 18px; width: fit-content; }
+.son-last.good { background: #2f9e44; color: #fff; } .son-last.bad { background: #c92a2a; color: #fff; }
+.son-btn.picked { outline: 4px solid #ffd43b; outline-offset: 3px; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1035,7 +1040,7 @@ window.onerror = function (msg, src, line) {
   <div class="bar" id="son-bar"></div>
   <div class="toast" id="son-toast"></div>
   <div class="timebar son-time" id="son-time"><div></div><span></span></div>
-  <div class="son-area"><div class="slot-sign son-sign">Set or Not?</div><div class="son-cards" id="son-cards"></div><div class="son-why" id="son-why"></div></div>
+  <div class="son-area"><div class="slot-sign son-sign">Set or Not?</div><div class="son-last" id="son-last"></div><div class="son-cards" id="son-cards"></div><div class="son-why" id="son-why"></div></div>
   <div class="son-ctrl">
     <button id="son-no" class="son-btn no">NOT &#10007;</button>
     <span class="dspace"></span>
@@ -1123,7 +1128,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 21:57"; window.SET_BUILD = 46;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 22:00"; window.SET_BUILD = 47;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3955,6 +3960,7 @@ window.onerror = function (msg, src, line) {
     if (!opt.lives) $('st-lives').innerHTML = '&infin;';
     $('btn-sonend').onclick = function () { sonEnd('Game ended'); };
     $('son-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
+    $('son-last').innerHTML = ''; $('son-last').className = 'son-last';
     $('son').className = $('son').className.replace(/ ?son-(buttons|swipe|both)/g, '') + ' son-' + (opt.input || 'buttons');
     showScreen('son');
     markStart();
@@ -3974,12 +3980,20 @@ window.onerror = function (msg, src, line) {
     if (!game || game.mode !== 'son' || game.over || game.busy) return;
     var h = game.hand, ok = saysSet === h.set;
     game.busy = true;
+    // Shown only in replays (hidden while playing): what was chosen for the hand before.
+    game.sonN = (game.sonN || 0) + 1;
+    $('son-last').className = 'son-last ' + (ok ? 'good' : 'bad');
+    $('son-last').innerHTML = '#' + game.sonN + ' answered <b>' + (saysSet ? 'SET' : 'NOT') + '</b> ' + (ok ? '&#10003; right' : '&#10007; wrong') +
+      ' (' + (h.set ? 'it was a set' : 'not a set') + ')';
+    $('son-' + (saysSet ? 'yes' : 'no')).classList.add('picked');
+    setTimeout(function () { $('son-yes').classList.remove('picked'); $('son-no').classList.remove('picked'); }, 400);
     if (ok) {
       game.right++; game.points++;
       if (h.set) { game.setsRight++; collect(h.cards[0], h.cards[1], h.cards[2]); } else game.fakesRight++;
       onRight();
       setStat('st-right', game.right);
       $('son-cards').className = 'son-cards good';
+      recSnap();   // replay: keep the frame with the answer before the next hand arrives
       setTimeout(function () { if (!game.over) sonDeal(); }, 160);
     } else {
       game.wrong++; onWrong();
@@ -5264,7 +5278,7 @@ window.onerror = function (msg, src, line) {
     fr.style.width = d.w + 'px'; fr.style.height = d.h + 'px';
     doc.open();
     doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + esc(location.href) + '"><style>' + rpCSS() +
-      '\nhtml, body { overflow: hidden; } body * { pointer-events: none !important; }</style></head><body>' + ($('set-defs') ? $('set-defs').outerHTML : '') +
+      '\nhtml, body { overflow: hidden; } body * { pointer-events: none !important; } .son-last:not(:empty) { display: block !important; }</style></head><body>' + ($('set-defs') ? $('set-defs').outerHTML : '') +
       '<div id="' + d.sid + '" class="screen active"></div></body></html>');
     doc.close();
     $('rp-seek').max = list.length - 1;
