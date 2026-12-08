@@ -1,4 +1,4 @@
-"""Morning SET game email: new records and personal bests, plus a log of every game played (tables).
+"""Morning SET game email: new records and personal bests, a log of every game played, and all-time games per player (tables).
 
 Usage:
   python records_email.py            build the report and email it (skips the email when nobody played)
@@ -309,6 +309,42 @@ def html_table(head, rows):
     return '<table style="border-collapse:collapse;font-size:14px">' + "<tr>" + th + "</tr>" + trs + "</table>"
 
 
+# Games in menu order (any Setris variant counts as Setris).
+GAME_ORDER = ["Classic", "Build the Third Card", "Find All Sets", "Set Split", "Beat the Clock", "Time Attack",
+              "Set Memory", "Set Square", "Set or Not", "Whack-a-Set", "Set Slots", "Set It Ride", "Setris"]
+
+
+def public_rpc(fn, args):
+    req = urllib.request.Request(PUBLIC_URL.rsplit("/", 1)[0] + "/" + fn, method="POST", data=json.dumps(args).encode("utf-8"),
+        headers={"apikey": PUBLIC_KEY, "Content-Type": "application/json", "User-Agent": "setgame-records-email"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def games_per_player():
+    """All-time saved games per player and game (from the public stats functions). Returns (head, rows) or None."""
+    try:
+        names = public_rpc("player_names", {}) + ["Guest"]
+        counts = {}
+        for n in names:
+            st = (public_rpc("player_stats", {"p_name": n}) or {}).get("stats") or {}
+            c = {}
+            for key, v in st.items():
+                game = max([g for g in GAME_ORDER if key == g or key.startswith(g + " ")] or [key.split(" \u00b7")[0]], key=len)
+                c[game] = c.get(game, 0) + int(v.get("games") or 0)
+            if sum(c.values()):
+                counts[n] = c
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        log("Games per player skipped: %s" % e)
+        return None
+    who = sorted(counts, key=lambda n: (-sum(counts[n].values()), n.lower()))
+    games = [g for g in GAME_ORDER if any(counts[n].get(g) for n in who)]
+    games += sorted({g for n in who for g in counts[n] if g not in GAME_ORDER and counts[n][g]})
+    rows = [[g] + [counts[n].get(g) or "" for n in who] for g in games]
+    rows.append(["TOTAL"] + [sum(counts[n].values()) for n in who])
+    return ["Game"] + who, rows
+
+
 def build(records, since, now, recent):
     span = "%s to %s (Halifax time)" % (clock(since, True), clock(now, True))
     log_rows = game_log(recent)
@@ -349,6 +385,12 @@ def build(records, since, now, recent):
     else:
         text.append("No games.")
         h.append("<p>No games.</p>")
+    gpp = games_per_player()
+    if gpp:
+        text += ["", "GAMES PER PLAYER (all time)"]
+        h.append('<h3 style="margin:18px 0 6px">\U0001F465 Games per player (all time)</h3>')
+        text += md_table(gpp[0], gpp[1])
+        h.append(html_table(gpp[0], gpp[1]))
     text += ["", "Play: " + SITE]
     h.append('<p style="margin-top:20px"><a href="%s">Open the SET game</a></p></div>' % SITE)
     return subject, "\n".join(text), "\n".join(h)
