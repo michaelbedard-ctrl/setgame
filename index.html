@@ -1123,7 +1123,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 21:54"; window.SET_BUILD = 45;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 21:57"; window.SET_BUILD = 46;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4559,7 +4559,7 @@ window.onerror = function (msg, src, line) {
       $('st-replays').onclick = function () { openReplays(name, function () { openOnlineStats(name, back); }); };
       if (back) {
         $('pl-back').classList.remove('primary');
-        $('pl-back').insertAdjacentHTML('beforebegin', '<button id="pl-from" class="primary">&larr; Back</button> ');
+        $('pl-back').insertAdjacentHTML('beforebegin', '<button id="pl-from" class="primary">Back</button> ');
         $('pl-from').onclick = function () { back(); $('players').scrollTop = 0; };
       }
       navTop([ST_ROOT, [esc(name), null]]);
