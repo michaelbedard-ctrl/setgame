@@ -1,7 +1,7 @@
-"""Morning email of new SET game records: personal bests and family records.
+"""Morning SET game email: new records and personal bests, plus a log of every game played (tables).
 
 Usage:
-  python records_email.py            build the report and email it (skips the email when nothing is new)
+  python records_email.py            build the report and email it (skips the email when nobody played)
   python records_email.py --preview  write records_preview.html next to this script, send nothing
   python records_email.py --hours 72 look back 72 hours instead of "since the last email"
   python records_email.py --force    send even when there is nothing new
@@ -113,9 +113,9 @@ def stats_of(row):
     if isinstance(extra, str):
         extra = json.loads(extra)
     out = {"score": num(row["score"])}
-    f = num(extra.get("fastest"))
+    f = num(extra.get("fastest"))   # saved in milliseconds
     if f and f > 0:
-        out["fastest"] = f
+        out["fastest"] = f / 1000.0
     s = num(extra.get("streak"))
     if s and s > 0:
         out["streak"] = s
@@ -239,91 +239,117 @@ def sentence(rec):
     return "%s got a new personal best for %s in %s: %s (was %s)." % (who, what, where, fmt(stat, rec["value"]), fmt(stat, old_v))
 
 
-def short(rec):
-    """Short version for a congratulations note."""
-    stat, mode = rec["stat"], rec["mode"]
-    v = fmt(stat, rec["value"])
-    sets = settings_of(mode, rec["key"])
-    if rec["kind"] == "game":
-        old_v, old_who = rec["old"]
-        was = " (the old record was %s's %s)" % (old_who, fmt(stat, old_v)) if old_who != rec["name"] else ""
-        return "new all-time %s %s: %s%s" % (mode, label(mode, stat), v, was)
-    kind = "family record" if rec["kind"] == "family" else "personal best"
-    return "%s for %s in %s%s: %s" % (kind, label(mode, stat), mode, " (%s)" % sets if sets else "", v)
+HALIFAX_TZ = None
+try:
+    from zoneinfo import ZoneInfo
+    HALIFAX_TZ = ZoneInfo("America/Halifax")
+except Exception:  # no tz database: fall back to the machine's local time
+    pass
+LOG_SKIP = {"mbedard"}   # leave these players out of the game log (the person reading the email)
+KIND_ICON = {"game": "\U0001F3C6 all-time", "family": "\U0001F947 family", "personal": "\u2B50 personal best"}
 
 
-def notes(records):
-    """One ready-to-send congratulations note per player."""
+def local(t):
+    return t.astimezone(HALIFAX_TZ) if HALIFAX_TZ else t.astimezone()
+
+
+def clock(t, with_day):
+    t = local(t)
+    txt = t.strftime("%I:%M %p").lstrip("0")
+    return (t.strftime("%a ") + txt) if with_day else txt
+
+
+def game_log(recent):
+    """Games played in the window, oldest first; back-to-back games by the same player with the same settings are one row."""
+    rows = []
+    days = {local(r["_when"]).date() for r in recent}
+    for r in recent:
+        if r["name"].lower() in LOG_SKIP:
+            continue
+        sets = settings_of(r["mode"], r["game_key"])
+        last = rows[-1] if rows else None
+        if last and last["name"] == r["name"] and last["key"] == r["game_key"]:
+            last["scores"].append(num(r["score"]))
+            last["end"] = r["_when"]
+            continue
+        rows.append({"name": r["name"], "mode": r["mode"], "key": r["game_key"], "sets": sets,
+                     "scores": [num(r["score"])], "start": r["_when"], "end": r["_when"]})
     out = []
+    for g in rows:
+        when = clock(g["start"], len(days) > 1)
+        if g["end"] != g["start"]:
+            when += "\u2013" + clock(g["end"], False)
+        sc = ", ".join(("%d" % v) if v is not None and float(v).is_integer() else str(v) for v in g["scores"])
+        game = g["mode"] + (" \u00d7%d" % len(g["scores"]) if len(g["scores"]) > 1 else "")
+        out.append((when, g["name"], game, g["sets"], sc))
+    return out
+
+
+def record_rows(records):
+    out = []
+    for r in records:
+        old_v, old_who = r["old"]
+        was = fmt(r["stat"], old_v) + ("" if old_who == r["name"] or r["kind"] == "personal" else " (%s)" % old_who)
+        sets = settings_of(r["mode"], r["key"])
+        out.append((r["name"], KIND_ICON[r["kind"]], r["mode"] + (" (%s)" % sets if sets else ""),
+                    label(r["mode"], r["stat"]), fmt(r["stat"], r["value"]), was))
+    return out
+
+
+def md_table(head, rows):
+    esc = lambda c: str(c).replace("|", "/")
+    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    lines += ["| " + " | ".join(esc(c) for c in row) + " |" for row in rows]
+    return lines
+
+
+def html_table(head, rows):
+    th = "".join('<th style="text-align:left;padding:4px 8px;border-bottom:2px solid #ccc">%s</th>' % html.escape(h) for h in head)
+    trs = "".join("<tr>%s</tr>" % "".join('<td style="padding:4px 8px;border-bottom:1px solid #eee">%s</td>' % html.escape(str(c)) for c in row) for row in rows)
+    return '<table style="border-collapse:collapse;font-size:14px">' + "<tr>" + th + "</tr>" + trs + "</table>"
+
+
+def build(records, since, now, recent):
+    span = "%s to %s (Halifax time)" % (clock(since, True), clock(now, True))
+    log_rows = game_log(recent)
+    players = sorted({r["name"] for r in recent if r["name"].lower() not in LOG_SKIP}, key=str.lower)
+    n_games = sum(1 for r in recent if r["name"].lower() not in LOG_SKIP)
+    n_rec = len(records)
+    bits = ["%d game%s" % (n_games, "" if n_games == 1 else "s")]
+    if n_rec:
+        bits.append("%d record%s/PB%s" % (n_rec, "" if n_rec == 1 else "s", "" if n_rec == 1 else "s"))
+    subject = "SET game: " + ", ".join(bits)
     names = []
     for r in records:
         if r["name"] not in names:
             names.append(r["name"])
-    for n in names:
-        mine = [short(r) for r in records if r["name"] == n]
-        if len(mine) == 1:
-            body = mine[0][0].upper() + mine[0][1:] + "."
-        else:
-            mine = ["a " + m for m in mine]
-            body = "You got " + "; ".join(mine[:-1]) + "; and " + mine[-1] + "."
-        out.append((n, "Congrats %s! \U0001F389 %s Think you can beat it? %s" % (n, body, SITE)))
-    return out
-
-
-def build(records, since, now, games_played, players_active):
-    heads = {"game": "All-time game records", "family": "New family records", "personal": "New personal bests"}
-    icons = {"game": "\U0001F3C6", "family": "\U0001F947", "personal": "⭐"}
-    span = "since %s" % since.astimezone().strftime("%a %b %d, %I:%M %p").replace(" 0", " ")
-    n_fam = sum(1 for r in records if r["kind"] != "personal")
-    n_pb = len(records) - n_fam
-    if records:
-        bits = []
-        if n_fam:
-            bits.append("%d record%s" % (n_fam, "" if n_fam == 1 else "s"))
-        if n_pb:
-            bits.append("%d personal best%s" % (n_pb, "" if n_pb == 1 else "s"))
-        subject = "SET game: %s" % " and ".join(bits)
-        # Put the first names in the subject so it reads well on a phone.
-        names = []
-        for r in records:
-            if r["name"] not in names:
-                names.append(r["name"])
+    if names:
         subject += " (%s)" % ", ".join(names[:4] + (["..."] if len(names) > 4 else []))
-    else:
-        subject = "SET game: no new records"
 
-    text = ["SET game records %s" % span,
-            "%d game%s played by %d player%s." % (games_played, "" if games_played == 1 else "s",
-                                                  players_active, "" if players_active == 1 else "s"), ""]
-    h = ['<div style="font-family:Segoe UI,Arial,sans-serif;max-width:640px;color:#222">',
-         '<h2 style="margin:0 0 4px">SET game records</h2>',
-         '<div style="color:#666;margin-bottom:14px">%s &middot; %d game%s played by %d player%s</div>' % (
-             html.escape(span), games_played, "" if games_played == 1 else "s",
-             players_active, "" if players_active == 1 else "s")]
-    if not records:
-        text.append("No new records or personal bests.")
-        h.append("<p>No new records or personal bests.</p>")
-    for kind in ("game", "family", "personal"):
-        group = [r for r in records if r["kind"] == kind]
-        if not group:
-            continue
-        text.append(heads[kind].upper())
-        h.append('<h3 style="margin:18px 0 6px">%s %s</h3><ul style="padding-left:20px;margin:0">' % (icons[kind], heads[kind]))
-        for r in group:
-            s = sentence(r)
-            text.append("- " + s)
-            h.append('<li style="margin:6px 0">%s</li>' % html.escape(s).replace(
-                html.escape(r["name"]), "<b>%s</b>" % html.escape(r["name"]), 1))
-        h.append("</ul>")
-        text.append("")
+    rec_head = ["Player", "Kind", "Game", "Record", "New", "Was"]
+    log_head = ["Time", "Player", "Game", "Settings", "Score"]
+    text = ["SET game, " + span,
+            "%d game%s by %s." % (n_games, "" if n_games == 1 else "s", ", ".join(players) or "nobody"), ""]
+    h = ['<div style="font-family:Segoe UI,Arial,sans-serif;max-width:760px;color:#222">',
+         '<h2 style="margin:0 0 4px">SET game</h2>',
+         '<div style="color:#666;margin-bottom:14px">%s &middot; %s</div>' % (html.escape(span), html.escape(text[1]))]
+    text.append("RECORDS AND PERSONAL BESTS")
+    h.append('<h3 style="margin:16px 0 6px">\U0001F389 Records and personal bests</h3>')
     if records:
-        text.append("READY-TO-SEND CONGRATULATIONS")
-        h.append('<h3 style="margin:18px 0 6px">\U0001F389 Ready-to-send congratulations</h3>')
-        for n, note in notes(records):
-            text.append(note)
-            text.append("")
-            h.append('<div style="background:#f3f6fb;border-radius:8px;padding:10px 12px;margin:8px 0">%s</div>' % html.escape(note))
-    text.append("Play: " + SITE)
+        text += md_table(rec_head, record_rows(records))
+        h.append(html_table(rec_head, record_rows(records)))
+    else:
+        text.append("None.")
+        h.append("<p>None.</p>")
+    text += ["", "GAME LOG"]
+    h.append('<h3 style="margin:18px 0 6px">\U0001F4CB Game log</h3>')
+    if log_rows:
+        text += md_table(log_head, log_rows)
+        h.append(html_table(log_head, log_rows))
+    else:
+        text.append("No games.")
+        h.append("<p>No games.</p>")
+    text += ["", "Play: " + SITE]
     h.append('<p style="margin-top:20px"><a href="%s">Open the SET game</a></p></div>' % SITE)
     return subject, "\n".join(text), "\n".join(h)
 
@@ -356,9 +382,11 @@ def main():
     except (urllib.error.URLError, OSError, ValueError) as e:
         log("FAILED reading scores: %s" % e)
         return 1
-    recent = [r for r in rows if dt.datetime.fromisoformat(r["played_at"].replace("Z", "+00:00")) > since]
-    records = find_records(rows, since)
-    subject, text, body = build(records, since, now, len(recent), len({r["name"] for r in recent}))
+    for r in rows:
+        r["_when"] = dt.datetime.fromisoformat(r["played_at"].replace("Z", "+00:00"))
+    recent = [r for r in rows if r["_when"] > since]
+    records = [r for r in find_records(rows, since) if r["name"].lower() not in LOG_SKIP]
+    subject, text, body = build(records, since, now, recent)
 
     if preview:
         with open(PREVIEW_FILE, "w", encoding="utf-8") as f:
@@ -368,7 +396,7 @@ def main():
         print("\nPreview written to %s" % PREVIEW_FILE)
         return 0
 
-    if not records and not force:
+    if not recent and not force:
         log("Nothing new since %s, no email sent." % since.isoformat())
         with open(STATE_FILE, "w", encoding="utf-8") as f:
             f.write(now.isoformat())
