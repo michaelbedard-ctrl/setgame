@@ -924,6 +924,57 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .son-btn.picked { outline: 4px solid #ffd43b; outline-offset: 3px; }
 .jp-star { font-size: 64px; line-height: 1; margin-bottom: 6px; }
 
+/* Set Split: cards in a set get their set's colour and number */
+.card.sp-in, .card.sp-hint { box-shadow: 0 0 0 5px var(--spc); position: relative; }
+.card.sp-hint { box-shadow: 0 0 0 4px var(--spc), 0 0 14px var(--spc); }
+.card.sp-in.sel, .card.sp-hint.sel { box-shadow: 0 0 0 5px #ffd43b; }
+.card .sp-tag { position: absolute; top: -10px; left: -10px; width: 26px; height: 26px; border-radius: 50%; background: var(--spc); color: #1b2530;
+  font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+/* Set Square */
+#sq .sq-sign { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--barH, 58px) + 8px); z-index: 2; }
+#sq .sq-msg2 { position: absolute; left: 0; right: 0; top: calc(var(--barH, 58px) + 52px); text-align: center; color: #8fa3b8; font-size: 15px; }
+#sq .sq-area { position: absolute; left: 10px; right: 10px; bottom: 10px; top: calc(var(--barH, 58px) + 86px); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 18px; }
+#sq .sq-area.sq-side { flex-direction: row; }
+#sq .sq-grid, #sq .sq-tray { display: grid; justify-content: center; }
+#sq .sq-grid { padding: 8px; border-radius: 14px; background: #22303f; }
+#sq .sq-grid.sq-done { box-shadow: 0 0 0 4px #51cf66, 0 0 30px #51cf66; }
+#sq .card { cursor: pointer; }
+#sq .card.sq-empty { opacity: .25; }
+#sq .card.sq-fixed { box-shadow: 0 0 0 3px #4a6178; cursor: default; }
+#sq .card.sq-gone { visibility: hidden; }
+#sq .card.bad { box-shadow: 0 0 0 5px #fa5252; }
+@media (max-height: 500px), (max-width: 600px) {
+  #sq .sq-sign { display: none; } #sq .sq-msg2 { top: calc(var(--barH, 58px) + 4px); font-size: 13px; }
+  #sq .sq-area { top: calc(var(--barH, 58px) + 24px); gap: 10px; left: 4px; right: 4px; bottom: 4px; }
+  .card .sp-tag { width: 20px; height: 20px; font-size: 12px; top: -7px; left: -7px; }
+}
+/* Set Split: head-start cards get a dashed frame (a finished set gets a solid one) */
+.card.sp-hint { box-shadow: none; outline: 4px dashed var(--spc); outline-offset: 2px; }
+.sp-banner { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; width: min(90vw, 520px); box-sizing: border-box;
+  background: rgba(20, 30, 40, .94); border: 3px solid #51cf66; border-radius: 16px; padding: 16px 22px; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
+.sp-banner.good, .sp-banner.info { display: block; }
+.sp-banner.info { border-color: #4dabf7; }
+.sp-banner b { display: block; font-size: 30px; color: #ffd43b; margin-bottom: 6px; }
+.sp-banner span { display: block; font-size: 17px; color: #dce6f0; line-height: 1.4; }
+
+/* Menu: a small icon at the left of each game button; Setris in its block-letter logo */
+.mode-btn[data-mode], #btn-boards { position: relative; padding-left: 66px; }
+.mode-btn .mi { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 34px; line-height: 1; width: 40px; text-align: center; }
+.mode-btn b.menu-logo { font-size: 24px; letter-spacing: 2px; margin: 0; text-shadow: 0 2px 0 #0b1116; }
+.mode-btn b.menu-logo small { letter-spacing: 0; text-shadow: none; }
+.mode-btn small.beta { font-size: 11px; font-weight: 800; color: #1b2530; background: #ffd43b; border-radius: 6px; padding: 1px 6px; vertical-align: 3px; letter-spacing: 1px; }
+@media (min-width: 700px) { .mode-grid .mode-btn b.menu-logo { font-size: 22px; } }
+@media (max-height: 500px), (max-width: 600px) {
+  .mode-btn[data-mode], #btn-boards { padding-left: 50px; }
+  .mode-btn .mi { left: 10px; font-size: 26px; width: 32px; }
+  .mode-btn b.menu-logo { font-size: 18px; }
+}
+.mode-btn b.menu-logo { display: block; font-weight: 900; }
+.menu-logo .c0 { color: #ff6b6b; } .menu-logo .c1 { color: #51cf66; } .menu-logo .c2 { color: #b197fc; }
+.mode-btn b.menu-logo span { display: inline !important; color: inherit; font-size: inherit; overflow: visible; white-space: normal; }
+.mode-btn b.menu-logo span.c0 { color: #ff6b6b; } .mode-btn b.menu-logo span.c1 { color: #51cf66; } .mode-btn b.menu-logo span.c2 { color: #b197fc; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -946,20 +997,22 @@ window.onerror = function (msg, src, line) {
   <button id="menu-signin" class="top-signin">&#128100; Sign in</button>
   <h1><span class="h1-ben"></span>SET<span class="h1-ben"></span></h1>
   <div class="sub">Find three cards where each feature is all the same or all different.</div>
-  <button id="btn-learn" class="learn-btn">New to the game? <b>What is a set?</b></button>
+  <button id="btn-learn" class="learn-btn">&#127891; New to the game? <b>What is a set?</b></button>
   <div class="mode-grid">
-  <button class="mode-btn" data-mode="classic"><b>Classic</b><span>Play the whole deck. Call "no set" when stuck.</span></button>
-  <button class="mode-btn" data-mode="build"><b>Build the Third Card</b><span>Build the card that completes the set.</span></button>
-  <button class="mode-btn" data-mode="sheet"><b>Find All Sets</b><span>Find every set on a 21-card sheet.</span></button>
-  <button class="mode-btn" data-mode="levels"><b>Beat the Clock</b><span>Find a set before the clock runs out.</span></button>
-  <button class="mode-btn" data-mode="memory"><b>Set Memory</b><span>Cards face down. Find sets from memory.</span></button>
-  <button class="mode-btn" data-mode="attack"><b>Time Attack</b><span>How many sets before time is up?</span></button>
-  <button class="mode-btn" data-mode="drop"><b>Setris <small>(new)</small></b><span>Falling cards. Touch three in a set to clear.</span></button>
-  <button class="mode-btn" data-mode="ride"><b>Set It Ride <small>(new)</small></b><span>Three bets, Ben deals. Ride into a set.</span></button>
-  <button class="mode-btn" data-mode="slots"><b>Set Slots <small>(new)</small></b><span>Spin three cards. Hit a set, win credits.</span></button>
-  <button class="mode-btn" data-mode="son"><b>Set or Not <small>(new)</small></b><span>Is it a set? Call it as fast as you can.</span></button>
-  <button class="mode-btn" data-mode="whack"><b>Whack-a-Set <small>(new)</small></b><span>Grab a set before the cards flip away.</span></button>
-  <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><b>&#127942; Leaderboards</b><span>Family high scores and stats for every game.</span></button>
+  <button class="mode-btn" data-mode="classic"><i class="mi">&#127183;</i><b>Classic</b><span>Play the whole deck. Call "no set" when stuck.</span></button>
+  <button class="mode-btn" data-mode="build"><i class="mi">&#128736;&#65039;</i><b>Build the Third Card</b><span>Build the card that completes the set.</span></button>
+  <button class="mode-btn" data-mode="sheet"><i class="mi">&#128269;</i><b>Find All Sets</b><span>Find every set on a 21-card sheet.</span></button>
+  <button class="mode-btn" data-mode="levels"><i class="mi">&#9200;</i><b>Beat the Clock</b><span>Find a set before the clock runs out.</span></button>
+  <button class="mode-btn" data-mode="memory"><i class="mi">&#129504;</i><b>Set Memory</b><span>Cards face down. Find sets from memory.</span></button>
+  <button class="mode-btn" data-mode="attack"><i class="mi">&#9201;&#65039;</i><b>Time Attack</b><span>How many sets before time is up?</span></button>
+  <button class="mode-btn" data-mode="drop"><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span> <small>(new)</small></b><span>Falling cards. Touch three in a set to clear.</span></button>
+  <button class="mode-btn" data-mode="ride"><i class="mi">&#128176;</i><b>Set It Ride <small>(new)</small></b><span>Three bets, Ben deals. Ride into a set.</span></button>
+  <button class="mode-btn" data-mode="slots"><i class="mi">&#127920;</i><b>Set Slots <small>(new)</small></b><span>Spin three cards. Hit a set, win credits.</span></button>
+  <button class="mode-btn" data-mode="son"><i class="mi">&#129300;</i><b>Set or Not <small>(new)</small></b><span>Is it a set? Call it as fast as you can.</span></button>
+  <button class="mode-btn" data-mode="whack"><i class="mi">&#128296;</i><b>Whack-a-Set <small>(new)</small></b><span>Grab a set before the cards flip away.</span></button>
+  <button class="mode-btn" data-mode="split"><i class="mi">&#9986;&#65039;</i><b>Set Split <small class="beta">BETA</small></b><span>Use every card on the table to make the sets.</span></button>
+  <button class="mode-btn" data-mode="square"><i class="mi">&#128307;</i><b>Set Square <small class="beta">BETA</small></b><span>A 3 x 3 grid where every line is a set.</span></button>
+  <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>Family high scores and stats for every game.</span></button>
   </div>
   <div class="menu-row">
     <button id="btn-player" style="display:none">&#128100; Guest</button>
@@ -1116,6 +1169,14 @@ window.onerror = function (msg, src, line) {
   </div>
 </div>
 
+<div id="sq" class="screen">
+  <div class="bar" id="sq-bar"></div>
+  <div class="toast" id="sq-toast"></div>
+  <div class="slot-sign sq-sign" id="sq-sign">Set Square</div>
+  <div class="sq-msg2" id="sq-msg2"></div>
+  <div class="sq-area" id="sq-area"><div class="sq-grid" id="sq-grid"></div><div class="sq-tray" id="sq-tray"></div></div>
+</div>
+
 <div id="results" class="screen">
   <div class="top-menu"><button class="to-menu">&larr; Menu</button><button class="top-signin">&#128100; Sign in</button></div>
   <div class="toast" id="results-toast"></div>
@@ -1129,7 +1190,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 22:45"; window.SET_BUILD = 48;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 23:33"; window.SET_BUILD = 49;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1481,6 +1542,24 @@ window.onerror = function (msg, src, line) {
         help: 'About half the hands are real sets. Easy fakes are any three cards; tricky fakes get just one feature wrong.' },
       { key: 'input', label: 'Answer with', choices: [['buttons', 'Buttons'], ['swipe', 'Swipe'], ['both', 'Both']], def: 0,
         help: 'Swipe the cards right for SET, left for NOT.' }] },
+    split: { title: 'Set Split', opts: [
+      { key: 'sets', label: 'Sets to make', choices: [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7']], def: 2,
+        help: 'The table holds exactly this many sets\' worth of cards (3 each). Use every card.' },
+      { key: 'level', label: 'Difficulty', choices: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], def: 1,
+        help: 'Decoys are sets you can make that don\'t lead to a full split. Easy: the fewest decoys. Medium: more decoys, and at most 3 ways to split the table. Hard: as many decoys as possible and only one way to split it. (With 2 sets there can\'t be decoys.)' },
+      { key: 'puzzles', label: 'Puzzles', choices: [[1, '1'], [3, '3'], [5, '5']], def: 1 },
+      { key: 'hint', label: 'Head start', choices: [[false, 'None'], [true, 'One card of each set tinted']], def: 0,
+        help: 'One card of each set starts tinted in its colour, and every set you make must use exactly one tinted card. The tinted cards are picked to sit in decoy sets too, so the decoys still work. Head-start games get their own leaderboard.' },
+      { key: 'hide', label: 'Cards in a finished set', choices: [[false, 'Stay face up (tinted)'], [true, 'Turn face down']], def: 0 },
+      { key: 'showWays', label: 'Show how many ways to split it', choices: [[false, 'No'], [true, 'Yes']], def: 0,
+        help: 'A count in the top bar of how many different full splits the table has (usually 1 on Hard).' },
+      FILL, PENALTY, TIMER] },
+    square: { title: 'Set Square', opts: [
+      { key: 'kind', label: 'Puzzle', choices: [['fill', 'Fill the grid'], ['swap', 'Unscramble'], ['spot', 'Spot the square']], def: 0,
+        help: 'Fill the grid: some cards are placed, pick the rest from the cards below. Unscramble: swap cards until every line is a set. Spot the square: find the 9 cards that make a square among the others.' },
+      { key: 'level', label: 'Difficulty', choices: [['easy', 'Easy'], ['hard', 'Hard']], def: 0,
+        help: 'Fill: Easy shows 5 cards (2 extra cards below), Hard shows 3 (3 extra). Unscramble: Easy mixes 4 cards, Hard all 9. Spot: Easy 12 cards, Hard 15.' },
+      { key: 'puzzles', label: 'Puzzles', choices: [[1, '1'], [3, '3'], [5, '5']], def: 1 }, PENALTY, TIMER] },
     ride: { title: 'Set It Ride', opts: [
       { key: 'credits', label: 'Buy-in', choices: [[50, '50'], [100, '100'], [200, '200']], def: 1, help: 'Credits you sit down with. Run out and you can buy in again. Signed in, each buy-in comes from your BenCoins.' },
       { key: 'hands', label: 'Hands at once', choices: [[1, '1'], [2, '2'], [3, '3']], def: 0,
@@ -1621,6 +1700,18 @@ window.onerror = function (msg, src, line) {
     currentMode = mode;
     HOWTO.whack = HOWTO_WHACK;
     for (var hk in HOWTO_MORE) HOWTO[hk] = HOWTO_MORE[hk];
+    HOWTO.split = '<h3>Set Split: how to play</h3><p>The table holds just enough cards for a number of sets (4 to start). Your job: use <b>every</b> card, each in exactly one set.</p>' +
+      '<p>Tap 3 cards to make a set. It is tinted in its own colour. Tap any tinted card to break that set up again.</p>' +
+      '<p><b>Decoys:</b> some sets you can make don\'t lead anywhere: once you take them, the cards left over can\'t all be split into sets. If you get stuck, break a set up and try another.</p>' +
+      '<p><b>Head start</b> (option): one card of each set starts tinted, and every set you make must use exactly one tinted card.</p>' +
+      '<p>After each table you see how many sets could be made on it, how many ways there were to split it, and (with the head start) how many sets and ways the tinted cards left. The results page lists them for every table.</p>' +
+      '<h4>Scoring</h4><p>Each solved table scores <b>10 points per set</b>, plus a speed bonus: 1 point for every second under 15 seconds per set. <b>Show answer</b> shows a solution and scores 0 for that table.</p>';
+    HOWTO.square = '<h3>Set Square: how to play</h3><p>A set square is 9 cards in a 3 x 3 grid where every row, every column and both diagonals are sets (8 sets, all at once).</p>' +
+      '<p><b>Fill the grid:</b> some cards are already placed. Tap a card below, then tap an empty spot to put it there. Tap a card you placed to take it back. Some cards below don\'t belong.</p>' +
+      '<p><b>Unscramble:</b> the 9 cards are there but mixed up. Tap two cards to swap them, until every line is a set.</p>' +
+      '<p><b>Spot the square:</b> the 9 cards of a square hide among other cards. Tap all 9.</p>' +
+      '<h4>Scoring</h4><p>Each solved puzzle scores <b>20 points</b>, plus up to 30 for speed (the bonus runs out after 60 seconds, 90 on Hard). <b>Show answer</b> scores 0 for that puzzle.</p>' +
+      '<p class="howto-ex">Fun fact: any 3 cards that aren\'t a set belong to exactly one square, so 3 well-chosen cards tell you the whole grid.</p>';
     if (HOWTO.slots.indexOf('BenCoins') < 0) HOWTO.slots += BENCOIN_HELP;
     HOWTO.ride = '<h3>Set It Ride: how to play</h3><p>Under each hand, pick its bet size (1, 2 or 5) and turn its Bonus on or off, then press <b>Deal</b>. Every hand puts down <b>3 equal bets</b> and gets 3 cards. Ben the dealer puts 2 cards face down in the middle; they count for every hand.</p>' +
       '<p><b>1.</b> Look at your 3 cards. Take back your first bet, or let it ride. <b>2.</b> Ben turns over his first card. Take back your second bet, or let it ride. <b>3.</b> Ben turns over his last card and pays. Your third bet always rides.</p>' +
@@ -1688,7 +1779,7 @@ window.onerror = function (msg, src, line) {
     if (!game.noStreak) stats = stats.concat([['Streak', 'st-streak', 0]]);
     // Game name sign in the top bar (the newer games have their own sign on the play area instead).
     var rush = game.mode === 'levels' || game.mode === 'attack';
-    if (['drop', 'slots', 'ride', 'son', 'whack', 'levels', 'attack'].indexOf(game.mode) < 0) html += '<div class="bar-sign">' + MODES[game.mode].title + '</div>';
+    if (['drop', 'slots', 'ride', 'son', 'whack', 'levels', 'attack', 'square'].indexOf(game.mode) < 0) html += '<div class="bar-sign">' + MODES[game.mode].title + '</div>';
     if (prefix === 'play') {   // timed modes: time bars run down both sides, the name sits above the cards
       $('play').classList.toggle('rush', rush);
       $('play-sign').textContent = rush ? MODES[game.mode].title : '';
@@ -1804,6 +1895,7 @@ window.onerror = function (msg, src, line) {
   function mark(idx, cls) { var els = cardEls(); idx.forEach(function (i) { if (els[i]) els[i].classList.add(cls); }); }
   function tapCard(i) {
     if (game.busy || game.over || !game.board[i]) return;
+    if (game.mode === 'split' && game.grp[i] >= 0) { splitUndo(i); return; }   // tap a tinted card: break that set up
     var p = game.sel.indexOf(i);
     if (p >= 0) game.sel.splice(p, 1); else game.sel.push(i);
     var els = cardEls();
@@ -1813,6 +1905,7 @@ window.onerror = function (msg, src, line) {
       game.sel = [];
       if (game.mode === 'classic') classicPick(s);
       else if (game.mode === 'sheet') sheetPick(s);
+      else if (game.mode === 'split') splitPick(s);
       else rushPick(s);
     }
   }
@@ -2676,6 +2769,22 @@ window.onerror = function (msg, src, line) {
       rows.push(['Cards dropped', game.moves]);
       if (game.reshuffles) rows.push(['Times the discards were shuffled in', game.reshuffles]);
       rows.push(['Time played', fmtTime(dropElapsed())]);
+    } else if (game.mode === 'split' || game.mode === 'square') {
+      rows.push(['Puzzles solved', game.solved + ' of ' + game.puzzle + (game.gaveUp ? ' (' + game.gaveUp + ' shown)' : '')]);
+      if (game.mode === 'split') {
+        var lst = function (f) { return game.log.map(f).join(', ') || '-'; }, w = function (x) { return x >= 100 ? '100+' : x; };
+        rows.push(['Sets you could make on each table', lst(function (e) { return e.sets; })]);
+        rows.push(['Decoy sets on each table', lst(function (e) { return e.decoys; })]);
+        rows.push(['Ways to split each table', lst(function (e) { return w(e.ways); })]);
+        if (game.opt.hint) {
+          rows.push(['With the head start: sets allowed', lst(function (e) { return e.hintSets; })]);
+          rows.push(['With the head start: ways to split', lst(function (e) { return w(e.hintWays); })]);
+        }
+        rows.push(['Sets broken up again', game.undos]);
+      } else rows.push(['Moves', game.moves]);
+      rows.push([game.mode === 'split' ? 'Wrong picks' : 'Wrong tries', game.misses]);
+      rows.push(['Time', fmtTime(ms)]);
+      if (game.solved) rows.push(['Average per puzzle', fmtTime(game.log.filter(function (e) { return !e.gaveUp; }).reduce(function (a, e) { return a + e.secs * 1000; }, 0) / game.solved)]);
     } else if (game.mode === 'sheet') {
       rows.push(['Sheets played', game.sheetNo + ' of ' + game.opt.sheets]);
       if (game.opt.zero) rows.push(['Sheets with no sets', (game.emptySheets || 0) + ' (you called ' + (game.emptyRight || 0) + ')']);
@@ -2698,8 +2807,8 @@ window.onerror = function (msg, src, line) {
     if (game.helps) rows.splice(rows.length - 1, 0, ['Help used', game.helps + (game.opt.help === 'cost' ? ' (-' + 2 * game.helps + ' points)' : '')]);
     if (game.opt.penalty) rows.splice(rows.length - 1, 0, ['Points lost to wrong guesses', game.penalty - (game.opt.help === 'cost' ? 2 * game.helps : 0)]);
     if (!SPECIAL[game.mode]) {
-      rows.unshift([game.mode === 'son' ? 'Fastest answer' : 'Fastest find', game.fastest === null ? '-' : (game.fastest / 1000).toFixed(1) + 's']);
-      rows.unshift(['Longest streak (no mistakes)', game.bestStreak || 0]);
+      rows.unshift([game.mode === 'son' ? 'Fastest answer' : game.mode === 'split' || game.mode === 'square' ? 'Fastest puzzle' : 'Fastest find', game.fastest === null ? '-' : (game.fastest / 1000).toFixed(1) + 's']);
+      rows.unshift([game.mode === 'split' || game.mode === 'square' ? 'Puzzles in a row with no mistakes' : 'Longest streak (no mistakes)', game.bestStreak || 0]);
       if (game.mode !== 'son' && game.mode !== 'whack') rows.unshift(['Best possible score', game.maxPoints]);
     }
     if (game.mode === 'slots' || game.mode === 'ride') {
@@ -2731,6 +2840,10 @@ window.onerror = function (msg, src, line) {
           '<div class="rv-col"><div class="rv-lbl">' + (e.mine ? 'You: ' + e.minePts : e.note) + '</div>' + (e.mine ? mini(e.mine) : '') + '</div>' +
           (good ? '<div class="rv-col"><div class="rv-lbl" style="color:#51cf66">&#10003; That was the best set on the table</div></div>' :
             '<div class="rv-col"><div class="rv-lbl">Best: ' + e.bestPts + '</div>' + (e.best ? mini(e.best) : '') + '</div>') + '</div>';
+      } else if (e.kind === 'split' || e.kind === 'square') {
+        html += '<div class="rv-row ' + (e.gaveUp ? 'miss' : 'ok') + '"><div class="rv-n">' + e.no + '</div><div class="rv-col"><div class="rv-lbl">Puzzle ' + e.no + ': ' +
+          (e.gaveUp ? 'answer shown' : 'solved in ' + e.secs.toFixed(1) + 's, +' + e.pts) + (e.miss ? ', ' + e.miss + ' wrong' : '') +
+          (e.kind === 'split' ? ' &middot; ' + splitFacts(e) : '') + '</div></div></div>';
       } else if (e.kind === 'sheet') {
         html += '<div class="rv-row ' + (e.found === e.total ? 'ok' : 'miss') + '"><div class="rv-n">' + e.no + '</div><div class="rv-col">' +
           '<div class="rv-lbl">Sheet ' + e.no + ': found ' + e.found + ' of ' + e.total + ' sets, ' + e.pts + ' of ' + e.max + ' points</div>';
@@ -2936,6 +3049,8 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'ride') startRide(opt);
     else if (mode === 'son') startSon(opt);
     else if (mode === 'whack') startWhack(opt);
+    else if (mode === 'split') startSplit(opt);
+    else if (mode === 'square') startSquare(opt);
     else startSheet(opt);
     showHighScore();
   }
@@ -4043,10 +4158,423 @@ window.onerror = function (msg, src, line) {
     else if (e.key === 'ArrowLeft' || e.key === 'n' || e.key === 'N') { e.preventDefault(); sonAnswer(false); }
   });
 
+  // ---------- Set Split: use every card on the table to make N sets (user idea 2026-12-07) ----------
+  // N disjoint sets are shuffled together; other sets hide among them as decoys. Tap 3 cards to make a set: it is tinted
+  // in that set's colour. Tap a tinted card to break its set up again. Solved when every card is in a set (any full split counts).
+  var SPLIT_COLORS = ['#4dabf7', '#ff922b', '#f06595', '#20c997', '#ffd43b', '#9775fa', '#a9e34b'];
+  // How many ways to split the unused cards into sets (stops at limit). ok(i, j, k), if given, says which sets are allowed.
+  function splitCount(cards, used, limit, ok) {
+    var i = used.indexOf(false); if (i < 0) return 1;
+    var n = 0; used[i] = true;
+    for (var j = i + 1; j < cards.length && n < limit; j++) {
+      if (used[j]) continue;
+      var t = C.third(cards[i], cards[j]);
+      for (var k = j + 1; k < cards.length; k++) if (!used[k] && C.sameCard(cards[k], t) && (!ok || ok(i, j, k))) {
+        used[j] = used[k] = true; n += splitCount(cards, used, limit - n, ok); used[j] = used[k] = false;
+      }
+    }
+    used[i] = false;
+    return n;
+  }
+  // Builds 80 candidate tables (some from a quarter of the deck that shares one feature, which hides more decoy sets),
+  // counts the decoy sets and the ways to split each, then picks by difficulty:
+  // Easy = fewest decoys; Medium = middling decoys and at most 3 ways to split; Hard = one way only, most decoys.
+  function splitCandidate(nSets) {
+    var fix = Math.random() < 0.6 ? C.ATTRS[Math.floor(Math.random() * 4)] : null, val = Math.floor(Math.random() * 3);
+    var deck = C.shuffle(C.makeDeck()).filter(function (k) { return !fix || k[fix] === val; }), cards = [], sets = [], has = {};
+    var key = function (k) { return k.n * 27 + k.s * 9 + k.c * 3 + k.f; };
+    for (var a = 0; a < deck.length && sets.length < nSets; a++) {
+      if (has[key(deck[a])]) continue;
+      for (var b = a + 1; b < deck.length; b++) {
+        if (has[key(deck[b])]) continue;
+        var c = C.third(deck[a], deck[b]);
+        if (has[key(c)]) continue;
+        [deck[a], deck[b], c].forEach(function (k) { has[key(k)] = 1; cards.push(k); });
+        sets.push([cards.length - 3, cards.length - 2, cards.length - 1]);
+        break;
+      }
+    }
+    if (sets.length < nSets) return null;
+    return { cards: cards, sets: sets, decoys: C.findSets(cards).length - nSets, ways: splitCount(cards, cards.map(function () { return false; }), 100) };
+  }
+  function splitMake(nSets, level) {
+    var pool = [];
+    for (var t = 0; t < 80; t++) { var c = splitCandidate(nSets); if (c) pool.push(c); }
+    var byDecoys = function (list) { return list.sort(function (x, y) { return x.decoys - y.decoys; }); };
+    var best;
+    if (level === 'hard') {             // only one way to split it, with as many decoys as possible
+      var uniq = pool.filter(function (c) { return c.ways === 1; }), from = byDecoys(uniq.length ? uniq : pool);
+      best = from[from.length - 1 - Math.floor(Math.random() * Math.min(3, from.length))];
+    } else {                            // Easy: the fewest decoys. Medium: middling decoys, and only a few ways to split it.
+      var few = pool.filter(function (c) { return c.ways <= 3; }), list = byDecoys(level === 'easy' || !few.length ? pool : few);
+      var lo = level === 'easy' ? 0 : 0.4, hi = level === 'easy' ? 0.25 : 0.6;
+      var i0 = Math.floor(lo * (list.length - 1)), i1 = Math.max(i0, Math.floor(hi * (list.length - 1)));
+      best = list[i0 + Math.floor(Math.random() * (i1 - i0 + 1))];
+    }
+    // Shuffle the cards on the table, keeping track of the answer.
+    var order = C.shuffle(best.cards.map(function (k, i) { return i; })), where = [];
+    order.forEach(function (oi, pos) { where[oi] = pos; });
+    return { cards: order.map(function (oi) { return best.cards[oi]; }), answer: best.sets.map(function (s) { return s.map(function (i) { return where[i]; }); }),
+      decoys: best.decoys, ways: best.ways };
+  }
+  function startSplit(opt) {
+    game = { mode: 'split', opt: opt, start: Date.now(), sel: [], busy: false, over: false, points: 0, misses: 0, solved: 0, gaveUp: 0, undos: 0,
+      puzzle: 0, maxPoints: opt.sets * 25 * opt.puzzles, log: [], helps: 0, penalty: 0, setsMade: 0 };
+    bar('play', [['Puzzle', 'st-puz', '1 / ' + opt.puzzles], ['Sets', 'st-sets', '0 / ' + opt.sets], ['Points', 'st-pts', 0]].concat(opt.showWays ? [['Ways to split', 'st-ways', '-']] : []),
+      [['btn-spgive', 'Show answer'], ['btn-spend', 'End']]);
+    $('btn-spgive').onclick = splitGiveUp;
+    $('btn-spend').onclick = function () { endGame('Game ended'); };
+    $('play-side').innerHTML = '';
+    showScreen('play');
+    splitNext();
+    startClock();
+  }
+  function splitNext() {
+    game.puzzle++;
+    var p = splitMake(game.opt.sets, game.opt.level);
+    game.board = p.cards; game.answer = p.answer; game.grp = p.cards.map(function () { return -1; }); game.sel = [];
+    game.pStart = Date.now(); game.pMiss = 0; game.pDecoys = p.decoys; game.pWays = p.ways;
+    setStat('st-ways', p.ways >= 100 ? '100+' : p.ways);
+    game.hintCards = {};
+    var all = C.findSets(game.board);
+    game.pSets = all.length; game.pHintSets = null; game.pHintWays = null;
+    if (game.opt.hint) {
+      // One card of each answer set is tinted to start. Pick the card that sits in the most decoy sets,
+      // so the hint doesn't give the decoys away.
+      var inDecoy = game.board.map(function () { return 0; });
+      var ansKey = game.answer.map(function (s) { return s.slice().sort(function (a, b) { return a - b; }).join(','); });
+      all.forEach(function (t) { if (ansKey.indexOf(t.join(',')) < 0) t.forEach(function (i) { inDecoy[i]++; }); });
+      game.answer.forEach(function (s, g) {
+        var pick = s.slice().sort(function (a, b) { return inDecoy[b] - inDecoy[a] || Math.random() - 0.5; })[0];
+        game.hintCards[pick] = g;
+      });
+      // What the head start cuts out: sets that still use exactly one tinted card, and the ways to split that are left.
+      var hc = game.hintCards, one = function (i, j, k) { return (hc[i] != null) + (hc[j] != null) + (hc[k] != null) === 1; };
+      game.pHintSets = all.filter(function (t) { return one(t[0], t[1], t[2]); }).length;
+      game.pHintWays = splitCount(game.board, game.board.map(function () { return false; }), 100, one);
+    }
+    setStat('st-puz', game.puzzle + ' / ' + game.opt.puzzles);
+    renderBoard(game.board, 0);
+    splitPaint();
+    markStart();
+  }
+  function splitPaint() {
+    var els = cardEls(), placed = 0;
+    for (var i = 0; i < game.board.length; i++) {
+      var el = els[i]; if (!el) continue;
+      var g = game.grp[i], h = game.hintCards[i];
+      var col = g >= 0 ? g : (h != null ? h : -1);
+      el.classList.toggle('sp-in', g >= 0);
+      el.classList.toggle('sp-hint', g < 0 && h != null);
+      el.classList.toggle('sel', game.sel.indexOf(i) >= 0);
+      el.style.setProperty('--spc', col >= 0 ? SPLIT_COLORS[col] : 'transparent');
+      var hide = g >= 0 && game.opt.hide, isBack = el.getAttribute('data-hid') === '1';
+      if (hide !== isBack) { el.innerHTML = hide ? C.cardBackSVG() : C.cardSVG(game.board[i]); el.setAttribute('data-hid', hide ? '1' : '0'); }
+      var tag = el.querySelector('.sp-tag');
+      if (col >= 0) { if (!tag) { tag = document.createElement('span'); tag.className = 'sp-tag'; el.appendChild(tag); } tag.textContent = col + 1; }
+      else if (tag) el.removeChild(tag);
+      if (g >= 0) placed++;
+    }
+    setStat('st-sets', placed / 3 + ' / ' + game.opt.sets);
+  }
+  function splitUndo(i) {
+    var g = game.grp[i]; if (g < 0) return;
+    for (var j = 0; j < game.grp.length; j++) if (game.grp[j] === g) game.grp[j] = -1;
+    game.undos++;
+    splitPaint();
+  }
+  function splitPick(s) {
+    var b = game.board;
+    if (!C.isSet(b[s[0]], b[s[1]], b[s[2]])) {
+      game.misses++; game.pMiss++; onWrong(); wrongGuess();
+      mark(s, 'bad'); toast('play', 'Not a set', 'bad', 900);
+      setTimeout(function () { splitPaint(); var els = cardEls(); s.forEach(function (i) { if (els[i]) els[i].classList.remove('bad'); }); }, 500);
+      return;
+    }
+    var hinted = s.filter(function (i) { return game.hintCards[i] != null; });
+    if (game.opt.hint && hinted.length !== 1) {
+      toast('play', hinted.length ? 'Each set takes just one tinted card' : 'Each set needs one tinted card', 'bad', 1400);
+      splitPaint(); return;
+    }
+    var g = hinted.length ? game.hintCards[hinted[0]] : -1;
+    if (g < 0) for (var c = 0; c < game.opt.sets; c++) if (game.grp.indexOf(c) < 0 && !splitHintUses(c)) { g = c; break; }
+    s.forEach(function (i) { game.grp[i] = g; });
+    game.setsMade++;
+    splitPaint();
+    if (game.grp.indexOf(-1) < 0) splitSolved();
+  }
+  // "9 sets on the table, 2 ways to split it (head start: 5 sets, 1 way)"
+  function wayTxt(w) { return (w >= 100 ? '100+' : w) + ' way' + (w === 1 ? '' : 's'); }
+  function splitFacts(e) {
+    return e.sets + ' sets on the table, ' + wayTxt(e.ways) + ' to split it' +
+      (e.hintSets != null ? '. With the head start: ' + e.hintSets + ' set' + (e.hintSets === 1 ? '' : 's') + ' allowed, ' + wayTxt(e.hintWays) : '');
+  }
+  // Big note over the table after each puzzle: the result, then the facts about that table.
+  function splitBanner(head, facts, kind) {
+    var el = $('sp-banner');
+    if (!el) { el = document.createElement('div'); el.id = 'sp-banner'; $('play').appendChild(el); }
+    el.className = 'sp-banner ' + kind;
+    el.innerHTML = '<b>' + esc(head) + '</b><span>' + esc(facts) + '</span>';
+    clearTimeout(el.t); el.t = setTimeout(function () { el.className = 'sp-banner'; }, 3300);
+  }
+  function splitHintUses(c) { for (var k in game.hintCards) if (game.hintCards[k] === c) return true; return false; }
+  function splitSolved() {
+    var secs = (Date.now() - game.pStart) / 1000, n = game.opt.sets;
+    var pts = n * 10 + Math.max(0, Math.round(n * 15 - secs));
+    game.points += pts; game.solved++;
+    setStat('st-pts', game.points);
+    onRight();
+    var groups = [];
+    game.grp.forEach(function (g, i) { (groups[g] = groups[g] || []).push(i); });
+    groups.forEach(function (t) { if (t) collect(game.board[t[0]], game.board[t[1]], game.board[t[2]]); });
+    game.log.push({ kind: 'split', no: game.puzzle, secs: secs, pts: pts, miss: game.pMiss, decoys: game.pDecoys, ways: game.pWays, sets: game.pSets, hintSets: game.pHintSets, hintWays: game.pHintWays });
+    splitBanner('Solved! +' + pts, (pts > n * 10 ? 'Speed bonus ' + (pts - n * 10) + '. ' : '') + splitFacts(game.log[game.log.length - 1]), 'good');
+    game.busy = true;
+    setTimeout(function () { game.busy = false; if (game.over) return; if (game.puzzle >= game.opt.puzzles) endGame('All puzzles solved!'); else splitNext(); }, 3400);
+  }
+  function splitGiveUp() {
+    if (game.busy || game.over) return;
+    game.busy = true; game.gaveUp++;
+    game.answer.forEach(function (s, g) { s.forEach(function (i) { game.grp[i] = g; }); });
+    game.hintCards = {};
+    splitPaint();
+    game.log.push({ kind: 'split', no: game.puzzle, gaveUp: true, secs: (Date.now() - game.pStart) / 1000, pts: 0, miss: game.pMiss, decoys: game.pDecoys, ways: game.pWays, sets: game.pSets, hintSets: game.pHintSets, hintWays: game.pHintWays });
+    splitBanner('Here is one way to split it', splitFacts(game.log[game.log.length - 1]), 'info');
+    setTimeout(function () { game.busy = false; if (game.over) return; if (game.puzzle >= game.opt.puzzles) endGame('Game over'); else splitNext(); }, 3600);
+  }
+
+  // ---------- Set Square: 3 x 3 grids where every row, column and diagonal is a set ----------
+  // Card at (r, c) = a + r*u + c*v, with u and v two independent "directions" (a plane of the deck: 1080 sets make 1170 of them).
+  function sqAdd(a, b, m) { var r = {}; C.ATTRS.forEach(function (k) { r[k] = (a[k] + m * b[k]) % 3; }); return r; }
+  function sqVec() { var v; do { v = { n: rnd3(), s: rnd3(), c: rnd3(), f: rnd3() }; } while (!v.n && !v.s && !v.c && !v.f); return v; }
+  function rnd3() { return Math.floor(Math.random() * 3); }
+  function sqMake() {
+    var a = { n: rnd3(), s: rnd3(), c: rnd3(), f: rnd3() }, u = sqVec(), v;
+    do { v = sqVec(); } while (sqDependent(u, v));
+    var g = [];
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) g.push(sqAdd(sqAdd(a, u, r), v, c));
+    return g;
+  }
+  function sqDependent(u, v) { return C.sameCard(v, sqAdd(u, u, 0)) || C.sameCard(v, sqAdd(u, u, 1)); }   // v = u or v = 2u
+  var SQ_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  function sqBadLines(g) { return SQ_LINES.filter(function (l) { return !(g[l[0]] && g[l[1]] && g[l[2]] && C.isSet(g[l[0]], g[l[1]], g[l[2]])); }); }
+  function sqIsPlane(cards) {           // 9 different cards where the third card of every pair is also there
+    for (var i = 0; i < 9; i++) for (var j = i + 1; j < 9; j++) {
+      var t = C.third(cards[i], cards[j]);
+      if (!cards.some(function (k) { return C.sameCard(k, t); })) return false;
+    }
+    return true;
+  }
+  // Lays 9 cards of a square out as a grid where every line is a set (the player may have tapped them in any order).
+  function sqArrange(nine) {
+    var a = nine[0], d = function (x, y) { var r = {}; C.ATTRS.forEach(function (k) { r[k] = (y[k] - x[k] + 3) % 3; }); return r; };
+    var u = d(a, nine[1]), line = [a, nine[1], sqAdd(a, u, 2)];
+    var w = nine.filter(function (k) { return !line.some(function (x) { return C.sameCard(x, k); }); })[0], v = d(a, w), g = [];
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) g.push(sqAdd(sqAdd(a, u, r), v, c));
+    return g;
+  }
+  function sqDecoys(avoid, n) {
+    var out = [], deck = C.shuffle(C.makeDeck());
+    for (var i = 0; i < deck.length && out.length < n; i++)
+      if (!avoid.concat(out).some(function (k) { return C.sameCard(k, deck[i]); })) out.push(deck[i]);
+    return out;
+  }
+  function startSquare(opt) {
+    game = { mode: 'square', opt: opt, start: Date.now(), sel: [], busy: false, over: false, points: 0, misses: 0, solved: 0, gaveUp: 0, moves: 0,
+      puzzle: 0, maxPoints: (opt.level === 'hard' ? 50 : 40) * opt.puzzles, log: [], helps: 0, penalty: 0 };
+    var kindName = { fill: 'Fill the grid', swap: 'Unscramble', spot: 'Spot the square' }[opt.kind];
+    bar('sq', [['Puzzle', 'st-puz', '1 / ' + opt.puzzles], ['Points', 'st-pts', 0]], [['btn-sqgive', 'Show answer'], ['btn-sqend', 'End']]);
+    $('btn-sqgive').onclick = sqGiveUp;
+    $('btn-sqend').onclick = function () { endGame('Game ended'); };
+    $('sq-sign').textContent = kindName;
+    showScreen('sq');
+    sqNext();
+    startClock();
+  }
+  function sqNext() {
+    game.puzzle++;
+    var sol = sqMake(), o = game.opt, hard = o.level === 'hard';
+    game.sol = sol; game.sel = []; game.pStart = Date.now(); game.pMiss = 0; game.pick = null; game.flash = null;
+    if (o.kind === 'fill') {
+      // Shown cards: any 3 cards not in a line pin down the whole square. Easy shows 5, hard 3.
+      var shown;
+      do { shown = C.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, hard ? 3 : 5); }
+      while (SQ_LINES.some(function (l) { return l.every(function (i) { return shown.indexOf(i) >= 0; }); }) && hard);
+      game.fixed = {}; shown.forEach(function (i) { game.fixed[i] = 1; });
+      game.grid = sol.map(function (k, i) { return game.fixed[i] ? k : null; });
+      var need = sol.filter(function (k, i) { return !game.fixed[i]; });
+      game.tray = C.shuffle(need.concat(sqDecoys(sol, hard ? 3 : 2)));
+    } else if (o.kind === 'swap') {
+      game.fixed = {};
+      var g = sol.slice(), pos = C.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, hard ? 9 : 4);
+      do { var perm = C.shuffle(pos.slice()); pos.forEach(function (p, i) { g[p] = sol[perm[i]]; }); } while (!sqBadLines(g).length);
+      game.grid = g; game.tray = [];
+    } else {
+      // Spot it: the 9 cards of a square hide among other cards. Make sure no second square hides in there too.
+      var cards;
+      do { cards = C.shuffle(sol.concat(sqDecoys(sol, hard ? 6 : 3))); } while (sqPlanes(cards) > 1);
+      game.grid = null; game.tray = cards;
+    }
+    setStat('st-puz', game.puzzle + ' / ' + o.puzzles);
+    sqDraw();
+    markStart();
+  }
+  function sqPlanes(cards) {           // number of 9-card squares among the cards (at most 15 cards)
+    var n = 0, m = cards.length;
+    (function pick(start, chosen) {
+      if (chosen.length === 9) { if (sqIsPlane(chosen.map(function (i) { return cards[i]; }))) n++; return; }
+      for (var i = start; i <= m - (9 - chosen.length); i++) {
+        // prune: the third card of any chosen pair must be among the cards
+        var ok = true, k = cards[i];
+        for (var j = 0; j < chosen.length && ok; j++) { var t = C.third(cards[chosen[j]], k); ok = cards.some(function (x) { return C.sameCard(x, t); }); }
+        if (ok) pick(i + 1, chosen.concat([i]));
+      }
+    })(0, []);
+    return n;
+  }
+  function sqCardHTML(k, cls, attrs) { return '<div class="card ' + (cls || '') + '" ' + (attrs || '') + '>' + (k ? C.cardSVG(k) : C.cardBackSVG()) + '</div>'; }
+  function sqDraw() {
+    var o = game.opt, h = '';
+    if (game.grid) {
+      game.grid.forEach(function (k, i) {
+        var cls = (k ? '' : 'sq-empty') + (game.fixed[i] ? ' sq-fixed' : '') + (game.pick && game.pick.from === 'grid' && game.pick.i === i ? ' sel' : '') +
+          (game.flash && game.flash.indexOf(i) >= 0 ? ' bad' : '');
+        h += sqCardHTML(k, cls, 'data-g="' + i + '"');
+      });
+    }
+    $('sq-grid').innerHTML = h;
+    $('sq-grid').style.display = game.grid ? '' : 'none';
+    var t = '';
+    game.tray.forEach(function (k, i) {
+      if (!k) { t += '<div class="card sq-gone"></div>'; return; }
+      var sel = o.kind === 'spot' ? game.sel.indexOf(i) >= 0 : (game.pick && game.pick.from === 'tray' && game.pick.i === i);
+      t += sqCardHTML(k, (sel ? 'sel' : '') + (game.flash && o.kind === 'spot' && game.flash.indexOf(i) >= 0 ? ' bad' : ''), 'data-t="' + i + '"');
+    });
+    $('sq-tray').innerHTML = t;
+    $('sq-tray').style.display = game.tray.length ? '' : 'none';
+    $('sq-msg2').textContent = o.kind === 'spot' ? 'Picked ' + game.sel.length + ' of 9' : o.kind === 'fill' ? 'Tap a spare card, then an empty spot' : 'Tap two cards to swap them';
+    sqLayout();
+  }
+  function sqLayout() {
+    if (!game || game.mode !== 'square') return;
+    var area = $('sq-area'), W = area.clientWidth, H = area.clientHeight, gap = W < 600 || H < 500 ? 6 : 10;
+    var hasGrid = !!game.grid, T = game.tray.length, best = null;
+    // Try card widths from big to small until the grid (3 x 3) and the tray fit, side by side or one above the other.
+    for (var cw = 240; cw >= 30; cw -= 2) {
+      var ch = cw * 1.5, gw = hasGrid ? 3 * cw + 2 * gap : 0, gh = hasGrid ? 3 * ch + 2 * gap : 0;
+      var fit = null;
+      [true, false].forEach(function (side) {
+        if (fit) return;
+        var aw = side ? W - gw - (hasGrid ? 3 * gap : 0) : W, ah = side ? H : H - gh - (hasGrid ? 3 * gap : 0);
+        if (gh > H || gw > W) return;
+        if (!T) { fit = { side: side, cols: 0 }; return; }
+        for (var cols = T; cols >= 1; cols--) {
+          var rows = Math.ceil(T / cols);
+          if (cols * cw + (cols - 1) * gap <= aw && rows * ch + (rows - 1) * gap <= ah) { fit = { side: side, cols: cols }; return; }
+        }
+      });
+      if (fit) { best = { cw: cw, side: fit.side, cols: fit.cols }; break; }
+    }
+    if (!best) best = { cw: 30, side: true, cols: 5 };
+    area.classList.toggle('sq-side', best.side);
+    $('sq-grid').style.gridTemplateColumns = 'repeat(3, ' + best.cw + 'px)';
+    if (best.cols) {
+      // Spread the tray evenly: fewest rows, then as square as possible.
+      var rows2 = Math.ceil(T / best.cols), cols2 = Math.ceil(T / rows2);
+      $('sq-tray').style.gridTemplateColumns = 'repeat(' + cols2 + ', ' + best.cw + 'px)';
+    }
+    $('sq-grid').style.gap = $('sq-tray').style.gap = gap + 'px';
+  }
+  window.addEventListener('resize', sqLayout);
+  function sqTap(e) {
+    if (!game || game.mode !== 'square' || game.busy || game.over) return;
+    var el = e.target.closest('[data-g],[data-t]'); if (!el) return;
+    var o = game.opt, gi = el.getAttribute('data-g'), ti = el.getAttribute('data-t');
+    if (o.kind === 'spot') {
+      if (ti == null) return;
+      ti = +ti; var p = game.sel.indexOf(ti);
+      if (p >= 0) game.sel.splice(p, 1); else if (game.sel.length < 9) game.sel.push(ti);
+      sqDraw();
+      if (game.sel.length === 9) {
+        var nine = game.sel.map(function (i) { return game.tray[i]; });
+        if (sqIsPlane(nine)) sqSolved();
+        else { sqMiss(game.sel.slice(), 'Those 9 don\'t make a square'); game.sel = []; }
+      }
+      return;
+    }
+    if (o.kind === 'swap') {
+      if (gi == null) return; gi = +gi;
+      if (!game.pick) { game.pick = { from: 'grid', i: gi }; sqDraw(); return; }
+      var a = game.pick.i; game.pick = null;
+      if (a !== gi) { var tmp = game.grid[a]; game.grid[a] = game.grid[gi]; game.grid[gi] = tmp; game.moves++; }
+      sqDraw();
+      if (!sqBadLines(game.grid).length) sqSolved();
+      return;
+    }
+    // Fill: tray card -> empty spot; a placed card goes back to the tray when tapped.
+    if (ti != null) { ti = +ti; game.pick = game.pick && game.pick.i === ti ? null : { from: 'tray', i: ti }; sqDraw(); return; }
+    gi = +gi;
+    if (game.fixed[gi]) return;
+    if (game.grid[gi]) {
+      var back = game.grid[gi]; game.grid[gi] = null;
+      var hole = game.tray.indexOf(null); if (hole >= 0) game.tray[hole] = back; else game.tray.push(back);
+      sqDraw(); return;
+    }
+    if (!game.pick) return;
+    game.grid[gi] = game.tray[game.pick.i]; game.tray[game.pick.i] = null; game.pick = null; game.moves++;
+    sqDraw();
+    if (game.grid.indexOf(null) < 0) {
+      var bad = sqBadLines(game.grid);
+      if (!bad.length) sqSolved();
+      else { var cells = []; bad.forEach(function (l) { l.forEach(function (i) { if (cells.indexOf(i) < 0) cells.push(i); }); }); sqMiss(cells, bad.length + ' line' + (bad.length > 1 ? 's are' : ' is') + ' not a set yet'); }
+    }
+  }
+  function sqMiss(cells, msg) {
+    game.misses++; game.pMiss++; onWrong(); wrongGuess();
+    toast('sq', msg, 'bad', 1300);
+    game.flash = cells; sqDraw();
+    setTimeout(function () { game.flash = null; if (!game.over) sqDraw(); }, 900);
+  }
+  function sqSolved() {
+    var secs = (Date.now() - game.pStart) / 1000, hard = game.opt.level === 'hard', target = hard ? 90 : 60;
+    var pts = 20 + Math.max(0, Math.round(target - secs)) / (target / 30) | 0;
+    game.points += pts; game.solved++;
+    setStat('st-pts', game.points);
+    onRight();
+    // Every square holds 12 sets (rows, columns, diagonals and the "wrap-around" diagonals): they all go in the set collection.
+    var g = game.opt.kind === 'spot' ? sqArrange(game.sel.map(function (i) { return game.tray[i]; })) : game.grid, seen = {};
+    for (var i = 0; i < 9; i++) for (var j = i + 1; j < 9; j++) {
+      var t = C.third(g[i], g[j]), id = setId(g[i], g[j], t);
+      if (!seen[id]) { seen[id] = 1; collect(g[i], g[j], t); }
+    }
+    game.log.push({ kind: 'square', no: game.puzzle, secs: secs, pts: pts, miss: game.pMiss });
+    if (game.opt.kind === 'spot') { game.grid = g; game.fixed = {}; game.tray = []; }
+    game.flash = null; game.pick = null; sqDraw();
+    $('sq-grid').classList.add('sq-done');
+    toast('sq', 'Solved! +' + pts, 'good', 1600);
+    game.busy = true;
+    setTimeout(function () { $('sq-grid').classList.remove('sq-done'); game.busy = false; if (game.over) return; if (game.puzzle >= game.opt.puzzles) endGame('All puzzles solved!'); else sqNext(); }, 1800);
+  }
+  function sqGiveUp() {
+    if (game.busy || game.over) return;
+    game.busy = true; game.gaveUp++;
+    game.grid = game.sol.slice(); game.fixed = {}; game.tray = []; game.sel = []; game.pick = null;
+    game.log.push({ kind: 'square', no: game.puzzle, gaveUp: true, secs: (Date.now() - game.pStart) / 1000, pts: 0, miss: game.pMiss });
+    sqDraw();
+    toast('sq', 'Here is the square', 'info', 2400);
+    setTimeout(function () { game.busy = false; if (game.over) return; if (game.puzzle >= game.opt.puzzles) endGame('Game over'); else sqNext(); }, 2600);
+  }
+  $('sq-area').addEventListener('click', sqTap);
+
   // Extra records for the other games (kept online with each result). Keys starting with "low" keep the lowest value, the rest the highest.
   function secsPer(n) { return n ? +((Date.now() - game.start) / n / 1000).toFixed(1) : null; }
   function pctOf(a, b) { return b ? Math.round(100 * a / b) : null; }
+  function perPuzzle() { var ok = (game.log || []).filter(function (e) { return !e.gaveUp; }); return ok.length ? +(ok.reduce(function (a, e) { return a + e.secs; }, 0) / ok.length).toFixed(1) : null; }
   var STATX = {
+    split: { cols: [['Most solved', 'solved'], ['Fewest wrong picks', 'lowMiss'], ['Best time per puzzle', 'lowAvg', 's']],
+      extra: function () { return { solved: game.solved, lowMiss: game.solved ? game.misses : null, lowAvg: perPuzzle() }; } },
+    square: { cols: [['Most solved', 'solved'], ['Fewest wrong tries', 'lowMiss'], ['Best time per puzzle', 'lowAvg', 's']],
+      extra: function () { return { solved: game.solved, lowMiss: game.solved ? game.misses : null, lowAvg: perPuzzle() }; } },
     classic: { cols: [['Most sets', 'sets'], ['Best "No set" calls', 'callPct', '%'], ['Best time per set', 'lowAvg', 's']],
       extra: function () { return { sets: game.sets, callPct: game.opt.noset === 'call' ? pctOf(game.callsRight, game.calls) : null, lowAvg: secsPer(game.sets) }; } },
     build: { cols: [['Most right', 'right'], ['Best accuracy', 'pct', '%'], ['Best time per question', 'lowAvg', 's']],
@@ -4239,6 +4767,8 @@ window.onerror = function (msg, src, line) {
     if (mode === 'slots' && o.wild) parts.push('wild Bens');
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
     if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
+    if (mode === 'split') parts.push(o.sets + ' sets', { easy: 'Easy', medium: 'Medium', hard: 'Hard' }[o.level], o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''), o.hint ? 'head start' : '');
+    if (mode === 'square') parts.push({ fill: 'Fill the grid', swap: 'Unscramble', spot: 'Spot the square' }[o.kind], o.level === 'hard' ? 'Hard' : 'Easy', o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''));
     if (mode === 'classic' && o.noset === 'call') parts.push(o.callMode === 'deal' ? 'I call no set (deal anyway)' : 'I call no set');
     if (mode === 'classic' && o.noset === 'call' && o.callPen) parts.push('no-set call penalty');
     if (mode === 'sheet' && o.zero) parts.push('empty sheets allowed');
@@ -5106,7 +5636,7 @@ window.onerror = function (msg, src, line) {
   // ---------- Game recording and replays ----------
   // While a game runs, its screen is snapshotted (card pictures shortened to a code) whenever it changes.
   // Pieces of HTML are stored once in a pool; each frame only keeps what changed since the frame before.
-  var REC_SCREENS = { play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1 };
+  var REC_SCREENS = { play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
   function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && (!Rec || !Rec.on || Rec.game !== game)) recStart(id); }
   var Rec = { on: false }, recObs = window.MutationObserver ? new MutationObserver(function () {
     if (!Rec.on || Rec.wait) return;
