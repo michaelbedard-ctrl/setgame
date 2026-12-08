@@ -975,6 +975,11 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .mode-btn b.menu-logo span { display: inline !important; color: inherit; font-size: inherit; overflow: visible; white-space: normal; }
 .mode-btn b.menu-logo span.c0 { color: #ff6b6b; } .mode-btn b.menu-logo span.c1 { color: #51cf66; } .mode-btn b.menu-logo span.c2 { color: #b197fc; }
 
+/* Slots auto spin toggle beside SPIN (gold while running; reads STOP) */
+#slot-auto { margin-left: 14px; height: 76px; padding: 0 20px; font-size: 20px; font-weight: 800; letter-spacing: 2px; border-radius: 40px; }
+#slot-auto.on { background: #ffd43b; color: #3a2200; border-color: #fff3bf; box-shadow: 0 0 14px rgba(255,212,59,.6); }
+@media (max-height: 500px), (max-width: 600px) { #slot-auto { height: 58px; font-size: 15px; padding: 0 12px; margin-left: 8px; } }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1114,7 +1119,7 @@ window.onerror = function (msg, src, line) {
   <div class="slot-ctrl">
     <span class="slot-betlbl">Bet</span>
     <button class="slot-bet" data-bet="1">1</button><button class="slot-bet" data-bet="2">2</button><button class="slot-bet" data-bet="5">5</button>
-    <button id="slot-spin" class="primary">SPIN</button>
+    <button id="slot-spin" class="primary">SPIN</button><button id="slot-auto" class="slot-auto">AUTO</button>
   </div>
 </div>
 
@@ -1190,7 +1195,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 23:40"; window.SET_BUILD = 50;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 23:54"; window.SET_BUILD = 51;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1449,6 +1454,7 @@ window.onerror = function (msg, src, line) {
   // ---------- Options ----------
   var TIMER = { key: 'timer', label: 'Timer', choices: [[false, 'Off'], [true, 'On']], def: 0,
     help: 'Shows a running clock while you play. Your time is in the results either way.' };
+  var TIMER_ON = {}; for (var tk in TIMER) TIMER_ON[tk] = TIMER[tk]; TIMER_ON.def = 1;   // the puzzle games show the clock by default
   var SCORING = { key: 'weighted', label: 'Scoring', choices: [[false, '1 point per set'], [true, 'Weighted (1-4 points)']], def: 0,
     help: 'Weighted: 1 point for each feature that is all different across the set.' };
   var HELP = { key: 'help', label: 'Help button', choices: [['off', 'Off'], ['free', 'On'], ['cost', 'On, costs 2 points']], def: 0,
@@ -1552,13 +1558,13 @@ window.onerror = function (msg, src, line) {
         help: 'One card of each set starts tinted in its colour, and every set you make must use exactly one tinted card. The tinted cards are picked to sit in decoy sets too, so the decoys still work. Head-start games get their own leaderboard.' },
       { key: 'showWays', label: 'Show how many ways to split it', choices: [[false, 'No'], [true, 'Yes']], def: 0,
         help: 'A count in the top bar of how many different full splits the table has (usually 1 on Hard).' },
-      FILL, TIMER] },
+      FILL, TIMER_ON] },
     square: { title: 'Set Square', opts: [
-      { key: 'kind', label: 'Puzzle', choices: [['fill', 'Fill the grid'], ['swap', 'Unscramble'], ['spot', 'Spot the square']], def: 0,
-        help: 'Fill the grid: some cards are placed, pick the rest from the cards below. Unscramble: swap cards until every line is a set. Spot the square: find the 9 cards that make a square among the others.' },
-      { key: 'level', label: 'Difficulty', choices: [['easy', 'Easy'], ['hard', 'Hard']], def: 0,
-        help: 'Fill: Easy shows 5 cards (2 extra cards below), Hard shows 3 (3 extra). Unscramble: Easy mixes 4 cards, Hard all 9. Spot: Easy 12 cards, Hard 15.' },
-      { key: 'puzzles', label: 'Puzzles', choices: [[1, '1'], [3, '3'], [5, '5']], def: 0 }, TIMER] },
+      { key: 'kind', label: 'Puzzle', choices: [['fill', 'Fill the grid'], ['swap', 'Unscramble']], def: 0,
+        help: 'Fill the grid: some cards are placed (none on Insane), pick the rest from the spare cards. Unscramble: swap cards until every line is a set.' },
+      { key: 'level', label: 'Difficulty', choices: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['insane', 'Insane']], def: 0,
+        help: 'Fill: Easy places 5 cards (2 spares below), Medium 4 (3 spares), Hard 3 (4 spares), Insane none (6 spares: build the whole square yourself). Unscramble: Easy mixes 4 cards, Medium 6, Hard 8, Insane all 9.' },
+      { key: 'puzzles', label: 'Puzzles', choices: [[1, '1'], [3, '3'], [5, '5']], def: 0 }, TIMER_ON] },
     ride: { title: 'Set It Ride', opts: [
       { key: 'credits', label: 'Buy-in', choices: [[50, '50'], [100, '100'], [200, '200']], def: 1, help: 'Credits you sit down with. Run out and you can buy in again. Signed in, each buy-in comes from your BenCoins.' },
       { key: 'hands', label: 'Hands at once', choices: [[1, '1'], [2, '2'], [3, '3']], def: 0,
@@ -1707,11 +1713,11 @@ window.onerror = function (msg, src, line) {
       '<p>After each table you see how many sets could be made on it, how many ways there were to split it, and (with the head start) how many sets and ways the tinted cards left. The results page lists them for every table.</p>' +
       '<h4>Scoring</h4><p>Each solved table scores <b>10 points per set</b>, plus a speed bonus: 1 point for every second under 15 seconds per set. <b>Show answer</b> shows a solution and scores 0 for that table.</p>';
     HOWTO.square = '<h3>Set Square: how to play</h3><p>A set square is 9 cards in a 3 x 3 grid where every row, every column and both diagonals are sets (8 sets, all at once).</p>' +
-      '<p><b>Fill the grid:</b> some cards are already placed. Tap a card below, then tap an empty spot to put it there. Tap a card you placed to take it back. Some cards below don\'t belong.</p>' +
+      '<p><b>Fill the grid:</b> some cards are already placed (on Insane, none: find the 9 square cards among 15 and lay them out). Tap a spare card, then tap an empty spot to put it there. Tap a card you placed to take it back. Some spare cards don\'t belong.</p>' +
       '<p><b>Unscramble:</b> the 9 cards are there but mixed up. Tap two cards to swap them, until every line is a set.</p>' +
-      '<p><b>Spot the square:</b> the 9 cards of a square hide among other cards. Tap all 9.</p>' +
-      '<h4>Scoring</h4><p>Each solved puzzle scores <b>20 points</b>, plus up to 30 for speed (the bonus runs out after 60 seconds, 90 on Hard). <b>Show answer</b> scores 0 for that puzzle.</p>' +
+      '<h4>Scoring</h4><p>Each solved puzzle scores <b>20 points</b>, plus up to 30 for speed (the bonus runs out after 60 seconds on Easy, 75 Medium, 90 Hard, 120 Insane). <b>Show answer</b> scores 0 for that puzzle.</p>' +
       '<p class="howto-ex">Fun fact: any 3 cards that aren\'t a set belong to exactly one square, so 3 well-chosen cards tell you the whole grid.</p>';
+    if (HOWTO.slots.indexOf('Auto spin') < 0) HOWTO.slots += '<h4>Auto spin</h4><p>Tap <b>AUTO</b> to keep spinning at your bet. It pauses a moment longer after a win. Tap <b>STOP</b> to stop; it also stops when you don\'t have enough credits for the bet.</p>';
     if (HOWTO.slots.indexOf('BenCoins') < 0) HOWTO.slots += BENCOIN_HELP;
     HOWTO.ride = '<h3>Set It Ride: how to play</h3><p>Under each hand, pick its bet size (1, 2 or 5) and turn its Bonus on or off, then press <b>Deal</b>. Every hand puts down <b>3 equal bets</b> and gets 3 cards. Ben the dealer puts 2 cards face down in the middle; they count for every hand.</p>' +
       '<p><b>1.</b> Look at your 3 cards. Take back your first bet, or let it ride. <b>2.</b> Ben turns over his first card. Take back your second bet, or let it ride. <b>3.</b> Ben turns over his last card and pays. Your third bet always rides.</p>' +
@@ -3556,7 +3562,8 @@ window.onerror = function (msg, src, line) {
       helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [] };
     bar('slots', casinoStats(opt).concat([['Spins', 'st-spins', 0], ['Sets', 'st-hits', 0]]), [['btn-buy', '+ Buy in'], ['btn-send', 'Cash out']]);
     $('btn-buy').onclick = function () { if (!game.spinning) casinoBuyIn(); };
-    $('btn-send').onclick = function () { if (!game.spinning) slotsEnd('Cashed out'); };
+    $('btn-send').onclick = function () { slotsAuto(false); if (!game.spinning) slotsEnd('Cashed out'); };
+    game.auto = false; $('slot-auto').classList.remove('on'); $('slot-auto').textContent = 'AUTO';
     $('slots-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
     var reels = '', nCells = opt.grid === 9 ? 9 : 3;
     for (var i = 0; i < nCells; i++) reels += '<div class="reel" id="reel' + i + '">' + C.cardBackSVG() + '</div>';
@@ -3605,6 +3612,22 @@ window.onerror = function (msg, src, line) {
       if (stopped[n - 1]) { clearInterval(slotSpinTimer); if (n === 9) slotsGridResult(result); else slotsResult(result); }
     }, 80);
   }
+  // Auto spin: keeps spinning at the current bet until you tap Auto again, cash out, or run short of credits.
+  // It waits a little longer after a win (and longer still after a jackpot) so you can see it.
+  var slotAutoTimer = null;
+  function slotsAuto(on) {
+    if (!game || game.mode !== 'slots') return;
+    game.auto = on; clearTimeout(slotAutoTimer);
+    var b = $('slot-auto'); if (b) { b.classList.toggle('on', on); b.textContent = on ? 'STOP' : 'AUTO'; }
+    if (on && !game.spinning) slotsSpin();
+  }
+  function slotsAutoNext(win, jack) {
+    if (!game.auto) return;
+    if (game.credits < game.bet) { slotsAuto(false); toast('slots', 'Auto spin stopped: not enough credits for that bet', 'info', 2000); return; }
+    clearTimeout(slotAutoTimer);
+    slotAutoTimer = setTimeout(function () { if (game && game.mode === 'slots' && game.auto && !game.over && $('slots').classList.contains('active')) slotsSpin(); else slotsAuto(false); },
+      jack ? 4500 : win > game.bet ? 2400 : 1100);
+  }
   function slotsResult(k) {
     var bens = k.filter(function (x) { return !x; }).length;
     if (bens) {
@@ -3641,9 +3664,10 @@ window.onerror = function (msg, src, line) {
     toast('slots', msg, win > game.bet ? 'good' : (win ? 'info' : 'bad'), win > game.bet ? 2200 : 1200);
     $('slot-why').innerHTML = why;
     game.spinning = false;
-    if (game.credits < 1) { setTimeout(casinoBroke, 1300); return; }
+    if (game.credits < 1) { slotsAuto(false); setTimeout(casinoBroke, 1300); return; }
     if (game.credits < game.bet) slotsBet(game.credits >= 2 ? 2 : 1);
     $('slot-spin').disabled = false;
+    slotsAutoNext(win, jackpot);
   }
   function slotsGridResult(k) {
     var win = 0, lines = [], hit = {}, keys = [], jack = false, draw = [];
@@ -3682,9 +3706,10 @@ window.onerror = function (msg, src, line) {
       return '<li class="ok">' + (dot[j] ? '<i class="ldot" style="background:' + dot[j] + '"></i>' : '<span>&#10003;</span>') + l + '</li>'; }).join('') + '</ul>' : '';
     slotsDrawLines(draw.map(function (x) { return x[0]; }));
     game.spinning = false;
-    if (game.credits < 1) { setTimeout(casinoBroke, 1300); return; }
+    if (game.credits < 1) { slotsAuto(false); setTimeout(casinoBroke, 1300); return; }
     if (game.credits < game.bet) slotsBet(game.credits >= 2 ? 2 : 1);
     $('slot-spin').disabled = false;
+    slotsAutoNext(win, jack);
   }
   // Winning lines drawn over the 3x3 grid, one colour each (matching the dots in the list below).
   var SLOT_LINE_COLORS = ['#ffd43b', '#ff6b6b', '#4dabf7', '#b197fc', '#ff922b', '#63e6be', '#f783ac', '#ffffff'];
@@ -3886,6 +3911,7 @@ window.onerror = function (msg, src, line) {
   }
   [].forEach.call(document.querySelectorAll('.slot-bet'), function (b) { b.onclick = function () { slotsBet(+b.getAttribute('data-bet')); }; });
   $('slot-spin').onclick = slotsSpin;
+  $('slot-auto').onclick = function () { slotsAuto(!game.auto); };
   document.addEventListener('keydown', function (e) {
     if (!game || game.mode !== 'slots' || !$('slots').classList.contains('active')) return;
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); slotsSpin(); }
@@ -4385,7 +4411,7 @@ window.onerror = function (msg, src, line) {
   }
   function startSquare(opt) {
     game = { mode: 'square', opt: opt, start: Date.now(), sel: [], busy: false, over: false, points: 0, misses: 0, solved: 0, gaveUp: 0, moves: 0,
-      puzzle: 0, maxPoints: (opt.level === 'hard' ? 50 : 40) * opt.puzzles, log: [], helps: 0, penalty: 0 };
+      puzzle: 0, maxPoints: 50 * opt.puzzles, log: [], helps: 0, penalty: 0 };
     var kindName = { fill: 'Fill the grid', swap: 'Unscramble', spot: 'Spot the square' }[opt.kind];
     bar('sq', [['Puzzle', 'st-puz', '1 / ' + opt.puzzles], ['Points', 'st-pts', 0]], [['btn-sqgive', 'Show answer'], ['btn-sqend', 'End']]);
     $('btn-sqgive').onclick = sqGiveUp;
@@ -4395,35 +4421,42 @@ window.onerror = function (msg, src, line) {
     sqNext();
     startClock();
   }
+  // How each difficulty sets up the three kinds of puzzle, and how long the speed bonus lasts.
+  var SQ_LEVEL = {
+    easy: { shown: 5, spare: 2, mix: 4, spot: 3, target: 60 },
+    medium: { shown: 4, spare: 3, mix: 6, spot: 5, target: 75 },
+    hard: { shown: 3, spare: 4, mix: 8, spot: 6, target: 90 },
+    insane: { shown: 0, spare: 6, mix: 9, spot: 9, target: 120 } };
   function sqNext() {
     game.puzzle++;
-    var sol = sqMake(), o = game.opt, hard = o.level === 'hard';
+    var sol = sqMake(), o = game.opt, L = SQ_LEVEL[o.level] || SQ_LEVEL.easy;
     game.sol = sol; game.sel = []; game.pStart = Date.now(); game.pMiss = 0; game.pick = null; game.flash = null;
     if (o.kind === 'fill') {
-      // Shown cards: any 3 cards not in a line pin down the whole square. Easy shows 5, hard 3.
+      // Placed cards: any 3 cards not in a line pin down the whole square. Insane places none, so the spare cards
+      // are checked to make sure only one square hides among them (any layout of it that works counts).
       var shown;
-      do { shown = C.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, hard ? 3 : 5); }
-      while (SQ_LINES.some(function (l) { return l.every(function (i) { return shown.indexOf(i) >= 0; }); }) && hard);
+      do { shown = C.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, L.shown); }
+      while (L.shown === 3 && SQ_LINES.some(function (l) { return l.every(function (i) { return shown.indexOf(i) >= 0; }); }));
       game.fixed = {}; shown.forEach(function (i) { game.fixed[i] = 1; });
       game.grid = sol.map(function (k, i) { return game.fixed[i] ? k : null; });
       var need = sol.filter(function (k, i) { return !game.fixed[i]; });
-      game.tray = C.shuffle(need.concat(sqDecoys(sol, hard ? 3 : 2)));
+      do { game.tray = C.shuffle(need.concat(sqDecoys(sol, L.spare))); } while (!L.shown && sqPlanes(game.tray) > 1);
     } else if (o.kind === 'swap') {
       game.fixed = {};
-      var g = sol.slice(), pos = C.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, hard ? 9 : 4);
+      var g = sol.slice(), pos = C.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, L.mix);
       do { var perm = C.shuffle(pos.slice()); pos.forEach(function (p, i) { g[p] = sol[perm[i]]; }); } while (!sqBadLines(g).length);
       game.grid = g; game.tray = [];
     } else {
       // Spot it: the 9 cards of a square hide among other cards. Make sure no second square hides in there too.
       var cards;
-      do { cards = C.shuffle(sol.concat(sqDecoys(sol, hard ? 6 : 3))); } while (sqPlanes(cards) > 1);
+      do { cards = C.shuffle(sol.concat(sqDecoys(sol, L.spot))); } while (sqPlanes(cards) > 1);
       game.grid = null; game.tray = cards;
     }
     setStat('st-puz', game.puzzle + ' / ' + o.puzzles);
     sqDraw();
     markStart();
   }
-  function sqPlanes(cards) {           // number of 9-card squares among the cards (at most 15 cards)
+  function sqPlanes(cards) {           // number of 9-card squares among the cards (up to 18 cards)
     var n = 0, m = cards.length;
     (function pick(start, chosen) {
       if (chosen.length === 9) { if (sqIsPlane(chosen.map(function (i) { return cards[i]; }))) n++; return; }
@@ -4540,7 +4573,7 @@ window.onerror = function (msg, src, line) {
     setTimeout(function () { game.flash = null; if (!game.over) sqDraw(); }, 900);
   }
   function sqSolved() {
-    var secs = (Date.now() - game.pStart) / 1000, hard = game.opt.level === 'hard', target = hard ? 90 : 60;
+    var secs = (Date.now() - game.pStart) / 1000, target = (SQ_LEVEL[game.opt.level] || SQ_LEVEL.easy).target;
     var pts = 20 + Math.max(0, Math.round(target - secs)) / (target / 30) | 0;
     game.points += pts; game.solved++;
     setStat('st-pts', game.points);
@@ -4772,7 +4805,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
     if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
     if (mode === 'split') parts.push(o.sets * 3 + ' cards', { easy: 'Easy', medium: 'Medium', hard: 'Hard' }[o.level], o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''), o.hint ? 'head start' : '');
-    if (mode === 'square') parts.push({ fill: 'Fill the grid', swap: 'Unscramble', spot: 'Spot the square' }[o.kind], o.level === 'hard' ? 'Hard' : 'Easy', o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''));
+    if (mode === 'square') parts.push({ fill: 'Fill the grid', swap: 'Unscramble', spot: 'Spot the square' }[o.kind], { easy: 'Easy', medium: 'Medium', hard: 'Hard', insane: 'Insane' }[o.level] || 'Easy', o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''));
     if (mode === 'classic' && o.noset === 'call') parts.push(o.callMode === 'deal' ? 'I call no set (deal anyway)' : 'I call no set');
     if (mode === 'classic' && o.noset === 'call' && o.callPen) parts.push('no-set call penalty');
     if (mode === 'sheet' && o.zero) parts.push('empty sheets allowed');
