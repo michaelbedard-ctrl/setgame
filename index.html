@@ -822,12 +822,14 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .vol-row input[type=range] { flex: 1; max-width: 420px; height: 28px; accent-color: #f5c542; }
 .vol-row b { min-width: 52px; font-size: 18px; }
 /* Stats navigation (new): trail of crumbs, tappable rows and names */
-.lb-crumbs { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 8px; background: #22303f; border-radius: 10px; font-size: 15px; }
+.lb-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 8px; background: #22303f; border-radius: 10px; font-size: 15px; }
 .lb-trail { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
 .lb-crumb { background: none; border: none; color: #8fd0ff; padding: 4px 6px; font-size: 15px; min-height: 0; text-decoration: underline; cursor: pointer; }
 .lb-crumbs b { color: #fff; padding: 4px 6px; }
 .lb-sep { color: #6c8299; }
-.lb-other { white-space: nowrap; text-decoration: none; border: 1px solid #3f5a74; border-radius: 8px; }
+.lb-tabs { display: flex; gap: 6px; flex: none; }
+.lb-tab { white-space: nowrap; text-decoration: none; border: 1px solid #3f5a74; border-radius: 8px; }
+.lb-tab.on { background: #ffd43b; color: #1b2530; border-color: #ffd43b; font-weight: 700; }
 .lb-name { background: none; border: none; padding: 0; min-height: 0; font: inherit; color: inherit; text-decoration: none; cursor: pointer; box-shadow: none; }
 .lb-name:hover { text-decoration: underline; }
 tr.lb-click { cursor: pointer; }
@@ -913,6 +915,8 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .type-filter { margin: 8px 0 6px; padding: 6px 8px; border-radius: 8px; background: #ffd43b; color: #1b2530; font-size: 14px; }
 .type-filter .tf-clear { display: block; margin-top: 4px; padding: 3px 8px; font-size: 13px; min-height: 0; background: #1b2530; color: #ffd43b; border-color: #1b2530; }
 #play-side.filtered { box-shadow: inset 3px 0 0 #ffd43b; }
+
+.rp-ctrl .rp-set { background: #ffd43b; color: #1b2530; border-color: #ffd43b; font-weight: 700; }
 
 </style>
 <title>SET Game</title>
@@ -1099,8 +1103,8 @@ window.onerror = function (msg, src, line) {
   <div class="rp-top"><button id="rp-back" class="to-back">&larr; Back</button><span id="rp-title"></span></div>
   <div class="rp-stage" id="rp-stage"><iframe id="rp-frame" title="Replay" scrolling="no"></iframe></div>
   <div class="rp-ctrl">
-    <button id="rp-start" title="Start">&#9198;</button><button id="rp-prev" title="Step back">&#9664;&#9664;</button>
-    <button id="rp-play" class="primary" title="Play / pause">&#9654;</button><button id="rp-next" title="Step forward">&#9654;&#9654;</button>
+    <button id="rp-start" title="Start">&#9198;</button><button id="rp-pset" class="rp-set" title="Back to the previous set">&#9664; Set</button><button id="rp-prev" title="Step back">&#9664;&#9664;</button>
+    <button id="rp-play" class="primary" title="Play / pause">&#9654;</button><button id="rp-next" title="Step forward">&#9654;&#9654;</button><button id="rp-nset" class="rp-set" title="Jump to the next set">Set &#9654;</button>
     <button id="rp-speed" title="Speed">1x</button>
     <input id="rp-seek" type="range" min="0" max="0" step="1" value="0"><span id="rp-time">0:00</span>
   </div>
@@ -1119,7 +1123,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 19:31"; window.SET_BUILD = 44;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-07 21:54"; window.SET_BUILD = 45;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1828,7 +1832,10 @@ window.onerror = function (msg, src, line) {
   // Every set found this game, as ids, for a player's lifetime set collection.
   function cardId(k) { return k.n * 27 + k.s * 9 + k.c * 3 + k.f; }
   function setId(a, b, c) { return [cardId(a), cardId(b), cardId(c)].sort(function (x, y) { return x - y; }).join('.'); }
-  function collect(a, b, c) { (game.collected = game.collected || []).push(setId(a, b, c)); }
+  function collect(a, b, c) {
+    (game.collected = game.collected || []).push(setId(a, b, c));
+    if (Rec.on && Rec.game === game) Rec.marks.push(Date.now() - Rec.t0);   // replay: step to next / previous set
+  }
   function onWrong() { game.streak = 0; setStat('st-streak', 0); }
 
   // ---------- Game review: best set available on a board ----------
@@ -4536,7 +4543,9 @@ window.onerror = function (msg, src, line) {
       navSwitch(openStatsList);
     });
   }
-  function openOnlineStats(name) {
+  // The leaderboard page on screen now, so a player's stats page opened from it can offer "Back to leaderboard".
+  var lbHere = null;
+  function openOnlineStats(name, back) {
     $('players-title').textContent = name + '’s stats';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     showScreen('players');
@@ -4547,7 +4556,12 @@ window.onerror = function (msg, src, line) {
       openPlayerStats(name);
       $('players-body').insertAdjacentHTML('afterbegin', '<p class="rp-open-line"><button class="link-btn" id="st-replays">&#127916; Saved games (replays)</button></p>');
       if (r.coins != null) $('players-body').insertAdjacentHTML('afterbegin', '<p class="coin-line">&#128176; <b>' + r.coins + '</b> BenCoins</p>');
-      $('st-replays').onclick = function () { openReplays(name, function () { openOnlineStats(name); }); };
+      $('st-replays').onclick = function () { openReplays(name, function () { openOnlineStats(name, back); }); };
+      if (back) {
+        $('pl-back').classList.remove('primary');
+        $('pl-back').insertAdjacentHTML('beforebegin', '<button id="pl-from" class="primary">&larr; Back</button> ');
+        $('pl-from').onclick = function () { back(); $('players').scrollTop = 0; };
+      }
       navTop([ST_ROOT, [esc(name), null]]);
     });
   }
@@ -4614,6 +4628,7 @@ window.onerror = function (msg, src, line) {
   }
   // Set collection race: distinct sets found out of 1080, all games (no Setris) or one game.
   function openSetBoard(mode) {
+    lbHere = function () { openSetBoard(mode); };
     $('players-title').textContent = 'Sets found';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     rpc('set_board', {}, function (ok, rows) {
@@ -4637,6 +4652,7 @@ window.onerror = function (msg, src, line) {
     });
   }
   function openCoinBoard() {
+    lbHere = function () { openCoinBoard(); };
     $('players-title').textContent = 'BenCoins';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     rpc('coin_board', {}, function (ok, cb) {
@@ -4652,6 +4668,7 @@ window.onerror = function (msg, src, line) {
   // Option-mix label without the game name: "Setris · Fast start" -> "Fast start".
   function mixName(key, title) { var k = key.indexOf(title + ' · ') === 0 ? key.slice(title.length + 3) : key === title ? 'Default options' : key; return boardName(k); }
   function openGameBoards(mode, back) {
+    lbHere = function () { openGameBoards(mode, back); };
     var title = MODES[mode].title;
     $('players-title').textContent = title + ' leaderboards';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
@@ -4737,16 +4754,21 @@ window.onerror = function (msg, src, line) {
   function gameCrumb(mode) { return [MODES[mode].title, function () { openGameBoards(mode); }]; }
   function boardCrumb(key) { var m = keyMode(key); return [m ? mixName(key, MODES[m].title) : boardName(key), function () { openBoard(key); }]; }
   function lbTrail(key) { var m = keyMode(key); return m ? [LB_ROOT, gameCrumb(m), boardCrumb(key)] : [LB_ROOT, boardCrumb(key)]; }
-  // Trail of crumbs: every item but the last can be tapped. The other root (Stats / Leaderboards) sits on the right.
+  // Top of every Leaderboards/Stats page: the two tabs, always Leaderboards then Stats (the page you're in is lit),
+  // then the trail of where you are. Every trail item but the last can be tapped.
   function navTop(items) {
     if (!NAV2) return;
-    var other = items[0] === ST_ROOT ? LB_ROOT : [ST_ROOT[0], function () { if (me) openOnlineStats(me.name); else openStatsList(); }], fns = [];
-    var h = '<div class="lb-crumbs"><span class="lb-trail">' + items.map(function (it, i) {
-      if (i === items.length - 1) return '<b>' + it[0] + '</b>';
-      fns.push(it[1]); return '<button class="lb-crumb" data-i="' + (fns.length - 1) + '">' + it[0] + '</button><span class="lb-sep">&rsaquo;</span>';
-    }).join('') + '</span>';
-    fns.push(other[1]);
-    h += '<button class="lb-crumb lb-other" data-i="' + (fns.length - 1) + '">' + other[0] + '</button></div>';
+    var inSt = items[0] === ST_ROOT, fns = [LB_ROOT[1], function () { if (me) openOnlineStats(me.name); else openStatsList(); }];
+    if (inSt) fns[1] = ST_ROOT[1];
+    var h = '<div class="lb-crumbs"><span class="lb-tabs">' +
+      '<button class="lb-crumb lb-tab' + (inSt ? '' : ' on') + '" data-i="0">' + LB_ROOT[0] + '</button>' +
+      '<button class="lb-crumb lb-tab' + (inSt ? ' on' : '') + '" data-i="1">' + ST_ROOT[0] + '</button></span><span class="lb-trail">';
+    items.slice(1).forEach(function (it, i, a) {
+      h += '<span class="lb-sep">&rsaquo;</span>';
+      if (i === a.length - 1) { h += '<b>' + it[0] + '</b>'; return; }
+      fns.push(it[1]); h += '<button class="lb-crumb" data-i="' + (fns.length - 1) + '">' + it[0] + '</button>';
+    });
+    h += '</span></div>';
     $('players-body').insertAdjacentHTML('afterbegin', h);
     [].forEach.call(document.querySelectorAll('#players-body .lb-crumb'), function (b) { b.onclick = function () { fns[+b.getAttribute('data-i')](); $('players').scrollTop = 0; }; });
   }
@@ -4758,7 +4780,7 @@ window.onerror = function (msg, src, line) {
   function nameLink(n) { return NAV2 ? '<button class="lb-name" data-name="' + esc(n) + '">' + esc(n) + '</button>' : esc(n); }
   function bindNames(trail) {
     if (!NAV2) return;
-    [].forEach.call(document.querySelectorAll('#players-body .lb-name'), function (b) { b.onclick = function (e) { e.stopPropagation(); openOnlineStats(b.getAttribute('data-name')); }; });
+    [].forEach.call(document.querySelectorAll('#players-body .lb-name'), function (b) { b.onclick = function (e) { e.stopPropagation(); openOnlineStats(b.getAttribute('data-name'), lbHere); }; });
   }
   function when(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
   // One player's games on one board (newest first); tap a game for everything it saved.
@@ -4791,6 +4813,7 @@ window.onerror = function (msg, src, line) {
   }
   // One saved game: score, when, options, and whatever the game recorded (newer games keep the whole results screen).
   function openResult(id, trail) {
+    lbHere = function () { openResult(id, trail); };
     $('players-title').textContent = 'Game';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     showScreen('players');
@@ -4832,6 +4855,7 @@ window.onerror = function (msg, src, line) {
     });
   }
   function openBoard(key, back) {
+    lbHere = function () { openBoard(key, back); };
     $('players-title').textContent = 'Leaderboard';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     showScreen('players');
@@ -4956,12 +4980,13 @@ window.onerror = function (msg, src, line) {
   function saveGuestGame() {
     var g = guestWaiting(); if (!g || !me) return;
     localStorage.removeItem('setGuestGame');
-    var gid = g.guestId;
+    var gid = g.guestId, at = g.at;
     delete g.want; delete g.at; delete g.guestId; g.p_name = me.name; g.p_pin = me.pin;
     if (gid) rpc('claim_guest', { p_name: me.name, p_pin: me.pin, p_id: gid }, function () {});
     rpc('submit_result', g, function (ok, r) {
       if (ok && r) toast('menu', 'Saved your ' + g.p_mode + ' game (' + g.p_score + ') as ' + me.name + (r.place === 1 && r.players > 1 ? ': top of the family!' : ''), 'good', 4000);
-      else toast('menu', 'Couldn\'t save your guest game (no internet?)', 'bad', 3000);
+      else toast('menu', 'Couldn\'t save your ' + (at && game && game.pinRetry === at ? '' : 'guest ') + 'game (no internet?)', 'bad', 3000);
+      if (ok && r && at && game && game.pinRetry === at && game.replay && !game.replayId) saveReplayNow(true);   // after "Sign in again": its replay too
     });
   }
   function onlineRecord() {
@@ -4979,7 +5004,18 @@ window.onerror = function (msg, src, line) {
         if (r.place === 1 && r.players > 1) hsSplash('family', +r.best, esc(who) + ' is top of ' + r.players + ' players');
         else if (!r.first) hsSplash('personal', +r.best, 'Number ' + r.place + ' of ' + r.players + ' in the family');
       }
-      if (!ok || !r) { td.textContent = 'Couldn\'t save to the leaderboard' + (r && /PIN/.test(r.message || '') ? ' (PIN changed? Sign in again)' : ' (no internet?)'); return; }
+      if (!ok || !r) {
+        if (!(r && /PIN/.test(r.message || ''))) { td.textContent = 'Couldn\'t save to the leaderboard (no internet?)'; return; }
+        // This device's saved PIN no longer works (changed on another device?): sign in again, then this game
+        // (and its replay) are saved under the name, the same way a guest game is.
+        var g = game; pay.at = Date.now(); pay.want = true; delete pay.p_name; delete pay.p_pin; g.pinRetry = pay.at;
+        try { localStorage.setItem('setGuestGame', JSON.stringify(pay)); } catch (e) { /* ignore */ }
+        $('res-replay').style.display = 'none';
+        td.innerHTML = 'Couldn\'t save: the PIN saved on this device for ' + esc(who) + ' doesn\'t work any more (was it changed?). ' +
+          '<button id="on-resign" class="link-btn">Sign in again to save this game</button>';
+        $('on-resign').onclick = function () { setMe(null); openOnline(); };
+        return;
+      }
       td.innerHTML = esc(who) + ': ' + (r.newBest ? (r.first ? 'first score on this board' : '<span class="rec-new">New best!</span>') : 'best ' + (+r.best)) +
         ' &middot; ' + (r.place === 1 ? '&#129351; top of the family' : 'number ' + r.place + ' of ' + r.players) + ' <button id="on-see" class="link-btn">See board</button>';
       $('on-see').onclick = function () { openBoard(key, function () { showScreen('results'); }); };
@@ -5063,7 +5099,7 @@ window.onerror = function (msg, src, line) {
   function recStart(sid) {
     if (!recObs) return;
     recObs.disconnect();
-    Rec = { on: true, game: game, sid: sid, el: $(sid), t0: Date.now(), pool: [], idx: {}, frames: [], prev: [], size: 0,
+    Rec = { on: true, game: game, sid: sid, el: $(sid), t0: Date.now(), pool: [], idx: {}, frames: [], prev: [], size: 0, marks: [],
       w: window.innerWidth, h: window.innerHeight };
     recObs.observe(Rec.el, { subtree: true, childList: true, attributes: true, characterData: true });
     recSnap();
@@ -5095,7 +5131,7 @@ window.onerror = function (msg, src, line) {
     if (!Rec.on || Rec.game !== game) return null;
     recSnap(); recStop();
     if (Rec.frames.length < 2) return null;
-    return { v: 1, sid: Rec.sid, w: Rec.w, h: Rec.h, pool: Rec.pool, frames: Rec.frames, cut: !!Rec.cut };
+    return { v: 1, sid: Rec.sid, w: Rec.w, h: Rec.h, pool: Rec.pool, frames: Rec.frames, marks: Rec.marks, cut: !!Rec.cut };
   }
   function recSecs(d) { var f = d.frames; return f.length ? Math.round(f[f.length - 1][0] / 1000) : 0; }
 
@@ -5120,7 +5156,12 @@ window.onerror = function (msg, src, line) {
       p_title: $('res-title').textContent, p_secs: recSecs(d), p_data: d }, function (ok, id) {
       g.replaySaving = false;
       if (game !== g) return;
-      if (!ok || !id) { b.disabled = false; b.innerHTML = '&#128190; Save replay (try again)'; if (!auto) toast('results', 'Couldn\'t save the replay', 'bad', 2000); return; }
+      if (!ok || !id) {
+        var pinBad = id && /PIN/.test(id.message || '');
+        b.disabled = false; b.innerHTML = '&#128190; Save replay (try again)';
+        if (!auto) toast('results', pinBad ? 'Couldn\'t save the replay: the PIN saved on this device doesn\'t work any more. Sign in again.' : 'Couldn\'t save the replay (no internet?)', 'bad', 3500);
+        return;
+      }
       g.replayId = id;
       b.disabled = false;
       b.onclick = function () { openReplay(id, function () { showScreen('results'); }); };
@@ -5210,7 +5251,13 @@ window.onerror = function (msg, src, line) {
       play += Math.min(f[0] - last, 2000);   // long idle gaps (pauses, thinking) play as 2 seconds
       last = f[0]; t.push(play);
     });
-    RP = { list: list, t: t, i: 0, playing: false, speed: 1, timer: null, sid: d.sid, d: d, back: back };
+    // Frames where a set was found (newer replays only): the first frame after each find, plus a moment to show it.
+    var marks = [];
+    (d.marks || []).forEach(function (m) {
+      for (var j = 0; j < d.frames.length; j++) if (d.frames[j][0] > m) { if (marks[marks.length - 1] !== j) marks.push(j); break; }
+    });
+    RP = { list: list, t: t, i: 0, playing: false, speed: 1, timer: null, sid: d.sid, d: d, back: back, marks: marks };
+    $('rp-pset').style.display = $('rp-nset').style.display = marks.length ? '' : 'none';
     $('rp-title').textContent = 'Replay #' + r.id + ' · ' + (r.name || '') + ' · ' + (r.mode || '') + (r.score != null ? ' · score ' + (+r.score) : '') +
       (r.played_at ? ' · ' + new Date(r.played_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '');
     var fr = $('rp-frame'), doc = fr.contentDocument;
@@ -5237,7 +5284,8 @@ window.onerror = function (msg, src, line) {
     var doc = $('rp-frame').contentDocument, el = doc && doc.getElementById(RP.sid);
     if (el) el.innerHTML = RP.list[RP.i].map(function (x) { return RP.d.pool[x]; }).join('').replace(/<svg data-k="([^"]+)"><\/svg>/g, function (m, k) { return rpCard(k); });
     $('rp-seek').value = RP.i;
-    $('rp-time').textContent = fmtTime(RP.t[RP.i]) + ' / ' + fmtTime(RP.t[RP.t.length - 1]);
+    var n = 0; RP.marks.forEach(function (j) { if (j <= RP.i) n++; });
+    $('rp-time').textContent = fmtTime(RP.t[RP.i]) + ' / ' + fmtTime(RP.t[RP.t.length - 1]) + (RP.marks.length ? ' · set ' + n + ' of ' + RP.marks.length : '');
   }
   function rpNext() {
     clearTimeout(RP.timer);
@@ -5256,6 +5304,16 @@ window.onerror = function (msg, src, line) {
   $('rp-play').onclick = function () { rpToggle(!(RP && RP.playing)); };
   $('rp-prev').onclick = function () { if (RP) { rpToggle(false); rpShow(RP.i - 1); } };
   $('rp-next').onclick = function () { if (RP) { rpToggle(false); rpShow(RP.i + 1); } };
+  function rpSetStep(dir) {
+    if (!RP || !RP.marks.length) return;
+    rpToggle(false);
+    var m = RP.marks, j = -1, k;
+    if (dir > 0) { for (k = 0; k < m.length; k++) if (m[k] > RP.i) { j = m[k]; break; } if (j < 0) j = RP.list.length - 1; }
+    else { for (k = m.length - 1; k >= 0; k--) if (m[k] < RP.i) { j = m[k]; break; } if (j < 0) j = 0; }
+    rpShow(j);
+  }
+  $('rp-pset').onclick = function () { rpSetStep(-1); };
+  $('rp-nset').onclick = function () { rpSetStep(1); };
   $('rp-start').onclick = function () { if (RP) { rpToggle(false); rpShow(0); } };
   $('rp-seek').oninput = function () { if (RP) { var p = RP.playing; RP.playing = false; clearTimeout(RP.timer); rpShow(+this.value); RP.playing = p; rpNext(); } };
   $('rp-speed').onclick = function () {
