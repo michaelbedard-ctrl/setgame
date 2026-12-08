@@ -1208,7 +1208,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 00:58"; window.SET_BUILD = 55;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 01:19"; window.SET_BUILD = 56;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1576,7 +1576,7 @@ window.onerror = function (msg, src, line) {
       { key: 'kind', label: 'Puzzle', choices: [['fill', 'Fill the grid'], ['swap', 'Unscramble']], def: 0,
         help: 'Fill the grid: some cards are placed (none on Insane), pick the rest from the spare cards. Unscramble: swap cards until every line is a set.' },
       { key: 'level', label: 'Difficulty', choices: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['insane', 'Insane']], def: 0,
-        help: 'Fill: Easy places 5 cards (2 spares below), Medium 4 (3 spares), Hard 3 (4 spares), Insane none (6 spares: build the whole square yourself). Unscramble: Easy mixes 4 cards, Medium 6, Hard 8, Insane all 9.' },
+        help: 'Fill: Easy places 5 cards (2 spares below), Medium 4 (3 spares), Hard none (3 spares), Insane none (6 spares). With none placed, you build the whole square yourself. Unscramble: Easy mixes 4 cards, Medium 6, Hard 8, Insane all 9.' },
       { key: 'puzzles', label: 'Puzzles', choices: [[1, '1'], [3, '3'], [5, '5']], def: 0 },
       { key: 'drag', label: 'Move cards by', choices: [[false, 'Tapping'], [true, 'Dragging (tapping works too)']], def: 0,
         help: 'Dragging: press a card and slide it where it goes. You can also move the spare cards around to group them. Drop a placed card off the grid to send it back to the spares.' }, TIMER_ON] },
@@ -1728,7 +1728,7 @@ window.onerror = function (msg, src, line) {
       '<p>After each table you see how many sets could be made on it, how many ways there were to split it, and (with the head start) how many sets and ways the tinted cards left. The results page lists them for every table.</p>' +
       '<h4>Scoring</h4><p>Each solved table scores <b>10 points per set</b>, plus a speed bonus: 1 point for every second under 15 seconds per set. <b>Show answer</b> shows a solution and scores 0 for that table.</p>';
     HOWTO.square = '<h3>Set Square: how to play</h3><p>A set square is 9 cards in a 3 x 3 grid where every row, every column and both diagonals are sets (8 sets, all at once).</p>' +
-      '<p><b>Fill the grid:</b> some cards are already placed (on Insane, none: find the 9 square cards among 15 and lay them out). Tap a spare card, then tap an empty spot to put it there. Tap a card you placed to take it back. Some spare cards don\'t belong.</p>' +
+      '<p><b>Fill the grid:</b> some cards are already placed (on Hard and Insane, none: find the 9 square cards among the spares and lay them out). Tap a spare card, then tap an empty spot to put it there. Tap a card you placed to take it back. Some spare cards don\'t belong.</p>' +
       '<p><b>Unscramble:</b> the 9 cards are there but mixed up. Tap two cards to swap them, until every line is a set.</p>' +
       '<h4>Scoring</h4><p>Each solved puzzle scores <b>20 points</b>, plus up to 30 for speed (the bonus runs out after 60 seconds on Easy, 75 Medium, 90 Hard, 120 Insane). <b>Show answer</b> scores 0 for that puzzle.</p>' +
       '<p class="howto-ex">Fun fact: any 3 cards that aren\'t a set belong to exactly one square, so 3 well-chosen cards tell you the whole grid.</p>';
@@ -4440,7 +4440,7 @@ window.onerror = function (msg, src, line) {
   var SQ_LEVEL = {
     easy: { shown: 5, spare: 2, mix: 4, spot: 3, target: 60 },
     medium: { shown: 4, spare: 3, mix: 6, spot: 5, target: 75 },
-    hard: { shown: 3, spare: 4, mix: 8, spot: 6, target: 90 },
+    hard: { shown: 0, spare: 3, mix: 8, spot: 6, target: 90 },
     insane: { shown: 0, spare: 6, mix: 9, spot: 9, target: 120 } };
   function sqNext() {
     game.puzzle++;
