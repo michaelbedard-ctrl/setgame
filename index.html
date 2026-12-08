@@ -993,6 +993,13 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 /* Empty spare spots: a faint outline (a dragged card can be dropped there to arrange the spares) */
 #sq .card.sq-gone { visibility: visible; background: transparent; border: 2px dashed rgba(255,255,255,.14); box-shadow: none; cursor: default; }
 
+/* Leaderboards: Overall button + one-line-per-game table (2026-12-08) */
+.lb-overall { width: 100%; max-width: 900px; margin: 0 auto 10px; display: flex; border: 2px solid #f2c14e; }
+.lb-overall b { color: #f2c14e; }
+.lb-ovall td .lb-mi { font-style: normal; }
+.lb-ovall tr.lb-click { cursor: pointer; }
+.lb-ovall td:first-child, .lb-ovall th:first-child { text-align: left; white-space: nowrap; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1208,7 +1215,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 01:19"; window.SET_BUILD = 56;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 07:30"; window.SET_BUILD = 57;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5286,7 +5293,8 @@ window.onerror = function (msg, src, line) {
       if (!ok || !list) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; lbHome(); return; }
       var per = {};
       list.forEach(function (b) { var g = per[b.mode] || (per[b.mode] = { boards: 0, games: 0 }); g.boards++; g.games += +b.games; });
-      var h = '<p class="pl-note">Tap a game for its overall high scores and a board for each option mix.</p><div class="lb-games">';
+      var h = '<p class="pl-note">Tap a game for its overall high scores and a board for each option mix.</p>' +
+        '<button class="lb-game lb-overall" id="lb-overall"><b>&#127942; Overall</b><span>Every game\'s top player on one page</span></button><div class="lb-games">';
       // Games in the same order as the main menu (with the same icons), then BenCoins and Sets found last.
       var order = [].map.call(document.querySelectorAll('#menu .mode-btn[data-mode]'), function (b) { return b.getAttribute('data-mode'); });
       Object.keys(MODES).forEach(function (m) { if (order.indexOf(m) < 0) order.push(m); });
@@ -5303,10 +5311,52 @@ window.onerror = function (msg, src, line) {
       lbHome();
       navTop([LB_ROOT]);
       navSwitch(openBoards);
+      $('lb-overall').onclick = openOverall;
       $('lb-coins').onclick = openCoinBoard;
       $('lb-sets').onclick = function () { openSetBoard(null); };
       [].forEach.call(document.querySelectorAll('.lb-game[data-mode]'), function (b) { b.onclick = function () { openGameBoards(b.getAttribute('data-mode'), openBoards); }; });
     });
+  }
+  // Overall (user, 2026-12-08): one line per game with its top player (best high score, any options), in menu order;
+  // tap a line for that game's leaderboards. BenCoins and Sets found leaders at the bottom.
+  function lbOrder() {
+    var order = [].map.call(document.querySelectorAll('#menu .mode-btn[data-mode]'), function (b) { return b.getAttribute('data-mode'); });
+    Object.keys(MODES).forEach(function (m) { if (order.indexOf(m) < 0) order.push(m); });
+    return order.filter(function (m) { return MODES[m]; });
+  }
+  function openOverall() {
+    lbHere = function () { openOverall(); };
+    $('players-title').textContent = 'Overall';
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    var order = lbOrder(), ov = {}, coins = null, sets = null, left = order.length + 2;
+    function done() {
+      if (--left > 0) return;
+      var h = '<p class="pl-note">The top player in every game (best high score with any options). Tap a game for its leaderboards.</p>' +
+        '<table class="pl-table on-lb lb-ovall"><tr><th>Game</th><th>Top player</th><th>High score</th><th>Games</th><th>Players</th></tr>';
+      order.forEach(function (m) {
+        var o = ov[m], pl = (o && o.players) || [], top = pl[0], games = 0, mi = document.querySelector('#menu .mode-btn[data-mode="' + m + '"] .mi');
+        pl.forEach(function (r) { games += +r.games || 0; });
+        h += '<tr class="lb-click" data-mode="' + m + '"><td>' + (mi ? '<i class="lb-mi">' + mi.innerHTML + '</i> ' : '') + MODES[m].title + '</td>' +
+          (top ? '<td>' + nameLink(top.name) + '</td><td>' + (+top.best) + '</td><td>' + games + '</td><td>' + pl.length + '</td>'
+               : '<td colspan="4" class="small">' + (o ? 'No scores yet' : 'Can\'t load') + '</td>') + '</tr>';
+      });
+      var c = coins && coins[0], st = null;
+      if (sets) sets.forEach(function (r) { if (+r.total > 0 && (!st || +r.total > +st.total)) st = r; });
+      h += '<tr class="lb-click" id="ov-coins"><td>&#127974; BenCoins</td>' + (c ? '<td>' + nameLink(c.name) + '</td><td>' + c.coins + '</td><td colspan="2" class="small">most coins</td>' : '<td colspan="4" class="small">No data</td>') + '</tr>';
+      h += '<tr class="lb-click" id="ov-sets"><td>&#127941; Sets found</td>' + (st ? '<td>' + nameLink(st.name) + '</td><td>' + st.total + '</td><td colspan="2" class="small">of 1080 sets</td>' : '<td colspan="4" class="small">No data</td>') + '</tr>';
+      h += '</table><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
+      $('players-body').innerHTML = h;
+      $('on-back').onclick = openBoards;
+      navTop([LB_ROOT, ['Overall', null]]);
+      bindNames();
+      [].forEach.call(document.querySelectorAll('#players-body tr[data-mode]'), function (tr) { tr.onclick = function () { openGameBoards(tr.getAttribute('data-mode'), openOverall); }; });
+      $('ov-coins').onclick = openCoinBoard;
+      $('ov-sets').onclick = function () { openSetBoard(null); };
+    }
+    order.forEach(function (m) { rpc('game_overview', { p_mode: MODES[m].title }, function (ok, r) { ov[m] = ok ? r : null; done(); }); });
+    rpc('coin_board', {}, function (ok, r) { coins = ok ? r : null; done(); });
+    rpc('set_board', {}, function (ok, r) { sets = ok ? r : null; done(); });
   }
   // Set collection race: distinct sets found out of 1080, all games (no Setris) or one game.
   function openSetBoard(mode) {
