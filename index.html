@@ -1215,7 +1215,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 07:30"; window.SET_BUILD = 57;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 07:48"; window.SET_BUILD = 58;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1747,6 +1747,7 @@ window.onerror = function (msg, src, line) {
       '<p><b>Almost-set</b> means 3 cards with 3 of 4 features right. You need at least 3 of them among your five cards.</p>' +
       '<p><b>Bonus:</b> an extra 1-bet side bet on just your first 3 cards. It is paid even if you take bets back, and it can\'t be taken back.</p>' + rideTables() +
       '<p>Tip: pulling back bet 1 is usually right unless your 3 cards are already a set or you hold two cards that pair with lots of others. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>' + BENCOIN_HELP;
+    ['slots', 'ride'].forEach(function (m) { if (HOWTO[m] && HOWTO[m].indexOf('Your score') < 0) HOWTO[m] += '<h4>Your score</h4><p>Your score is what you won: what you cashed out minus everything you bought in (your first buy-in plus any more). Cash out 150 after buying in 100 and you scored 50. A losing session scores below zero.</p>'; });
     $('setup-help').style.display = HOWTO[mode] ? '' : 'none';
     $('setup-lb').style.display = window.setOnlineOn && window.setOnlineOn() ? '' : 'none';
     $('setup-lb').onclick = function () { window.setOpenGameBoards(mode, function () { openSetup(mode); }); };
@@ -2714,7 +2715,8 @@ window.onerror = function (msg, src, line) {
   function endGame(title) {
     if (game.over) return;
     game.quitEarly = title === 'Game ended';   // the End button (Cash out in Slots / Set It Ride is their normal finish)
-    if (game.mode === 'slots' || game.mode === 'ride') game.points = game.credits - (game.bought - game.opt.credits);   // extra buy-ins count against you
+    // Score = winnings for the session: cashed out minus everything bought in (user, 2026-12-08; was cashed out minus extra buy-ins).
+    if (game.mode === 'slots' || game.mode === 'ride') game.points = game.credits - game.bought;
     game.over = true;
     game.replay = recFinish();
     clearInterval(tick);
@@ -4742,11 +4744,11 @@ window.onerror = function (msg, src, line) {
     drop: { cols: [['High score', 'best'], ['Highest level', 'level'], ['Best move', 'bestMove'], ['Most sets in one move', 'combo']],
       extra: function () { return { level: game.level + 1, bestMove: game.bestMove, combo: game.bestCombo }; } },
     // "tot..." records add up over every game (online stats): total won or lost, hands, sets.
-    ride: { cols: [['Most cashed out', 'best'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Best game (won)', 'bestNet', '+'], ['Total won / lost', 'totNet', '+'],
+    ride: { cols: [['Best winnings', 'best', '+'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Total won / lost', 'totNet', '+'],
         ['Hands', 'totHands'], ['Hands won', 'totWon'], ['Sets', 'totSets'], ['Double sets', 'totDoubles']],
       extra: function () { var n = game.credits - game.bought; return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit, bestNet: n, totNet: n,
         totHands: game.handsPlayed, totWon: game.handsWon, totSets: game.setsHit, totDoubles: game.doubles }; } },
-    slots: { cols: [['Most cashed out', 'best'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Best game (won)', 'bestNet', '+'], ['Total won / lost', 'totNet', '+'],
+    slots: { cols: [['Best winnings', 'best', '+'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Total won / lost', 'totNet', '+'],
         ['Spins', 'totSpins'], ['Sets', 'totSets'], ['Near misses', 'totNears']],
       extra: function () { var n = game.credits - game.bought; return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit, bestNet: n, totNet: n,
         totSpins: game.spins, totSets: game.setsHit, totNears: game.nears || 0 }; } }
@@ -5648,7 +5650,7 @@ window.onerror = function (msg, src, line) {
     var sp = null;
     try { sp = SPECIAL[game.mode] ? SPECIAL[game.mode].extra() : (STATX[game.mode] ? STATX[game.mode].extra() : null); } catch (e) { sp = null; }
     var pts = game.points;
-    if ((game.mode === 'slots' || game.mode === 'ride') && game.bought != null) pts = game.credits - (game.bought - game.opt.credits);
+    if ((game.mode === 'slots' || game.mode === 'ride') && game.bought != null) pts = game.credits - game.bought;
     return { p_mode: MODES[game.mode].title + (game.mode === 'drop' && game.opt.finder && game.opt.finder !== 'off' ? ' (set finder)' : ''), p_key: gameKey(game.mode, game.opt), p_score: pts,
       p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: sp, more: gameDetail(), end: game.over ? (game.quitEarly ? 'quit' : 'done') : 'left' },
       p_sets: game.collected || [] };

@@ -60,8 +60,8 @@ STATS = {
 # Per game tweaks of the labels above.
 MODE_LABELS = {
     "Setris": {"streak": "most sets in one move"},
-    "Set Slots": {"score": "most cashed out"},
-    "Set It Ride": {"score": "most cashed out"},
+    "Set Slots": {"score": "best winnings"},
+    "Set It Ride": {"score": "best winnings"},
 }
 
 
