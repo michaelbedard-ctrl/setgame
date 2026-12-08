@@ -989,6 +989,7 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .mode-btn small.newtag { font-size: 13px; font-weight: 900; color: #fff; background: linear-gradient(#ff6b6b, #e03131); border: 2px solid #ffc9c9;
   border-radius: 8px; padding: 1px 8px; vertical-align: 4px; letter-spacing: 1.5px; margin-left: 4px; box-shadow: 0 0 10px rgba(255,107,107,.6); }
 @media (max-height: 500px), (max-width: 600px) { .mode-btn small.newtag { font-size: 11px; padding: 0 6px; } }
+.lb-game .lb-mi { font-style: normal; }
 
 </style>
 <title>SET Game</title>
@@ -1205,7 +1206,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 00:18"; window.SET_BUILD = 53;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 00:21"; window.SET_BUILD = 54;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5273,14 +5274,18 @@ window.onerror = function (msg, src, line) {
       if (!ok || !list) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; lbHome(); return; }
       var per = {};
       list.forEach(function (b) { var g = per[b.mode] || (per[b.mode] = { boards: 0, games: 0 }); g.boards++; g.games += +b.games; });
-      var h = '<p class="pl-note">Tap a game for its overall high scores and a board for each option mix.</p><div class="lb-games">' +
-        '<button class="lb-game" id="lb-coins"><b>&#128176; BenCoins</b><span>Who has the most</span></button>' +
-        '<button class="lb-game" id="lb-sets"><b>&#127941; Sets found</b><span>Who has collected the most of the 1080 sets</span></button>';
-      Object.keys(MODES).forEach(function (m) {
-        var t = MODES[m].title, g = per[t];
-        h += '<button class="lb-game" data-mode="' + m + '"' + (g ? '' : ' disabled') + '><b>' + t + '</b><span>' +
+      var h = '<p class="pl-note">Tap a game for its overall high scores and a board for each option mix.</p><div class="lb-games">';
+      // Games in the same order as the main menu (with the same icons), then BenCoins and Sets found last.
+      var order = [].map.call(document.querySelectorAll('#menu .mode-btn[data-mode]'), function (b) { return b.getAttribute('data-mode'); });
+      Object.keys(MODES).forEach(function (m) { if (order.indexOf(m) < 0) order.push(m); });
+      order.forEach(function (m) {
+        if (!MODES[m]) return;
+        var t = MODES[m].title, g = per[t], mi = document.querySelector('#menu .mode-btn[data-mode="' + m + '"] .mi');
+        h += '<button class="lb-game" data-mode="' + m + '"' + (g ? '' : ' disabled') + '><b>' + (mi ? '<i class="lb-mi">' + mi.innerHTML + '</i> ' : '') + t + '</b><span>' +
           (g ? g.games + ' game' + (g.games == 1 ? '' : 's') + ', ' + g.boards + ' board' + (g.boards == 1 ? '' : 's') : 'No scores yet') + '</span></button>';
       });
+      h += '<button class="lb-game" id="lb-coins"><b>&#127974; BenCoins</b><span>Who has the most</span></button>' +
+        '<button class="lb-game" id="lb-sets"><b>&#127941; Sets found</b><span>Who has collected the most of the 1080 sets</span></button>';
       h += '</div><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
       $('players-body').innerHTML = h;
       lbHome();
