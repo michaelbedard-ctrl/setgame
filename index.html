@@ -990,6 +990,8 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
   border-radius: 8px; padding: 1px 8px; vertical-align: 4px; letter-spacing: 1.5px; margin-left: 4px; box-shadow: 0 0 10px rgba(255,107,107,.6); }
 @media (max-height: 500px), (max-width: 600px) { .mode-btn small.newtag { font-size: 11px; padding: 0 6px; } }
 .lb-game .lb-mi { font-style: normal; }
+/* Empty spare spots: a faint outline (a dragged card can be dropped there to arrange the spares) */
+#sq .card.sq-gone { visibility: visible; background: transparent; border: 2px dashed rgba(255,255,255,.14); box-shadow: none; cursor: default; }
 
 </style>
 <title>SET Game</title>
@@ -1206,7 +1208,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 00:21"; window.SET_BUILD = 54;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 00:58"; window.SET_BUILD = 55;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1577,7 +1579,7 @@ window.onerror = function (msg, src, line) {
         help: 'Fill: Easy places 5 cards (2 spares below), Medium 4 (3 spares), Hard 3 (4 spares), Insane none (6 spares: build the whole square yourself). Unscramble: Easy mixes 4 cards, Medium 6, Hard 8, Insane all 9.' },
       { key: 'puzzles', label: 'Puzzles', choices: [[1, '1'], [3, '3'], [5, '5']], def: 0 },
       { key: 'drag', label: 'Move cards by', choices: [[false, 'Tapping'], [true, 'Dragging (tapping works too)']], def: 0,
-        help: 'Dragging: press a card and slide it where it goes. Drop a placed card off the grid to send it back to the spares.' }, TIMER_ON] },
+        help: 'Dragging: press a card and slide it where it goes. You can also move the spare cards around to group them. Drop a placed card off the grid to send it back to the spares.' }, TIMER_ON] },
     ride: { title: 'Set It Ride', opts: [
       { key: 'credits', label: 'Buy-in', choices: [[50, '50'], [100, '100'], [200, '200']], def: 1, help: 'Credits you sit down with. Run out and you can buy in again. Signed in, each buy-in comes from your BenCoins.' },
       { key: 'hands', label: 'Hands at once', choices: [[1, '1'], [2, '2'], [3, '3']], def: 0,
@@ -4496,7 +4498,7 @@ window.onerror = function (msg, src, line) {
     $('sq-grid').style.display = game.grid ? '' : 'none';
     var t = '';
     game.tray.forEach(function (k, i) {
-      if (!k) { t += '<div class="card sq-gone"></div>'; return; }
+      if (!k) { t += '<div class="card sq-gone" data-t="' + i + '"></div>'; return; }
       var sel = o.kind === 'spot' ? game.sel.indexOf(i) >= 0 : (game.pick && game.pick.from === 'tray' && game.pick.i === i);
       t += sqCardHTML(k, (sel ? 'sel' : '') + (game.flash && o.kind === 'spot' && game.flash.indexOf(i) >= 0 ? ' bad' : ''), 'data-t="' + i + '"');
     });
@@ -4564,6 +4566,7 @@ window.onerror = function (msg, src, line) {
       return;
     }
     // Fill: tray card -> empty spot; a placed card goes back to the tray when tapped.
+    if (ti != null && !game.tray[+ti]) return;   // an empty spare spot
     if (ti != null) { ti = +ti; game.pick = game.pick && game.pick.i === ti ? null : { from: 'tray', i: ti }; sqDraw(); return; }
     gi = +gi;
     if (game.fixed[gi]) return;
@@ -4619,8 +4622,16 @@ window.onerror = function (msg, src, line) {
     if (!d.ghost) return;                     // no slide: the click handler treats it as a tap
     d.ghost.parentNode.removeChild(d.ghost); d.el.classList.remove('sq-lift');
     game.noClickUntil = Date.now() + 400;     // the drag shouldn't also count as a tap
-    var under = document.elementFromPoint(e.clientX, e.clientY), t = under && under.closest('[data-g]');
-    var to = t ? +t.getAttribute('data-g') : sqNearest(e.clientX, e.clientY);
+    var under = document.elementFromPoint(e.clientX, e.clientY), t = under && under.closest('[data-g],[data-t]');
+    if (!t) t = sqNearest(e.clientX, e.clientY);
+    var to = t && t.hasAttribute('data-g') ? +t.getAttribute('data-g') : null, tt = t && t.hasAttribute('data-t') ? +t.getAttribute('data-t') : null;
+    if (game.opt.kind === 'fill' && tt != null) {
+      // Onto a spare spot: rearrange the spares (swap with what's there), or bring a placed card back to that spot.
+      if (d.ti != null) { var x = game.tray[tt]; game.tray[tt] = game.tray[d.ti]; game.tray[d.ti] = x; sqDraw(); return; }
+      var card = game.grid[d.gi], into = game.tray[tt]; game.tray[tt] = card; game.grid[d.gi] = into || null;
+      if (into) game.moves++;
+      sqDraw(); if (into) sqFillCheck(); return;
+    }
     if (game.opt.kind === 'swap') {
       if (to != null && to !== d.gi) { var tmp = game.grid[d.gi]; game.grid[d.gi] = game.grid[to]; game.grid[to] = tmp; game.moves++; }
       sqDraw();
@@ -4628,6 +4639,7 @@ window.onerror = function (msg, src, line) {
       return;
     }
     if (d.ti != null) { if (to != null) sqPlace(d.ti, to); else sqDraw(); return; }
+    if (d.gi == null) { sqDraw(); return; }
     // a placed card: onto another spot = move (or swap with a placed card there); off the grid = back to the spares
     if (to == null) { var back = game.grid[d.gi]; game.grid[d.gi] = null; var hole = game.tray.indexOf(null); if (hole >= 0) game.tray[hole] = back; else game.tray.push(back); sqDraw(); return; }
     if (to === d.gi || game.fixed[to]) { sqDraw(); return; }
@@ -4635,11 +4647,11 @@ window.onerror = function (msg, src, line) {
     sqDraw(); sqFillCheck();
   }
   // Let go in a gap near the grid: the card snaps to the closest spot (within most of a card's width).
-  function sqNearest(x, y) {
-    var best = null, bd = Infinity, cells = document.querySelectorAll('#sq-grid [data-g]');
+  function sqNearest(x, y) {         // closest grid spot or spare spot to where the card was let go (or null)
+    var best = null, bd = Infinity, cells = document.querySelectorAll('#sq-area [data-g], #sq-area [data-t]');
     for (var i = 0; i < cells.length; i++) {
       var r = cells[i].getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), dd = Math.sqrt(dx * dx + dy * dy);
-      if (dd < bd && dd < r.width * 0.9) { bd = dd; best = +cells[i].getAttribute('data-g'); }
+      if (dd < bd && dd < r.width * 0.9) { bd = dd; best = cells[i]; }
     }
     return best;
   }
@@ -5417,8 +5429,9 @@ window.onerror = function (msg, src, line) {
   // "New" (default): a trail at the top of every Leaderboards/Stats page (Leaderboards > Setris > Fast start > name > game),
   // and tapping a player, a board row or a game dives in. "Original" = how it worked before 2026-12-07 (Back buttons only).
   // The switch is at the bottom of the Leaderboards and Stats pages; it is kept per device.
+  // 2026-12-08: the user dropped the switch back to the original navigation, so everyone gets the new one.
   var NAV2 = true;
-  try { NAV2 = localStorage.getItem('setNav') !== 'original'; } catch (e) { /* ignore */ }
+  try { localStorage.removeItem('setNav'); } catch (e) { /* ignore */ }
   function keyMode(k) { var f = null, best = -1; Object.keys(MODES).forEach(function (m) { var t = MODES[m].title; if ((k === t || k.indexOf(t + ' \u00b7 ') === 0) && t.length > best) { f = m; best = t.length; } }); return f; }
   var LB_ROOT = ['&#127942; Leaderboards', function () { openBoards(); }], ST_ROOT = ['&#128202; Stats', function () { openStatsList(); }];
   function gameCrumb(mode) { return [MODES[mode].title, function () { openGameBoards(mode); }]; }
@@ -5443,6 +5456,7 @@ window.onerror = function (msg, src, line) {
     [].forEach.call(document.querySelectorAll('#players-body .lb-crumb'), function (b) { b.onclick = function () { fns[+b.getAttribute('data-i')](); $('players').scrollTop = 0; }; });
   }
   function navSwitch(again) {
+    return;   // switch removed (user, 2026-12-08)
     $('players-body').insertAdjacentHTML('beforeend', '<p class="pl-note nav-switch">Stats navigation: <b>' + (NAV2 ? 'New' : 'Original') + '</b> <button id="nav-sw" class="link-btn">Switch to ' + (NAV2 ? 'original' : 'new') + '</button></p>');
     $('nav-sw').onclick = function () { NAV2 = !NAV2; try { localStorage.setItem('setNav', NAV2 ? 'new' : 'original'); } catch (e) { /* ignore */ } again(); };
   }
