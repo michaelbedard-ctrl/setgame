@@ -345,6 +345,20 @@ def games_per_player():
     return ["Game"] + who, rows
 
 
+def feedback_since(since):
+    """Feedback notes sent since a time (update24.sql feedback_feed). [] when none or not set up yet."""
+    try:
+        rows = public_rpc("feedback_feed", {"p_since": since.isoformat()}) or []
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        log("Feedback skipped: %s" % e)
+        return []
+    out = []
+    for r in rows:
+        when = clock(dt.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")), True)
+        out.append((when, r["name"], " ".join(str(r["body"]).split())))
+    return out
+
+
 def build(records, since, now, recent):
     span = "%s to %s (Halifax time)" % (clock(since, True), clock(now, True))
     log_rows = game_log(recent)
@@ -352,6 +366,9 @@ def build(records, since, now, recent):
     n_games = sum(1 for r in recent if r["name"].lower() not in LOG_SKIP)
     n_rec = len(records)
     bits = ["%d game%s" % (n_games, "" if n_games == 1 else "s")]
+    fb = feedback_since(since)
+    if fb:
+        bits.append("%d feedback note%s" % (len(fb), "" if len(fb) == 1 else "s"))
     if n_rec:
         bits.append("%d record%s/PB%s" % (n_rec, "" if n_rec == 1 else "s", "" if n_rec == 1 else "s"))
     subject = "SET game: " + ", ".join(bits)
@@ -369,6 +386,11 @@ def build(records, since, now, recent):
     h = ['<div style="font-family:Segoe UI,Arial,sans-serif;max-width:760px;color:#222">',
          '<h2 style="margin:0 0 4px">SET game</h2>',
          '<div style="color:#666;margin-bottom:14px">%s &middot; %s</div>' % (html.escape(span), html.escape(text[1]))]
+    if fb:
+        fb_head = ["When", "From", "Note"]
+        text += ["FEEDBACK (%d)" % len(fb)] + md_table(fb_head, fb) + [""]
+        h.append('<h3 style="margin:16px 0 6px">\U0001F4AC Feedback</h3>')
+        h.append(html_table(fb_head, fb))
     text.append("RECORDS AND PERSONAL BESTS")
     h.append('<h3 style="margin:16px 0 6px">\U0001F389 Records and personal bests</h3>')
     if records:

@@ -999,6 +999,14 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .lb-ovall td .lb-mi { font-style: normal; }
 .lb-ovall tr.lb-click { cursor: pointer; }
 .lb-ovall td:first-child, .lb-ovall th:first-child { text-align: left; white-space: nowrap; }
+/* Replay slot before leaderboard scores: same width with or without a replay (2026-12-09) */
+.on-lb .rp-mini { margin: 0 6px 0 0; width: 22px; box-sizing: border-box; display: inline-block; text-align: center; }
+.rp-mini.rp-none { visibility: hidden; border: 1px solid transparent; }
+
+/* Feedback box (2026-12-09) */
+.fb-box textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px; border-radius: 10px; border: 2px solid #34465a; background: #17212b; color: #e9eef3; resize: vertical; }
+.fb-btns { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+.fb-btns button { font-size: 18px; padding: 8px 28px; }
 
 </style>
 <title>SET Game</title>
@@ -1037,11 +1045,12 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="slots"><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
   <button class="mode-btn" data-mode="ride"><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
   <button class="mode-btn" data-mode="drop"><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
-  <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>Family high scores and stats for every game.</span></button>
+  <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b class="menu-logo"><span class="c0">L</span><span class="c1">E</span><span class="c2">A</span><span class="c0">D</span><span class="c1">E</span><span class="c2">R</span><span class="c0">B</span><span class="c1">O</span><span class="c2">A</span><span class="c0">R</span><span class="c1">D</span><span class="c2">S</span></b><span>Family high scores and stats for every game.</span></button>
   </div>
   <div class="menu-row">
     <button id="btn-player" style="display:none">&#128100; Guest</button>
     <button class="fs-btn">Full screen</button>
+    <button id="btn-feedback" style="display:none">&#128172; Feedback</button>
     <button id="btn-refresh">&#x21bb; Refresh</button>
     <button id="btn-download">&#x2B07; Download for offline</button>
     <button id="btn-studio" style="display:none">Studio app &rarr;</button><!-- hidden for now: remove style to show -->
@@ -1144,6 +1153,9 @@ window.onerror = function (msg, src, line) {
 </div>
 
   <div class="hs-splash" id="hs-splash"></div>
+  <div class="howto" id="fb"><div class="howto-box fb-box"><h3>&#128172; Feedback</h3><p>Ideas, bugs, a game you'd like, anything. It goes straight to Michael; nobody else sees it.</p>
+    <textarea id="fb-text" maxlength="2000" rows="6" placeholder="Type your note here"></textarea>
+    <p class="small" id="fb-who"></p><div class="fb-btns"><button id="fb-send" class="primary">Send</button><button id="fb-cancel">Cancel</button></div></div></div>
   <div class="howto" id="howto"><div class="howto-box"><div id="howto-body"></div><button id="howto-close" class="primary">Got it</button></div></div>
 <div id="ride" class="screen">
   <div class="bar" id="ride-bar"></div>
@@ -1215,7 +1227,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 07:48"; window.SET_BUILD = 58;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 22:44"; window.SET_BUILD = 59;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5430,19 +5442,19 @@ window.onerror = function (msg, src, line) {
         if (main && lbSort !== 'score') { tLevel = tLevel || lbSort === 'level'; tStreak = tStreak || lbSort === 'streak'; tFast = tFast || lbSort === 'fastest'; }
         h += '<table class="pl-table on-lb' + (main ? ' srv-sort' : '') + '"><tr><th>#</th><th>Player</th>' + sh('score', 'Score') + (tLevel ? sh('level', 'Level') : '') + (tStreak ? sh('streak', drop ? 'Most sets in a move' : 'Streak') : '') + (tFast ? sh('fastest', 'Fastest find') : '') + '<th>Options</th></tr>' +
           top.map(function (r, i) {
-            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.score) + rpBtn(r.replay) + '</td>' +
+            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td>' +
               (tLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') + (tStreak ? '<td>' + (r.streak > 0 ? +r.streak : '') + '</td>' : '') + (tFast ? '<td>' + (r.fastest > 0 ? (r.fastest / 1000).toFixed(1) + 's' : '') + '</td>' : '') +
               '<td class="lb-mix">' + mixName(r.game_key, title) + '</td></tr>';
           }).join('') + '</table>';
       } else {
         h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>High score</th>' + (hasLevel ? '<th>Highest level</th>' : '') + (hasStreak ? '<th>' + sl + '</th>' : '') + (hasFast ? '<th>Fastest find</th>' : '') + '<th>Games</th></tr>' +
           pl.map(function (r, i) {
-            return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.best) + rpBtn(r.replay) + '</td>' + (hasLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') +
+            return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.best) + '</td>' + (hasLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') +
               (hasStreak ? '<td>' + (r.streak > 0 ? +r.streak : '') + '</td>' : '') + (hasFast ? '<td>' + (r.fastest > 0 ? (r.fastest / 1000).toFixed(1) + 's' : '') + '</td>' : '') + '<td>' + r.games + '</td></tr>';
           }).join('') + '</table>';
         if (lbView !== 'all') h += '<h3 class="pl-h3">Top 10 games</h3>' + (NAV2 ? '<p class="pl-note">Tap a game to see everything it saved.</p>' : '') + '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th><th>Options</th></tr>' +
           top.slice(0, 10).map(function (r, i) {
-            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.score) + rpBtn(r.replay) + '</td><td class="lb-mix">' + mixName(r.game_key, title) + '</td></tr>';
+            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td><td class="lb-mix">' + mixName(r.game_key, title) + '</td></tr>';
           }).join('') + '</table>';
       }
       return h;
@@ -5533,7 +5545,7 @@ window.onerror = function (msg, src, line) {
       else {
         var best = Math.max.apply(null, rows.map(function (r) { return +r.score; }));
         h += '<p class="pl-note">Tap a game to see everything it saved.</p><table class="pl-table on-lb pg-table"><tr><th>Played</th><th>Score</th><th>Time</th></tr>' + rows.map(function (r) {
-          return '<tr class="lb-click" data-id="' + r.id + '"><td>' + (r.games > 1 ? r.games + ' games (imported)' : when(r.played_at)) + '</td><td>' + (+r.score === best ? '&#11088; ' : '') + (+r.score) + rpBtn(r.replay) + (r.how === 'quit' ? ' <span class="quit-n">ended early</span>' : r.how === 'left' ? ' <span class="quit-n">left mid-game</span>' : '') + '</td><td>' +
+          return '<tr class="lb-click" data-id="' + r.id + '"><td>' + (r.games > 1 ? r.games + ' games (imported)' : when(r.played_at)) + '</td><td>' + rpBtn(r.replay) + (+r.score === best ? '&#11088; ' : '') + (+r.score) + (r.how === 'quit' ? ' <span class="quit-n">ended early</span>' : r.how === 'left' ? ' <span class="quit-n">left mid-game</span>' : '') + '</td><td>' +
             (r.ms ? fmtTime(+r.ms) : '') + '</td></tr>'; }).join('') + '</table>';
       }
       h += '<div class="learn-end"><button id="on-pst" class="primary">All of ' + esc(name) + '\'s stats</button> <button id="on-pbd">' + title + ' leaderboard</button></div>';
@@ -5605,7 +5617,7 @@ window.onerror = function (msg, src, line) {
         if (NAV2 && rows.length) h += '<p class="pl-note">Tap a row to see that player\'s games here, or a name for all their stats.</p>';
         h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Best</th><th>Games</th></tr>';
         rows.forEach(function (r, i) {
-          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 ? ' lb-click' : '') + '" data-name="' + esc(r.name) + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + (+r.best) + rpBtn(rmap[r.name]) + '</td><td>' + r.games + '</td></tr>';
+          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 ? ' lb-click' : '') + '" data-name="' + esc(r.name) + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(rmap[r.name]) + (+r.best) + '</td><td>' + r.games + '</td></tr>';
         });
         h += '</table>';
       }
@@ -5701,6 +5713,26 @@ window.onerror = function (msg, src, line) {
     $('gs-save').onclick = function () {
       try { var g = JSON.parse(localStorage.getItem('setGuestGame')); g.want = true; localStorage.setItem('setGuestGame', JSON.stringify(g)); } catch (e) { /* ignore */ }
       openOnline();
+    };
+  }
+  // Feedback (user, 2026-12-09): a note box on the menu. Notes go to the database only (update24.sql);
+  // nobody can read them in the app. They show up in the morning email and the usage report.
+  function openFeedback() {
+    $('fb-text').value = '';
+    $('fb-who').textContent = me ? 'Sent as ' + me.name + '.' : 'Sent without a name (you\'re not signed in). Add your name in the note if you like.';
+    $('fb').classList.add('show');
+    setTimeout(function () { $('fb-text').focus(); }, 50);
+    $('fb-cancel').onclick = function () { $('fb').classList.remove('show'); };
+    $('fb-send').onclick = function () {
+      var t = $('fb-text').value.trim();
+      if (t.length < 2) { $('fb-text').focus(); return; }
+      $('fb-send').disabled = true;
+      rpc('submit_feedback', { p_name: me ? me.name : null, p_pin: me ? me.pin : null, p_device: guestDevice(), p_body: t,
+        p_context: { v: window.SET_BUILD || null, w: window.innerWidth, h: window.innerHeight } }, function (ok, r) {
+        $('fb-send').disabled = false;
+        if (ok && r === 'ok') { $('fb').classList.remove('show'); toast('menu', 'Thanks! Your note was sent.', 'good', 2200); }
+        else $('fb-who').textContent = ok && r ? r : 'Couldn\'t send right now. Check your connection and try again.';
+      });
     };
   }
   function guestDevice() {
@@ -5907,7 +5939,8 @@ window.onerror = function (msg, src, line) {
   }
 
   // Small Watch button for leaderboard rows that have a saved replay.
-  function rpBtn(id) { return id ? ' <button class="rp-mini" data-rp="' + id + '" title="Watch replay #' + id + '">&#9654;</button>' : ''; }
+  // Replay button sits before the score; rows without a replay get an empty slot the same width so scores line up (user, 2026-12-09).
+  function rpBtn(id) { return id ? '<button class="rp-mini" data-rp="' + id + '" title="Watch replay #' + id + '">&#9654;</button>' : '<span class="rp-mini rp-none"></span>'; }
   function bindRpBtns(back) {
     [].forEach.call(document.querySelectorAll('#players-body .rp-mini'), function (b) {
       b.onclick = function (e) { e.stopPropagation(); openReplay(+b.getAttribute('data-rp'), back); };
@@ -6070,7 +6103,8 @@ window.onerror = function (msg, src, line) {
     onlineSignIn(name, pin, function (ok) { toast('menu', ok ? 'Signed in as ' + name : 'That sign-in link didn\'t work', ok ? 'good' : 'bad', 2500); });
   })();
 
-  if (onlineOn) { $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); }; player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); }
+  if (onlineOn) { $('btn-feedback').style.display = ''; $('btn-feedback').onclick = openFeedback;
+    $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); }; player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); }
   else if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); $('btn-player').onclick = openPlayers; }
   $('players-back').onclick = function () { showScreen('menu'); };
   wireFullscreen();
