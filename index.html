@@ -1029,6 +1029,11 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .news-v { font-size: 12px; color: #9fb2c6; font-weight: normal; margin-left: 6px; }
 .news-off { margin-top: 12px; color: #9fb2c6; } .news-off input, .news-set input { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; }
 .news-set { background: #17212b; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+/* Game length colours (user, 2026-12-09): clock green, lightning gold, bullet black */
+.mode-btn .glen-long { color: #51cf66; opacity: .8; }
+.mode-btn .glen-quick { color: #0b1116; opacity: .85; }
+.glen-key span:nth-child(1) svg { color: #51cf66; }
+.glen-key span:nth-child(3) svg { color: #0b1116; }
 
 </style>
 <title>SET Game</title>
@@ -1250,7 +1255,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 23:35"; window.SET_BUILD = 61;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 23:39"; window.SET_BUILD = 62;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
