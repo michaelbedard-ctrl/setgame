@@ -1008,6 +1008,11 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .fb-btns { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
 .fb-btns button { font-size: 18px; padding: 8px 28px; }
 
+/* SETRIS block letters on its Leaderboards button (2026-12-09) */
+.lb-game b .lb-logo { font-weight: 900; letter-spacing: 2px; text-shadow: 0 2px 0 #0b1116; }
+.lb-game b .lb-logo, .lb-game b .lb-logo span { display: inline; font-size: 19px; }
+.lb-game b .lb-logo span.c0 { color: #ff6b6b; } .lb-game b .lb-logo span.c1 { color: #51cf66; } .lb-game b .lb-logo span.c2 { color: #b197fc; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1045,7 +1050,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="slots"><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
   <button class="mode-btn" data-mode="ride"><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
   <button class="mode-btn" data-mode="drop"><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
-  <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b class="menu-logo"><span class="c0">L</span><span class="c1">E</span><span class="c2">A</span><span class="c0">D</span><span class="c1">E</span><span class="c2">R</span><span class="c0">B</span><span class="c1">O</span><span class="c2">A</span><span class="c0">R</span><span class="c1">D</span><span class="c2">S</span></b><span>Family high scores and stats for every game.</span></button>
+  <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>Family high scores and stats for every game.</span></button>
   </div>
   <div class="menu-row">
     <button id="btn-player" style="display:none">&#128100; Guest</button>
@@ -1227,7 +1232,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 22:44"; window.SET_BUILD = 59;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 23:05"; window.SET_BUILD = 60;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5315,7 +5320,7 @@ window.onerror = function (msg, src, line) {
       order.forEach(function (m) {
         if (!MODES[m]) return;
         var t = MODES[m].title, g = per[t], mi = document.querySelector('#menu .mode-btn[data-mode="' + m + '"] .mi');
-        h += '<button class="lb-game" data-mode="' + m + '"' + (g ? '' : ' disabled') + '><b>' + (mi ? '<i class="lb-mi">' + mi.innerHTML + '</i> ' : '') + t + '</b><span>' +
+        h += '<button class="lb-game" data-mode="' + m + '"' + (g ? '' : ' disabled') + '><b>' + (mi ? '<i class="lb-mi">' + mi.innerHTML + '</i> ' : '') + lbTitle(m, t) + '</b><span>' +
           (g ? g.games + ' game' + (g.games == 1 ? '' : 's') + ', ' + g.boards + ' board' + (g.boards == 1 ? '' : 's') : 'No scores yet') + '</span></button>';
       });
       h += '<button class="lb-game" id="lb-coins"><b>&#127974; BenCoins</b><span>Who has the most</span></button>' +
@@ -5333,6 +5338,8 @@ window.onerror = function (msg, src, line) {
   }
   // Overall (user, 2026-12-08): one line per game with its top player (best high score, any options), in menu order;
   // tap a line for that game's leaderboards. BenCoins and Sets found leaders at the bottom.
+  // Game name for Leaderboards buttons: Setris keeps its coloured block letters from the menu (user, 2026-12-09).
+  function lbTitle(m, t) { var lg = document.querySelector('#menu .mode-btn[data-mode="' + m + '"] .menu-logo'); return lg ? '<span class="menu-logo lb-logo">' + lg.innerHTML + '</span>' : t; }
   function lbOrder() {
     var order = [].map.call(document.querySelectorAll('#menu .mode-btn[data-mode]'), function (b) { return b.getAttribute('data-mode'); });
     Object.keys(MODES).forEach(function (m) { if (order.indexOf(m) < 0) order.push(m); });
