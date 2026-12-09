@@ -1012,6 +1012,23 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .lb-game b .lb-logo { font-weight: 900; letter-spacing: 2px; text-shadow: 0 2px 0 #0b1116; }
 .lb-game b .lb-logo, .lb-game b .lb-logo span { display: inline; font-size: 19px; }
 .lb-game b .lb-logo span.c0 { color: #ff6b6b; } .lb-game b .lb-logo span.c1 { color: #51cf66; } .lb-game b .lb-logo span.c2 { color: #b197fc; }
+/* Game length marks in the top-right corner of each menu game button (user, 2026-12-09):
+   clock = longer, lightning = medium, bullet = quick. */
+.mode-btn[data-mode] { position: relative; }
+.mode-btn .glen { position: absolute; top: 7px; right: 9px; color: #9fb2c6; opacity: .7; line-height: 0; font-style: normal; }
+.mode-btn .glen-mid { color: #ffd43b; opacity: .6; }
+.glen-key { grid-column: 1 / -1; text-align: center; font-size: 12px; color: #9fb2c6; opacity: .8; margin: 2px 0 4px; }
+.glen-key span { display: inline-flex; align-items: center; gap: 3px; margin: 0 6px; }
+.glen-key svg { width: 13px; height: 13px; }
+.glen-key span:nth-child(2) svg { color: #ffd43b; }
+.mode-btn .glen svg { width: 18px; height: 18px; }
+.glen-key { margin-top: -4px; }
+/* What's new (2026-12-09) */
+.news-item { border-top: 1px solid #34465a; padding-top: 6px; margin-top: 8px; }
+.news-item:first-of-type { border-top: 0; }
+.news-v { font-size: 12px; color: #9fb2c6; font-weight: normal; margin-left: 6px; }
+.news-off { margin-top: 12px; color: #9fb2c6; } .news-off input, .news-set input { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; }
+.news-set { background: #17212b; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
 
 </style>
 <title>SET Game</title>
@@ -1037,20 +1054,21 @@ window.onerror = function (msg, src, line) {
   <div class="sub">Find three cards where each feature is all the same or all different.</div>
   <button id="btn-learn" class="learn-btn">&#127891; New to the game? <b>What is a set?</b></button>
   <div class="mode-grid">
-  <button class="mode-btn" data-mode="classic"><i class="mi">&#127183;</i><b>Classic</b><span>Play the whole deck. Call "no set" when stuck.</span></button>
-  <button class="mode-btn" data-mode="build"><i class="mi">&#128736;&#65039;</i><b>Build the Third Card</b><span>Build the card that completes the set.</span></button>
-  <button class="mode-btn" data-mode="sheet"><i class="mi">&#128269;</i><b>Find All Sets</b><span>Find every set on a 21-card sheet.</span></button>
-  <button class="mode-btn" data-mode="split"><i class="mi">&#9986;&#65039;</i><b>Set Split <small class="newtag">NEW</small></b><span>Use every card on the table to make the sets.</span></button>
-  <button class="mode-btn" data-mode="levels"><i class="mi">&#9200;</i><b>Beat the Clock</b><span>Find a set before the clock runs out.</span></button>
-  <button class="mode-btn" data-mode="attack"><i class="mi">&#9201;&#65039;</i><b>Time Attack</b><span>How many sets before time is up?</span></button>
-  <button class="mode-btn" data-mode="memory"><i class="mi">&#129504;</i><b>Set Memory</b><span>Cards face down. Find sets from memory.</span></button>
-  <button class="mode-btn" data-mode="square"><i class="mi">&#128307;</i><b>Set Square <small class="newtag">NEW</small></b><span>A 3 x 3 grid where every line is a set.</span></button>
-  <button class="mode-btn" data-mode="son"><i class="mi">&#129300;</i><b>Set or Not</b><span>Is it a set? Call it as fast as you can.</span></button>
-  <button class="mode-btn" data-mode="whack"><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle"><g transform="rotate(45 20 20)"><path d="M20 -6c5 0 7 3 6.6 8L24 31h-8L13.4 2C13 -3 15 -6 20 -6z" fill="#d9a066" stroke="#7a4b20" stroke-width="1.4"/><path d="M22.5 -2.5c1.3.8 1.9 2.2 1.7 4.2L22.4 24" stroke="#f6d8a8" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="17.2" y="31" width="5.6" height="9" rx="1.2" fill="#3b2a1a"/><ellipse cx="20" cy="41.5" rx="5" ry="2.2" fill="#7a4b20"/></g></svg></i><b>Whack-a-Set</b><span>Grab a set before the cards flip away.</span></button>
-  <button class="mode-btn" data-mode="slots"><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
-  <button class="mode-btn" data-mode="ride"><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
-  <button class="mode-btn" data-mode="drop"><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
+  <button class="mode-btn" data-mode="classic"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#127183;</i><b>Classic</b><span>Play the whole deck. Call "no set" when stuck.</span></button>
+  <button class="mode-btn" data-mode="build"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 7.5h4v9H1z M6 7h7c5 0 8.5 3 10 5-1.5 2-5 5-10 5H6z" fill="currentColor"/></svg></i><i class="mi">&#128736;&#65039;</i><b>Build the Third Card</b><span>Build the card that completes the set.</span></button>
+  <button class="mode-btn" data-mode="sheet"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#128269;</i><b>Find All Sets</b><span>Find every set on a 21-card sheet.</span></button>
+  <button class="mode-btn" data-mode="split"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#9986;&#65039;</i><b>Set Split <small class="newtag">NEW</small></b><span>Use every card on the table to make the sets.</span></button>
+  <button class="mode-btn" data-mode="levels"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 7.5h4v9H1z M6 7h7c5 0 8.5 3 10 5-1.5 2-5 5-10 5H6z" fill="currentColor"/></svg></i><i class="mi">&#9200;</i><b>Beat the Clock</b><span>Find a set before the clock runs out.</span></button>
+  <button class="mode-btn" data-mode="attack"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 7.5h4v9H1z M6 7h7c5 0 8.5 3 10 5-1.5 2-5 5-10 5H6z" fill="currentColor"/></svg></i><i class="mi">&#9201;&#65039;</i><b>Time Attack</b><span>How many sets before time is up?</span></button>
+  <button class="mode-btn" data-mode="memory"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#129504;</i><b>Set Memory</b><span>Cards face down. Find sets from memory.</span></button>
+  <button class="mode-btn" data-mode="square"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#128307;</i><b>Set Square <small class="newtag">NEW</small></b><span>A 3 x 3 grid where every line is a set.</span></button>
+  <button class="mode-btn" data-mode="son"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 7.5h4v9H1z M6 7h7c5 0 8.5 3 10 5-1.5 2-5 5-10 5H6z" fill="currentColor"/></svg></i><i class="mi">&#129300;</i><b>Set or Not</b><span>Is it a set? Call it as fast as you can.</span></button>
+  <button class="mode-btn" data-mode="whack"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 7.5h4v9H1z M6 7h7c5 0 8.5 3 10 5-1.5 2-5 5-10 5H6z" fill="currentColor"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle"><g transform="rotate(45 20 20)"><path d="M20 -6c5 0 7 3 6.6 8L24 31h-8L13.4 2C13 -3 15 -6 20 -6z" fill="#d9a066" stroke="#7a4b20" stroke-width="1.4"/><path d="M22.5 -2.5c1.3.8 1.9 2.2 1.7 4.2L22.4 24" stroke="#f6d8a8" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="17.2" y="31" width="5.6" height="9" rx="1.2" fill="#3b2a1a"/><ellipse cx="20" cy="41.5" rx="5" ry="2.2" fill="#7a4b20"/></g></svg></i><b>Whack-a-Set</b><span>Grab a set before the cards flip away.</span></button>
+  <button class="mode-btn" data-mode="slots"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 7.5h4v9H1z M6 7h7c5 0 8.5 3 10 5-1.5 2-5 5-10 5H6z" fill="currentColor"/></svg></i><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
+  <button class="mode-btn" data-mode="ride"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 7.5h4v9H1z M6 7h7c5 0 8.5 3 10 5-1.5 2-5 5-10 5H6z" fill="currentColor"/></svg></i><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
+  <button class="mode-btn" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>Family high scores and stats for every game.</span></button>
+  <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 7.5h4v9H1z M6 7h7c5 0 8.5 3 10 5-1.5 2-5 5-10 5H6z" fill="currentColor"/></svg> quick</span></div>
   </div>
   <div class="menu-row">
     <button id="btn-player" style="display:none">&#128100; Guest</button>
@@ -1232,7 +1250,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 23:05"; window.SET_BUILD = 60;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 23:35"; window.SET_BUILD = 61;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5096,7 +5114,71 @@ window.onerror = function (msg, src, line) {
   window.setOpenGameBoards = openGameBoards;
   window.setOnlineOn = function () { return onlineOn; };
   window.setOpenOnline = function () { openOnline(); };
-  function setMe(m) { me = m; myCoins = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(saveGuestGame, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
+  // ---------- What's new (user, 2026-12-09) ----------
+  // Add a message here (newest last) when an update is worth announcing; not every version needs one.
+  // Each one shows once to each player the first time they open the game at or after that version
+  // (guests: once per device). Players can turn the splashes off and read them all again under What's new.
+  //   { v: 61, date: 'Dec 9, 2026', title: 'Game length marks', body: '<p>...</p>' }
+  var NEWS = [
+    { v: 61, date: 'Dec 9, 2026', title: 'Feedback, game lengths and this message', body:
+      '<p><b>&#128172; Feedback:</b> got an idea, found a bug, or want a new game? Tap <b>Feedback</b> at the bottom of the menu and type a note. It goes straight to Michael.</p>' +
+      '<p><b>Game length:</b> each game on the menu has a small mark in its top-right corner: a clock for longer games, lightning for medium ones and a bullet for quick ones.</p>' +
+      '<p><b>What\'s new:</b> messages like this one pop up once when there\'s an update worth knowing about. Don\'t want them? Tick the box below. You can read them all again any time, even with them turned off: tap your name (or <b>Sign in</b>) on the menu, then <b>What\'s new</b>.</p>' }
+  ];
+  var newsJoined = false, newsShown = false;
+  function newsLatest() { return NEWS.reduce(function (m, n) { return Math.max(m, n.v); }, 0); }
+  function newsLocal(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, String(v)); } catch (e) { return null; } }
+  function newsCheck() {
+    var top = newsLatest();
+    if (!top || newsShown || !onlineOn) return;
+    function decide(seen, hide, mark) {
+      if (newsJoined) { newsJoined = false; mark(top, null); return; }
+      var fresh = NEWS.filter(function (n) { return n.v > seen; });
+      if (!fresh.length) return;
+      if (hide) { mark(top, null); return; }
+      newsShown = true;
+      showNews(fresh.slice().reverse(), function (off) { mark(top, off ? true : null); });
+    }
+    if (me) {
+      var who = me;
+      rpc('news_prefs', { p_name: who.name, p_pin: who.pin }, function (ok, r) {
+        if (!ok || !r || me !== who) return;
+        decide(+r.seen || 0, !!r.hide, function (seen, hide) { rpc('news_set', { p_name: who.name, p_pin: who.pin, p_seen: seen, p_hide: hide }, function () {}); });
+      });
+    } else {
+      var ls = newsLocal('setNewsSeen');
+      // A device that has never seen a message only gets the newest one.
+      if (ls === null) ls = NEWS.reduce(function (m, n) { return n.v < top ? Math.max(m, n.v) : m; }, 0);
+      decide(+ls || 0, newsLocal('setNewsHide') === '1', function (seen, hide) { newsLocal('setNewsSeen', seen); if (hide) newsLocal('setNewsHide', 1); });
+    }
+  }
+  function newsHtml(list) {
+    return list.map(function (n) { return '<div class="news-item"><h4>' + n.title + ' <span class="news-v">v' + n.v + (n.date ? ', ' + n.date : '') + '</span></h4>' + n.body + '</div>'; }).join('');
+  }
+  function showNews(list, done) {
+    $('howto-body').innerHTML = '<h3>&#128227; What\'s new</h3>' + newsHtml(list) +
+      '<p class="small news-off"><label><input type="checkbox" id="news-off"> Don\'t show what\'s new messages (you can still read them under your name &rsaquo; What\'s new)</label></p>';
+    $('howto').classList.add('show');
+    var close = $('howto-close'), old = close.onclick;
+    close.onclick = function () { $('howto').classList.remove('show'); close.onclick = old; done($('news-off') && $('news-off').checked); };
+  }
+  function openNewsHistory(back) {
+    $('players-title').textContent = 'What\'s new';
+    showScreen('players');
+    var h = '<div class="news-set"><label><input type="checkbox" id="news-show"> Show me what\'s new when there\'s an update</label></div>';
+    h += NEWS.length ? newsHtml(NEWS.slice().reverse()) : '<p>No update messages yet.</p>';
+    $('players-body').innerHTML = h + '<div class="learn-end"><button id="news-back" class="primary">Back</button></div>';
+    $('news-back').onclick = back || function () { showScreen('menu'); };
+    var cb = $('news-show');
+    cb.disabled = true;
+    if (me) rpc('news_prefs', { p_name: me.name, p_pin: me.pin }, function (ok, r) { cb.checked = !(ok && r && r.hide); cb.disabled = false; });
+    else { cb.checked = newsLocal('setNewsHide') !== '1'; cb.disabled = false; }
+    cb.onchange = function () {
+      if (me) rpc('news_set', { p_name: me.name, p_pin: me.pin, p_seen: null, p_hide: !cb.checked }, function () {});
+      else newsLocal('setNewsHide', cb.checked ? 0 : 1);
+    };
+  }
+  function setMe(m) { me = m; myCoins = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(saveGuestGame, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
   // Personal link: opens the game signed in as you on any device. Shown in a popup to select and copy.
   function myLink() {
@@ -5126,11 +5208,11 @@ window.onerror = function (msg, src, line) {
     showScreen('players');
     var h = '';
     if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="pl-note">Your games are saved to the family leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
-      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
+      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-news">&#128227; What&#39;s new</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
     else h += (guestWaiting() ? '<p class="coin-line guest-note">&#128190; Sign in, or tap <b>New player</b>, and your ' + esc(guestWaiting().p_mode) + ' game (' + guestWaiting().p_score + ') will be saved to the leaderboard.</p>' : '') +
       '<p class="pl-note">Pick your name, then type your 4-digit PIN. You only do this once on each device.</p><div class="pl-list" id="on-names"><p class="small">Loading names…</p></div>' +
-      '<div class="learn-end"><button id="on-new" class="primary">&#10133; New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button></div><div class="learn-end"><button id="on-menu">Menu</button></div>';
+      '<div class="learn-end"><button id="on-new" class="primary">&#10133; New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button> <button id="on-news">&#128227; What&#39;s new</button></div><div class="learn-end"><button id="on-menu">Menu</button></div>';
     $('players-body').innerHTML = h;
     $('on-menu').onclick = function () { showScreen('menu'); };
     $('on-boards').onclick = function () { lbFromMenu = false; openBoards(); };
@@ -5140,6 +5222,7 @@ window.onerror = function (msg, src, line) {
     if (!me) $('on-new').onclick = newPlayer;
     if (me) $('on-link').onclick = showMyLink;
     if (me) $('on-replays').onclick = function () { openReplays(me.name, openOnline); };
+    $('on-news').onclick = function () { openNewsHistory(openOnline); };
     if (me) { $('on-pin').onclick = changePin; $('on-switch').onclick = function () { setMe(null); openOnline(); }; $('on-out').onclick = function () { setMe(null); showScreen('menu'); }; return; }
     rpc('player_names', {}, function (ok, names) {
       var box = $('on-names'); if (!box) return;
@@ -5167,6 +5250,7 @@ window.onerror = function (msg, src, line) {
       rpc('new_player', { p_name: n, p_pin: p }, function (ok, r) {
         if (!ok) { err.textContent = 'Couldn\'t save. Check the internet connection.'; return; }
         if (r !== 'ok') { err.textContent = r; return; }
+        newsJoined = true;   // a brand-new player starts with nothing to catch up on
         onlineSignIn(n, p, function (ok2) {
           if (ok2) { showScreen('menu'); toast('menu', 'Welcome, ' + n + '! You have 1000 BenCoins.', 'good', 3000); }
           else { err.textContent = 'You\'re added. Pick your name to sign in.'; setTimeout(openOnline, 1500); }
@@ -6111,7 +6195,7 @@ window.onerror = function (msg, src, line) {
   })();
 
   if (onlineOn) { $('btn-feedback').style.display = ''; $('btn-feedback').onclick = openFeedback;
-    $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); }; player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); }
+    $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); }; player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); setTimeout(newsCheck, 800); }
   else if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); $('btn-player').onclick = openPlayers; }
   $('players-back').onclick = function () { showScreen('menu'); };
   wireFullscreen();
