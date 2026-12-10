@@ -1119,6 +1119,12 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .ch-note-in { width: min(600px, 90%); font-size: 17px; padding: 8px 10px; border-radius: 8px; border: 1px solid #4a6178; background: #152230; color: #fff; }
 #res-chal { border-color: #ff8787; }
 .mode-grid #btn-chal { grid-column: 1 / -1; }
+.ch-set { color: #9fb2c6; font-size: 13px; }
+.ch-sub { color: #ffd43b; font-size: 14px; margin-top: 6px; }
+.ch-opts { width: 100%; border-collapse: collapse; font-size: 14px; margin: 2px 0 6px; }
+.ch-opts td { padding: 2px 6px; border-top: 1px solid #2f4152; color: #b9c8d8; }
+.ch-opts td.v { text-align: right; color: #dbe8f5; }
+.ch-opts tr.ch-chg td { color: #fff; font-weight: bold; }
 
 </style>
 <title>SET Game</title>
@@ -1346,7 +1352,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 17:15"; window.SET_BUILD = 74;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 17:26"; window.SET_BUILD = 75;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6598,6 +6604,29 @@ window.onerror = function (msg, src, line) {
     var o = {}; for (var k in opt) o[k] = opt[k];
     return { mode: mode, title: MODES[mode].title, key: gameKey(mode, o), opt: o, seed: seed };
   }
+  // The challenge's settings, as the setup page words them. Look-only options each player sets for
+  // themselves are left out. full: every option (changed ones in bold); otherwise only the changed ones.
+  function chalOptList(l, full) {
+    var m = MODES[l.mode]; if (!m) return [];
+    var out = [];
+    m.opts.forEach(function (o) {
+      if (CHAL_OWN.indexOf(o.key) >= 0) return;
+      var v = l.opt ? l.opt[o.key] : undefined, ch = null;
+      o.choices.forEach(function (c) { if (c[0] === v) ch = c; });
+      if (!ch) ch = o.choices[o.def];
+      var changed = ch !== o.choices[o.def];
+      if (full || changed) out.push([o.label, ch[1], changed]);
+    });
+    return out;
+  }
+  function chalOptsHTML(l) {
+    return '<table class="ch-opts">' + chalOptList(l, true).map(function (r) {
+      return '<tr' + (r[2] ? ' class="ch-chg"' : '') + '><td>' + r[0] + '</td><td class="v">' + r[1] + '</td></tr>'; }).join('') + '</table>';
+  }
+  function chalOptsShort(l) {
+    var ch = chalOptList(l, false);
+    return ch.length ? ch.map(function (r) { return r[0] + ': ' + r[1]; }).join(' &middot; ') : 'Standard settings';
+  }
   function chalRefresh() {
     if (!onlineOn || !me) { chalWaiting = 0; chalBadge(); return; }
     rpc('challenge_waiting', { p_name: me.name, p_pin: me.pin }, function (ok, n) { if (ok && typeof n === 'number') { chalWaiting = n; chalBadge(); } });
@@ -6655,8 +6684,7 @@ window.onerror = function (msg, src, line) {
     }).join('');
     var legs = (c.legs || []).map(function (l, i) {
       var canPlay = myTurn && !(mine.entries || []).some(function (e) { return e.leg === i && e.score != null; });
-      if (n === 1 && !canPlay && (l.key || l.title) === c.title) return '';   // just the game name again: nothing to add
-      return '<div class="ch-leg">' + (n > 1 ? 'Game ' + (i + 1) + ': ' : '') + esc(l.key || l.title) +
+      return '<div class="ch-leg">' + (n > 1 ? 'Game ' + (i + 1) + ': ' : '') + '<span><b>' + esc(l.title) + '</b> <small class="ch-set">' + chalOptsShort(l) + '</small></span>' +
         (canPlay ? ' <button class="primary ch-play" data-id="' + c.id + '" data-leg="' + i + '">Play</button>' : '') + '</div>';
     }).join('');
     var head = open ? 'From <b>' + esc(c.creator) + '</b> &middot; ' + chalDaysLeft(c.closes_at)
@@ -6713,7 +6741,7 @@ window.onerror = function (msg, src, line) {
     var best = others.length ? Math.max.apply(null, others.map(function (p) { return p.total; })) : null;
     chalPage('&#9876;&#65039; ' + esc(l.title), '<div class="ch-card ch-turn"><div class="ch-head">Challenge from <b>' + esc(c.creator) + '</b> &middot; ' + chalDaysLeft(c.closes_at) + '</div>' +
       (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') +
-      '<div class="ch-leg">' + esc(l.key) + '</div>' +
+      '<div class="ch-sub">Settings</div>' + chalOptsHTML(l) +
       (best != null ? '<p class="ch-beat">Score to beat: <b>' + best + '</b></p>' : '<p class="ch-beat">Nobody has played it yet.</p>') +
       '<p class="pl-note">Everyone gets the exact same cards. <b>One try:</b> your first finished game counts, even if you end it early.</p></div>' +
       '<div class="learn-end"><button id="ch-go" class="primary">Start</button> <button id="ch-back">Back</button></div>');
@@ -6787,7 +6815,7 @@ window.onerror = function (msg, src, line) {
   }
   function chalPickPlayers(ch) {
     var picked = {}, days = 3;
-    chalPage('&#9876;&#65039; Who do you challenge?', '<div class="ch-card"><div class="ch-leg">' + esc(ch.legs[0].key) + '</div>' +
+    chalPage('&#9876;&#65039; Who do you challenge?', '<div class="ch-card"><div class="ch-title">' + esc(ch.legs[0].title) + '</div><div class="ch-sub">Settings they will play with</div>' + chalOptsHTML(ch.legs[0]) +
       (ch.entry ? '<p class="ch-beat">Your score to beat: <b>' + ch.entry.score + '</b></p>' : '<p class="pl-note">You play it too, after sending it.</p>') + '</div>' +
       '<div class="ch-pick-top"><button id="ch-all" class="link-btn">Select everyone</button> <span id="ch-count" class="pl-note">0 picked</span></div>' +
       '<div id="ch-names"><p class="pl-note">Loading players&hellip;</p></div>' +
