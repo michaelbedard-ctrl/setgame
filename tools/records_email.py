@@ -235,7 +235,7 @@ def sentence(rec):
             who, what, mode, fmt(stat, rec["value"]), beat, sets or "the standard game")
     if rec["kind"] == "family":
         beat = "beating %s's %s" % (old_who, fmt(stat, old_v)) if old_who != who else "beating their own %s" % fmt(stat, old_v)
-        return "%s set the family record for %s in %s: %s, %s." % (who, what, where, fmt(stat, rec["value"]), beat)
+        return "%s set the record for %s in %s: %s, %s." % (who, what, where, fmt(stat, rec["value"]), beat)
     return "%s got a new personal best for %s in %s: %s (was %s)." % (who, what, where, fmt(stat, rec["value"]), fmt(stat, old_v))
 
 
@@ -246,7 +246,7 @@ try:
 except Exception:  # no tz database: fall back to the machine's local time
     pass
 LOG_SKIP = {"mbedard"}   # leave these players out of the game log (the person reading the email)
-KIND_ICON = {"game": "\U0001F3C6 all-time", "family": "\U0001F947 family", "personal": "\u2B50 personal best"}
+KIND_ICON = {"game": "\U0001F3C6 all-time", "family": "\U0001F947 record", "personal": "\u2B50 personal best"}
 
 
 def local(t):
