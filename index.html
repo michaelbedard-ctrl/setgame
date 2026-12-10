@@ -1047,6 +1047,33 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .rem-line { display: block; text-align: center; margin-top: 10px; cursor: pointer; }
 .rem-line input { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; }
 .lb-tie { font-size: 10px; font-weight: bold; color: #1b2530; background: #ffd43b; border-radius: 6px; padding: 0 4px; margin-left: 2px; vertical-align: middle; }
+/* Pause and resume (2026-12-10) */
+.pause-ov { display: none; position: absolute; inset: 0; z-index: 40; background: #1f2a36; align-items: center; justify-content: center; }
+.pause-ov.show { display: flex; }
+.pause-box { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 92%; padding: 10px; }
+.pause-box .pause-ben { width: 90px; margin-bottom: 6px; }
+.pause-box .pause-ben svg { width: 100%; height: auto; display: block; }
+.pause-box > b { font-size: 32px; margin: 4px 0 2px; }
+.pause-note { color: #b8c4d0; font-size: 17px; margin: 4px 0 10px; max-width: 460px; }
+.pause-note.small { font-size: 14px; margin-top: 2px; }
+.pause-note.bad { color: #ff8787; }
+.pause-note.warn { color: #ffd43b; }
+.pause-note .link-btn { font-size: 14px; }
+.pause-box button.primary { font-size: 24px; padding: 14px 44px; margin: 8px 0; }
+#pz-save, .dp-save-row #pz-save { font-size: 19px; padding: 10px 22px; margin: 10px 0 2px; }
+#pz-end { margin-top: 14px; font-size: 15px; color: #9fb0c0; }
+.dp-save-row { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.drop-pause .dp-save-row button { font-size: 19px; padding: 10px 22px; }
+.drop-pause .dp-save-row .pause-note { margin-bottom: 6px; }
+.paused-box { width: min(900px, 94%); margin: 2px auto 8px; background: #2c2a1a; border: 2px solid #f5c542; border-radius: 14px; padding: 5px 12px; }
+.paused-box .pz-head { color: #f5c542; font-weight: bold; font-size: 16px; margin-bottom: 4px; }
+.paused-box .pz-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; padding: 3px 0; }
+.paused-box .pz-txt { font-size: 15px; color: #eee; }
+.paused-box .pz-txt small { color: #b8c4d0; }
+.paused-box .pz-go { font-size: 16px; padding: 6px 16px; }
+.paused-box .pz-drop { font-size: 13px; color: #9fb0c0; }
+.paused-box .pz-foot { font-size: 13px; color: #b8c4d0; margin-top: 2px; }
+#setup .paused-box { margin-bottom: 14px; }
 
 </style>
 <title>SET Game</title>
@@ -1070,6 +1097,7 @@ window.onerror = function (msg, src, line) {
   <button id="menu-signin" class="top-signin">&#128100; Sign in</button>
   <h1><span class="h1-ben"></span>SET<span class="h1-ben"></span></h1>
   <button id="upd-banner" style="display:none"></button>
+  <div id="paused-box" class="paused-box" style="display:none"></div>
   <div class="sub">Find three cards where each feature is all the same or all different.</div>
   <button id="btn-learn" class="learn-btn">&#127891; New to the game? <b>What is a set?</b></button>
   <div class="mode-grid">
@@ -1114,6 +1142,7 @@ window.onerror = function (msg, src, line) {
   <div class="toast" id="setup-toast"></div>
   <div class="top-menu"><button class="to-menu">&larr; Menu</button><button class="top-signin">&#128100; Sign in</button></div>
   <h2 id="setup-title"></h2>
+  <div id="setup-paused" class="paused-box" style="display:none"></div>
   <div id="setup-opts"></div>
   <div class="setup-actions">
     <button id="setup-back">Menu</button>
@@ -1132,12 +1161,13 @@ window.onerror = function (msg, src, line) {
   <div class="board" id="play-board"><div class="grid" id="play-grid"></div></div>
   <div class="side" id="play-side" style="display:none"></div>
   <div class="overlay" id="play-overlay"><div class="box" id="play-overlay-box"></div></div>
+  <div class="pause-ov" id="pause-ov"></div>
 </div>
 
 <div id="drop" class="screen">
   <div class="bar" id="drop-bar"></div>
   <div class="toast" id="drop-toast"></div>
-  <div class="drop-pause" id="drop-pause"><div class="dp-ben"></div><b>Paused</b><button id="dp-resume" class="primary">Resume</button><div class="dp-music"><button id="dp-music">&#127925; Music: On</button><label>Volume <input id="dp-vol" type="range" min="5" max="100" step="5" value="50"></label></div></div>
+  <div class="drop-pause" id="drop-pause"><div class="dp-ben"></div><b>Paused</b><button id="dp-resume" class="primary">Resume</button><div id="dp-save-row" class="dp-save-row"></div><div class="dp-music"><button id="dp-music">&#127925; Music: On</button><label>Volume <input id="dp-vol" type="range" min="5" max="100" step="5" value="50"></label></div></div>
   <div class="drop-area" id="drop-area">
     <div class="drop-left" id="drop-left"></div>
     <div class="drop-board" id="drop-board"></div>
@@ -1268,7 +1298,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-09 23:50"; window.SET_BUILD = 68;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 07:19"; window.SET_BUILD = 69;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1475,6 +1505,7 @@ window.onerror = function (msg, src, line) {
     recMaybe(id);
     if (id !== 'replay') rpStop();
     if (id === 'menu' && window.setRefreshCoins) window.setRefreshCoins();
+    if (id === 'menu' && window.setPauseRefresh) window.setPauseRefresh();
     if (id === 'menu' && window.setUpdateCheck) window.setUpdateCheck(false);
   }
   // Tablets turn a long press into a "hold" (context menu) and then drop the click, so slow taps did nothing.
@@ -1506,6 +1537,7 @@ window.onerror = function (msg, src, line) {
   var toastTimers = {};
   // Messages show in the middle of the top bar so they never cover the cards.
   function toast(prefix, text, kind, ms) {
+    if (resuming) return;   // a paused game is being put back: the fresh game's start-up messages stay quiet
     var el = $(prefix + '-msg') || $(prefix + '-toast');
     el.textContent = text;
     var base = el.id === prefix + '-msg' ? 'bar-msg' : 'toast';
@@ -1831,6 +1863,7 @@ window.onerror = function (msg, src, line) {
       });
     }
     $('setup-title').textContent = MODES[mode].title;
+    pauseSetupOffer(mode);
     var box = $('setup-opts'); box.innerHTML = '';
     MODES[mode].opts.forEach(function (o) {
       var div = document.createElement('div'); div.className = 'opt';
@@ -1888,11 +1921,14 @@ window.onerror = function (msg, src, line) {
     if (game.opt.timer) html += '<div class="stat">&#9201; <b id="clock">0:00</b></div>';
     html += '<div class="spacer"><div class="bar-msg" id="' + prefix + '-msg"></div></div>';
     html += '<button class="fs-btn" title="Full screen">&#x26F6;</button>';
+    if (prefix === 'play' && PAUSABLE[game.mode]) { buttons = buttons.slice(); buttons.splice(Math.max(0, buttons.length - 1), 0, ['btn-pause', '&#10074;&#10074; Pause', 'pause-btn']); }
     buttons.forEach(function (b) { html += '<button id="' + b[0] + '" class="' + (b[2] || '') + '">' + b[1] + '</button>'; });
     // Empty the bars of the other screens: a stat id left over from an earlier game (st-sets, st-cred...) would be found first and updated instead.
     [].forEach.call(document.querySelectorAll('.bar'), function (b) { if (b.id !== prefix + '-bar') b.innerHTML = ''; });
     $(prefix + '-bar').innerHTML = html;
     $(prefix + '-bar').style.borderBottom = '';
+    if ($('btn-pause')) $('btn-pause').onclick = pauseGame;
+    pauseHide();
     setTimeout(syncBar, 0);
     wireFullscreen();
   }
@@ -2852,10 +2888,12 @@ window.onerror = function (msg, src, line) {
   }
   function endGame(title) {
     if (game.over) return;
+    if (game.paused && PAUSABLE[game.mode]) pauseResume();   // ended from the pause screen: the paused time doesn't count
     game.quitEarly = title === 'Game ended';   // the End button (Cash out in Slots / Set It Ride is their normal finish)
     // Score = winnings for the session: cashed out minus everything bought in (user, 2026-12-08; was cashed out minus extra buy-ins).
     if (game.mode === 'slots' || game.mode === 'ride') game.points = game.credits - game.bought;
     game.over = true;
+    pauseHide();
     game.replay = recFinish();
     clearInterval(tick);
     clearInterval(rushTick);
@@ -2984,6 +3022,8 @@ window.onerror = function (msg, src, line) {
         rows.unshift(['Best set on each table you saw', game.maxPoints]);
       } else if (game.mode !== 'son' && game.mode !== 'whack') rows.unshift(['Best possible score', game.maxPoints]);
     }
+    if (game.pauses || game.resumes) rows.push(['Paused', (game.pauses || 0) + ' time' + (game.pauses === 1 ? '' : 's') +
+      (game.resumes ? ' (saved and picked up later ' + (game.resumes === 1 ? 'once' : game.resumes + ' times') + ')' : '')]);
     if (game.mode === 'slots' || game.mode === 'ride') {
       var net = game.credits - game.bought;
       rows.unshift(['Bought in', game.bought + (game.opt.coins === true ? ' BenCoins' : ' credits')]);
@@ -3320,7 +3360,7 @@ window.onerror = function (msg, src, line) {
     if (game.over) return;
     if (game.ending) return;
     game.paused = !game.paused;
-    if (game.paused) game.pauseAt = Date.now(); else game.pausedMs += Date.now() - game.pauseAt;
+    if (game.paused) { game.pauseAt = Date.now(); if (!game.onResume) game.pauses = (game.pauses || 0) + 1; } else { game.pausedMs += Date.now() - game.pauseAt; game.pauseTotal = (game.pauseTotal || 0) + Date.now() - game.pauseAt; }
     if (!game.paused) {   // back from a pause or a level break
       $('drop-pause').querySelector('b').textContent = 'Paused';
       $('dp-resume').textContent = 'Resume';
@@ -3331,6 +3371,7 @@ window.onerror = function (msg, src, line) {
     $('drop').classList.toggle('paused', game.paused);
 
     if (game.paused) { if (!game.levelBreak) Music.pause(); dropMusicUI(); } else Music.resume();
+    dropSaveUI();
   }
   // Music controls on the Pause screen.
   function dropMusicUI() {
@@ -5236,7 +5277,11 @@ window.onerror = function (msg, src, line) {
     { v: 64, date: 'Dec 9, 2026', title: 'Easier leaderboards, Try to beat, and your settings remembered', body:
       '<p><b>Leaderboards:</b> every page you tap into now has a <b>Back</b> button. Tap a game\'s settings (like &ldquo;Fast start &middot; level drops&rdquo;) to see the leaderboard for just those settings.</p>' +
       '<p><b>&#127919; Try to beat:</b> on any game or settings leaderboard, tap <b>Try to beat</b> to open that game with the same settings already picked. Then go beat it.</p>' +
-      '<p><b>Your settings remembered:</b> each game now opens with the settings you used last. Rather start at the defaults every time? Tap your name on the menu and untick <b>Remember my game settings</b>.</p>' }
+      '<p><b>Your settings remembered:</b> each game now opens with the settings you used last. Rather start at the defaults every time? Tap your name on the menu and untick <b>Remember my game settings</b>.</p>' },
+    { v: 69, date: 'Dec 10, 2026', title: 'Pause now, finish later', body:
+      '<p><b>&#10074;&#10074; Pause:</b> Classic, Find All Sets, Set Split, Set Memory and Setris now have a <b>Pause</b> button. The clock stops and the cards are hidden until you come back.</p>' +
+      '<p><b>&#128190; Save and finish later:</b> when you\'re signed in, the Pause screen can save your game. Pick it up any time in the next 7 days, on any device: it waits for you at the top of the menu and on that game\'s page. You can keep one paused game for each game.</p>' +
+      '<p>Your score, clock and cards are kept exactly as you left them.</p>' }
   ];
   var newsJoined = false, newsShown = false;
   function newsLatest() { return NEWS.reduce(function (m, n) { return Math.max(m, n.v); }, 0); }
@@ -5291,7 +5336,7 @@ window.onerror = function (msg, src, line) {
       else newsLocal('setNewsHide', cb.checked ? 0 : 1);
     };
   }
-  function setMe(m) { me = m; myCoins = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(saveGuestGame, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
+  function setMe(m) { me = m; myCoins = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(saveGuestGame, 0); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
   // Personal link: opens the game signed in as you on any device. Shown in a popup to select and copy.
   function myLink() {
@@ -5939,7 +5984,8 @@ window.onerror = function (msg, src, line) {
     var pts = game.points;
     if ((game.mode === 'slots' || game.mode === 'ride') && game.bought != null) pts = game.credits - game.bought;
     return { p_mode: MODES[game.mode].title + (game.mode === 'drop' && game.opt.finder && game.opt.finder !== 'off' ? ' (set finder)' : ''), p_key: gameKey(game.mode, game.opt), p_score: pts,
-      p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: sp, more: gameDetail(), end: game.over ? (game.quitEarly ? 'quit' : 'done') : 'left' },
+      p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: sp, more: gameDetail(), end: game.over ? (game.quitEarly ? 'quit' : 'done') : 'left',
+        paused: game.pauses || 0, resumed: game.resumes || 0, pausedMs: game.pauseTotal || 0 },
       p_sets: game.collected || [] };
   }
   // Phones can reload the page or drop it from memory when you switch apps. Whenever the game is
@@ -6176,6 +6222,218 @@ window.onerror = function (msg, src, line) {
     if (Rec.frames.length < 2) return null;
     return { v: 1, sid: Rec.sid, w: Rec.w, h: Rec.h, pool: Rec.pool, frames: Rec.frames, marks: Rec.marks, cut: !!Rec.cut };
   }
+  // ---------- Pause and resume (user 2026-12-10) ----------
+  // The longer games can be paused (clock stopped, cards hidden). Signed-in players can also save the paused game
+  // and pick it up later, on any device, for 7 days. The database allows several paused games per game (update28.sql);
+  // the app keeps one per game for now. Finished games carry extra.paused / extra.resumed ("pause used"), boards don't split.
+  var PAUSABLE = { classic: 1, sheet: 1, memory: 1, split: 1 }, SAVABLE = { classic: 1, sheet: 1, memory: 1, split: 1, drop: 1 };
+  var resuming = false, pausedList = [];
+  function pauseAgo(t) {
+    var m = Math.round((Date.now() - new Date(t).getTime()) / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60); if (h < 24) return h + ' hour' + (h === 1 ? '' : 's') + ' ago';
+    var d = Math.round(h / 24); return d === 1 ? 'yesterday' : d + ' days ago';
+  }
+  function pauseLeft(t) { var d = Math.ceil((new Date(t).getTime() - Date.now()) / 864e5); return d <= 1 ? 'last day' : d + ' days left'; }
+  function pauseDesc(r) { return 'score ' + (+r.score || 0) + ' &middot; ' + fmtTime(+r.elapsed_ms || 0) + ' played &middot; saved ' + pauseAgo(r.saved_at); }
+  // Board games: Pause button in the top bar.
+  function pauseGame() {
+    if (game && game.paused && PAUSABLE[game.mode]) { pauseResume(); return; }
+    if (!game || game.over || game.revealing || !PAUSABLE[game.mode]) return;
+    if ($('play-overlay').classList.contains('show')) return;
+    if (game.busy) { clearTimeout(pauseGame.t); pauseGame.t = setTimeout(pauseGame, 250); return; }   // mid-move: pause as soon as it's done
+    game.paused = true; game.pauseAt = Date.now(); game.pauses = (game.pauses || 0) + 1;
+    clearInterval(tick);
+    var ov = $('pause-ov');
+    ov.innerHTML = '<div class="pause-box"><div class="pause-ben">' + C.cardBackSVG() + '</div><b>Paused</b><span class="pause-note">The clock is stopped.</span>' +
+      '<button id="pz-resume" class="primary">&#9654; Resume</button>' + pauseSaveHTML() + '<button id="pz-end" class="link-btn">End this game now</button></div>';
+    ov.classList.add('show');
+    $('pz-resume').onclick = pauseResume;
+    $('pz-end').onclick = function () { var b = $('btn-end') || $('btn-spend'); pauseResume(); if (b) b.click(); };
+    pauseWireSave();
+  }
+  function pauseSaveHTML() {
+    if (!onlineOn) return '';
+    if (!me) return '<span class="pause-note small">Sign in to save a paused game and finish it later.</span>';
+    return '<button id="pz-save">&#128190; Save and finish later</button><span class="pause-note small" id="pz-msg">Kept for 7 days. Pick it up from the menu on any device.</span>';
+  }
+  function pauseWireSave() { if ($('pz-save')) $('pz-save').onclick = function () { pauseSave(false); }; }
+  function pauseResume() {
+    if (!game || !game.paused || game.mode === 'drop') return;
+    var dur = Date.now() - game.pauseAt;
+    game.start += dur; if (game.markAt) game.markAt += dur; if (game.pStart) game.pStart += dur;
+    game.pauseTotal = (game.pauseTotal || 0) + dur;
+    game.paused = false;
+    pauseHide();
+    startClock();
+  }
+  function pauseHide() { var ov = $('pause-ov'); if (ov) { ov.classList.remove('show'); ov.innerHTML = ''; } clearTimeout(pauseGame.t); }
+  // Setris already has its own Pause screen: it gets the Save button too.
+  function dropSaveUI() {
+    var el = $('dp-save-row'); if (!el) return;
+    var ok = game && game.mode === 'drop' && game.paused && !game.levelBreak && !game.over;
+    el.innerHTML = ok ? pauseSaveHTML() : '';
+    pauseWireSave();
+  }
+  // Everything needed to carry on later. Clock values are saved as "how long ago" so they work on any device.
+  function pauseState(g) {
+    var s = {}, skip = { replay: 1, over: 1, busy: 1, revealing: 1, paused: 1, winner: 1, onResume: 1, ending: 1, start: 1, markAt: 1, pStart: 1, pauseAt: 1, familyTop: 1, myBest: 1 };
+    for (var k in g) if (!skip[k] && typeof g[k] !== 'function') s[k] = g[k];
+    var at = g.pauseAt || Date.now();
+    s.v = 1;
+    s.elapsed = g.mode === 'drop' ? dropElapsed() : at - g.start;
+    s.markAgo = g.markAt ? Math.max(0, at - g.markAt) : 0;
+    if (g.pStart) s.pAgo = Math.max(0, at - g.pStart);
+    if (g.mode === 'drop') { s.pausedMs = 0; if (s.cur) s.cur = { card: s.cur.card, ben: s.cur.ben, row: s.cur.row, col: s.cur.col, flipped: s.cur.flipped }; }
+    else if (g.mode !== 'memory') s.sel = [];
+    s.saves = (g.saves || 0) + 1;
+    // The replay so far comes along, so a record game still has its whole replay.
+    if (Rec.on && Rec.game === g && Rec.size < 1500000) {
+      recSnap();
+      s.rec = { sid: Rec.sid, w: Rec.w, h: Rec.h, pool: Rec.pool, frames: Rec.frames, marks: Rec.marks, prev: Rec.prev, cut: !!Rec.cut,
+        end: Rec.frames.length ? Rec.frames[Rec.frames.length - 1][0] : 0 };
+    }
+    return JSON.parse(JSON.stringify(s));
+  }
+  function pauseSave(replace) {
+    if (!me || !game || !game.paused || game.over) return;
+    if (game.busy && game.mode === 'drop') { setTimeout(function () { pauseSave(replace); }, 300); return; }   // a set is still clearing
+    var g = game, msg = $('pz-msg'), btn = $('pz-save');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    var st; try { st = pauseState(g); } catch (e) { if (msg) msg.textContent = 'Could not save this game.'; return; }
+    rpc('pause_save', { p_name: me.name, p_pin: me.pin, p_mode: g.mode, p_title: MODES[g.mode].title, p_key: gameKey(g.mode, g.opt),
+      p_score: g.points || 0, p_elapsed: st.elapsed, p_state: st, p_replace: !!replace }, function (ok, r) {
+      if (game !== g || g.over) return;
+      btn = $('pz-save'); msg = $('pz-msg');
+      if (btn) { btn.disabled = false; btn.innerHTML = '&#128190; Save and finish later'; }
+      if (!ok || !r) { if (msg) { msg.textContent = 'Couldn\'t save it (no internet?). Try again, or Resume.'; msg.className = 'pause-note small bad'; } return; }
+      if (r.full) {
+        if (msg) {
+          msg.className = 'pause-note small warn';
+          msg.innerHTML = 'You already have a paused ' + esc(r.title || MODES[g.mode].title) + ' game (' + pauseDesc(r) + '). For now you can keep one per game. ' +
+            '<button id="pz-replace" class="link-btn">Replace it with this one</button>';
+          $('pz-replace').onclick = function () { pauseSave(true); };
+        }
+        return;
+      }
+      // Saved: this copy of the game stops here, without a result (it is finished after it is resumed).
+      g.over = true; g.savedForLater = true;
+      clearInterval(tick); clearInterval(dropTick); clearInterval(dropClock);
+      recStop();
+      try { localStorage.removeItem('setPending'); } catch (e) { /* ignore */ }
+      $('drop').classList.remove('paused');
+      pauseHide();
+      showScreen('menu');
+      toast('menu', 'Saved for later (kept 7 days)', 'good', 3000);
+    });
+  }
+  // The list of saved games: a gold box on the menu and an offer on that game's setup page.
+  function pauseRefresh() {
+    if (!onlineOn || !me) { pausedList = []; pauseMenuBox(); return; }
+    var who = me.name;
+    rpc('pause_list', { p_name: me.name, p_pin: me.pin }, function (ok, rows) {
+      if (!me || me.name !== who) return;
+      pausedList = ok && Array.isArray(rows) ? rows : [];
+      pauseMenuBox();
+      if (currentMode && $('setup').classList.contains('active')) pauseSetupOffer(currentMode);
+    });
+  }
+  window.setPauseRefresh = pauseRefresh;
+  function pauseRowHTML(r, withTitle) {
+    return '<div class="pz-row" data-id="' + r.id + '"><span class="pz-txt">' + (withTitle ? '<b>' + esc(r.title || r.mode) + '</b> ' : '') + pauseDesc(r) +
+      ' <small>(' + pauseLeft(r.expires_at) + ')</small></span><button class="primary pz-go">&#9654; Resume</button><button class="link-btn pz-drop">Throw away</button></div>';
+  }
+  function pauseWireRows(box) {
+    [].forEach.call(box.querySelectorAll('.pz-row'), function (row) {
+      var id = +row.getAttribute('data-id');
+      row.querySelector('.pz-go').onclick = function () { this.disabled = true; pauseTake(id); };
+      row.querySelector('.pz-drop').onclick = function () {
+        if (this.getAttribute('data-sure') !== '1') { this.setAttribute('data-sure', '1'); this.textContent = 'Tap again to throw it away'; return; }
+        rpc('pause_drop', { p_name: me.name, p_pin: me.pin, p_id: id }, function () { pauseRefresh(); });
+      };
+    });
+  }
+  function pauseMenuBox() {
+    var box = $('paused-box'); if (!box) return;
+    if (!pausedList.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="pz-head">&#10074;&#10074; Paused game' + (pausedList.length > 1 ? 's' : '') + '</div>' + pausedList.map(function (r) { return pauseRowHTML(r, true); }).join('');
+    box.style.display = '';
+    pauseWireRows(box);
+  }
+  function pauseSetupOffer(mode) {
+    var box = $('setup-paused'); if (!box) return;
+    var rows = pausedList.filter(function (r) { return r.mode === mode; });
+    if (!rows.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="pz-head">&#10074;&#10074; You have a paused game</div>' + rows.map(function (r) { return pauseRowHTML(r, false); }).join('') +
+      '<div class="pz-foot">Or pick your options and press Start for a new game.</div>';
+    box.style.display = '';
+    pauseWireRows(box);
+  }
+  function pauseTake(id) {
+    if (!me) return;
+    rpc('pause_take', { p_name: me.name, p_pin: me.pin, p_id: id }, function (ok, r) {
+      if (!ok || !r || !r.state) {
+        toast($('setup').classList.contains('active') ? 'setup' : 'menu', 'That paused game is no longer there', 'bad', 2500);
+        pauseRefresh(); return;
+      }
+      pausedList = pausedList.filter(function (x) { return +x.id !== id; });
+      pauseMenuBox();
+      try { pauseRestore(r.state); } catch (e) { toast('menu', 'Sorry, that game could not be put back', 'bad', 3000); showScreen('menu'); }
+    });
+  }
+  // Starts a fresh game of the same kind (to build the screen), then puts the saved game in its place.
+  function pauseRestore(s) {
+    var mode = s.mode, opt = s.opt, o = {};
+    for (var k in opt) o[k] = opt[k];
+    if (mode === 'memory') o.peek = 0;
+    currentMode = mode;
+    resuming = true;
+    try { startModeWith(mode, o); } finally { resuming = false; }
+    var now = Date.now(), rec = s.rec;
+    delete s.rec;
+    game = s;
+    game.opt = opt; game.over = false; game.busy = false; game.paused = false; game.revealing = false; game.ending = false;
+    game.start = now - (s.elapsed || 0); game.markAt = now - (s.markAgo || 0);
+    if (s.pAgo != null) game.pStart = now - s.pAgo;
+    delete game.elapsed; delete game.markAgo; delete game.pAgo; delete game.v;
+    game.resumes = (game.resumes || 0) + 1;
+    if (!game.log) game.log = [];
+    if (mode === 'classic') { renderBoard(game.board, 0); classicStats(); }
+    else if (mode === 'sheet') {
+      $('play-side').style.display = 'block';
+      renderBoard(game.board, 200); sheetUpdate();
+      $('btn-next').textContent = game.sheetNo >= game.opt.sheets ? 'Finish' : 'New sheet';
+    } else if (mode === 'memory') { game.peek = false; renderBoard(game.board, 0); memoryStats(); }
+    else if (mode === 'split') {
+      game.hide = false; $('btn-spflip').textContent = 'Flip finished sets';
+      renderBoard(game.board, 0);
+      setStat('st-puz', game.puzzle + ' / ' + game.opt.puzzles); setStat('st-pts', game.points);
+      setStat('st-ways', game.pWays >= 100 ? '100+' : game.pWays);
+      splitPaint();
+    } else if (mode === 'drop') {
+      game.pausedMs = 0;
+      if (game.cur) game.cur.born = now;
+      setStat('st-pts', game.points); setStat('st-sets', game.sets); setStat('st-level', game.level + 1);
+      setStat('st-dtime', fmtTime(dropElapsed()));
+      dropCounts(); dropTimer(); dropLayout();
+      Music.play(Math.min(10, game.level + 1 + (game.sets % 10 >= 5 ? 1 : 0)));
+      dropPause(); game.pauses--;   // comes back paused (not counted as a pause): press Resume when ready
+      $('drop-pause').querySelector('b').innerHTML = 'Welcome back!<br><small>Press Resume when you\'re ready</small>';
+    }
+    if (game.streak !== undefined) setStat('st-streak', game.streak);
+    // Carry on the saved replay.
+    if (rec && Rec.on) {
+      Rec.game = game; Rec.pool = rec.pool; Rec.frames = rec.frames; Rec.marks = rec.marks || []; Rec.cut = rec.cut;
+      Rec.w = rec.w; Rec.h = rec.h; Rec.prev = rec.prev || []; Rec.idx = {}; Rec.last = null;
+      Rec.pool.forEach(function (p, i) { Rec.idx[p] = i; });
+      Rec.size = Rec.pool.reduce(function (a, p) { return a + p.length + 3; }, 0) + Rec.frames.length * 20;
+      Rec.t0 = now - (rec.end || 0) - 1000;
+      recSnap();
+    } else if (Rec.on) Rec.game = game;
+    showHighScore();
+    if (mode !== 'drop') toast('play', 'Welcome back! Your game is just as you left it.', 'good', 2500);
+  }
   function recSecs(d) { var f = d.frames; return f.length ? Math.round(f[f.length - 1][0] / 1000) : 0; }
 
   // Results screen: Save replay (signed in only).
@@ -6368,6 +6626,7 @@ window.onerror = function (msg, src, line) {
   };
 
   if (onlineOn) setTimeout(savePending, 800);
+  if (onlineOn) setTimeout(pauseRefresh, 600);
   // Personal sign-in link: ...?who=Name&pin=1234 signs this device in once, then the link is tidied away.
   (function () {
     if (!onlineOn) return;
