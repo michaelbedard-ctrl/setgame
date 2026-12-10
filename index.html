@@ -1267,7 +1267,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-09 21:29"; window.SET_BUILD = 64;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-09 21:39"; window.SET_BUILD = 65;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5764,7 +5764,7 @@ window.onerror = function (msg, src, line) {
           return '<tr class="lb-click" data-id="' + r.id + '"><td>' + (r.games > 1 ? r.games + ' games (imported)' : when(r.played_at)) + '</td><td>' + rpBtn(r.replay) + (+r.score === best ? '&#11088; ' : '') + (+r.score) + (r.how === 'quit' ? ' <span class="quit-n">ended early</span>' : r.how === 'left' ? ' <span class="quit-n">left mid-game</span>' : '') + '</td><td>' +
             (r.ms ? fmtTime(+r.ms) : '') + '</td></tr>'; }).join('') + '</table>';
       }
-      h += '<div class="learn-end">' + (prevG ? '<button id="on-pgback">Back</button> ' : '') + '<button id="on-pst" class="primary">All of ' + esc(name) + '\'s stats</button> <button id="on-pbd">' + title + ' leaderboard</button></div>';
+      h += '<div class="learn-end">' + (prevG ? '<button id="on-pgback" class="primary">Back</button> ' : '') + '<button id="on-pst" class="primary">All of ' + esc(name) + '\'s stats</button> <button id="on-pbd">' + title + ' leaderboard</button></div>';
       $('players-body').innerHTML = h;
       navTop(trail.concat([[esc(name), null]]));
       $('on-pst').onclick = function () { openOnlineStats(name); };
@@ -5836,10 +5836,10 @@ window.onerror = function (msg, src, line) {
         }
         h += '<table class="pl-table">' + rows.map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td></tr>'; }).join('') + '</table>';
         if (!mo) h += '<p class="pl-note">This game was saved before full details were kept, so only its records are here.</p>';
-        h += '<div class="learn-end">' + (prevPage ? '<button id="on-rback">Back</button> ' : '') + '<button id="on-rbd" class="primary">This board</button>' +
+        h += '<div class="learn-end">' + (prevPage ? '<button id="on-rback" class="primary">Back</button> ' : '') + '<button id="on-rbd" class="primary">This board</button>' +
           (m && MODES[m].opts ? ' <button id="on-beat" class="primary">&#127919; Try to beat</button>' : '') + '</div>';
       }
-      if (!(ok && r) && prevPage) h += '<div class="learn-end"><button id="on-rback">Back</button></div>';
+      if (!(ok && r) && prevPage) h += '<div class="learn-end"><button id="on-rback" class="primary">Back</button></div>';
       $('players-body').innerHTML = h;
       if ($('on-rback')) $('on-rback').onclick = prevPage;
       if (ok && r) {
@@ -5875,7 +5875,7 @@ window.onerror = function (msg, src, line) {
         });
         h += '</table>';
       }
-      h += '<div class="learn-end"><button id="on-back">Back</button>' + (keyMode(key) ? ' <button id="on-beat" class="primary">&#127919; Try to beat</button>' : '') + '</div>';
+      h += '<div class="learn-end"><button id="on-back" class="primary">Back</button>' + (keyMode(key) ? ' <button id="on-beat" class="primary">&#127919; Try to beat</button>' : '') + '</div>';
       $('players-body').innerHTML = h;
       $('on-back').onclick = back || prevB || (NAV2 && keyMode(key) ? function () { openGameBoards(keyMode(key)); } : openBoards);
       if ($('on-beat')) $('on-beat').onclick = function () { var mm = keyMode(key); tryBeat(mm, idxFromKey(mm, key)); };
