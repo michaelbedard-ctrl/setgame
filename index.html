@@ -1074,6 +1074,7 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .paused-box .pz-drop { font-size: 13px; color: #9fb0c0; }
 .paused-box .pz-foot { font-size: 13px; color: #b8c4d0; margin-top: 2px; }
 #setup .paused-box { margin-bottom: 14px; }
+.paused-box.pz-page .pz-row { padding: 8px 0; border-bottom: 1px solid #4a4428; } .paused-box.pz-page .pz-row:last-child { border-bottom: 0; }
 
 </style>
 <title>SET Game</title>
@@ -1298,7 +1299,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 07:19"; window.SET_BUILD = 69;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 07:57"; window.SET_BUILD = 70;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5366,7 +5367,7 @@ window.onerror = function (msg, src, line) {
     showScreen('players');
     var h = '';
     if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="pl-note">Your games are saved to the leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
-      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-news">&#128227; What&#39;s new</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
+      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-paused">&#10074;&#10074; Paused games' + (pausedList.length ? ' (' + pausedList.length + ')' : '') + '</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-news">&#128227; What&#39;s new</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
       '<label class="pl-note rem-line"><input type="checkbox" id="on-remember"> Remember my game settings (off: games start at the default settings)</label>' +
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
     else h += (guestWaiting() ? '<p class="coin-line guest-note">&#128190; Sign in, or tap <b>New player</b>, and your ' + esc(guestWaiting().p_mode) + ' game (' + guestWaiting().p_score + ') will be saved to the leaderboard.</p>' : '') +
@@ -5388,6 +5389,7 @@ window.onerror = function (msg, src, line) {
       loadChosen(); saveChosen();
     };
     if (me) $('on-replays').onclick = function () { openReplays(me.name, openOnline); };
+    if (me) $('on-paused').onclick = function () { openPausedList(openOnline); };
     $('on-news').onclick = function () { openNewsHistory(openOnline); };
     if (me) { $('on-pin').onclick = changePin; $('on-switch').onclick = function () { setMe(null); openOnline(); }; $('on-out').onclick = function () { setMe(null); showScreen('menu'); }; return; }
     rpc('player_names', {}, function (ok, names) {
@@ -6336,6 +6338,7 @@ window.onerror = function (msg, src, line) {
       if (!me || me.name !== who) return;
       pausedList = ok && Array.isArray(rows) ? rows : [];
       pauseMenuBox();
+      if (pausedPage && $('players').classList.contains('active')) pausedPageDraw();
       if (currentMode && $('setup').classList.contains('active')) pauseSetupOffer(currentMode);
     });
   }
@@ -6361,6 +6364,23 @@ window.onerror = function (msg, src, line) {
     box.style.display = '';
     pauseWireRows(box);
   }
+  // Your paused games, from the name page (user 2026-12-10).
+  var pausedPage = null;
+  function openPausedList(back) {
+    pausedPage = back || function () { showScreen('menu'); };
+    $('players-title').textContent = 'Paused games';
+    showScreen('players');
+    pausedPageDraw();
+    pauseRefresh();
+  }
+  function pausedPageDraw() {
+    var h = pausedList.length ? '<div class="paused-box pz-page">' + pausedList.map(function (r) { return pauseRowHTML(r, true); }).join('') + '</div>'
+      : '<p class="pl-note">No paused games right now. In Classic, Find All Sets, Set Split, Set Memory or Setris, tap <b>Pause</b>, then <b>Save and finish later</b>.</p>';
+    h += '<p class="pl-note">Paused games are kept for 7 days. For now you can keep one for each game.</p>';
+    $('players-body').innerHTML = h + '<div class="learn-end"><button id="pz-back" class="primary">Back</button></div>';
+    $('pz-back').onclick = function () { var b = pausedPage; pausedPage = null; b(); };
+    var box = $('players-body').querySelector('.paused-box'); if (box) pauseWireRows(box);
+  }
   function pauseSetupOffer(mode) {
     var box = $('setup-paused'); if (!box) return;
     var rows = pausedList.filter(function (r) { return r.mode === mode; });
@@ -6378,6 +6398,7 @@ window.onerror = function (msg, src, line) {
         pauseRefresh(); return;
       }
       pausedList = pausedList.filter(function (x) { return +x.id !== id; });
+      pausedPage = null;
       pauseMenuBox();
       try { pauseRestore(r.state); } catch (e) { toast('menu', 'Sorry, that game could not be put back', 'bad', 3000); showScreen('menu'); }
     });
