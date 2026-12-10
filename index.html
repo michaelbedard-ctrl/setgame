@@ -1075,6 +1075,9 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .paused-box .pz-foot { font-size: 13px; color: #b8c4d0; margin-top: 2px; }
 #setup .paused-box { margin-bottom: 14px; }
 .paused-box.pz-page .pz-row { padding: 8px 0; border-bottom: 1px solid #4a4428; } .paused-box.pz-page .pz-row:last-child { border-bottom: 0; }
+.mode-btn .pz-badge { position: absolute; top: 27px; right: 7px; font-style: normal; font-size: 9px; font-weight: bold; line-height: 1; color: #222;
+  background: #f5c542; border-radius: 6px; padding: 3px 4px; letter-spacing: -1px; animation: pzBlink 1.4s ease-in-out infinite; }
+@keyframes pzBlink { 50% { opacity: .25; } }
 
 </style>
 <title>SET Game</title>
@@ -1299,7 +1302,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 07:57"; window.SET_BUILD = 70;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 08:06"; window.SET_BUILD = 71;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5281,7 +5284,7 @@ window.onerror = function (msg, src, line) {
       '<p><b>Your settings remembered:</b> each game now opens with the settings you used last. Rather start at the defaults every time? Tap your name on the menu and untick <b>Remember my game settings</b>.</p>' },
     { v: 69, date: 'Dec 10, 2026', title: 'Pause now, finish later', body:
       '<p><b>&#10074;&#10074; Pause:</b> Classic, Find All Sets, Set Split, Set Memory and Setris now have a <b>Pause</b> button. The clock stops and the cards are hidden until you come back.</p>' +
-      '<p><b>&#128190; Save and finish later:</b> when you\'re signed in, the Pause screen can save your game. Pick it up any time in the next 7 days, on any device: it waits for you at the top of the menu and on that game\'s page. You can keep one paused game for each game.</p>' +
+      '<p><b>&#128190; Save and finish later:</b> when you\'re signed in, the Pause screen can save your game. Pick it up any time in the next 7 days, on any device: the game\'s button on the menu shows a blinking &#10074;&#10074; and its page has a Resume button. Tap your name to see all your paused games. You can keep one paused game for each game.</p>' +
       '<p>Your score, clock and cards are kept exactly as you left them.</p>' }
   ];
   var newsJoined = false, newsShown = false;
@@ -6258,7 +6261,7 @@ window.onerror = function (msg, src, line) {
   function pauseSaveHTML() {
     if (!onlineOn) return '';
     if (!me) return '<span class="pause-note small">Sign in to save a paused game and finish it later.</span>';
-    return '<button id="pz-save">&#128190; Save and finish later</button><span class="pause-note small" id="pz-msg">Kept for 7 days. Pick it up from the menu on any device.</span>';
+    return '<button id="pz-save">&#128190; Save and finish later</button><span class="pause-note small" id="pz-msg">Kept for 7 days. Pick it up from this game\'s page, on any device.</span>';
   }
   function pauseWireSave() { if ($('pz-save')) $('pz-save').onclick = function () { pauseSave(false); }; }
   function pauseResume() {
@@ -6357,12 +6360,15 @@ window.onerror = function (msg, src, line) {
       };
     });
   }
+  // Menu: a small blinking pause mark on the tile of each game with a paused game (user 2026-12-10: no box at the top).
   function pauseMenuBox() {
-    var box = $('paused-box'); if (!box) return;
-    if (!pausedList.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
-    box.innerHTML = '<div class="pz-head">&#10074;&#10074; Paused game' + (pausedList.length > 1 ? 's' : '') + '</div>' + pausedList.map(function (r) { return pauseRowHTML(r, true); }).join('');
-    box.style.display = '';
-    pauseWireRows(box);
+    var box = $('paused-box'); if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+    var has = {}; pausedList.forEach(function (r) { has[r.mode] = (has[r.mode] || 0) + 1; });
+    [].forEach.call(document.querySelectorAll('.mode-btn[data-mode]'), function (b) {
+      var m = b.getAttribute('data-mode'), el = b.querySelector('.pz-badge');
+      if (has[m] && !el) { el = document.createElement('i'); el.className = 'pz-badge'; el.title = 'You have a paused game'; el.innerHTML = '&#10074;&#10074;'; b.appendChild(el); }
+      else if (!has[m] && el) b.removeChild(el);
+    });
   }
   // Your paused games, from the name page (user 2026-12-10).
   var pausedPage = null;
