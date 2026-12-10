@@ -1125,6 +1125,14 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .ch-opts td { padding: 2px 6px; border-top: 1px solid #2f4152; color: #b9c8d8; }
 .ch-opts td.v { text-align: right; color: #dbe8f5; }
 .ch-opts tr.ch-chg td { color: #fff; font-weight: bold; }
+.end-sure { background: #c92a2a !important; border-color: #ff8787 !important; color: #fff !important; }
+.ch-names-list { font-size: 16px; color: #fff; margin: 2px 0; }
+.ch-small { font-size: 13px; margin: 2px 0; }
+.ch-card .link-btn { font-size: 15px; padding: 4px 0; }
+.ch-tbl tr.ch-tap { cursor: pointer; }
+.ch-more { color: #74c0fc; font-size: 12px; margin-left: 4px; }
+.ch-tbl tr.ch-det > td { border-top: none; padding-top: 0; }
+.ch-tbl tr.ch-det .ch-opts td { font-size: 13px; }
 
 </style>
 <title>SET Game</title>
@@ -1352,7 +1360,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 17:42"; window.SET_BUILD = 77;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 18:49"; window.SET_BUILD = 78;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6323,6 +6331,21 @@ window.onerror = function (msg, src, line) {
   var PAUSABLE = { classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
   var BAR_OF = { build: 'build', son: 'son', whack: 'whack', square: 'sq' };
   var END_BTNS = ['btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend'];
+  // End asks first (user 2026-12-10): the first tap turns the button into "Sure? Tap again", the second ends the game.
+  var endOk = false;
+  function endConfirm(b) {
+    if (endOk || b.getAttribute('data-sure') === '1') { endOk = false; return true; }
+    var txt = b.innerHTML;
+    b.setAttribute('data-sure', '1'); b.innerHTML = 'Sure? Tap again'; b.classList.add('end-sure');
+    clearTimeout(b.sureT);
+    b.sureT = setTimeout(function () { b.removeAttribute('data-sure'); b.innerHTML = txt; b.classList.remove('end-sure'); }, 3000);
+    return false;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button');
+    if (!b || END_BTNS.indexOf(b.id) < 0 || !game || game.over) return;
+    if (!endConfirm(b)) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
   var resuming = false, pausedList = [];
   function pauseAgo(t) {
     var m = Math.round((Date.now() - new Date(t).getTime()) / 60000);
@@ -6347,7 +6370,10 @@ window.onerror = function (msg, src, line) {
       '<button id="pz-resume" class="primary">&#9654; Resume</button>' + pauseSaveHTML() + '<button id="pz-end" class="link-btn">End this game now</button></div>';
     ov.classList.add('show');
     $('pz-resume').onclick = pauseResume;
-    $('pz-end').onclick = function () { var b = null; END_BTNS.forEach(function (id) { b = b || $(id); }); pauseResume(); if (b) b.click(); };
+    $('pz-end').onclick = function () {
+      if (!endConfirm(this)) return;
+      var b = null; END_BTNS.forEach(function (id) { b = b || $(id); }); pauseResume(); if (b) { endOk = true; b.click(); endOk = false; }
+    };
     pauseWireSave();
   }
   function pauseSaveHTML() {
@@ -6685,8 +6711,16 @@ window.onerror = function (msg, src, line) {
       else if (p.done) score = p.done + ' of ' + n + ' played';
       else score = open ? (p.started ? '<span class="ch-wait">' + (me && p.name === me.name && chalPausedRow(c.id, 0) ? 'paused, finish it later' : 'started, not finished') + '</span>' : '<span class="ch-wait">not played yet</span>') : '<span class="ch-wait">didn\'t play</span>';
       var med = p.total != null ? (p.won ? '&#127942;' : medal(place - 1)) : '';
-      return '<tr' + (me && p.name === me.name ? ' class="ch-me"' : '') + '><td class="ch-med">' + med + '</td><td>' + esc(p.name) +
-        (p.tries > 1 ? ' <small class="ch-tries" title="Started the game more than once">' + p.tries + ' tries</small>' : '') + '</td><td class="v">' + score + '</td></tr>';
+      // Finished players: tap the row to see that game's results (the same rows as its results screen).
+      var st = (p.entries || []).filter(function (e) { return e.score != null && e.stats && e.stats.length; });
+      var det = st.map(function (e) {
+        return (n > 1 ? '<div class="ch-sub">Game ' + (e.leg + 1) + '</div>' : '') + '<table class="ch-opts">' +
+          e.stats.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="v">' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>';
+      }).join('');
+      return '<tr class="' + (me && p.name === me.name ? 'ch-me' : '') + (det ? ' ch-tap' : '') + '"><td class="ch-med">' + med + '</td><td>' + esc(p.name) +
+        (p.tries > 1 ? ' <small class="ch-tries" title="Started the game more than once">' + p.tries + ' tries</small>' : '') +
+        (det ? ' <small class="ch-more">&#9662; game stats</small>' : '') + '</td><td class="v">' + score + '</td></tr>' +
+        (det ? '<tr class="ch-det" style="display:none"><td></td><td colspan="2">' + det + '</td></tr>' : '');
     }).join('');
     var legs = (c.legs || []).map(function (l, i) {
       var canPlay = myTurn && !(mine.entries || []).some(function (e) { return e.leg === i && e.score != null; }), pz = canPlay && chalPausedRow(c.id, i);
@@ -6746,6 +6780,13 @@ window.onerror = function (msg, src, line) {
           if (c) chalReady(c, +b.getAttribute('data-leg'));
         };
       });
+      [].forEach.call(box.querySelectorAll('tr.ch-tap'), function (tr) {
+        tr.onclick = function () {
+          var d = tr.nextElementSibling, open = d.style.display === 'none';
+          d.style.display = open ? '' : 'none';
+          var m = tr.querySelector('.ch-more'); if (m) m.innerHTML = open ? '&#9652; hide stats' : '&#9662; game stats';
+        };
+      });
       [].forEach.call(box.querySelectorAll('.ch-resume'), function (b) { b.onclick = function () { b.disabled = true; pauseTake(+b.getAttribute('data-pz')); }; });
     }
   }
@@ -6802,6 +6843,8 @@ window.onerror = function (msg, src, line) {
   function chalOffer() {
     var b = $('res-chal'); if (!b) return;
     var g = game;
+    // After a challenge game, "Play again" is a normal new game with new cards: say so (user 2026-12-10).
+    $('res-again').textContent = g && g.chal ? 'New game (not the challenge)' : 'Play again';
     var can = onlineOn && me && g && g.seed && !g.chal && chalOk(g.mode, g.opt);
     b.style.display = can ? '' : 'none';
     b.onclick = function () {
@@ -6820,34 +6863,43 @@ window.onerror = function (msg, src, line) {
       '</div><div class="learn-end"><button id="ch-back">Back</button></div>');
     $('ch-back').onclick = openChallenges;
     [].forEach.call($('ch-games').querySelectorAll('.pl-pick'), function (b) {
-      b.onclick = function () { chalSetupPending = true; openSetup(b.getAttribute('data-mode')); };
+      b.onclick = function () { chalDraft = null; chalSetupPending = true; openSetup(b.getAttribute('data-mode')); };
     });
   }
   function chalSetupNext() {
     var mode = currentMode, opt = settingsFor(mode);
     if (!chalOk(mode, opt)) { toast('setup', 'Challenges are for one player: set Players to 1', 'bad', 2600); return; }
-    chalPickPlayers({ legs: [chalLegOf(mode, opt, C.newSeed())], origin: 'new', back: function () { chalSetupPending = true; openSetup(mode); } });
+    var d = chalDraft, ch = { legs: [chalLegOf(mode, opt, C.newSeed())], origin: 'new', back: function () { chalSetupPending = true; openSetup(mode); } };
+    if (d && d.legs && d.legs[0].mode === mode) { ch.picked = d.picked; ch.days = d.days; ch.note = d.note; }
+    chalPickPlayers(ch);
   }
+  // Picks made while setting up a new challenge, kept when you go back to change the settings.
+  var chalDraft = null;
   function chalPickPlayers(ch) {
-    var picked = {}, days = 3;
-    chalPage('&#9876;&#65039; Who do you challenge?', '<div class="ch-card"><div class="ch-title">' + esc(ch.legs[0].title) + '</div><div class="ch-sub">Settings they will play with</div>' + chalOptsHTML(ch.legs[0]) +
-      (ch.entry ? '<p class="ch-beat">Your score to beat: <b>' + ch.entry.score + '</b></p>' : '<p class="pl-note">You play it too, after sending it.</p>') + '</div>' +
+    if (!ch.picked) { var d = ch.origin === 'new' && chalDraft || {}; ch.picked = d.picked || {}; ch.days = d.days || 3; ch.note = d.note || ''; }
+    if (ch.origin === 'new') chalDraft = ch;
+    var picked = ch.picked;
+    chalPage('&#9876;&#65039; Who do you challenge?', '<div class="ch-card"><div class="ch-title">' + esc(ch.legs[0].title) + '</div><div class="ch-head">' + chalOptsShort(ch.legs[0]) + '</div>' +
+      (ch.entry ? '<p class="ch-beat">Your score to beat: <b>' + ch.entry.score + '</b></p>' : '') + '</div>' +
       '<div class="ch-pick-top"><button id="ch-all" class="link-btn">Select everyone</button> <span id="ch-count" class="pl-note">0 picked</span></div>' +
       '<div id="ch-names"><p class="pl-note">Loading players&hellip;</p></div>' +
       '<div class="opt"><div class="label">Time to play</div><div class="seg" id="ch-days">' +
-      [[1, '1 day'], [3, '3 days'], [7, '1 week']].map(function (d) { return '<button data-d="' + d[0] + '"' + (d[0] === days ? ' class="on"' : '') + '>' + d[1] + '</button>'; }).join('') + '</div></div>' +
+      [[1, '1 day'], [3, '3 days'], [7, '1 week']].map(function (d) { return '<button data-d="' + d[0] + '"' + (d[0] === ch.days ? ' class="on"' : '') + '>' + d[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="opt"><div class="label">Message (optional)</div><input id="ch-note" class="ch-note-in" maxlength="200" placeholder="Bet you can\'t beat this!"></div>' +
-      '<div class="learn-end"><button id="ch-send" class="primary">Send challenge</button> <button id="ch-back">Back</button></div>');
+      '<div class="learn-end"><button id="ch-next" class="primary">Next: check it</button> <button id="ch-back">Back</button></div>');
+    $('ch-note').value = ch.note;
+    $('ch-note').oninput = function () { ch.note = this.value; };
     $('ch-back').onclick = ch.back;
     [].forEach.call($('ch-days').querySelectorAll('button'), function (b) {
-      b.onclick = function () { days = +b.getAttribute('data-d'); [].forEach.call($('ch-days').querySelectorAll('button'), function (x) { x.className = x === b ? 'on' : ''; }); };
+      b.onclick = function () { ch.days = +b.getAttribute('data-d'); [].forEach.call($('ch-days').querySelectorAll('button'), function (x) { x.className = x === b ? 'on' : ''; }); };
     });
     var count = function () { var n = Object.keys(picked).length; $('ch-count').textContent = n + ' picked'; };
+    count();
     rpc('player_names', {}, function (ok, names) {
       var box = $('ch-names'); if (!box) return;
       if (!ok || !names) { box.innerHTML = '<p class="pl-note">Can\'t reach the player list right now.</p>'; return; }
       names = names.filter(function (n) { return n !== me.name && n !== 'Guest'; });
-      box.innerHTML = names.map(function (n) { return '<div class="pl-row"><button class="pl-pick" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('');
+      box.innerHTML = names.map(function (n) { return '<div class="pl-row"><button class="pl-pick' + (picked[n] ? ' on' : '') + '" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('');
       [].forEach.call(box.querySelectorAll('.pl-pick'), function (b) {
         b.onclick = function () { var n = b.getAttribute('data-name'); if (picked[n]) delete picked[n]; else picked[n] = 1; b.classList.toggle('on', !!picked[n]); count(); };
       });
@@ -6860,15 +6912,38 @@ window.onerror = function (msg, src, line) {
         this.textContent = all ? 'Select everyone' : 'Clear'; count();
       };
     });
+    $('ch-next').onclick = function () {
+      ch.note = $('ch-note').value;
+      if (!Object.keys(picked).length) { toast('players', 'Pick at least one player', 'bad', 2000); return; }
+      chalReview(ch);
+    };
+  }
+  // Last look before sending: settings, players, time and message, with a way back to change any of them.
+  function chalReview(ch) {
+    var names = Object.keys(picked0()).sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+    function picked0() { return ch.picked; }
+    var l0 = ch.legs[0], days = ch.days, dayTxt = days === 7 ? '1 week' : days + ' day' + (days > 1 ? 's' : '');
+    chalPage('&#9876;&#65039; Check your challenge', '<div class="ch-card">' +
+      '<div class="ch-title">' + esc(l0.title) + '</div>' +
+      '<div class="ch-sub">Settings</div>' + chalOptsHTML(l0) +
+      (ch.origin === 'new' ? '<button id="ch-edit-set" class="link-btn">Change settings</button>' : '<p class="pl-note ch-small">Same cards and settings as the game you just played.</p>') +
+      (ch.entry ? '<p class="ch-beat">Your score to beat: <b>' + ch.entry.score + '</b></p>' : '') +
+      '<div class="ch-sub">Players (' + names.length + ')</div><div class="ch-names-list">' + names.map(esc).join(', ') + (ch.origin === 'new' ? ', and you' : '') + '</div>' +
+      '<button id="ch-edit-pl" class="link-btn">Change players, time or message</button>' +
+      '<div class="ch-sub">Time to play</div><div>' + dayTxt + '</div>' +
+      (ch.note ? '<div class="ch-sub">Message</div><div class="ch-note">&ldquo;' + esc(ch.note) + '&rdquo;</div>' : '') +
+      '</div><div class="learn-end"><button id="ch-send" class="primary">Send challenge</button> <button id="ch-back">Back</button></div>');
+    $('ch-back').onclick = function () { chalPickPlayers(ch); };
+    $('ch-edit-pl').onclick = function () { chalPickPlayers(ch); };
+    if ($('ch-edit-set')) $('ch-edit-set').onclick = ch.back;
     $('ch-send').onclick = function () {
-      var names = Object.keys(picked), btn = this, noteTxt = $('ch-note').value;
-      if (!names.length) { toast('players', 'Pick at least one player', 'bad', 2000); return; }
+      var btn = this, noteTxt = ch.note;
       btn.disabled = true;
-      var l0 = ch.legs[0];
       rpc('challenge_create', { p_name: me.name, p_pin: me.pin, p_title: ch.legs.length > 1 ? ch.legs.length + ' games' : l0.title,
         p_note: noteTxt, p_days: days, p_legs: ch.legs, p_players: names, p_entry: ch.entry || null, p_origin: ch.origin }, function (ok, r) {
         btn.disabled = false;
         if (!ok || !r || !r.id) { toast('players', (r && r.message) || 'Couldn\'t send the challenge (no internet?)', 'bad', 3000); return; }
+        if (ch.origin === 'new') chalDraft = null;
         var who = names.length === 1 ? names[0] : names.length + ' players';
         if (ch.origin === 'after') { showScreen('results'); toast('results', 'Challenge sent to ' + who + '!', 'good', 2600); var rb = $('res-chal'); if (rb) rb.style.display = 'none'; return; }
         // New challenge: the sender plays it too.
