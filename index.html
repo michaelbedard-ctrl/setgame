@@ -1352,7 +1352,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 17:26"; window.SET_BUILD = 75;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 17:39"; window.SET_BUILD = 76;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6353,7 +6353,8 @@ window.onerror = function (msg, src, line) {
   function pauseSaveHTML() {
     if (!onlineOn) return '';
     if (!me) return '<span class="pause-note small">Sign in to save a paused game and finish it later.</span>';
-    return '<button id="pz-save">&#128190; Save and finish later</button><span class="pause-note small" id="pz-msg">Kept for 7 days. Pick it up from this game\'s page, on any device.</span>';
+    return '<button id="pz-save">&#128190; Save, finish later &amp; go to menu</button><span class="pause-note small" id="pz-msg">Kept for 7 days. Pick it up ' +
+      (game && game.chal ? 'from <b>Challenges</b>' : 'from this game\'s page') + ', on any device.</span>';
   }
   function pauseWireSave() { if ($('pz-save')) $('pz-save').onclick = function () { pauseSave(false); }; }
   function pauseResume() {
@@ -6417,11 +6418,14 @@ window.onerror = function (msg, src, line) {
     var g = game, msg = $('pz-msg'), btn = $('pz-save');
     if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
     var st; try { st = pauseState(g); } catch (e) { if (msg) msg.textContent = 'Could not save this game.'; return; }
-    rpc('pause_save', { p_name: me.name, p_pin: me.pin, p_mode: g.mode, p_title: MODES[g.mode].title, p_key: gameKey(g.mode, g.opt),
+    // A challenge game is saved under its own name (chal:<id>:<game>), so it has its own slot: it doesn't
+    // clash with a normal paused game, and it comes back from the Challenges page.
+    rpc('pause_save', { p_name: me.name, p_pin: me.pin, p_mode: g.chal ? chalPauseMode(g.chal.id, g.chal.leg) : g.mode,
+      p_title: (g.chal ? '\u2694\uFE0F Challenge: ' : '') + MODES[g.mode].title, p_key: gameKey(g.mode, g.opt),
       p_score: g.points || 0, p_elapsed: st.elapsed, p_state: st, p_replace: !!replace }, function (ok, r) {
       if (game !== g || g.over) return;
       btn = $('pz-save'); msg = $('pz-msg');
-      if (btn) { btn.disabled = false; btn.innerHTML = '&#128190; Save and finish later'; }
+      if (btn) { btn.disabled = false; btn.innerHTML = '&#128190; Save, finish later &amp; go to menu'; }
       if (!ok || !r) { if (msg) { msg.textContent = 'Couldn\'t save it (no internet?). Try again, or Resume.'; msg.className = 'pause-note small bad'; } return; }
       if (r.full) {
         if (msg) {
@@ -6627,6 +6631,8 @@ window.onerror = function (msg, src, line) {
     var ch = chalOptList(l, false);
     return ch.length ? ch.map(function (r) { return r[0] + ': ' + r[1]; }).join(' &middot; ') : 'Standard settings';
   }
+  function chalPauseMode(id, leg) { return 'chal:' + id + ':' + leg; }
+  function chalPausedRow(id, leg) { return pausedList.filter(function (r) { return r.mode === chalPauseMode(id, leg); })[0] || null; }
   function chalRefresh() {
     if (!onlineOn || !me) { chalWaiting = 0; chalBadge(); return; }
     rpc('challenge_waiting', { p_name: me.name, p_pin: me.pin }, function (ok, n) { if (ok && typeof n === 'number') { chalWaiting = n; chalBadge(); } });
@@ -6677,15 +6683,16 @@ window.onerror = function (msg, src, line) {
       var score;
       if (p.total != null) { shown++; if (p.total !== last) place = shown; last = p.total; score = '<b>' + p.total + '</b>'; }
       else if (p.done) score = p.done + ' of ' + n + ' played';
-      else score = open ? (p.started ? '<span class="ch-wait">started, not finished</span>' : '<span class="ch-wait">not played yet</span>') : '<span class="ch-wait">didn\'t play</span>';
+      else score = open ? (p.started ? '<span class="ch-wait">' + (me && p.name === me.name && chalPausedRow(c.id, 0) ? 'paused, finish it later' : 'started, not finished') + '</span>' : '<span class="ch-wait">not played yet</span>') : '<span class="ch-wait">didn\'t play</span>';
       var med = p.total != null ? (p.won ? '&#127942;' : medal(place - 1)) : '';
       return '<tr' + (me && p.name === me.name ? ' class="ch-me"' : '') + '><td class="ch-med">' + med + '</td><td>' + esc(p.name) +
         (p.tries > 1 ? ' <small class="ch-tries" title="Started the game more than once">' + p.tries + ' tries</small>' : '') + '</td><td class="v">' + score + '</td></tr>';
     }).join('');
     var legs = (c.legs || []).map(function (l, i) {
-      var canPlay = myTurn && !(mine.entries || []).some(function (e) { return e.leg === i && e.score != null; });
+      var canPlay = myTurn && !(mine.entries || []).some(function (e) { return e.leg === i && e.score != null; }), pz = canPlay && chalPausedRow(c.id, i);
       return '<div class="ch-leg">' + (n > 1 ? 'Game ' + (i + 1) + ': ' : '') + '<span><b>' + esc(l.title) + '</b> <small class="ch-set">' + chalOptsShort(l) + '</small></span>' +
-        (canPlay ? ' <button class="primary ch-play" data-id="' + c.id + '" data-leg="' + i + '">Play</button>' : '') + '</div>';
+        (pz ? ' <button class="primary ch-resume" data-pz="' + pz.id + '">&#9654; Resume</button> <small class="ch-set">paused at score ' + (+pz.score || 0) + ', ' + fmtTime(+pz.elapsed_ms || 0) + ' played</small>'
+          : canPlay ? ' <button class="primary ch-play" data-id="' + c.id + '" data-leg="' + i + '">Play</button>' : '') + '</div>';
     }).join('');
     var head = open ? 'From <b>' + esc(c.creator) + '</b> &middot; ' + chalDaysLeft(c.closes_at)
       : 'From <b>' + esc(c.creator) + '</b> &middot; finished ' + when(c.closed_at || c.closes_at) +
@@ -6707,8 +6714,13 @@ window.onerror = function (msg, src, line) {
     chalPage('&#9876;&#65039; Challenges', '<div class="learn-end ch-top"><button id="ch-new" class="primary">&#10133; New challenge</button></div><div id="ch-list"><p class="pl-note">Loading&hellip;</p></div>' +
       '<div class="learn-end"><button id="ch-menu">Menu</button></div>');
     $('ch-new').onclick = chalNew; $('ch-menu').onclick = function () { showScreen('menu'); };
-    var who = me.name;
-    rpc('challenge_list', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
+    var who = me.name, got = 0, lr = null;
+    rpc('pause_list', { p_name: me.name, p_pin: me.pin }, function (ok, rows) {
+      if (ok && Array.isArray(rows) && me && me.name === who) pausedList = rows;
+      if (++got === 2) draw(lr[0], lr[1]);
+    });
+    rpc('challenge_list', { p_name: me.name, p_pin: me.pin }, function (ok, r) { lr = [ok, r]; if (++got === 2) draw(ok, r); });
+    function draw(ok, r) {
       var box = $('ch-list'); if (!box || !me || me.name !== who) return;
       if (!ok || !r) { box.innerHTML = '<p class="pl-note">Can\'t reach the challenges right now. Check the internet connection.</p>'; return; }
       chalData = r;
@@ -6734,7 +6746,8 @@ window.onerror = function (msg, src, line) {
           if (c) chalReady(c, +b.getAttribute('data-leg'));
         };
       });
-    });
+      [].forEach.call(box.querySelectorAll('.ch-resume'), function (b) { b.onclick = function () { b.disabled = true; pauseTake(+b.getAttribute('data-pz')); }; });
+    }
   }
   function chalReady(c, leg) {
     var l = c.legs[leg], others = chalTotals(c).filter(function (p) { return p.total != null && p.name !== me.name; });
@@ -6758,6 +6771,8 @@ window.onerror = function (msg, src, line) {
     };
   }
   function chalStart(c, leg) {
+    var pz = chalPausedRow(c.id, leg);
+    if (pz) { pauseTake(+pz.id); return; }
     var l = c.legs[leg], mode = l.mode, o = {}, mineOpt = settingsFor(mode);
     for (var k in l.opt) o[k] = l.opt[k];
     MODES[mode].opts.forEach(function (op) { if (o[op.key] === undefined) o[op.key] = op.choices[op.def][0]; });   // options added since
