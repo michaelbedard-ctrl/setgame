@@ -794,8 +794,8 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .dl-hs { color: #ffd43b; font-size: 18px; text-align: center; margin-top: 6px; } .dl-hs .hs-who, .dl-hs .hs-me { color: #c9d4e0; font-size: 14px; } .dl-hs b { font-size: 22px; }
 .coin-line { font-size: 22px; color: #ffd43b; margin: 4px 0 8px; } .coin-line b { font-size: 28px; }
 #btn-player .btn-coins { color: #ffd43b; font-weight: bold; margin-left: 6px; }
-#upd-banner { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
-  z-index: 50; background: #f5c542; color: #222; font-weight: bold; border: 0; border-radius: 22px;
+#upd-banner { display: block; margin: 4px auto 10px; position: relative;
+  z-index: 5; background: #f5c542; color: #222; font-weight: bold; border: 0; border-radius: 22px;
   padding: 10px 18px; font-size: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.45); max-width: 92vw; animation: updPulse 2s ease-in-out infinite; }
 @keyframes updPulse { 50% { box-shadow: 0 3px 22px rgba(245,197,66,.9); } }
 .pl-filter { display: block; width: min(420px, 92%); margin: 0 auto 10px; padding: 10px 14px; font-size: 17px; border-radius: 10px;
@@ -1040,6 +1040,12 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .mode-btn .glen-learn { color: #74c0fc; opacity: .85; }
 .glen-key span:nth-child(4) svg { color: #74c0fc; }
 .mode-btn .glen svg { width: 20px; height: 20px; }
+.lb-mix[data-key] { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+
+/* Set Split: optional tint behind a finished set's cards (option 'Tint finished sets'). */
+.card.sp-tint::after { content: ''; position: absolute; inset: 0; border-radius: 12px; background: var(--spc); opacity: .22; mix-blend-mode: multiply; pointer-events: none; }
+.rem-line { display: block; text-align: center; margin-top: 10px; cursor: pointer; }
+.rem-line input { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; }
 
 </style>
 <title>SET Game</title>
@@ -1062,6 +1068,7 @@ window.onerror = function (msg, src, line) {
   <div id="menu-deco"></div>
   <button id="menu-signin" class="top-signin">&#128100; Sign in</button>
   <h1><span class="h1-ben"></span>SET<span class="h1-ben"></span></h1>
+  <button id="upd-banner" style="display:none"></button>
   <div class="sub">Find three cards where each feature is all the same or all different.</div>
   <button id="btn-learn" class="learn-btn">&#127891; New to the game? <b>What is a set?</b></button>
   <div class="mode-grid">
@@ -1090,7 +1097,6 @@ window.onerror = function (msg, src, line) {
     <button id="btn-studio" style="display:none">Studio app &rarr;</button><!-- hidden for now: remove style to show -->
   </div>
   <div class="small version" id="version"></div>
-  <button id="upd-banner" style="display:none"></button>
 </div>
 
 <div id="learn" class="screen">
@@ -1261,7 +1267,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-08 23:43"; window.SET_BUILD = 63;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-09 21:29"; window.SET_BUILD = 64;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1624,6 +1630,8 @@ window.onerror = function (msg, src, line) {
         help: 'One card of each set starts tinted in its colour, and every set you make must use exactly one tinted card. The tinted cards are picked to sit in decoy sets too, so the decoys still work. Head-start games get their own leaderboard.' },
       { key: 'showWays', label: 'Show how many ways to split it', choices: [[false, 'No'], [true, 'Yes']], def: 0,
         help: 'A count in the top bar of how many different full splits the table has (usually 1 on Hard).' },
+      { key: 'tint', label: 'Tint finished sets', choices: [[true, 'Yes'], [false, 'No']], def: 0,
+        help: 'Shades each finished set\'s cards in its colour, as well as the coloured frame. Just a look: it doesn\'t change the leaderboard.' },
       FILL, TIMER_ON] },
     square: { title: 'Set Square', opts: [
       { key: 'kind', label: 'Puzzle', choices: [['fill', 'Fill the grid'], ['swap', 'Unscramble']], def: 0,
@@ -1645,7 +1653,19 @@ window.onerror = function (msg, src, line) {
       { key: 'wild', label: 'Wild Bens', choices: [[false, 'Off'], [true, 'On']], def: 0,
         help: 'Ben faces show up now and then and count as any card, so a line with a Ben is always a set. Three Bens is the jackpot. Payouts shift a little to keep it fair.' }] }
   };
-  var chosen = {};   // mode -> {key: choiceIndex}, kept only while the page is open
+  var chosen = {};   // mode -> {key: choiceIndex}; saved per player on this device (user, 2026-12-10: "default to last setting")
+  var chosenWho = null;
+  function chosenKey() { return 'setChosen:' + (typeof me !== 'undefined' && me ? me.name : ''); }
+  function loadChosen() {
+    var k = chosenKey(); if (k === chosenWho) return;
+    chosenWho = k;
+    try { chosen = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { chosen = {}; }
+  }
+  // "Remember my game settings" (on the name screen, per player on this device, default on). Off: choices
+  // still hold until the page is closed, but nothing is kept and saved ones are dropped.
+  var beatNext = false;   // Try to beat: keep its settings even when not remembering
+  function rememberOn() { try { return localStorage.getItem('setRemember:' + chosenKey().slice(10)) !== '0'; } catch (e) { return true; } }
+  function saveChosen() { try { if (rememberOn()) localStorage.setItem(chosenKey(), JSON.stringify(chosen)); else localStorage.removeItem(chosenKey()); } catch (e) { /* private mode */ } }
   var currentMode = null;
   // ---------- Setris music: web/music/setris/level1..level10 (.mp3, .m4a, .ogg or .wav), one looping tune per level ----------
   var Music = (function () {
@@ -1744,6 +1764,7 @@ window.onerror = function (msg, src, line) {
   })();
 
   function settingsFor(mode) {
+    loadChosen();
     var out = {}, opts = MODES[mode].opts;
     if (!chosen[mode]) chosen[mode] = {};
     for (var i = 0; i < opts.length; i++) {
@@ -1771,6 +1792,9 @@ window.onerror = function (msg, src, line) {
   var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<p><b>Ben cards</b> (option, on to start): from level 2, now and then a Ben card comes along instead of a real card. It falls face down, can't be flipped, and clears like any face-down card (+5) when it touches a set. They come a bit more often at higher levels. <b>Speed up every level</b> can be turned off to keep the starting speed.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>Three Bens is the <b>JACKPOT</b>. A set with all 4 features different on a 5 bet is a <b>BIG WIN</b>. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><h4>Keyboard</h4><p>&#9654; Right arrow = SET, &#9664; Left arrow = NOT (same sides as the buttons and swipes).</p>"};
   function openSetup(mode) {
     currentMode = mode;
+    loadChosen();
+    if (!rememberOn() && !beatNext) delete chosen[mode];   // not remembering: every setup starts at the defaults
+    beatNext = false;
     HOWTO.whack = HOWTO_WHACK;
     for (var hk in HOWTO_MORE) HOWTO[hk] = HOWTO_MORE[hk];
     HOWTO.split = '<h3>Set Split: how to play</h3><p>The table holds a number of cards (12 to start: you pick the board size). Your job: use <b>every</b> card, each in exactly one set.</p>' +
@@ -1797,7 +1821,7 @@ window.onerror = function (msg, src, line) {
     $('setup-help').style.display = HOWTO[mode] ? '' : 'none';
     $('setup-lb').style.display = window.setOnlineOn && window.setOnlineOn() ? '' : 'none';
     $('setup-lb').onclick = function () { window.setOpenGameBoards(mode, function () { openSetup(mode); }); };
-    $('setup-def').onclick = function () { chosen[mode] = {}; openSetup(mode); toast('setup', 'Back to the default options', 'good', 1500); };
+    $('setup-def').onclick = function () { chosen[mode] = {}; saveChosen(); openSetup(mode); toast('setup', 'Back to the default options', 'good', 1500); };
     $('howto').classList.remove('show');
     if (!chosen[mode]) chosen[mode] = {};
     if (mode === 'drop') {   // music choices follow the last setting (setup or Pause screen)
@@ -1817,7 +1841,7 @@ window.onerror = function (msg, src, line) {
         var cur = chosen[mode][o.key] === undefined ? o.def : chosen[mode][o.key];
         if (idx === cur) b.className = 'on';
         b.onclick = function () {
-          chosen[mode][o.key] = idx;
+          chosen[mode][o.key] = idx; saveChosen();
           if (mode === 'drop' && o.key === 'music') Music.save(chosen.drop);
           var all = seg.querySelectorAll('button');
           for (var j = 0; j < all.length; j++) all[j].className = j === idx ? 'on' : '';
@@ -2021,6 +2045,72 @@ window.onerror = function (msg, src, line) {
     });
     return best ? { cards: best.map(function (i) { return board[i]; }), pts: bestPts } : null;
   }
+  // ---------- Classic: how well could this deal have gone? ----------
+  // Replays the same deck under Classic's rules (12 out, refill after a set while 12 or fewer are out,
+  // 3 more when there is no set). best = top score with hindsight (exact search, with a bound from
+  // how many cards differ per feature); topLo/topHi = always taking a highest-scoring set, worst and
+  // best of 100 plays with ties broken at random. exact = false if the time ran out (then best is "at least").
+  function dealSolve(deal, weighted, ms) {
+    var feat = function (id, k) { return Math.floor(id / [27, 9, 3, 1][k]) % 3; };
+    var third = function (a, b) { var t = 0; for (var k = 0; k < 4; k++) t = t * 3 + (6 - feat(a, k) - feat(b, k)) % 3; return t; };
+    var pts = function (a, b) { if (!weighted) return 1; var d = 0; for (var k = 0; k < 4; k++) if (feat(a, k) !== feat(b, k)) d++; return d; };
+    var setsOf = function (b) {
+      var has = {}, out = []; b.forEach(function (x) { has[x] = 1; });
+      for (var i = 0; i < b.length; i++) for (var j = i + 1; j < b.length; j++) { var k = third(b[i], b[j]); if (k > b[j] && has[k]) out.push([b[i], b[j], k, pts(b[i], b[j])]); }
+      return out.sort(function (x, y) { return y[3] - x[3]; });
+    };
+    var settle = function (b, pos) { while (pos < deal.length && !setsOf(b).length) { b = b.concat(deal.slice(pos, pos + 3)); pos += 3; } return [b.sort(function (x, y) { return x - y; }), pos]; };
+    var take = function (b, pos, t) {
+      var nb = b.filter(function (x) { return x !== t[0] && x !== t[1] && x !== t[2]; });
+      if (b.length <= 12 && pos < deal.length) { nb = nb.concat(deal.slice(pos, pos + 3)); pos += 3; }
+      return settle(nb, pos);
+    };
+    var bound = function (b, pos) {
+      var rem = b.concat(deal.slice(pos)), R = Math.floor(rem.length / 3);
+      if (!weighted) return R;
+      var tot = 0; for (var k = 0; k < 4; k++) { var c = [0, 0, 0]; rem.forEach(function (x) { c[feat(x, k)]++; }); tot += Math.min(c[0], c[1], c[2], R); }
+      return Math.min(tot, 4 * R);
+    };
+    var t0 = Date.now(), out = false, nodes = 0, best = 0, memo = {};
+    var search = function (b, pos, acc) {
+      var key = b.join(',') + '|' + pos;
+      if (memo[key] !== undefined) { best = Math.max(best, acc + memo[key]); return memo[key]; }
+      if (++nodes % 500 === 0 && Date.now() - t0 > ms) out = true;
+      var bv = 0, full = true;
+      setsOf(b).forEach(function (t) {
+        if (out) { full = false; return; }
+        var n = take(b, pos, t);
+        if (acc + t[3] + bound(n[0], n[1]) <= best) { full = false; return; }
+        bv = Math.max(bv, t[3] + search(n[0], n[1], acc + t[3]));
+      });
+      best = Math.max(best, acc + bv);
+      if (full) memo[key] = bv;
+      return bv;
+    };
+    var play = function (b, pos) {   // always a highest-scoring set, ties picked at random
+      var tot = 0, S;
+      while ((S = setsOf(b)).length) {
+        var ties = S.filter(function (t) { return t[3] === S[0][3]; }), t = ties[Math.floor(Math.random() * ties.length)];
+        tot += t[3]; var n = take(b, pos, t); b = n[0]; pos = n[1];
+      }
+      return tot;
+    };
+    var s0 = settle(deal.slice(0, 12), 12);
+    var res = { topLo: Infinity, topHi: 0 };
+    for (var i = 0; i < 100 && Date.now() - t0 < ms / 5; i++) { var g = play(s0[0], s0[1]); res.topLo = Math.min(res.topLo, g); res.topHi = Math.max(res.topHi, g); }
+    t0 = Date.now();
+    best = res.topHi;
+    search(s0[0], s0[1], 0);
+    res.best = best; res.exact = !out; res.ms = Date.now() - t0;
+    return res;
+  }
+  function classicHindsight() {
+    if (game.mode !== 'classic' || !game.deal || game.dealBest !== undefined) return;
+    try {
+      var r = dealSolve(game.deal, !!game.opt.weighted, 2500);
+      game.dealBest = r.best; game.dealExact = r.exact; game.topSetLo = r.topLo; game.topSetHi = r.topHi; game.dealMs = r.ms;
+    } catch (e) { game.dealBest = null; }
+  }
   // Log one board: what you picked (or null) against the best set that was there.
   function logPick(board, idx, pts, note) {
     var b = bestOnBoard(board);
@@ -2103,6 +2193,7 @@ window.onerror = function (msg, src, line) {
     game = { mode: 'classic', opt: opt, start: Date.now(), sel: [], busy: false, over: false,
       deck: C.shuffle(C.makeDeck()), board: [], sets: 0, points: 0, misses: 0,
       calls: 0, callsRight: 0, autoDeals: 0, helps: 0, penalty: 0, hint: null, hiddenPenalty: 0 };
+    game.deal = game.deck.map(cardId).reverse();   // card ids in the order they come out of the deck
     for (var i = 0; i < 12; i++) game.board.push(game.deck.pop());
     var buttons = [];
     if (opt.noset === 'call') buttons.push(['btn-noset', 'No Set', 'warn']);
@@ -2885,7 +2976,12 @@ window.onerror = function (msg, src, line) {
     if (!SPECIAL[game.mode]) {
       rows.unshift([game.mode === 'son' ? 'Fastest answer' : game.mode === 'split' || game.mode === 'square' ? 'Fastest puzzle' : 'Fastest find', game.fastest === null ? '-' : (game.fastest / 1000).toFixed(1) + 's']);
       rows.unshift([game.mode === 'split' || game.mode === 'square' ? 'Puzzles in a row with no mistakes' : 'Longest streak (no mistakes)', game.bestStreak || 0]);
-      if (game.mode !== 'son' && game.mode !== 'whack') rows.unshift(['Best possible score', game.maxPoints]);
+      if (game.mode === 'classic') classicHindsight();
+      if (game.mode === 'classic' && game.dealBest != null) {
+        rows.unshift(['Always taking a top-scoring set', game.topSetLo === game.topSetHi ? game.topSetLo : game.topSetLo + ' to ' + game.topSetHi]);
+        rows.unshift(['Best possible for this deal', (game.dealExact ? '' : 'at least ') + game.dealBest]);
+        rows.unshift(['Best set on each table you saw', game.maxPoints]);
+      } else if (game.mode !== 'son' && game.mode !== 'whack') rows.unshift(['Best possible score', game.maxPoints]);
     }
     if (game.mode === 'slots' || game.mode === 'ride') {
       var net = game.credits - game.bought;
@@ -4365,6 +4461,7 @@ window.onerror = function (msg, src, line) {
       var g = game.grp[i], h = game.hintCards[i];
       var col = g >= 0 ? g : (h != null ? h : -1);
       el.classList.toggle('sp-in', g >= 0);
+      el.classList.toggle('sp-tint', g >= 0 && game.opt.tint !== false);
       el.classList.toggle('sp-hint', g < 0 && h != null);
       el.classList.toggle('sel', game.sel.indexOf(i) >= 0);
       el.style.setProperty('--spc', col >= 0 ? SPLIT_COLORS[col] : 'transparent');
@@ -5134,7 +5231,11 @@ window.onerror = function (msg, src, line) {
     { v: 61, date: 'Dec 9, 2026', title: 'Feedback, game lengths and this message', body:
       '<p><b>&#128172; Feedback:</b> got an idea, found a bug, or want a new game? Tap <b>Feedback</b> at the bottom of the menu and type a note. It goes straight to Michael.</p>' +
       '<p><b>Game length:</b> each game on the menu has a small mark in its top-right corner: a clock for longer games, lightning for medium ones and a bullet for quick ones.</p>' +
-      '<p><b>What\'s new:</b> messages like this one pop up once when there\'s an update worth knowing about. Don\'t want them? Tick the box below. You can read them all again any time, even with them turned off: tap your name (or <b>Sign in</b>) on the menu, then <b>What\'s new</b>.</p>' }
+      '<p><b>What\'s new:</b> messages like this one pop up once when there\'s an update worth knowing about. Don\'t want them? Tick the box below. You can read them all again any time, even with them turned off: tap your name (or <b>Sign in</b>) on the menu, then <b>What\'s new</b>.</p>' },
+    { v: 64, date: 'Dec 9, 2026', title: 'Easier leaderboards, Try to beat, and your settings remembered', body:
+      '<p><b>Leaderboards:</b> every page you tap into now has a <b>Back</b> button. Tap a game\'s settings (like &ldquo;Fast start &middot; level drops&rdquo;) to see the leaderboard for just those settings.</p>' +
+      '<p><b>&#127919; Try to beat:</b> on any game or settings leaderboard, tap <b>Try to beat</b> to open that game with the same settings already picked. Then go beat it.</p>' +
+      '<p><b>Your settings remembered:</b> each game now opens with the settings you used last. Rather start at the defaults every time? Tap your name on the menu and untick <b>Remember my game settings</b>.</p>' }
   ];
   var newsJoined = false, newsShown = false;
   function newsLatest() { return NEWS.reduce(function (m, n) { return Math.max(m, n.v); }, 0); }
@@ -5220,10 +5321,13 @@ window.onerror = function (msg, src, line) {
     var h = '';
     if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="pl-note">Your games are saved to the family leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
       '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-news">&#128227; What&#39;s new</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
+      '<label class="pl-note rem-line"><input type="checkbox" id="on-remember"> Remember my game settings (off: games start at the default settings)</label>' +
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
     else h += (guestWaiting() ? '<p class="coin-line guest-note">&#128190; Sign in, or tap <b>New player</b>, and your ' + esc(guestWaiting().p_mode) + ' game (' + guestWaiting().p_score + ') will be saved to the leaderboard.</p>' : '') +
       '<p class="pl-note">Pick your name, then type your 4-digit PIN. You only do this once on each device.</p><div class="pl-list" id="on-names"><p class="small">Loading names…</p></div>' +
-      '<div class="learn-end"><button id="on-new" class="primary">&#10133; New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button> <button id="on-news">&#128227; What&#39;s new</button></div><div class="learn-end"><button id="on-menu">Menu</button></div>';
+      '<div class="learn-end"><button id="on-new" class="primary">&#10133; New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button> <button id="on-news">&#128227; What&#39;s new</button></div>' +
+      '<label class="pl-note rem-line"><input type="checkbox" id="on-remember"> Remember my game settings (off: games start at the default settings)</label>' +
+      '<div class="learn-end"><button id="on-menu">Menu</button></div>';
     $('players-body').innerHTML = h;
     $('on-menu').onclick = function () { showScreen('menu'); };
     $('on-boards').onclick = function () { lbFromMenu = false; openBoards(); };
@@ -5232,6 +5336,11 @@ window.onerror = function (msg, src, line) {
     if (me) $('on-coinhelp').onclick = function () { $('howto-body').innerHTML = BENCOIN_HELP.replace('<h4>', '<h3>').replace('</h4>', '</h3>'); $('howto').classList.add('show'); };
     if (!me) $('on-new').onclick = newPlayer;
     if (me) $('on-link').onclick = showMyLink;
+    $('on-remember').checked = rememberOn();
+    $('on-remember').onchange = function () {
+      try { localStorage.setItem('setRemember:' + chosenKey().slice(10), this.checked ? '1' : '0'); } catch (e) { /* private mode */ }
+      loadChosen(); saveChosen();
+    };
     if (me) $('on-replays').onclick = function () { openReplays(me.name, openOnline); };
     $('on-news').onclick = function () { openNewsHistory(openOnline); };
     if (me) { $('on-pin').onclick = changePin; $('on-switch').onclick = function () { setMe(null); openOnline(); }; $('on-out').onclick = function () { setMe(null); showScreen('menu'); }; return; }
@@ -5546,7 +5655,7 @@ window.onerror = function (msg, src, line) {
           top.map(function (r, i) {
             return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td>' +
               (tLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') + (tStreak ? '<td>' + (r.streak > 0 ? +r.streak : '') + '</td>' : '') + (tFast ? '<td>' + (r.fastest > 0 ? (r.fastest / 1000).toFixed(1) + 's' : '') + '</td>' : '') +
-              '<td class="lb-mix">' + mixName(r.game_key, title) + '</td></tr>';
+              '<td class="lb-mix" data-key="' + esc(r.game_key) + '">' + mixName(r.game_key, title) + '</td></tr>';
           }).join('') + '</table>';
       } else {
         h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>High score</th>' + (hasLevel ? '<th>Highest level</th>' : '') + (hasStreak ? '<th>' + sl + '</th>' : '') + (hasFast ? '<th>Fastest find</th>' : '') + '<th>Games</th></tr>' +
@@ -5556,7 +5665,7 @@ window.onerror = function (msg, src, line) {
           }).join('') + '</table>';
         if (lbView !== 'all') h += '<h3 class="pl-h3">Top 10 games</h3>' + (NAV2 ? '<p class="pl-note">Tap a game to see everything it saved.</p>' : '') + '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th><th>Options</th></tr>' +
           top.slice(0, 10).map(function (r, i) {
-            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td><td class="lb-mix">' + mixName(r.game_key, title) + '</td></tr>';
+            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + medal(i) + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td><td class="lb-mix" data-key="' + esc(r.game_key) + '">' + mixName(r.game_key, title) + '</td></tr>';
           }).join('') + '</table>';
       }
       return h;
@@ -5584,6 +5693,9 @@ window.onerror = function (msg, src, line) {
         b.onclick = function () { lbView = b.getAttribute('data-v'); try { localStorage.setItem('setLbView', lbView); } catch (e) { /* ignore */ } openGameBoards(mode, back); };
       });
       if (NAV2) [].forEach.call(document.querySelectorAll('#players-body tr.lb-click'), function (tr) { tr.onclick = function () { openResult(tr.getAttribute('data-id'), [LB_ROOT, gameCrumb(mode)]); }; });
+      [].forEach.call(document.querySelectorAll('#players-body td.lb-mix[data-key]'), function (td) {
+        td.onclick = function (e) { e.stopPropagation(); openBoard(td.getAttribute('data-key')); };
+      });
       [].forEach.call(document.querySelectorAll('.on-board'), function (b) { b.onclick = function () { openBoard(b.getAttribute('data-key'), NAV2 ? null : function () { openGameBoards(mode, back); }); }; });
     }
     rpc('game_overview', { p_mode: title }, function (ok, r) { ov = ok ? r : null; draw(); });
@@ -5635,6 +5747,8 @@ window.onerror = function (msg, src, line) {
   function when(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
   // One player's games on one board (newest first); tap a game for everything it saved.
   function openPlayerGames(name, key, trail) {
+    var prevG = lbHere;
+    lbHere = function () { openPlayerGames(name, key, trail); };
     var m = keyMode(key), title = m ? MODES[m].title : key;
     trail = trail || lbTrail(key);
     $('players-title').textContent = name + ': ' + title;
@@ -5650,10 +5764,11 @@ window.onerror = function (msg, src, line) {
           return '<tr class="lb-click" data-id="' + r.id + '"><td>' + (r.games > 1 ? r.games + ' games (imported)' : when(r.played_at)) + '</td><td>' + rpBtn(r.replay) + (+r.score === best ? '&#11088; ' : '') + (+r.score) + (r.how === 'quit' ? ' <span class="quit-n">ended early</span>' : r.how === 'left' ? ' <span class="quit-n">left mid-game</span>' : '') + '</td><td>' +
             (r.ms ? fmtTime(+r.ms) : '') + '</td></tr>'; }).join('') + '</table>';
       }
-      h += '<div class="learn-end"><button id="on-pst" class="primary">All of ' + esc(name) + '\'s stats</button> <button id="on-pbd">' + title + ' leaderboard</button></div>';
+      h += '<div class="learn-end">' + (prevG ? '<button id="on-pgback">Back</button> ' : '') + '<button id="on-pst" class="primary">All of ' + esc(name) + '\'s stats</button> <button id="on-pbd">' + title + ' leaderboard</button></div>';
       $('players-body').innerHTML = h;
       navTop(trail.concat([[esc(name), null]]));
       $('on-pst').onclick = function () { openOnlineStats(name); };
+      if ($('on-pgback')) $('on-pgback').onclick = prevG;
       $('on-pbd').onclick = function () { openBoard(key); };
       if (!m) $('on-pbd').style.display = 'none';
       bindRpBtns(function () { openPlayerGames(name, key, trail); });
@@ -5662,7 +5777,35 @@ window.onerror = function (msg, src, line) {
     });
   }
   // One saved game: score, when, options, and whatever the game recorded (newer games keep the whole results screen).
+  // "Try to beat" (user, 2026-12-10): the options page for that game with those settings picked.
+  function tryBeat(mode, idx) {
+    loadChosen(); chosen[mode] = idx || {}; saveChosen();
+    beatNext = true; openSetup(mode);
+    toast('setup', 'Same settings as that game. Good luck!', 'good', 1800);
+  }
+  function idxFromOpt(mode, opt) {   // saved option values -> choice positions
+    var idx = {};
+    MODES[mode].opts.forEach(function (o) {
+      if (!(o.key in opt)) return;
+      o.choices.forEach(function (c, i) { if (c[0] === opt[o.key]) idx[o.key] = i; });
+    });
+    return idx;
+  }
+  function idxFromKey(mode, key) {   // a board's name -> the options that make it (defaults where the name doesn't say)
+    var opts = MODES[mode].opts, cur = {}, tries = 0, found = null;
+    opts.forEach(function (o) { cur[o.key] = o.def; });
+    function val() { var v = {}; opts.forEach(function (o) { v[o.key] = o.choices[cur[o.key]][0]; }); return v; }
+    (function walk(i) {
+      if (found || ++tries > 60000) return;
+      if (i === opts.length) { try { if (gameKey(mode, val()) === key) found = JSON.parse(JSON.stringify(cur)); } catch (e) { /* skip */ } return; }
+      var o = opts[i], order = [o.def].concat(o.choices.map(function (c, k) { return k; }).filter(function (k) { return k !== o.def; }));
+      for (var j = 0; j < order.length && !found; j++) { cur[o.key] = order[j]; walk(i + 1); }
+      cur[o.key] = o.def;
+    })(0);
+    return found;
+  }
   function openResult(id, trail) {
+    var prevPage = lbHere;
     lbHere = function () { openResult(id, trail); };
     $('players-title').textContent = 'Game';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
@@ -5678,7 +5821,7 @@ window.onerror = function (msg, src, line) {
         var how = { done: 'played out', quit: 'ended early with End', left: 'left mid-game (saved when the page came back)' }[ex.end];
         h += '<p class="pl-note">' + (r.games > 1 ? r.games + ' games imported from the PC' : 'Played ' + when(r.played_at)) + (how ? ', ' + how : '') + '</p>';
         if (r.replay) h += '<p><button class="primary rp-mini rp-big" data-rp="' + r.replay + '">&#9654; Watch replay #' + r.replay + '</button></p>';
-        var rows = [['Options', mixName(r.game_key, m ? MODES[m].title : r.mode)]];
+        var rows = [['Options', '<button class="link-btn" id="on-optbd">' + mixName(r.game_key, m ? MODES[m].title : r.mode) + ' &rsaquo;</button>']];
         if (mo && mo.opt && m) MODES[m].opts.forEach(function (o) {
           if (!(o.key in mo.opt)) return;
           var c = o.choices.filter(function (x) { return x[0] === mo.opt[o.key]; })[0];
@@ -5693,19 +5836,28 @@ window.onerror = function (msg, src, line) {
         }
         h += '<table class="pl-table">' + rows.map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td></tr>'; }).join('') + '</table>';
         if (!mo) h += '<p class="pl-note">This game was saved before full details were kept, so only its records are here.</p>';
-        h += '<div class="learn-end"><button id="on-rbd" class="primary">This board</button></div>';
+        h += '<div class="learn-end">' + (prevPage ? '<button id="on-rback">Back</button> ' : '') + '<button id="on-rbd" class="primary">This board</button>' +
+          (m && MODES[m].opts ? ' <button id="on-beat" class="primary">&#127919; Try to beat</button>' : '') + '</div>';
       }
+      if (!(ok && r) && prevPage) h += '<div class="learn-end"><button id="on-rback">Back</button></div>';
       $('players-body').innerHTML = h;
+      if ($('on-rback')) $('on-rback').onclick = prevPage;
       if (ok && r) {
         navTop(trail.concat([['Game', null]]));
         bindNames();
         bindRpBtns(function () { openResult(id, trail); });
         $('on-rbd').onclick = function () { openBoard(r.game_key); };
+        if ($('on-optbd')) $('on-optbd').onclick = function () { openBoard(r.game_key); };
+        if ($('on-beat')) $('on-beat').onclick = function () {
+          var mm = keyMode(r.game_key), ex2 = r.extra || {}, mo2 = ex2.more || null;
+          tryBeat(mm, mo2 && mo2.opt ? idxFromOpt(mm, mo2.opt) : idxFromKey(mm, r.game_key));
+        };
       }
     });
   }
   function openBoard(key, back) {
-    lbHere = function () { openBoard(key, back); };
+    var prevB = lbHere && lbHere.boardKey !== key ? lbHere : null;
+    lbHere = function () { openBoard(key, back); }; lbHere.boardKey = key;
     $('players-title').textContent = 'Leaderboard';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     showScreen('players');
@@ -5723,9 +5875,10 @@ window.onerror = function (msg, src, line) {
         });
         h += '</table>';
       }
-      h += '<div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
+      h += '<div class="learn-end"><button id="on-back">Back</button>' + (keyMode(key) ? ' <button id="on-beat" class="primary">&#127919; Try to beat</button>' : '') + '</div>';
       $('players-body').innerHTML = h;
-      $('on-back').onclick = back || (NAV2 && keyMode(key) ? function () { openGameBoards(keyMode(key)); } : openBoards);
+      $('on-back').onclick = back || prevB || (NAV2 && keyMode(key) ? function () { openGameBoards(keyMode(key)); } : openBoards);
+      if ($('on-beat')) $('on-beat').onclick = function () { var mm = keyMode(key); tryBeat(mm, idxFromKey(mm, key)); };
       navTop(lbTrail(key));
       bindNames();
       bindRpBtns(function () { openBoard(key, back); });
@@ -5756,6 +5909,7 @@ window.onerror = function (msg, src, line) {
       ['byType', 'attrMiss'].forEach(function (k) { if (game[k] && typeof game[k] === 'object') d[k] = compact(game[k], 0); });
       if (game.players && game.players.length) d.players = game.players.map(function (p) { return { name: p.name, points: p.points, sets: p.sets, misses: p.misses }; });
       if (game.resRows) d.rows = game.resRows;
+      if (game.deal) d.deal = game.deal;
       if (game.log && game.log.length) { var lg = compact(game.log, 0); if (JSON.stringify(lg).length < 25000) d.log = lg; else d.logLen = game.log.length; }
       return d;
     } catch (e) { return null; }
