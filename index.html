@@ -959,14 +959,14 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .sp-banner span { display: block; font-size: 17px; color: #dce6f0; line-height: 1.4; }
 
 /* Menu: a small icon at the left of each game button; Setris in its block-letter logo */
-.mode-btn[data-mode], #btn-boards { position: relative; padding-left: 66px; }
+.mode-btn[data-mode], #btn-boards, #btn-chal { position: relative; padding-left: 66px; }
 .mode-btn .mi { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 34px; line-height: 1; width: 40px; text-align: center; }
 .mode-btn b.menu-logo { font-size: 24px; letter-spacing: 2px; margin: 0; text-shadow: 0 2px 0 #0b1116; }
 .mode-btn b.menu-logo small { letter-spacing: 0; text-shadow: none; }
 .mode-btn small.beta { font-size: 11px; font-weight: 800; color: #1b2530; background: #ffd43b; border-radius: 6px; padding: 1px 6px; vertical-align: 3px; letter-spacing: 1px; }
 @media (min-width: 700px) { .mode-grid .mode-btn b.menu-logo { font-size: 22px; } }
 @media (max-height: 500px), (max-width: 600px) {
-  .mode-btn[data-mode], #btn-boards { padding-left: 50px; }
+  .mode-btn[data-mode], #btn-boards, #btn-chal { padding-left: 50px; }
   .mode-btn .mi { left: 10px; font-size: 26px; width: 32px; }
   .mode-btn b.menu-logo { font-size: 18px; }
 }
@@ -1088,6 +1088,37 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
   #pz-end { margin-top: 6px; }
 }
 
+/* ---------- Challenges ---------- */
+.mode-btn.lb-mode.ch-mode { border-color: #ff8787; }
+.mode-btn.lb-mode.ch-mode b { color: #ff8787; }
+.mode-btn .chal-badge { position: absolute; top: 6px; right: 8px; font-style: normal; font-size: 14px; font-weight: bold; line-height: 1; color: #fff;
+  background: #e03131; border-radius: 999px; padding: 4px 8px; box-shadow: 0 0 8px #ff6b6b; animation: chalGlow 1.6s ease-in-out infinite; }
+@keyframes chalGlow { 50% { box-shadow: 0 0 2px #ff6b6b; } }
+.ch-top { margin-top: 4px; }
+.ch-sec { width: min(900px, 94%); margin: 18px auto 6px; color: #ffd43b; font-size: 18px; }
+.ch-card { width: min(900px, 94%); margin: 0 auto 10px; background: #1f2d3b; border: 2px solid #3d5368; border-radius: 14px; padding: 8px 14px; box-sizing: border-box; }
+.ch-card.ch-turn { border-color: #ff8787; }
+.ch-card.ch-closed { opacity: .92; }
+.ch-title { font-weight: bold; font-size: 18px; color: #fff; }
+.ch-head { font-size: 14px; color: #b9c8d8; margin: 2px 0 4px; }
+.ch-note { font-style: italic; color: #ffe8a3; margin: 4px 0; }
+.ch-leg { font-size: 15px; color: #dbe8f5; margin: 4px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.ch-leg .ch-play { font-size: 16px; padding: 6px 20px; }
+.ch-tbl { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 15px; }
+.ch-tbl td { padding: 3px 6px; border-top: 1px solid #2f4152; }
+.ch-tbl td.v { text-align: right; }
+.ch-tbl td.ch-med { width: 2em; text-align: center; }
+.ch-tbl tr.ch-me td { color: #74c0fc; }
+.ch-wait { color: #8fa3b8; font-style: italic; }
+.ch-tries { color: #ffa94d; }
+.ch-troph { width: min(900px, 94%); margin: 0 auto; }
+.ch-beat { font-size: 18px; margin: 8px 0; }
+.ch-rules { width: min(900px, 94%); margin: 16px auto 0; font-size: 13px; }
+.ch-pick-top { width: min(900px, 94%); margin: 6px auto; display: flex; justify-content: space-between; align-items: center; }
+#ch-names, #ch-games { width: min(900px, 94%); margin: 0 auto; }
+.ch-note-in { width: min(600px, 90%); font-size: 17px; padding: 8px 10px; border-radius: 8px; border: 1px solid #4a6178; background: #152230; color: #fff; }
+#res-chal { border-color: #ff8787; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1127,6 +1158,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="slots"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
   <button class="mode-btn" data-mode="ride"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
   <button class="mode-btn" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
+  <button class="mode-btn lb-mode ch-mode" id="btn-chal" style="display:none"><i class="mi">&#9876;&#65039;</i><b>Challenges</b><span>Same cards for everyone. Best score wins.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
   </div>
@@ -1147,6 +1179,7 @@ window.onerror = function (msg, src, line) {
 </div>
 
 <div id="players" class="screen">
+  <div class="toast" id="players-toast"></div>
   <div class="learn-top"><button id="players-back">&larr; Menu</button><h2 id="players-title">Who's playing?</h2></div>
   <div id="players-body"></div>
 </div>
@@ -1304,6 +1337,7 @@ window.onerror = function (msg, src, line) {
   <h2 id="res-title">Game over</h2>
   <table id="res-table"></table>
   <button id="res-replay" style="display:none">&#128190; Save replay</button>
+  <button id="res-chal" style="display:none">&#9876;&#65039; Challenge someone</button>
   <button id="res-review-btn">Review game</button>
   <button id="res-again" class="primary">Play again</button>
   <button id="res-options">Game options</button>
@@ -1311,7 +1345,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 09:51"; window.SET_BUILD = 72;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 16:35"; window.SET_BUILD = 73;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1436,9 +1470,25 @@ window.onerror = function (msg, src, line) {
     return deck;
   }
 
-  function shuffle(a) {
+  // Seeded random numbers for dealing (mulberry32). Every game is dealt from a seed, so the same seed
+  // deals the same deck: challenges hand everyone the same seed. Things that depend on the player
+  // (hints, rearranging, looks) pass Math.random to shuffle so they don't change what gets dealt.
+  var rs = (Math.random() * 4294967296) >>> 0;
+  function rng() {
+    rs = (rs + 0x6D2B79F5) | 0;
+    var t = rs;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function seedRng(seed) { rs = seed | 0; }
+  function rngState() { return rs; }
+  function newSeed() { return 1 + Math.floor(Math.random() * 2147483646); }
+
+  function shuffle(a, r) {
+    r = r || rng;
     for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
+      var j = Math.floor(r() * (i + 1));
       var t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;
@@ -1497,7 +1547,7 @@ window.onerror = function (msg, src, line) {
   window.SetCards = {
     COLORS: COLORS, COLOR_NAMES: COLOR_NAMES, SHAPE_NAMES: SHAPE_NAMES, FILL_NAMES: FILL_NAMES,
     ATTRS: ATTRS, ensureDefs: ensureDefs, cardSVG: cardSVG, cardBackSVG: cardBackSVG, benDealerSVG: benDealerSVG, cardSVGWide: cardSVGWide, cardBackSVGWide: cardBackSVGWide, shapePath: shapePath,
-    makeDeck: makeDeck, shuffle: shuffle, isSet: isSet, third: third, sameCard: sameCard,
+    makeDeck: makeDeck, shuffle: shuffle, rng: rng, seedRng: seedRng, rngState: rngState, newSeed: newSeed, isSet: isSet, third: third, sameCard: sameCard,
     diffCount: diffCount, setPoints: setPoints, findSets: findSets, describe: describe
   };
 })();
@@ -1519,6 +1569,7 @@ window.onerror = function (msg, src, line) {
     if (id !== 'replay') rpStop();
     if (id === 'menu' && window.setRefreshCoins) window.setRefreshCoins();
     if (id === 'menu' && window.setPauseRefresh) window.setPauseRefresh();
+    if (id === 'menu' && window.setChalRefresh) window.setChalRefresh();
     if (id === 'menu' && window.setUpdateCheck) window.setUpdateCheck(false);
   }
   // Tablets turn a long press into a "hold" (context menu) and then drop the click, so slow taps did nothing.
@@ -1838,6 +1889,8 @@ window.onerror = function (msg, src, line) {
   var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<p><b>Ben cards</b> (option, on to start): from level 2, now and then a Ben card comes along instead of a real card. It falls face down, can't be flipped, and clears like any face-down card (+5) when it touches a set. They come a bit more often at higher levels. <b>Speed up every level</b> can be turned off to keep the starting speed.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>Three Bens is the <b>JACKPOT</b>. A set with all 4 features different on a 5 bet is a <b>BIG WIN</b>. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><h4>Keyboard</h4><p>&#9654; Right arrow = SET, &#9664; Left arrow = NOT (same sides as the buttons and swipes).</p>"};
   function openSetup(mode) {
     currentMode = mode;
+    chalSetupOn = chalSetupPending; chalSetupPending = false;
+    $('setup-go').textContent = chalSetupOn ? 'Next: pick players' : 'Start';
     loadChosen();
     if (!rememberOn() && !beatNext) delete chosen[mode];   // not remembering: every setup starts at the defaults
     beatNext = false;
@@ -1875,8 +1928,8 @@ window.onerror = function (msg, src, line) {
         if (o.key === 'music') chosen.drop.music = Music.isOn() ? 0 : 1;
       });
     }
-    $('setup-title').textContent = MODES[mode].title;
-    pauseSetupOffer(mode);
+    $('setup-title').innerHTML = (chalSetupOn ? '&#9876;&#65039; Challenge: ' : '') + esc(MODES[mode].title);
+    if (chalSetupOn) $('setup-paused').style.display = 'none'; else pauseSetupOffer(mode);
     var box = $('setup-opts'); box.innerHTML = '';
     MODES[mode].opts.forEach(function (o) {
       var div = document.createElement('div'); div.className = 'opt';
@@ -2183,7 +2236,7 @@ window.onerror = function (msg, src, line) {
       var sets = C.findSets(game.board);
       if (game.mode === 'sheet') sets = sets.filter(function (t) { return !setFound(t); });
       if (!sets.length) { toast('play', game.opt.noset === 'call' ? 'No set here. Call "No Set"!' : 'No sets left to find', 'info', 1600); return; }
-      h = game.hint = { set: C.shuffle(sets[Math.floor(Math.random() * sets.length)].slice()), shown: 0 };
+      h = game.hint = { set: C.shuffle(sets[Math.floor(Math.random() * sets.length)].slice(), Math.random), shown: 0 };
     }
     if (h.shown >= 3) { toast('play', 'All three cards are showing', 'info'); return; }
     h.shown++;
@@ -2220,7 +2273,7 @@ window.onerror = function (msg, src, line) {
     game.board.forEach(function (c, i) { if (c) pos.push(i); });
     if (pos.length < 2) return;
     var to = pos.slice();
-    for (var tries = 0; tries < 5; tries++) { to = C.shuffle(pos.slice()); if (to.some(function (t, k) { return t !== pos[k]; })) break; }
+    for (var tries = 0; tries < 5; tries++) { to = C.shuffle(pos.slice(), Math.random); if (to.some(function (t, k) { return t !== pos[k]; })) break; }
     pos.forEach(function (p, k) { map[p] = to[k]; });
     var nb = game.board.slice();
     pos.forEach(function (p) { nb[map[p]] = game.board[p]; });
@@ -2556,10 +2609,10 @@ window.onerror = function (msg, src, line) {
     buildNext();
   }
   function makeQuestion(d) {
-    var a = C.makeDeck()[Math.floor(Math.random() * 81)];
+    var a = C.makeDeck()[Math.floor(C.rng() * 81)];
     var keys = C.shuffle(C.ATTRS.slice()).slice(0, d);
     var b = { n: a.n, s: a.s, c: a.c, f: a.f };
-    keys.forEach(function (k) { b[k] = (a[k] + 1 + Math.floor(Math.random() * 2)) % 3; });
+    keys.forEach(function (k) { b[k] = (a[k] + 1 + Math.floor(C.rng() * 2)) % 3; });
     return { a: a, b: b, ans: C.third(a, b) };
   }
   function buildNext() {
@@ -3054,6 +3107,8 @@ window.onerror = function (msg, src, line) {
     $('res-table').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="v">' + r[1] + '</td></tr>'; }).join('');
     recordGame();
     onlineRecord();
+    chalFinish();
+    chalOffer();
     guestOffer();
     replayOffer();
     showScreen('results');
@@ -3269,7 +3324,19 @@ window.onerror = function (msg, src, line) {
     }
     startModeWith(mode, opt);
   }
+  // Every game is dealt from a seed (saved with the result), so any game's deck can be dealt again.
+  // A challenge sets nextDeal = { seed, chal } just before starting.
+  var nextDeal = null;
   function startModeWith(mode, opt) {
+    var nd = nextDeal; nextDeal = null;
+    var seed = nd && nd.seed ? nd.seed : C.newSeed();
+    C.seedRng(seed);
+    startModeRun(mode, opt);
+    if (game) { game.seed = seed; game.chal = nd && nd.chal ? nd.chal : null; }
+    chalPlayTag();
+    showHighScore();
+  }
+  function startModeRun(mode, opt) {
     if (mode === 'classic') startClassic(opt);
     else if (mode === 'build') startBuild(opt);
     else if (mode === 'levels' || mode === 'attack') startRush(mode, opt);
@@ -3282,12 +3349,11 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'split') startSplit(opt);
     else if (mode === 'square') startSquare(opt);
     else startSheet(opt);
-    showHighScore();
   }
   var mb = document.querySelectorAll('.mode-btn[data-mode]');
   for (var i = 0; i < mb.length; i++) mb[i].onclick = (function (m) { return function () { openSetup(m); }; })(mb[i].getAttribute('data-mode'));
-  $('setup-back').onclick = function () { showScreen('menu'); };
-  $('setup-go').onclick = function () { startMode(currentMode); };
+  $('setup-back').onclick = function () { if (chalSetupOn) chalNew(); else showScreen('menu'); };
+  $('setup-go').onclick = function () { if (chalSetupOn) chalSetupNext(); else startMode(currentMode); };
   $('setup-help').onclick = function () { $('howto-body').innerHTML = HOWTO[currentMode] || ''; $('howto').classList.add('show'); $('howto').querySelector('.howto-box').scrollTop = 0; };
   $('howto-close').onclick = function () { $('howto').classList.remove('show'); };
   $('howto').onclick = function (e) { if (e.target === this) this.classList.remove('show'); };
@@ -3344,18 +3410,18 @@ window.onerror = function (msg, src, line) {
     return game.opt.bens && game.level >= 1 ? Math.min(0.15, 0.03 + 0.02 * (game.level - 1)) : 0;
   }
   function dropDraw() {
-    if (Math.random() < dropBenChance()) return { ben: true };
+    if (C.rng() < dropBenChance()) return { ben: true };
     if (game.deck.length) return game.deck.pop();
     return { pending: true };
   }
   function dropReshuffle() {
-    game.deck = game.deck.concat(C.shuffle(game.discard)); game.discard = [];   // any flipped cards stay at the bottom
+    game.deck = game.deck.concat(C.shuffle(game.discard, Math.random)); game.discard = [];   // any flipped cards stay at the bottom
     if (!game.deck.length) {   // nothing discarded yet (only flips): use any card not in play
       var used = {};
       game.grid.forEach(function (row) { row.forEach(function (x) { if (x && x.card) used[cardId(x.card)] = 1; }); });
       if (game.cur && game.cur.card) used[cardId(game.cur.card)] = 1;
       game.next.forEach(function (k) { if (!k.pending && !k.ben) used[cardId(k)] = 1; });
-      game.deck = C.shuffle(C.makeDeck().filter(function (k) { return !used[cardId(k)]; }));
+      game.deck = C.shuffle(C.makeDeck().filter(function (k) { return !used[cardId(k)]; }), Math.random);
     }
     game.reshuffles = (game.reshuffles || 0) + 1;
     toast('drop', 'Discard pile shuffled in: new deck of ' + game.deck.length, 'info', 1600);
@@ -4205,7 +4271,7 @@ window.onerror = function (msg, src, line) {
     setTimeout(function () {
       if (game.mode !== 'whack' || game.over) return;
       x.card = whDraw(i);
-      game.deck.splice(Math.floor(Math.random() * (game.deck.length + 1)), 0, old);
+      game.deck.splice(Math.floor(C.rng() * (game.deck.length + 1)), 0, old);
       x.down = false;
       whRender(i);
     }, WH_DOWN);
@@ -4306,17 +4372,17 @@ window.onerror = function (msg, src, line) {
     var deck = C.shuffle(C.makeDeck()), a = deck[0], b = deck[1], t = C.third(a, b);
     if (kind === 'tricky') {
       // One feature off: take the real third card and change just one feature.
-      var k = C.ATTRS[Math.floor(Math.random() * 4)], c = { n: t.n, s: t.s, c: t.c, f: t.f };
-      c[k] = (c[k] + 1 + Math.floor(Math.random() * 2)) % 3;
+      var k = C.ATTRS[Math.floor(C.rng() * 4)], c = { n: t.n, s: t.s, c: t.c, f: t.f };
+      c[k] = (c[k] + 1 + Math.floor(C.rng() * 2)) % 3;
       if (C.sameCard(c, a) || C.sameCard(c, b)) return sonFake('tricky');   // never show the same card twice
       return [a, b, c];
     }
     for (var i = 2; i < 81; i++) if (!C.isSet(a, b, deck[i])) return [a, b, deck[i]];
   }
   function sonDeal() {
-    var isSet = Math.random() < 0.5, cards;
+    var isSet = C.rng() < 0.5, cards;
     if (isSet) { var d = C.shuffle(C.makeDeck()); cards = [d[0], d[1], C.third(d[0], d[1])]; }
-    else cards = sonFake(game.opt.fakes === 'mixed' ? (Math.random() < 0.5 ? 'tricky' : 'random') : game.opt.fakes);
+    else cards = sonFake(game.opt.fakes === 'mixed' ? (C.rng() < 0.5 ? 'tricky' : 'random') : game.opt.fakes);
     game.hand = { cards: C.shuffle(cards), set: isSet, at: Date.now() };
     $('son-cards').innerHTML = game.hand.cards.map(function (k) { return '<div class="son-card">' + C.cardSVG(k) + '</div>'; }).join('');
     $('son-cards').className = 'son-cards';
@@ -4432,7 +4498,7 @@ window.onerror = function (msg, src, line) {
   // counts the decoy sets and the ways to split each, then picks by difficulty:
   // Easy = fewest decoys; Medium = middling decoys and at most 3 ways to split; Hard = one way only, most decoys.
   function splitCandidate(nSets) {
-    var fix = Math.random() < 0.6 ? C.ATTRS[Math.floor(Math.random() * 4)] : null, val = Math.floor(Math.random() * 3);
+    var fix = C.rng() < 0.6 ? C.ATTRS[Math.floor(C.rng() * 4)] : null, val = Math.floor(C.rng() * 3);
     var deck = C.shuffle(C.makeDeck()).filter(function (k) { return !fix || k[fix] === val; }), cards = [], sets = [], has = {};
     var key = function (k) { return k.n * 27 + k.s * 9 + k.c * 3 + k.f; };
     for (var a = 0; a < deck.length && sets.length < nSets; a++) {
@@ -4456,12 +4522,12 @@ window.onerror = function (msg, src, line) {
     var best;
     if (level === 'hard') {             // only one way to split it, with as many decoys as possible
       var uniq = pool.filter(function (c) { return c.ways === 1; }), from = byDecoys(uniq.length ? uniq : pool);
-      best = from[from.length - 1 - Math.floor(Math.random() * Math.min(3, from.length))];
+      best = from[from.length - 1 - Math.floor(C.rng() * Math.min(3, from.length))];
     } else {                            // Easy: the fewest decoys. Medium: middling decoys, and only a few ways to split it.
       var few = pool.filter(function (c) { return c.ways <= 3; }), list = byDecoys(level === 'easy' || !few.length ? pool : few);
       var lo = level === 'easy' ? 0 : 0.4, hi = level === 'easy' ? 0.25 : 0.6;
       var i0 = Math.floor(lo * (list.length - 1)), i1 = Math.max(i0, Math.floor(hi * (list.length - 1)));
-      best = list[i0 + Math.floor(Math.random() * (i1 - i0 + 1))];
+      best = list[i0 + Math.floor(C.rng() * (i1 - i0 + 1))];
     }
     // Shuffle the cards on the table, keeping track of the answer.
     var order = C.shuffle(best.cards.map(function (k, i) { return i; })), where = [];
@@ -4501,7 +4567,8 @@ window.onerror = function (msg, src, line) {
       var ansKey = game.answer.map(function (s) { return s.slice().sort(function (a, b) { return a - b; }).join(','); });
       all.forEach(function (t) { if (ansKey.indexOf(t.join(',')) < 0) t.forEach(function (i) { inDecoy[i]++; }); });
       game.answer.forEach(function (s, g) {
-        var pick = s.slice().sort(function (a, b) { return inDecoy[b] - inDecoy[a] || Math.random() - 0.5; })[0];
+        var rk = {}; s.forEach(function (i) { rk[i] = C.rng(); });
+        var pick = s.slice().sort(function (a, b) { return inDecoy[b] - inDecoy[a] || rk[a] - rk[b]; })[0];
         game.hintCards[pick] = g;
       });
       // What the head start cuts out: sets that still use exactly one tinted card, and the ways to split that are left.
@@ -4604,7 +4671,7 @@ window.onerror = function (msg, src, line) {
   // Card at (r, c) = a + r*u + c*v, with u and v two independent "directions" (a plane of the deck: 1080 sets make 1170 of them).
   function sqAdd(a, b, m) { var r = {}; C.ATTRS.forEach(function (k) { r[k] = (a[k] + m * b[k]) % 3; }); return r; }
   function sqVec() { var v; do { v = { n: rnd3(), s: rnd3(), c: rnd3(), f: rnd3() }; } while (!v.n && !v.s && !v.c && !v.f); return v; }
-  function rnd3() { return Math.floor(Math.random() * 3); }
+  function rnd3() { return Math.floor(C.rng() * 3); }
   function sqMake() {
     var a = { n: rnd3(), s: rnd3(), c: rnd3(), f: rnd3() }, u = sqVec(), v;
     do { v = sqVec(); } while (sqDependent(u, v));
@@ -6004,7 +6071,8 @@ window.onerror = function (msg, src, line) {
     if ((game.mode === 'slots' || game.mode === 'ride') && game.bought != null) pts = game.credits - game.bought;
     return { p_mode: MODES[game.mode].title + (game.mode === 'drop' && game.opt.finder && game.opt.finder !== 'off' ? ' (set finder)' : ''), p_key: gameKey(game.mode, game.opt), p_score: pts,
       p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: sp, more: gameDetail(), end: game.over ? (game.quitEarly ? 'quit' : 'done') : 'left',
-        paused: game.pauses || 0, resumed: game.resumes || 0, pausedMs: game.pauseTotal || 0 },
+        paused: game.pauses || 0, resumed: game.resumes || 0, pausedMs: game.pauseTotal || 0,
+        seed: game.seed || null, challenge: game.chal ? { id: game.chal.id, leg: game.chal.leg } : null },
       p_sets: game.collected || [] };
   }
   // Phones can reload the page or drop it from memory when you switch apps. Whenever the game is
@@ -6327,6 +6395,7 @@ window.onerror = function (msg, src, line) {
     if (g.mode === 'drop') { s.pausedMs = 0; if (s.cur) s.cur = { card: s.cur.card, ben: s.cur.ben, row: s.cur.row, col: s.cur.col, flipped: s.cur.flipped }; }
     else if (g.mode !== 'memory' && g.mode !== 'whack') s.sel = [];
     s.saves = (g.saves || 0) + 1;
+    s.rngS = C.rngState();   // where the deal is up to, so the rest of the deck comes out the same
     // The replay so far comes along, so a record game still has its whole replay.
     if (Rec.on && Rec.game === g && Rec.size < 1500000) {
       recSnap();
@@ -6376,7 +6445,7 @@ window.onerror = function (msg, src, line) {
       pausedList = ok && Array.isArray(rows) ? rows : [];
       pauseMenuBox();
       if (pausedPage && $('players').classList.contains('active')) pausedPageDraw();
-      if (currentMode && $('setup').classList.contains('active')) pauseSetupOffer(currentMode);
+      if (currentMode && !chalSetupOn && $('setup').classList.contains('active')) pauseSetupOffer(currentMode);
     });
   }
   window.setPauseRefresh = pauseRefresh;
@@ -6454,6 +6523,9 @@ window.onerror = function (msg, src, line) {
     var now = Date.now(), rec = s.rec;
     delete s.rec;
     game = s;
+    if (s.rngS != null) C.seedRng(s.rngS);
+    delete game.rngS;
+    chalPlayTag();
     game.opt = opt; game.over = false; game.busy = false; game.paused = false; game.revealing = false; game.ending = false;
     game.start = now - (s.elapsed || 0); game.markAt = now - (s.markAgo || 0);
     if (s.pAgo != null) game.pStart = now - s.pAgo;
@@ -6512,6 +6584,264 @@ window.onerror = function (msg, src, line) {
     } else if (Rec.on) Rec.game = game;
     showHighScore();
     if (mode !== 'drop') toast(BAR_OF[mode] || 'play', 'Welcome back! Your game is just as you left it.', 'good', 2500);
+  }
+  // ---------- Challenges: everyone plays the exact same deal (same seed); best score wins ----------
+  // A challenge holds a list of games ("legs"), each {mode, title, key, opt, seed}. The app makes one-game
+  // challenges for now; the database and this code already handle several (tournament / multi-game later).
+  // Tables + functions: online/update29.sql.
+  var CHAL_NO = { slots: 1, ride: 1 };                 // betting games can't be challenges
+  var CHAL_OWN = ['music', 'hands', 'drag', 'fill', 'input', 'tint', 'timer'];   // looks only: each player keeps their own
+  var chalData = null, chalWaiting = 0, chalSetupPending = false, chalSetupOn = false, chalBack = null;
+  function chalOk(mode, opt) { return !!MODES[mode] && !CHAL_NO[mode] && !(mode === 'memory' && opt && opt.players > 1); }
+  function chalLegOf(mode, opt, seed) {
+    var o = {}; for (var k in opt) o[k] = opt[k];
+    return { mode: mode, title: MODES[mode].title, key: gameKey(mode, o), opt: o, seed: seed };
+  }
+  function chalRefresh() {
+    if (!onlineOn || !me) { chalWaiting = 0; chalBadge(); return; }
+    rpc('challenge_waiting', { p_name: me.name, p_pin: me.pin }, function (ok, n) { if (ok && typeof n === 'number') { chalWaiting = n; chalBadge(); } });
+  }
+  window.setChalRefresh = chalRefresh;
+  function chalBadge() {
+    var b = $('btn-chal'); if (!b) return;
+    var el = b.querySelector('.chal-badge');
+    if (chalWaiting > 0) {
+      if (!el) { el = document.createElement('i'); el.className = 'chal-badge'; b.appendChild(el); }
+      el.textContent = chalWaiting; el.title = chalWaiting + ' challenge' + (chalWaiting > 1 ? 's' : '') + ' waiting for you';
+    } else if (el) el.parentNode.removeChild(el);
+  }
+  function chalPlayTag() {
+    if (!game || !game.chal) return;
+    var scr = game.mode === 'drop' ? 'drop' : BAR_OF[game.mode] || 'play';
+    try { toast(scr, '⚔️ Challenge game: your first finished game counts. Good luck!', 'info', 2800); } catch (e) { /* no toast spot */ }
+  }
+  function chalPage(title, html) {
+    $('players-title').innerHTML = title;
+    $('players-body').innerHTML = html;
+    $('players-back').onclick = function () { showScreen('menu'); };
+    showScreen('players');
+  }
+  function chalDaysLeft(t) {
+    var ms = new Date(t) - Date.now(); if (isNaN(ms)) return '';
+    if (ms <= 0) return 'time is up';
+    var h = Math.round(ms / 36e5);
+    return h < 24 ? h + ' hour' + (h === 1 ? '' : 's') + ' left' : Math.round(h / 24) + ' day' + (Math.round(h / 24) === 1 ? '' : 's') + ' left';
+  }
+  // Each player's total over the challenge's games (null until they have finished them all).
+  function chalTotals(c) {
+    var n = (c.legs || []).length;
+    return (c.players || []).map(function (p) {
+      var done = (p.entries || []).filter(function (e) { return e.score != null; });
+      var started = (p.entries || []).some(function (e) { return e.score == null && e.tries > 0; });
+      return { name: p.name, won: p.won, total: done.length === n ? done.reduce(function (a, e) { return a + +e.score; }, 0) : null,
+        done: done.length, tries: (p.entries || []).reduce(function (a, e) { return Math.max(a, e.tries || 0); }, 0), started: started, entries: p.entries || [] };
+    });
+  }
+  function chalMine(c) { var t = chalTotals(c).filter(function (p) { return me && p.name === me.name; })[0]; return t || null; }
+  function chalCard(c) {
+    var open = c.status === 'open', mine = chalMine(c), n = (c.legs || []).length, rows = chalTotals(c);
+    var myTurn = open && mine && mine.done < n;
+    rows.sort(function (a, b) { return (b.total == null ? -1e9 : b.total) - (a.total == null ? -1e9 : a.total) || (a.name < b.name ? -1 : 1); });
+    var place = 0, last = null, shown = 0;
+    var tr = rows.map(function (p) {
+      var score;
+      if (p.total != null) { shown++; if (p.total !== last) place = shown; last = p.total; score = '<b>' + p.total + '</b>'; }
+      else if (p.done) score = p.done + ' of ' + n + ' played';
+      else score = open ? (p.started ? '<span class="ch-wait">started, not finished</span>' : '<span class="ch-wait">not played yet</span>') : '<span class="ch-wait">didn\'t play</span>';
+      var med = p.total != null ? (p.won ? '&#127942;' : medal(place - 1)) : '';
+      return '<tr' + (me && p.name === me.name ? ' class="ch-me"' : '') + '><td class="ch-med">' + med + '</td><td>' + esc(p.name) +
+        (p.tries > 1 ? ' <small class="ch-tries" title="Started the game more than once">' + p.tries + ' tries</small>' : '') + '</td><td class="v">' + score + '</td></tr>';
+    }).join('');
+    var legs = (c.legs || []).map(function (l, i) {
+      var canPlay = myTurn && !(mine.entries || []).some(function (e) { return e.leg === i && e.score != null; });
+      if (n === 1 && !canPlay && (l.key || l.title) === c.title) return '';   // just the game name again: nothing to add
+      return '<div class="ch-leg">' + (n > 1 ? 'Game ' + (i + 1) + ': ' : '') + esc(l.key || l.title) +
+        (canPlay ? ' <button class="primary ch-play" data-id="' + c.id + '" data-leg="' + i + '">Play</button>' : '') + '</div>';
+    }).join('');
+    var head = open ? 'From <b>' + esc(c.creator) + '</b> &middot; ' + chalDaysLeft(c.closes_at)
+      : 'From <b>' + esc(c.creator) + '</b> &middot; finished ' + when(c.closed_at || c.closes_at) +
+        ((c.winners || []).length ? ' &middot; &#127942; ' + c.winners.map(esc).join(', ') : ' &middot; no winner');
+    return '<div class="ch-card' + (myTurn ? ' ch-turn' : '') + (open ? '' : ' ch-closed') + '">' +
+      '<div class="ch-title">&#9876;&#65039; ' + esc(c.title || (c.legs[0] && c.legs[0].title) || 'Challenge') + '</div>' +
+      '<div class="ch-head">' + head + '</div>' + (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') + legs +
+      '<table class="ch-tbl">' + tr + '</table></div>';
+  }
+  function openChallenges() {
+    chalBack = null;
+    if (!onlineOn) return;
+    if (!me) {
+      chalPage('&#9876;&#65039; Challenges', '<p class="pl-note">Sign in to send and play challenges. Everyone in a challenge gets the exact same cards, and the best score wins.</p>' +
+        '<div class="learn-end"><button id="ch-signin" class="primary">&#128100; Sign in</button> <button id="ch-menu">Menu</button></div>');
+      $('ch-signin').onclick = openOnline; $('ch-menu').onclick = function () { showScreen('menu'); };
+      return;
+    }
+    chalPage('&#9876;&#65039; Challenges', '<div class="learn-end ch-top"><button id="ch-new" class="primary">&#10133; New challenge</button></div><div id="ch-list"><p class="pl-note">Loading&hellip;</p></div>' +
+      '<div class="learn-end"><button id="ch-menu">Menu</button></div>');
+    $('ch-new').onclick = chalNew; $('ch-menu').onclick = function () { showScreen('menu'); };
+    var who = me.name;
+    rpc('challenge_list', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
+      var box = $('ch-list'); if (!box || !me || me.name !== who) return;
+      if (!ok || !r) { box.innerHTML = '<p class="pl-note">Can\'t reach the challenges right now. Check the internet connection.</p>'; return; }
+      chalData = r;
+      var list = r.list || [], n = function (c) { return (c.legs || []).length; };
+      var turn = list.filter(function (c) { var m = chalMine(c); return c.status === 'open' && m && m.done < n(c); });
+      var wait = list.filter(function (c) { var m = chalMine(c); return c.status === 'open' && !(m && m.done < n(c)); });
+      var done = list.filter(function (c) { return c.status !== 'open'; });
+      chalWaiting = turn.length; chalBadge();
+      var h = '';
+      h += '<h3 class="ch-sec">Your turn</h3>' + (turn.map(chalCard).join('') || '<p class="pl-note ch-rules">Nothing waiting for you.</p>');
+      if (wait.length) h += '<h3 class="ch-sec">Waiting for the others</h3>' + wait.map(chalCard).join('');
+      if (done.length) h += '<h3 class="ch-sec">Finished</h3>' + done.map(chalCard).join('');
+      if ((r.trophies || []).length) h += '<h3 class="ch-sec">&#127942; Trophies</h3><table class="ch-tbl ch-troph">' +
+        r.trophies.map(function (t) { return '<tr' + (t.name === me.name ? ' class="ch-me"' : '') + '><td>' + esc(t.name) + '</td><td class="v">' + new Array(Math.min(t.wins, 10) + 1).join('&#127942;') + (t.wins > 10 ? ' ' + t.wins : '') + '</td></tr>'; }).join('') + '</table>';
+      if (!list.length) h += '<p class="pl-note">No challenges yet. Tap <b>New challenge</b> to pick a game and send the same deal to other players. ' +
+        'You can also tap <b>Challenge someone</b> on the results screen after a good game.</p>';
+      h += '<p class="pl-note ch-rules">Everyone gets the exact same cards. Your first finished game counts (if you leave a game, starting again shows as another try). ' +
+        'A challenge ends when everyone has played or the time runs out. Challenge games also count on the normal leaderboards.</p>';
+      box.innerHTML = h;
+      [].forEach.call(box.querySelectorAll('.ch-play'), function (b) {
+        b.onclick = function () {
+          var id = +b.getAttribute('data-id'), c = list.filter(function (x) { return x.id === id; })[0];
+          if (c) chalReady(c, +b.getAttribute('data-leg'));
+        };
+      });
+    });
+  }
+  function chalReady(c, leg) {
+    var l = c.legs[leg], others = chalTotals(c).filter(function (p) { return p.total != null && p.name !== me.name; });
+    var best = others.length ? Math.max.apply(null, others.map(function (p) { return p.total; })) : null;
+    chalPage('&#9876;&#65039; ' + esc(l.title), '<div class="ch-card ch-turn"><div class="ch-head">Challenge from <b>' + esc(c.creator) + '</b> &middot; ' + chalDaysLeft(c.closes_at) + '</div>' +
+      (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') +
+      '<div class="ch-leg">' + esc(l.key) + '</div>' +
+      (best != null ? '<p class="ch-beat">Score to beat: <b>' + best + '</b></p>' : '<p class="ch-beat">Nobody has played it yet.</p>') +
+      '<p class="pl-note">Everyone gets the exact same cards. <b>One try:</b> your first finished game counts, even if you end it early.</p></div>' +
+      '<div class="learn-end"><button id="ch-go" class="primary">Start</button> <button id="ch-back">Back</button></div>');
+    $('ch-back').onclick = openChallenges;
+    $('ch-go').onclick = function () {
+      var btn = this; btn.disabled = true;
+      rpc('challenge_start', { p_name: me.name, p_pin: me.pin, p_id: c.id, p_leg: leg }, function (ok, r) {
+        btn.disabled = false;
+        if (!ok || !r) { toast('players', 'Can\'t reach the challenge right now', 'bad', 2500); return; }
+        if (r.closed) { toast('players', 'This challenge has ended', 'bad', 2500); return; }
+        if (r.played) { toast('players', 'You already played this one (score ' + r.score + ')', 'bad', 2500); return; }
+        chalStart(c, leg);
+      });
+    };
+  }
+  function chalStart(c, leg) {
+    var l = c.legs[leg], mode = l.mode, o = {}, mineOpt = settingsFor(mode);
+    for (var k in l.opt) o[k] = l.opt[k];
+    MODES[mode].opts.forEach(function (op) { if (o[op.key] === undefined) o[op.key] = op.choices[op.def][0]; });   // options added since
+    CHAL_OWN.forEach(function (k) { if (k in mineOpt) o[k] = mineOpt[k]; });
+    currentMode = mode;
+    nextDeal = { seed: l.seed, chal: { id: c.id, leg: leg, title: l.title, from: c.creator } };
+    startModeWith(mode, o);
+  }
+  // At the end of a challenge game: save the score to the challenge and say where it stands.
+  function chalFinish() {
+    var g = game; if (!g || !g.chal) return;
+    var tbl = $('res-table');
+    if (!onlineOn || !me) { tbl.insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2">Sign in to count this challenge game.</td></tr>'); return; }
+    tbl.insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2" id="ch-res">&#9876;&#65039; Saving to the challenge&hellip;</td></tr>');
+    var pay = resultPayload();
+    rpc('challenge_submit', { p_name: me.name, p_pin: me.pin, p_id: g.chal.id, p_leg: g.chal.leg, p_score: pay.p_score, p_extra: pay.p_extra }, function (ok, r) {
+      var td = $('ch-res'); if (!td) return;
+      if (!ok || !r) { td.textContent = 'Couldn\'t save to the challenge (no internet?)'; return; }
+      var msg = r.closed && !r.ok ? 'This challenge had already ended.' : r.already ? 'You already had a score in this challenge (' + r.score + ').' :
+        r.closed ? 'Everyone has played: the challenge is over!' : 'Challenge: number ' + r.place + ' of ' + r.played + ' so far' + (r.waiting ? ', waiting on ' + r.waiting + ' more' : '');
+      td.innerHTML = '&#9876;&#65039; ' + msg + ' <button id="ch-see" class="link-btn">See challenge</button>';
+      $('ch-see').onclick = openChallenges;
+      chalRefresh();
+    });
+  }
+  // Results screen: send this exact deal to other players, with this game as your score.
+  function chalOffer() {
+    var b = $('res-chal'); if (!b) return;
+    var g = game;
+    var can = onlineOn && me && g && g.seed && !g.chal && chalOk(g.mode, g.opt);
+    b.style.display = can ? '' : 'none';
+    b.onclick = function () {
+      var pay = resultPayload();
+      chalPickPlayers({ legs: [chalLegOf(g.mode, g.opt, g.seed)], entry: { score: pay.p_score, extra: pay.p_extra }, origin: 'after',
+        back: function () { showScreen('results'); } });
+    };
+  }
+  // New challenge: pick a game, then its options (the normal setup page), then the players.
+  function chalNew() {
+    var modes = Object.keys(MODES).filter(function (m) { return chalOk(m); });
+    var order = [].map.call(document.querySelectorAll('.mode-btn[data-mode]'), function (b) { return b.getAttribute('data-mode'); });
+    modes.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+    chalPage('&#9876;&#65039; New challenge', '<p class="pl-note">Pick the game. Everyone you challenge gets the exact same cards.</p><div id="ch-games">' +
+      modes.map(function (m) { return '<div class="pl-row"><button class="pl-pick" data-mode="' + m + '">' + esc(MODES[m].title) + '</button></div>'; }).join('') +
+      '</div><div class="learn-end"><button id="ch-back">Back</button></div>');
+    $('ch-back').onclick = openChallenges;
+    [].forEach.call($('ch-games').querySelectorAll('.pl-pick'), function (b) {
+      b.onclick = function () { chalSetupPending = true; openSetup(b.getAttribute('data-mode')); };
+    });
+  }
+  function chalSetupNext() {
+    var mode = currentMode, opt = settingsFor(mode);
+    if (!chalOk(mode, opt)) { toast('setup', 'Challenges are for one player: set Players to 1', 'bad', 2600); return; }
+    chalPickPlayers({ legs: [chalLegOf(mode, opt, C.newSeed())], origin: 'new', back: function () { chalSetupPending = true; openSetup(mode); } });
+  }
+  function chalPickPlayers(ch) {
+    var picked = {}, days = 3;
+    chalPage('&#9876;&#65039; Who do you challenge?', '<div class="ch-card"><div class="ch-leg">' + esc(ch.legs[0].key) + '</div>' +
+      (ch.entry ? '<p class="ch-beat">Your score to beat: <b>' + ch.entry.score + '</b></p>' : '<p class="pl-note">You play it too, after sending it.</p>') + '</div>' +
+      '<div class="ch-pick-top"><button id="ch-all" class="link-btn">Select everyone</button> <span id="ch-count" class="pl-note">0 picked</span></div>' +
+      '<div id="ch-names"><p class="pl-note">Loading players&hellip;</p></div>' +
+      '<div class="opt"><div class="label">Time to play</div><div class="seg" id="ch-days">' +
+      [[1, '1 day'], [3, '3 days'], [7, '1 week']].map(function (d) { return '<button data-d="' + d[0] + '"' + (d[0] === days ? ' class="on"' : '') + '>' + d[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="opt"><div class="label">Message (optional)</div><input id="ch-note" class="ch-note-in" maxlength="200" placeholder="Bet you can\'t beat this!"></div>' +
+      '<div class="learn-end"><button id="ch-send" class="primary">Send challenge</button> <button id="ch-back">Back</button></div>');
+    $('ch-back').onclick = ch.back;
+    [].forEach.call($('ch-days').querySelectorAll('button'), function (b) {
+      b.onclick = function () { days = +b.getAttribute('data-d'); [].forEach.call($('ch-days').querySelectorAll('button'), function (x) { x.className = x === b ? 'on' : ''; }); };
+    });
+    var count = function () { var n = Object.keys(picked).length; $('ch-count').textContent = n + ' picked'; };
+    rpc('player_names', {}, function (ok, names) {
+      var box = $('ch-names'); if (!box) return;
+      if (!ok || !names) { box.innerHTML = '<p class="pl-note">Can\'t reach the player list right now.</p>'; return; }
+      names = names.filter(function (n) { return n !== me.name && n !== 'Guest'; });
+      box.innerHTML = names.map(function (n) { return '<div class="pl-row"><button class="pl-pick" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('');
+      [].forEach.call(box.querySelectorAll('.pl-pick'), function (b) {
+        b.onclick = function () { var n = b.getAttribute('data-name'); if (picked[n]) delete picked[n]; else picked[n] = 1; b.classList.toggle('on', !!picked[n]); count(); };
+      });
+      nameFilter(box);
+      var f = box.parentNode.querySelector('.pl-filter'); if (f) f.placeholder = '🔎 Find a player';
+      $('ch-all').onclick = function () {
+        var vis = [].filter.call(box.querySelectorAll('.pl-row'), function (r) { return r.style.display !== 'none'; }).map(function (r) { return r.querySelector('button'); });
+        var all = vis.every(function (b) { return picked[b.getAttribute('data-name')]; });
+        vis.forEach(function (b) { var n = b.getAttribute('data-name'); if (all) delete picked[n]; else picked[n] = 1; b.classList.toggle('on', !all); });
+        this.textContent = all ? 'Select everyone' : 'Clear'; count();
+      };
+    });
+    $('ch-send').onclick = function () {
+      var names = Object.keys(picked), btn = this, noteTxt = $('ch-note').value;
+      if (!names.length) { toast('players', 'Pick at least one player', 'bad', 2000); return; }
+      btn.disabled = true;
+      var l0 = ch.legs[0];
+      rpc('challenge_create', { p_name: me.name, p_pin: me.pin, p_title: ch.legs.length > 1 ? ch.legs.length + ' games' : l0.title,
+        p_note: noteTxt, p_days: days, p_legs: ch.legs, p_players: names, p_entry: ch.entry || null, p_origin: ch.origin }, function (ok, r) {
+        btn.disabled = false;
+        if (!ok || !r || !r.id) { toast('players', (r && r.message) || 'Couldn\'t send the challenge (no internet?)', 'bad', 3000); return; }
+        var who = names.length === 1 ? names[0] : names.length + ' players';
+        if (ch.origin === 'after') { showScreen('results'); toast('results', 'Challenge sent to ' + who + '!', 'good', 2600); var rb = $('res-chal'); if (rb) rb.style.display = 'none'; return; }
+        // New challenge: the sender plays it too.
+        chalPage('&#9876;&#65039; Challenge sent', '<p class="pl-note">Sent to ' + esc(who) + '. They have ' + (days === 7 ? 'a week' : days + ' day' + (days > 1 ? 's' : '')) + ' to play it.</p>' +
+          '<p class="pl-note">You play the same cards too. Play now, or later from <b>Challenges</b> on the menu.</p>' +
+          '<div class="learn-end"><button id="ch-now" class="primary">Play it now</button> <button id="ch-later">Later</button></div>');
+        $('ch-later').onclick = openChallenges;
+        $('ch-now').onclick = function () {
+          var c = { id: r.id, creator: me.name, legs: ch.legs, closes_at: new Date(Date.now() + days * 864e5).toISOString(), note: noteTxt, players: [] };
+          rpc('challenge_start', { p_name: me.name, p_pin: me.pin, p_id: r.id, p_leg: 0 }, function (ok2) {
+            if (!ok2) { toast('players', 'Can\'t reach the challenge right now', 'bad', 2500); return; }
+            chalStart(c, 0);
+          });
+        };
+        chalRefresh();
+      });
+    };
   }
   function recSecs(d) { var f = d.frames; return f.length ? Math.round(f[f.length - 1][0] / 1000) : 0; }
 
@@ -6717,13 +7047,14 @@ window.onerror = function (msg, src, line) {
   })();
 
   if (onlineOn) { $('btn-feedback').style.display = ''; $('btn-feedback').onclick = openFeedback;
-    $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); }; player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); setTimeout(newsCheck, 800); }
+    $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); };
+    $('btn-chal').style.display = ''; $('btn-chal').onclick = openChallenges; setTimeout(chalRefresh, 1200); player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); setTimeout(newsCheck, 800); }
   else if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); $('btn-player').onclick = openPlayers; }
   $('players-back').onclick = function () { showScreen('menu'); };
   wireFullscreen();
 
   // Test hook: lets an automated check drive the game.
-  window.SetGame = { rideDeal: function () { rideDeal(); }, rideDecide: function (h, r) { rideDecide(h, r); }, whTap: function (i) { whTap(i); }, getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
+  window.SetGame = { dealWith: function (mode, seed, opt) { nextDeal = seed ? { seed: seed } : null; currentMode = mode; startModeWith(mode, opt || defaultOpts(mode)); return game; }, rideDeal: function () { rideDeal(); }, rideDecide: function (h, r) { rideDecide(h, r); }, whTap: function (i) { whTap(i); }, getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
     buildChoose: buildChoose, buildCheck: buildCheck, endGame: endGame, openLearn: openLearn, dropStep: function () { dropStep(); }, dropMove: function (d) { dropMove(d); }, dropHard: function () { dropHard(); }, dropFlip: function () { dropFlip(); }, slotsSpin: function () { slotsSpin(); }, sonAnswer: function (x) { sonAnswer(x); }, openPlayers: openPlayers, setPlayer: function (n) { player = n; playerLabel(); } };
 })();
 
