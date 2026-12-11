@@ -1159,6 +1159,9 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .sh-tx { display: block; }
 .sh-tx b { display: block; font-size: 18px; }
 .sh-tx small { color: #9fb2c6; font-size: 14px; }
+.ch-legres { font-size: 14px; color: #c5d3e0; margin: 2px 0 4px 14px; }
+.ch-legres small { color: #8fa3b8; }
+#setup-add { margin-left: 8px; }
 
 </style>
 <title>SET Game</title>
@@ -1234,6 +1237,7 @@ window.onerror = function (msg, src, line) {
   <div class="setup-actions">
     <button id="setup-back">Menu</button>
     <button id="setup-go" class="primary">Start</button>
+    <button id="setup-add" style="display:none">&#10133; Add another game</button>
   </div>
   <div class="setup-help-row"><button id="setup-help" class="link-btn">&#10067; How to play &amp; scoring</button> <button id="setup-def" class="link-btn">&#8634; Default options</button> <button id="setup-lb" class="link-btn">&#127942; Leaderboard</button></div>
 </div>
@@ -1386,7 +1390,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:24"; window.SET_BUILD = 81;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:29"; window.SET_BUILD = 82;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1932,7 +1936,9 @@ window.onerror = function (msg, src, line) {
   function openSetup(mode) {
     currentMode = mode;
     chalSetupOn = chalSetupPending; chalSetupPending = false;
-    $('setup-go').textContent = chalSetupOn ? 'Next: pick players' : 'Start';
+    var athOn = chalSetupOn && chalDraft && chalDraft.ath;
+    $('setup-go').textContent = chalSetupOn ? (athOn && chalEditIdx >= 0 ? 'Save this game' : 'Next: pick players') : 'Start';
+    $('setup-add').style.display = athOn && chalEditIdx < 0 ? '' : 'none';
     loadChosen();
     if (!rememberOn() && !beatNext) delete chosen[mode];   // not remembering: every setup starts at the defaults
     beatNext = false;
@@ -1970,7 +1976,7 @@ window.onerror = function (msg, src, line) {
         if (o.key === 'music') chosen.drop.music = Music.isOn() ? 0 : 1;
       });
     }
-    $('setup-title').innerHTML = (chalSetupOn ? '&#9876;&#65039; Challenge: ' : '') + esc(MODES[mode].title);
+    $('setup-title').innerHTML = (chalSetupOn ? (chalDraft && chalDraft.ath ? '&#127941; Setathlon game ' + (chalEditIdx >= 0 ? chalEditIdx + 1 : chalDraft.legs.length + 1) + ': ' : '&#9876;&#65039; Challenge: ') : '') + esc(MODES[mode].title);
     if (chalSetupOn) $('setup-paused').style.display = 'none'; else pauseSetupOffer(mode);
     var box = $('setup-opts'); box.innerHTML = '';
     MODES[mode].opts.forEach(function (o) {
@@ -3394,8 +3400,9 @@ window.onerror = function (msg, src, line) {
   }
   var mb = document.querySelectorAll('.mode-btn[data-mode]');
   for (var i = 0; i < mb.length; i++) mb[i].onclick = (function (m) { return function () { openSetup(m); }; })(mb[i].getAttribute('data-mode'));
-  $('setup-back').onclick = function () { if (chalSetupOn) chalNew(); else showScreen('menu'); };
+  $('setup-back').onclick = function () { if (chalSetupOn) { if (chalDraft && chalDraft.ath) chalNew(true, true); else chalNew(); } else showScreen('menu'); };
   $('setup-go').onclick = function () { if (chalSetupOn) chalSetupNext(); else startMode(currentMode); };
+  $('setup-add').onclick = function () { if (chalSetupOn) chalSetupNext(true); };
   $('setup-help').onclick = function () { $('howto-body').innerHTML = HOWTO[currentMode] || ''; $('howto').classList.add('show'); $('howto').querySelector('.howto-box').scrollTop = 0; };
   $('howto-close').onclick = function () { $('howto').classList.remove('show'); };
   $('howto').onclick = function (e) { if (e.target === this) this.classList.remove('show'); };
@@ -6657,7 +6664,20 @@ window.onerror = function (msg, src, line) {
   // Tables + functions: online/update29.sql.
   var CHAL_NO = { slots: 1, ride: 1 };                 // betting games can't be challenges
   var CHAL_OWN = ['music', 'hands', 'drag', 'fill', 'input', 'tint', 'timer'];   // looks only: each player keeps their own
-  var chalData = null, chalWaiting = 0, chalSetupPending = false, chalSetupOn = false, chalBack = null;
+  var chalData = null, chalWaiting = 0, chalSetupPending = false, chalSetupOn = false, chalBack = null, chalEditIdx = -1;
+  // Setathlon (user 2026-12-11): a challenge of 2+ games; in each game 1st place gets as many points as there are
+  // players, 2nd one less, and so on (ties share the higher place, a game not played = 0). Most points wins.
+  function chalIsAth(c) { return c && (c.scoring === 'places' || (c.ath && (c.legs || []).length > 1)); }
+  // Points per player for a Setathlon: {name: points}, and each game's placings.
+  function chalAthPts(c) {
+    var np = (c.players || []).length, pts = {}, legs = (c.legs || []).map(function () { return []; });
+    (c.players || []).forEach(function (p) { (p.entries || []).forEach(function (e) { if (e.score != null && legs[e.leg]) legs[e.leg].push({ name: p.name, score: +e.score }); }); });
+    legs.forEach(function (L) {
+      L.sort(function (a, b) { return b.score - a.score || (a.name < b.name ? -1 : 1); });
+      L.forEach(function (r) { r.place = 1 + L.filter(function (o) { return o.score > r.score; }).length; r.pts = np - r.place + 1; pts[r.name] = (pts[r.name] || 0) + r.pts; });
+    });
+    return { pts: pts, legs: legs, np: np };
+  }
   function chalOk(mode, opt) { return !!MODES[mode] && !CHAL_NO[mode] && !(mode === 'memory' && opt && opt.players > 1); }
   function chalLegOf(mode, opt, seed) {
     var o = {}; for (var k in opt) o[k] = opt[k];
@@ -6720,11 +6740,11 @@ window.onerror = function (msg, src, line) {
   }
   // Each player's total over the challenge's games (null until they have finished them all).
   function chalTotals(c) {
-    var n = (c.legs || []).length;
+    var n = (c.legs || []).length, ath = chalIsAth(c) ? chalAthPts(c) : null;
     return (c.players || []).map(function (p) {
       var done = (p.entries || []).filter(function (e) { return e.score != null; });
       var started = (p.entries || []).some(function (e) { return e.score == null && e.tries > 0; });
-      return { name: p.name, won: p.won, total: done.length === n ? done.reduce(function (a, e) { return a + +e.score; }, 0) : null,
+      return { name: p.name, won: p.won, pts: !!ath, total: ath ? (done.length ? ath.pts[p.name] || 0 : null) : done.length === n ? done.reduce(function (a, e) { return a + +e.score; }, 0) : null,
         done: done.length, tries: (p.entries || []).reduce(function (a, e) { return Math.max(a, e.tries || 0); }, 0), started: started, entries: p.entries || [] };
     });
   }
@@ -6736,7 +6756,7 @@ window.onerror = function (msg, src, line) {
     var place = 0, last = null, shown = 0;
     var tr = rows.map(function (p) {
       var score;
-      if (p.total != null) { shown++; if (p.total !== last) place = shown; last = p.total; score = '<b>' + p.total + '</b>'; }
+      if (p.total != null) { shown++; if (p.total !== last) place = shown; last = p.total; score = '<b>' + p.total + (p.pts ? (p.total === 1 ? ' pt' : ' pts') : '') + '</b>' + (p.pts && p.done < n ? ' <small class="ch-wait">' + p.done + ' of ' + n + ' played</small>' : ''); }
       else if (p.done) score = p.done + ' of ' + n + ' played';
       else score = open ? (p.started ? '<span class="ch-wait">' + (me && p.name === me.name && chalPausedRow(c.id, 0) ? 'paused, finish it later' : 'started, not finished') + '</span>' : '<span class="ch-wait">not played yet</span>') : '<span class="ch-wait">didn\'t play</span>';
       var med = p.total != null ? (p.won ? '&#127942;' : medal(place - 1)) : '';
@@ -6753,19 +6773,23 @@ window.onerror = function (msg, src, line) {
         (det ? ' <small class="ch-more">&#9662; game stats</small>' : '') + '</td><td class="v">' + score + '</td></tr>' +
         (det ? '<tr class="ch-det" style="display:none"><td></td><td colspan="2">' + det + '</td></tr>' : '');
     }).join('');
+    var ath = chalIsAth(c) ? chalAthPts(c) : null;
     var legs = (c.legs || []).map(function (l, i) {
+      var pl = ath && ath.legs[i].length ? '<div class="ch-legres">' + ath.legs[i].map(function (r) {
+        return (r.place <= 3 ? medal(r.place - 1) : ordinal(r.place)) + ' ' + esc(r.name) + ' ' + r.score + ' <small>(' + r.pts + ' pt' + (r.pts === 1 ? '' : 's') + ')</small>'; }).join(' &nbsp; ') + '</div>' : '';
       var canPlay = myTurn && !(mine.entries || []).some(function (e) { return e.leg === i && e.score != null; }), pz = canPlay && chalPausedRow(c.id, i);
       return '<div class="ch-leg">' + (n > 1 ? 'Game ' + (i + 1) + ': ' : '') + '<span><b>' + esc(l.title) + '</b> <small class="ch-set">' + chalOptsShort(l) + '</small></span>' +
         (pz ? ' <button class="primary ch-resume" data-pz="' + pz.id + '">&#9654; Resume</button> <small class="ch-set">paused at score ' + (+pz.score || 0) + ', ' + fmtTime(+pz.elapsed_ms || 0) + ' played</small>'
-          : canPlay ? ' <button class="primary ch-play" data-id="' + c.id + '" data-leg="' + i + '">Play</button>' : '') + '</div>';
+          : canPlay ? ' <button class="primary ch-play" data-id="' + c.id + '" data-leg="' + i + '">Play</button>' : '') + pl + '</div>';
     }).join('');
     var head = open ? 'From <b>' + esc(c.creator) + '</b> &middot; ' + chalDaysLeft(c.closes_at)
       : 'From <b>' + esc(c.creator) + '</b> &middot; finished ' + when(c.closed_at || c.closes_at) +
         ((c.winners || []).length ? ' &middot; &#127942; ' + c.winners.map(esc).join(', ') : ' &middot; no winner');
     var arch = open || !me ? '' : '<button class="ch-arch link-btn" data-id="' + c.id + '" data-on="' + (c.archived ? 0 : 1) + '">' + (c.archived ? 'Unarchive' : '&#128452;&#65039; Archive') + '</button>';
     return '<div class="ch-card' + (myTurn ? ' ch-turn' : '') + (open ? '' : ' ch-closed') + '" id="ch-c' + c.id + '">' + arch +
-      '<div class="ch-title">&#9876;&#65039; ' + esc(c.name || 'Set Challenge') + '</div>' +
-      '<div class="ch-head">' + head + '</div>' + (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') + legs +
+      '<div class="ch-title">' + (ath ? '&#127941; ' : '&#9876;&#65039; ') + esc(c.name || 'Set Challenge') + '</div>' +
+      '<div class="ch-head">' + head + '</div>' + (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') +
+      (ath ? '<div class="ch-small pl-note">Setathlon: in each game 1st place gets ' + ath.np + ' points, 2nd ' + (ath.np - 1) + ', and so on. Most points wins.</div>' : '') + legs +
       '<table class="ch-tbl">' + tr + '</table></div>';
   }
   function openChallenges() {
@@ -6777,9 +6801,9 @@ window.onerror = function (msg, src, line) {
       $('ch-signin').onclick = openOnline; $('ch-menu').onclick = function () { showScreen('menu'); };
       return;
     }
-    chalPage('&#9876;&#65039; Challenges', '<div class="learn-end ch-top"><button id="ch-new" class="primary">&#10133; New challenge</button> <button id="ch-shelf">&#127942; Trophy shelf</button></div><div id="ch-list"><p class="pl-note">Loading&hellip;</p></div>' +
+    chalPage('&#9876;&#65039; Challenges', '<div class="learn-end ch-top"><button id="ch-new" class="primary">&#10133; New challenge</button> <button id="ch-ath" class="primary">&#127941; New Setathlon</button> <button id="ch-shelf">&#127942; Trophy shelf</button></div><div id="ch-list"><p class="pl-note">Loading&hellip;</p></div>' +
       '<div class="learn-end"><button id="ch-menu">Menu</button></div>');
-    $('ch-new').onclick = chalNew; $('ch-shelf').onclick = function () { chalShelf(openChallenges); }; $('ch-menu').onclick = function () { showScreen('menu'); };
+    $('ch-new').onclick = function () { chalNew(); }; $('ch-ath').onclick = function () { chalNew(true); }; $('ch-shelf').onclick = function () { chalShelf(openChallenges); }; $('ch-menu').onclick = function () { showScreen('menu'); };
     var who = me.name, got = 0, lr = null;
     rpc('pause_list', { p_name: me.name, p_pin: me.pin }, function (ok, rows) {
       if (ok && Array.isArray(rows) && me && me.name === who) pausedList = rows;
@@ -6871,7 +6895,7 @@ window.onerror = function (msg, src, line) {
       list.forEach(function (c) {
         if (c.status === 'open' || (c.players || []).length < 2) return;
         var pl = chalPlace(c, who); if (!pl || (!pl.won && pl.place > 3)) return;
-        items.push({ c: c, pl: pl, icon: pl.won ? '&#127942;' : pl.place === 2 ? '&#129352;' : '&#129353;', rank: pl.won ? 1 : pl.place });
+        items.push({ c: c, pl: pl, icon: pl.won ? (chalIsAth(c) ? '&#127941;' : '&#127942;') : pl.place === 2 ? '&#129352;' : '&#129353;', rank: pl.won ? 1 : pl.place });
       });
       items.sort(function (a, b) { return a.rank - b.rank || (new Date(b.c.closed_at || b.c.closes_at) - new Date(a.c.closed_at || a.c.closes_at)); });
       var cnt = [1, 2, 3].map(function (k) { return items.filter(function (i) { return i.rank === k; }).length; });
@@ -6880,7 +6904,7 @@ window.onerror = function (msg, src, line) {
           var c = i.c, l0 = c.legs && c.legs[0];
           return '<button class="sh-item" data-id="' + c.id + '"><span class="sh-ic">' + i.icon + '</span><span class="sh-tx"><b>' + esc(c.name || 'Set Challenge') + '</b>' +
             '<small>' + (i.pl.won ? 'Won, 1st' : ordinal(i.pl.place)) + ' place' + ' of ' + i.pl.of + ' &middot; ' + esc(c.legs.length > 1 ? c.legs.length + ' games' : (l0 && l0.title) || '') +
-            ' &middot; score ' + i.pl.total + ' &middot; ' + when(c.closed_at || c.closes_at) + '</small></span></button>';
+            ' &middot; ' + (chalIsAth(c) ? i.pl.total + ' pts' : 'score ' + i.pl.total) + ' &middot; ' + when(c.closed_at || c.closes_at) + '</small></span></button>';
         }).join('') + '</div>'
         : '<p class="pl-note">No trophies yet. Win a challenge for a &#127942;, or come 2nd or 3rd for a medal.</p>';
       h += '<p class="pl-note ch-rules">A trophy for each challenge you win (ties share it), and a medal for 2nd or 3rd. Only finished challenges with at least two players count. Tap one to see that challenge.</p>';
@@ -6896,12 +6920,13 @@ window.onerror = function (msg, src, line) {
     });
   }
   function chalReady(c, leg) {
-    var l = c.legs[leg], others = chalTotals(c).filter(function (p) { return p.total != null && p.name !== me.name; });
-    var best = others.length ? Math.max.apply(null, others.map(function (p) { return p.total; })) : null;
-    chalPage('&#9876;&#65039; ' + esc(l.title), '<div class="ch-card ch-turn"><div class="ch-head">Challenge from <b>' + esc(c.creator) + '</b> &middot; ' + chalDaysLeft(c.closes_at) + '</div>' +
+    var l = c.legs[leg], n = c.legs.length, sc = [];
+    (c.players || []).forEach(function (p) { if (p.name !== me.name) (p.entries || []).forEach(function (e) { if (e.leg === leg && e.score != null) sc.push(+e.score); }); });
+    var best = sc.length ? Math.max.apply(null, sc) : null, ath = chalIsAth(c);
+    chalPage((ath ? '&#127941; ' : '&#9876;&#65039; ') + (n > 1 ? 'Game ' + (leg + 1) + ' of ' + n + ': ' : '') + esc(l.title), '<div class="ch-card ch-turn"><div class="ch-head">' + (ath ? esc(c.name || 'Setathlon') + ' from' : 'Challenge from') + ' <b>' + esc(c.creator) + '</b> &middot; ' + chalDaysLeft(c.closes_at) + '</div>' +
       (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') +
       '<div class="ch-sub">Settings</div>' + chalOptsHTML(l) +
-      (best != null ? '<p class="ch-beat">Score to beat: <b>' + best + '</b></p>' : '<p class="ch-beat">Nobody has played it yet.</p>') +
+      (best != null ? '<p class="ch-beat">' + (ath ? 'Best score in this game so far' : 'Score to beat') + ': <b>' + best + '</b></p>' : '<p class="ch-beat">Nobody has played it yet.</p>') +
       '<p class="pl-note">Everyone gets the exact same cards. <b>One try:</b> your first finished game counts, even if you end it early.</p></div>' +
       '<div class="learn-end"><button id="ch-go" class="primary">Start</button> <button id="ch-back">Back</button></div>');
     $('ch-back').onclick = openChallenges;
@@ -6924,7 +6949,7 @@ window.onerror = function (msg, src, line) {
     MODES[mode].opts.forEach(function (op) { if (o[op.key] === undefined) o[op.key] = op.choices[op.def][0]; });   // options added since
     CHAL_OWN.forEach(function (k) { if (k in mineOpt) o[k] = mineOpt[k]; });
     currentMode = mode;
-    nextDeal = { seed: l.seed, chal: { id: c.id, leg: leg, title: l.title, from: c.creator } };
+    nextDeal = { seed: l.seed, chal: { id: c.id, leg: leg, title: l.title, from: c.creator, n: (c.legs || []).length } };
     startModeWith(mode, o);
   }
   // At the end of a challenge game: save the score to the challenge and say where it stands.
@@ -6938,7 +6963,7 @@ window.onerror = function (msg, src, line) {
       var td = $('ch-res'); if (!td) return;
       if (!ok || !r) { td.textContent = 'Couldn\'t save to the challenge (no internet?)'; return; }
       var msg = r.closed && !r.ok ? 'This challenge had already ended.' : r.already ? 'You already had a score in this challenge (' + r.score + ').' :
-        r.closed ? 'Everyone has played: the challenge is over!' : 'Challenge: number ' + r.place + ' of ' + r.played + ' so far' + (r.waiting ? ', waiting on ' + r.waiting + ' more' : '');
+        r.closed ? 'Everyone has played: the challenge is over!' : (g.chal.n > 1 ? 'Game ' + (g.chal.leg + 1) + ' of ' + g.chal.n + ': ' : 'Challenge: ') + 'number ' + r.place + ' of ' + r.played + ' so far' + (r.waiting ? ', waiting on ' + r.waiting + ' more' : '');
       td.innerHTML = '&#9876;&#65039; ' + msg + ' <button id="ch-see" class="link-btn">See challenge</button>';
       $('ch-see').onclick = openChallenges;
       chalRefresh();
@@ -6959,38 +6984,74 @@ window.onerror = function (msg, src, line) {
     };
   }
   // New challenge: pick a game, then its options (the normal setup page), then the players.
-  function chalNew() {
+  // New Setathlon (ath): pick a game and its options, then "Add another game" or go on to the players (2+ games).
+  function chalNew(ath, keep) {
+    if (!keep) { chalDraft = ath ? { ath: true, legs: [], origin: 'new' } : null; }
+    ath = !!(chalDraft && chalDraft.ath);
+    chalEditIdx = -1;
     var modes = Object.keys(MODES).filter(function (m) { return chalOk(m); });
     var order = [].map.call(document.querySelectorAll('.mode-btn[data-mode]'), function (b) { return b.getAttribute('data-mode'); });
     modes.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
-    chalPage('&#9876;&#65039; New challenge', '<p class="pl-note">Pick the game. Everyone you challenge gets the exact same cards.</p><div id="ch-games">' +
-      modes.map(function (m) { return '<div class="pl-row"><button class="pl-pick" data-mode="' + m + '">' + esc(MODES[m].title) + '</button></div>'; }).join('') +
-      '</div><div class="learn-end"><button id="ch-back">Back</button></div>');
+    var d = chalDraft, legs = ath ? d.legs : [], h = '';
+    if (ath) {
+      h += '<p class="pl-note">A Setathlon is a challenge of two or more games. Everyone plays the same cards in each game. ' +
+        'In each game 1st place gets as many points as there are players, 2nd one less, and so on. Most points wins.</p>';
+      if (legs.length) h += '<div class="ch-card"><div class="ch-sub">Your games so far</div>' + legs.map(function (l, i) {
+        return '<div class="ch-leg">Game ' + (i + 1) + ': <span><b>' + esc(l.title) + '</b> <small class="ch-set">' + chalOptsShort(l) + '</small></span> ' +
+          '<button class="link-btn ch-ed" data-i="' + i + '">Change</button> <button class="link-btn ch-rm" data-i="' + i + '">Remove</button></div>'; }).join('') + '</div>';
+      h += '<p class="pl-note">' + (legs.length ? 'Add game ' + (legs.length + 1) + ':' : 'Pick the first game:') + '</p>';
+    } else h += '<p class="pl-note">Pick the game. Everyone you challenge gets the exact same cards.</p>';
+    h += '<div id="ch-games">' + modes.map(function (m) { return '<div class="pl-row"><button class="pl-pick" data-mode="' + m + '">' + esc(MODES[m].title) + '</button></div>'; }).join('') + '</div>' +
+      '<div class="learn-end">' + (ath && legs.length >= 2 ? '<button id="ch-next" class="primary">Next: pick players</button> ' : '') + '<button id="ch-back">Back</button></div>';
+    chalPage(ath ? '&#127941; New Setathlon' : '&#9876;&#65039; New challenge', h);
     $('ch-back').onclick = openChallenges;
+    if ($('ch-next')) $('ch-next').onclick = function () { chalPickPlayers(chalDraft); };
     [].forEach.call($('ch-games').querySelectorAll('.pl-pick'), function (b) {
-      b.onclick = function () { chalDraft = null; chalSetupPending = true; openSetup(b.getAttribute('data-mode')); };
+      b.onclick = function () { if (!ath) chalDraft = null; chalSetupPending = true; openSetup(b.getAttribute('data-mode')); };
+    });
+    [].forEach.call(document.querySelectorAll('#players-body .ch-rm'), function (b) {
+      b.onclick = function () { legs.splice(+b.getAttribute('data-i'), 1); chalNew(true, true); };
+    });
+    [].forEach.call(document.querySelectorAll('#players-body .ch-ed'), function (b) {
+      b.onclick = function () { chalAthEdit(+b.getAttribute('data-i')); };
     });
   }
-  function chalSetupNext() {
+  // Change one game of the Setathlon being set up: its setup page with its settings, then back.
+  function chalAthEdit(i) {
+    var l = chalDraft.legs[i];
+    loadChosen(); chosen[l.mode] = idxFromOpt(l.mode, l.opt) || {}; saveChosen();
+    chalEditIdx = i; chalSetupPending = true; beatNext = true; openSetup(l.mode); beatNext = false;
+  }
+  function chalSetupNext(add) {
     var mode = currentMode, opt = settingsFor(mode);
     if (!chalOk(mode, opt)) { toast('setup', 'Challenges are for one player: set Players to 1', 'bad', 2600); return; }
-    var d = chalDraft, ch = { legs: [chalLegOf(mode, opt, C.newSeed())], origin: 'new', back: function () { chalSetupPending = true; openSetup(mode); } };
-    if (d && d.legs && d.legs[0].mode === mode) { ch.picked = d.picked; ch.days = d.days; ch.note = d.note; }
+    var d = chalDraft;
+    if (d && d.ath) {
+      var leg = chalLegOf(mode, opt, C.newSeed());
+      if (chalEditIdx >= 0) { d.legs[chalEditIdx] = leg; chalEditIdx = -1; if (d.picked && d.legs.length >= 2) { chalReview(d); return; } chalNew(true, true); return; }
+      d.legs.push(leg);
+      if (add || d.legs.length < 2) { chalNew(true, true); if (!add) toast('players', 'A Setathlon needs at least 2 games: pick the next one', 'info', 2600); return; }
+      chalPickPlayers(d);
+      return;
+    }
+    var ch = { legs: [chalLegOf(mode, opt, C.newSeed())], origin: 'new', back: function () { chalSetupPending = true; openSetup(mode); } };
+    if (d && d.legs && d.legs[0].mode === mode) { ch.picked = d.picked; ch.days = d.days; ch.note = d.note; ch.cname = d.cname; }
     chalPickPlayers(ch);
   }
   // Picks made while setting up a new challenge, kept when you go back to change the settings.
   var chalDraft = null;
   function chalPickPlayers(ch) {
-    if (!ch.picked) { var d = ch.origin === 'new' && chalDraft || {}; ch.picked = d.picked || {}; ch.days = d.days || 3; ch.note = d.note != null ? d.note : 'Up for a challenge?'; ch.cname = d.cname || 'Set Challenge'; }
+    if (ch.ath) ch.back = function () { chalNew(true, true); };
+    if (!ch.picked) { var d = ch.origin === 'new' && chalDraft || {}; ch.picked = d.picked || {}; ch.days = d.days || (ch.ath ? 7 : 3); ch.note = d.note != null ? d.note : 'Up for a challenge?'; ch.cname = d.cname || (ch.ath ? 'Setathlon' : 'Set Challenge'); }
     if (ch.origin === 'new') chalDraft = ch;
     var picked = ch.picked;
-    chalPage('&#9876;&#65039; Who do you challenge?', '<div class="ch-card"><div class="ch-title">' + esc(ch.legs[0].title) + '</div><div class="ch-head">' + chalOptsShort(ch.legs[0]) + '</div>' +
+    chalPage('&#9876;&#65039; Who do you challenge?', '<div class="ch-card">' + ch.legs.map(function (l, i) { return '<div class="ch-title">' + (ch.legs.length > 1 ? 'Game ' + (i + 1) + ': ' : '') + esc(l.title) + '</div><div class="ch-head">' + chalOptsShort(l) + '</div>'; }).join('') +
       (ch.entry ? '<p class="ch-beat">Your score to beat: <b>' + ch.entry.score + '</b></p>' : '') + '</div>' +
       '<div class="ch-pick-top"><button id="ch-all" class="link-btn">Select everyone</button> <span id="ch-count" class="pl-note">0 picked</span></div>' +
       '<div id="ch-names"><p class="pl-note">Loading players&hellip;</p></div>' +
       '<div class="opt"><div class="label">Time to play</div><div class="seg" id="ch-days">' +
       [[1, '1 day'], [3, '3 days'], [7, '1 week']].map(function (d) { return '<button data-d="' + d[0] + '"' + (d[0] === ch.days ? ' class="on"' : '') + '>' + d[1] + '</button>'; }).join('') + '</div></div>' +
-      '<div class="opt"><div class="label">Challenge name</div><input id="ch-cname" class="ch-note-in" maxlength="60" placeholder="Set Challenge"></div>' +
+      '<div class="opt"><div class="label">Challenge name</div><input id="ch-cname" class="ch-note-in" maxlength="60" placeholder="' + (ch.ath ? 'Setathlon' : 'Set Challenge') + '"></div>' +
       '<div class="opt"><div class="label">Message (optional)</div><input id="ch-note" class="ch-note-in" maxlength="200" placeholder="Up for a challenge?"></div>' +
       '<div class="learn-end"><button id="ch-next" class="primary">Next: check it</button> <button id="ch-back">Back</button></div>');
     $('ch-note').value = ch.note;
@@ -7022,7 +7083,7 @@ window.onerror = function (msg, src, line) {
     });
     $('ch-next').onclick = function () {
       ch.note = $('ch-note').value;
-      ch.cname = $('ch-cname').value.trim() || 'Set Challenge';
+      ch.cname = $('ch-cname').value.trim() || (ch.ath ? 'Setathlon' : 'Set Challenge');
       if (!Object.keys(picked).length) { toast('players', 'Pick at least one player', 'bad', 2000); return; }
       chalReview(ch);
     };
@@ -7033,10 +7094,12 @@ window.onerror = function (msg, src, line) {
     function picked0() { return ch.picked; }
     var l0 = ch.legs[0], days = ch.days, dayTxt = days === 7 ? '1 week' : days + ' day' + (days > 1 ? 's' : '');
     chalPage('&#9876;&#65039; Check your challenge', '<div class="ch-card">' +
-      '<div class="ch-title">&#9876;&#65039; ' + esc(ch.cname || 'Set Challenge') + '</div>' +
+      '<div class="ch-title">' + (ch.ath ? '&#127941; ' : '&#9876;&#65039; ') + esc(ch.cname || 'Set Challenge') + '</div>' +
+      (ch.ath ? '<p class="pl-note ch-small">Setathlon: in each game 1st place gets ' + (names.length + 1) + ' points, 2nd ' + names.length + ', and so on. Most points wins. Scores are kept, but only places count.</p>' +
+        ch.legs.map(function (l, i) { return '<div class="ch-sub">Game ' + (i + 1) + ': ' + esc(l.title) + '</div>' + chalOptsHTML(l); }).join('') :
       '<div class="ch-sub">Game</div><div><b>' + esc(l0.title) + '</b></div>' +
-      '<div class="ch-sub">Settings</div>' + chalOptsHTML(l0) +
-      (ch.origin === 'new' ? '<button id="ch-edit-set" class="link-btn">Change settings</button>' : '<p class="pl-note ch-small">Same cards and settings as the game you just played.</p>') +
+      '<div class="ch-sub">Settings</div>' + chalOptsHTML(l0)) +
+      (ch.ath ? '<button id="ch-edit-set" class="link-btn">Change, add or remove games</button>' : ch.origin === 'new' ? '<button id="ch-edit-set" class="link-btn">Change settings</button>' : '<p class="pl-note ch-small">Same cards and settings as the game you just played.</p>') +
       (ch.entry ? '<p class="ch-beat">Your score to beat: <b>' + ch.entry.score + '</b></p>' : '') +
       '<div class="ch-sub">Players (' + names.length + ')</div><div class="ch-names-list">' + names.map(esc).join(', ') + (ch.origin === 'new' ? ', and you' : '') + '</div>' +
       '<button id="ch-edit-pl" class="link-btn">Change name, players, time or message</button>' +
@@ -7054,15 +7117,16 @@ window.onerror = function (msg, src, line) {
         btn.disabled = false;
         if (!ok || !r || !r.id) { toast('players', (r && r.message) || 'Couldn\'t send the challenge (no internet?)', 'bad', 3000); return; }
         if (ch.origin === 'new') chalDraft = null;
+        var ath = ch.ath;
         var who = names.length === 1 ? names[0] : names.length + ' players';
         if (ch.origin === 'after') { showScreen('results'); toast('results', 'Challenge sent to ' + who + '!', 'good', 2600); var rb = $('res-chal'); if (rb) rb.style.display = 'none'; return; }
         // New challenge: the sender plays it too.
-        chalPage('&#9876;&#65039; Challenge sent', '<p class="pl-note">Sent to ' + esc(who) + '. They have ' + (days === 7 ? 'a week' : days + ' day' + (days > 1 ? 's' : '')) + ' to play it.</p>' +
+        chalPage(ath ? '&#127941; Setathlon sent' : '&#9876;&#65039; Challenge sent', '<p class="pl-note">Sent to ' + esc(who) + '. They have ' + (days === 7 ? 'a week' : days + ' day' + (days > 1 ? 's' : '')) + ' to play it.</p>' +
           '<p class="pl-note">You play the same cards too. Play now, or later from <b>Challenges</b> on the menu.</p>' +
-          '<div class="learn-end"><button id="ch-now" class="primary">Play it now</button> <button id="ch-later">Later</button></div>');
+          '<div class="learn-end"><button id="ch-now" class="primary">' + (ath ? 'Play game 1 now' : 'Play it now') + '</button> <button id="ch-later">Later</button></div>');
         $('ch-later').onclick = openChallenges;
         $('ch-now').onclick = function () {
-          var c = { id: r.id, creator: me.name, legs: ch.legs, closes_at: new Date(Date.now() + days * 864e5).toISOString(), note: noteTxt, players: [] };
+          var c = { id: r.id, creator: me.name, legs: ch.legs, scoring: ath ? 'places' : 'total', closes_at: new Date(Date.now() + days * 864e5).toISOString(), note: noteTxt, players: [] };
           rpc('challenge_start', { p_name: me.name, p_pin: me.pin, p_id: r.id, p_leg: 0 }, function (ok2) {
             if (!ok2) { toast('players', 'Can\'t reach the challenge right now', 'bad', 2500); return; }
             chalStart(c, 0);
