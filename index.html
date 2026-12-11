@@ -1140,6 +1140,14 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
   .mode-grid > .learn-btn { margin: 0; max-width: none; height: 100%; font-size: 19px; line-height: 1.3; }
   .mode-grid #btn-chal { grid-column: auto; }
 }
+/* Tablet menu: trim the top so the whole menu fits without scrolling */
+@media (min-width: 700px) and (min-height: 501px) {
+  #menu { padding-top: 10px; }
+  #menu > #menu-toast { position: absolute; }
+  #menu h1 { font-size: 34px; line-height: 1.1; }
+  #menu .sub { margin-bottom: 8px; }
+  .menu-row button { white-space: nowrap; font-size: 16px; padding: 10px 6px; }
+}
 
 </style>
 <title>SET Game</title>
@@ -1367,7 +1375,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:00"; window.SET_BUILD = 79;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:06"; window.SET_BUILD = 80;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
