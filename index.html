@@ -1172,6 +1172,15 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .ch-how.ch-how-q { text-decoration: none; font-size: 15px; padding: 0 2px; }
 /* Replay ▶ buttons line up in a column, whatever the width of the score (decimal scores, user 2026-12-11) */
 .rp-sc { display: inline-block; text-align: right; }
+/* Set or Not review (2026-12-11): hands grouped, green outline = right, red = wrong */
+.rv-son-h { font-size: 17px; margin: 14px 0 6px; color: #51cf66; }
+.rv-son-h.bad { color: #ff6b6b; }
+.rv-son-h b { color: #fff; margin-left: 4px; }
+.rv-son-hand { border: 3px solid #51cf66; border-radius: 10px; padding: 6px 6px 2px; margin: 0 8px 8px 0; background: #253342; }
+.rv-son-hand.bad { border-color: #ff6b6b; }
+.rv-son-hand .rv-cards { margin-right: 0; }
+.rv-son-hand .rv-lbl { font-size: 13px; }
+.rv-son-none { margin-left: 4px; }
 
 </style>
 <title>SET Game</title>
@@ -1400,7 +1409,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 22:14"; window.SET_BUILD = 88;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-11 06:43"; window.SET_BUILD = 89;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3207,6 +3216,7 @@ window.onerror = function (msg, src, line) {
           '<div class="rv-lbl">Sheet ' + e.no + ': found ' + e.found + ' of ' + e.total + ' sets, ' + e.pts + ' of ' + e.max + ' points</div>';
         if (e.missed.length) html += '<div class="rv-lbl">Missed:</div><div class="rv-wrap">' + e.missed.map(mini).join('') + '</div>';
         html += '</div></div>';
+      } else if (e.kind === 'son') { /* grouped below */
       } else if (e.kind === 'build') {
         html += '<div class="rv-row ' + (e.ok ? 'ok' : 'miss') + '"><div class="rv-n">' + (i + 1) + '</div>' +
           '<div class="rv-col"><div class="rv-lbl">Given</div>' + mini([e.a, e.b]) + '</div>' +
@@ -3214,6 +3224,21 @@ window.onerror = function (msg, src, line) {
           (e.ok ? '' : '<div class="rv-col"><div class="rv-lbl">Answer</div>' + mini([e.ans]) + '</div>') + '</div>';
       }
     });
+    // Set or Not (user 2026-12-11): every hand you answered, in four groups; green outline = right, red = wrong.
+    var son = log.filter(function (e) { return e.kind === 'son'; });
+    if (son.length) {
+      log.forEach(function (e, i) { e.no = e.no || i + 1; });
+      var FEAT = { n: 'number', s: 'shape', c: 'color', f: 'shading' };
+      var broke = function (cs) { return C.ATTRS.filter(function (k) { var v = cs.map(function (x) { return x[k]; }); return (v[0] === v[1]) !== (v[1] === v[2]) || (v[0] === v[1]) !== (v[0] === v[2]); }).map(function (k) { return FEAT[k]; }); };
+      [['Sets spotted', true, true], ['Fakes spotted', false, false], ['Sets missed', true, false], ['Mistaken sets (fakes you called SET)', false, true]].forEach(function (g) {
+        var hs = son.filter(function (e) { return e.set === g[1] && e.said === g[2]; }), right = g[1] === g[2];
+        html += '<div class="rv-son-h ' + (right ? 'ok' : 'bad') + '">' + (right ? '&#10003; ' : '&#10007; ') + g[0] + ' <b>' + hs.length + '</b></div>';
+        html += hs.length ? '<div class="rv-wrap rv-son">' + hs.map(function (e) {
+          var why = e.set ? '' : broke(e.cards).join(', ') + ' off';
+          return '<div class="rv-son-hand ' + (right ? 'ok' : 'bad') + '"><div class="rv-lbl">#' + e.no + ' &middot; ' + (+e.secs || 0).toFixed(1) + 's' + (why ? ' &middot; ' + why : '') + '</div>' + mini(e.cards) + '</div>';
+        }).join('') + '</div>' : '<div class="rv-lbl rv-son-none">None</div>';
+      });
+    }
     $('res-review').innerHTML = html || '<div class="rv-lbl">Nothing to review yet.</div>';
     $('res-review').style.display = 'none';
     $('res-review-btn').style.display = html ? '' : 'none';
@@ -4497,6 +4522,8 @@ window.onerror = function (msg, src, line) {
     if (!game || game.mode !== 'son' || game.over || game.busy || game.paused) return;
     var h = game.hand, ok = saysSet === h.set;
     game.busy = true;
+    // Every hand goes in the log for the review (user 2026-12-11) and the database.
+    game.log.push({ kind: 'son', cards: h.cards.slice(), set: h.set, said: saysSet, ok: ok, secs: Math.round((Date.now() - game.markAt) / 10) / 100 });
     // Shown only in replays (hidden while playing): what was chosen for the hand before.
     game.sonN = (game.sonN || 0) + 1;
     $('son-last').className = 'son-last ' + (ok ? 'good' : 'bad');
@@ -5690,7 +5717,8 @@ window.onerror = function (msg, src, line) {
       playersData = { stats: {}, sets: {} }; playersData.stats[name] = r.stats || {}; playersData.sets[name] = r.sets || {};
       statsOnline = true;
       openPlayerStats(name);
-      $('players-body').insertAdjacentHTML('afterbegin', '<p class="rp-open-line"><button class="link-btn" id="st-replays">&#127916; Saved games (replays)</button></p>');
+      $('players-body').insertAdjacentHTML('afterbegin', '<p class="rp-open-line"><button class="link-btn" id="st-replays">&#127916; Saved games (replays)</button>' + (onlineOn ? ' &nbsp; <button class="link-btn" id="st-shelf">&#127942; Trophy shelf</button>' : '') + '</p>');
+      if ($('st-shelf')) $('st-shelf').onclick = function () { chalShelf(function () { openOnlineStats(name, back); }, name); };
       if (r.coins != null) $('players-body').insertAdjacentHTML('afterbegin', '<p class="coin-line">&#128176; <b>' + r.coins + '</b> BenCoins</p>');
       $('st-replays').onclick = function () { openReplays(name, function () { openOnlineStats(name, back); }); };
       if (back) {
@@ -6793,6 +6821,31 @@ window.onerror = function (msg, src, line) {
         done: done.length, tries: (p.entries || []).reduce(function (a, e) { return Math.max(a, e.tries || 0); }, 0), started: started, entries: p.entries || [] };
     });
   }
+  // Declined players (or ones who ran out of time without playing) aren't in the challenge any more: they move
+  // from c.players to c.declined, so places, points and "of N" only count the players who took part.
+  function chalNorm(list) {
+    (list || []).forEach(function (c) {
+      if (c.normed) return; c.normed = true;
+      c.declined = (c.players || []).filter(function (p) { return p.declined; });
+      c.players = (c.players || []).filter(function (p) { return !p.declined; });
+    });
+    return list || [];
+  }
+  // Every finished challenge (2+ players) this player took part in: a trophy for a win, a medal for 2nd or 3rd,
+  // and a participation ribbon for the rest (user 2026-12-11).
+  function chalAwards(list, who) {
+    var items = [];
+    chalNorm(list).forEach(function (c) {
+      if (c.status === 'open' || (c.players || []).length < 2) return;
+      var p = (c.players || []).filter(function (x) { return x.name === who; })[0]; if (!p) return;
+      var pl = chalPlace(c, who), rank = pl && pl.won ? 1 : pl && pl.place <= 3 ? pl.place : 4;
+      if (!pl) pl = { place: 0, of: c.players.length, won: false, total: null };
+      items.push({ c: c, pl: pl, rank: rank, icon: rank === 1 ? (chalIsAth(c) ? '&#127941;' : '&#127942;') : rank === 2 ? '&#129352;' : rank === 3 ? '&#129353;' : '&#127895;&#65039;' });
+    });
+    items.sort(function (a, b) { return a.rank - b.rank || (new Date(b.c.closed_at || b.c.closes_at) - new Date(a.c.closed_at || a.c.closes_at)); });
+    return { items: items, cnt: [1, 2, 3, 4].map(function (k) { return items.filter(function (i) { return i.rank === k; }).length; }) };
+  }
+  function chalAwardSum(cnt) { return '&#127942; ' + cnt[0] + ' &nbsp; &#129352; ' + cnt[1] + ' &nbsp; &#129353; ' + cnt[2] + ' &nbsp; &#127895;&#65039; ' + cnt[3]; }
   function chalMine(c) { var t = chalTotals(c).filter(function (p) { return me && p.name === me.name; })[0]; return t || null; }
   function chalCard(c) {
     var open = c.status === 'open', mine = chalMine(c), n = (c.legs || []).length, rows = chalTotals(c);
@@ -6836,6 +6889,10 @@ window.onerror = function (msg, src, line) {
       '<div class="ch-head">' + head + '</div>' + (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') +
       (ath ? '<div class="ch-small pl-note">Setathlon: in each game 1st place gets ' + ath.np + ' points, 2nd ' + (ath.np - 1) + ', and so on. Most points wins.</div>' : '') + legs +
       '<table class="ch-tbl">' + tr + '</table>' +
+      ((c.declined || []).length ? '<div class="ch-small pl-note ch-decl">' + [['declined', 'Declined'], ['timeout', 'Didn\'t play in time']].map(function (k) {
+        var nm = c.declined.filter(function (p) { return p.declined === k[0]; }).map(function (p) { return esc(p.name); });
+        return nm.length ? k[1] + ': ' + nm.join(', ') : ''; }).filter(Boolean).join(' &middot; ') + '</div>' : '') +
+      (open && mine && mine.done === 0 ? '<div class="ch-rm-row"><button class="ch-decline" data-id="' + c.id + '">&#10006; Decline</button></div>' : '') +
       (!open && me && (c.players || []).some(function (p) { return p.name === me.name; }) ? '<div class="ch-rm-row"><button class="ch-rematch" data-id="' + c.id + '">&#128257; Rematch</button></div>' : '') + '</div>';
   }
   function openChallenges() {
@@ -6860,7 +6917,7 @@ window.onerror = function (msg, src, line) {
       var box = $('ch-list'); if (!box || !me || me.name !== who) return;
       if (!ok || !r) { box.innerHTML = '<p class="pl-note">Can\'t reach the challenges right now. Check the internet connection.</p>'; return; }
       chalData = r;
-      var list = r.list || [], n = function (c) { return (c.legs || []).length; };
+      var list = chalNorm(r.list), n = function (c) { return (c.legs || []).length; };
       var turn = list.filter(function (c) { var m = chalMine(c); return c.status === 'open' && m && m.done < n(c); });
       var wait = list.filter(function (c) { var m = chalMine(c); return c.status === 'open' && !(m && m.done < n(c)); });
       var done = list.filter(function (c) { return c.status !== 'open' && !c.archived; });
@@ -6871,9 +6928,10 @@ window.onerror = function (msg, src, line) {
       if (wait.length) h += '<h3 class="ch-sec">Waiting for the others</h3>' + wait.map(chalCard).join('');
       if (done.length) h += '<h3 class="ch-sec">Finished</h3>' + done.map(chalCard).join('');
       if (nArch) h += '<div class="learn-end"><button id="ch-show-arch">&#128452;&#65039; Archived challenges (' + nArch + ')</button></div>';
-      // Trophy count per player; tap a row for that player's trophy shelf (user 2026-12-11).
-      if ((r.trophies || []).length) h += '<h3 class="ch-sec">&#127942; Trophies</h3><table class="ch-tbl ch-troph">' +
-        r.trophies.map(function (t) { return '<tr class="ch-tap ch-shelf-row' + (t.name === me.name ? ' ch-me' : '') + '" data-name="' + esc(t.name) + '"><td>' + esc(t.name) + ' <small class="ch-more">trophy shelf &#9656;</small></td><td class="v">&#127942; ' + t.wins + '</td></tr>'; }).join('') + '</table>';
+      // Only your own trophies, medals and ribbons here; tap for your shelf (user 2026-12-11). Others' shelves: their stats page.
+      var aw = chalAwards(list, me.name);
+      if (aw.items.length) h += '<h3 class="ch-sec">&#127942; Your trophies</h3><table class="ch-tbl ch-troph"><tr class="ch-shelf-row ch-me" data-name="' + esc(me.name) + '"><td>' +
+        chalAwardSum(aw.cnt) + '</td><td class="v"><small class="ch-more">trophy shelf &#9656;</small></td></tr></table>';
       if (!list.length) h += '<p class="pl-note">No challenges yet. Tap <b>New challenge</b> to pick a game and send the same deal to other players. ' +
         'You can also tap <b>Challenge someone</b> on the results screen after a good game.</p>';
       h += '<p class="pl-note ch-rules">Everyone gets the exact same cards. Your first finished game counts (if you leave a game, starting again shows as another try). ' +
@@ -6902,6 +6960,20 @@ window.onerror = function (msg, src, line) {
       [].forEach.call(box.querySelectorAll('.ch-resume'), function (b) { b.onclick = function () { b.disabled = true; pauseTake(+b.getAttribute('data-pz')); }; });
       [].forEach.call(box.querySelectorAll('.ch-rematch'), function (b) {
         b.onclick = function () { var id = +b.getAttribute('data-id'), c = list.filter(function (x) { return x.id === id; })[0]; if (c) chalRematch(c); };
+      });
+      [].forEach.call(box.querySelectorAll('.ch-decline'), function (b) {
+        b.onclick = function () {
+          if (!endConfirm(b)) return;
+          b.disabled = true;
+          var id = +b.getAttribute('data-id');
+          rpc('challenge_decline', { p_name: me.name, p_pin: me.pin, p_id: id }, function (ok, r) {
+            b.disabled = false;
+            if (!ok || !r || !r.ok) { toast('players', 'Couldn\'t decline it right now (no internet, or you have already played).', 'bad', 2800); return; }
+            pausedList = pausedList.filter(function (x) { return x.mode.indexOf('chal:' + id + ':') !== 0; });
+            toast('players', 'Declined. It\'s gone from your list.', 'good', 2200);
+            openChallenges(); chalRefresh();
+          });
+        };
       });
       [].forEach.call(box.querySelectorAll('.ch-arch'), function (b) {
         b.onclick = function (e) {
@@ -6956,23 +7028,16 @@ window.onerror = function (msg, src, line) {
     rpc('challenge_shelf', { p_who: who }, function (ok, r) {
       var box = $('ch-list'); if (!box || $('players-title').textContent.indexOf(who + '\'s trophy shelf') < 0) return;
       if (!ok || !Array.isArray(r)) { box.innerHTML = '<p class="pl-note">Can\'t reach the challenges right now. Check the internet connection.</p>'; return; }
-      var list = r, items = [], mine = me && me.name === who;
-      list.forEach(function (c) {
-        if (c.status === 'open' || (c.players || []).length < 2) return;
-        var pl = chalPlace(c, who); if (!pl || (!pl.won && pl.place > 3)) return;
-        items.push({ c: c, pl: pl, icon: pl.won ? (chalIsAth(c) ? '&#127941;' : '&#127942;') : pl.place === 2 ? '&#129352;' : '&#129353;', rank: pl.won ? 1 : pl.place });
-      });
-      items.sort(function (a, b) { return a.rank - b.rank || (new Date(b.c.closed_at || b.c.closes_at) - new Date(a.c.closed_at || a.c.closes_at)); });
-      var cnt = [1, 2, 3].map(function (k) { return items.filter(function (i) { return i.rank === k; }).length; });
-      var h = items.length ? '<div class="sh-sum">&#127942; ' + cnt[0] + ' &nbsp; &#129352; ' + cnt[1] + ' &nbsp; &#129353; ' + cnt[2] + '</div><div class="sh-list">' +
+      var list = r, mine = me && me.name === who, aw = chalAwards(list, who), items = aw.items;
+      var h = items.length ? '<div class="sh-sum">' + chalAwardSum(aw.cnt) + '</div><div class="sh-list">' +
         items.map(function (i) {
           var c = i.c, l0 = c.legs && c.legs[0];
           return '<button class="sh-item" data-id="' + c.id + '"><span class="sh-ic">' + i.icon + '</span><span class="sh-tx"><b>' + esc(c.name || 'Set Challenge') + '</b>' +
-            '<small>' + (i.pl.won ? 'Won, 1st' : ordinal(i.pl.place)) + ' place' + ' of ' + i.pl.of + ' &middot; ' + esc(c.legs.length > 1 ? c.legs.length + ' games' : (l0 && l0.title) || '') +
-            ' &middot; ' + (chalIsAth(c) ? i.pl.total + ' pts' : 'score ' + i.pl.total) + ' &middot; ' + when(c.closed_at || c.closes_at) + '</small></span></button>';
+            '<small>' + (i.pl.won ? 'Won, 1st place of ' + i.pl.of : i.pl.place ? ordinal(i.pl.place) + ' place of ' + i.pl.of : 'Took part, ' + i.pl.of + ' players') + ' &middot; ' + esc(c.legs.length > 1 ? c.legs.length + ' games' : (l0 && l0.title) || '') +
+            (i.pl.total != null ? ' &middot; ' + (chalIsAth(c) ? i.pl.total + ' pts' : 'score ' + i.pl.total) : '') + ' &middot; ' + when(c.closed_at || c.closes_at) + '</small></span></button>';
         }).join('') + '</div>'
-        : '<p class="pl-note">No trophies yet. ' + (mine ? 'Win a challenge for a &#127942;, or come 2nd or 3rd for a medal.' : '') + '</p>';
-      h += '<p class="pl-note ch-rules">A trophy for each challenge won (ties share it), and a medal for 2nd or 3rd. Only finished challenges with at least two players count. Tap one to see that challenge.</p>';
+        : '<p class="pl-note">No trophies yet. ' + (mine ? 'Play a challenge for a &#127895;&#65039; ribbon, win one for a &#127942;, or come 2nd or 3rd for a medal.' : '') + '</p>';
+      h += '<p class="pl-note ch-rules">A trophy for each challenge won (ties share it), a medal for 2nd or 3rd, and a ribbon for taking part in any other. Only finished challenges with at least two players count, and declining (or not playing in time) earns nothing. Tap one to see that challenge.</p>';
       box.innerHTML = h;
       [].forEach.call(box.querySelectorAll('.sh-item'), function (b) {
         b.onclick = function () {
