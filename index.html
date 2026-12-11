@@ -1390,7 +1390,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:29"; window.SET_BUILD = 82;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:34"; window.SET_BUILD = 83;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5416,7 +5416,12 @@ window.onerror = function (msg, src, line) {
     { v: 69, date: 'Dec 10, 2026', title: 'Pause now, finish later', body:
       '<p><b>&#10074;&#10074; Pause:</b> every game except Set Slots and Set It Ride now has a <b>Pause</b> button. The clock stops and the cards are hidden until you come back. On a phone, the game also pauses by itself when you switch apps or take a call.</p>' +
       '<p><b>&#128190; Save and finish later:</b> when you\'re signed in, the Pause screen can save your game. Pick it up any time in the next 7 days, on any device: the game\'s button on the menu shows a blinking &#10074;&#10074; and its page has a Resume button. Tap your name to see all your paused games. You can keep one paused game for each game.</p>' +
-      '<p>Your score, clock and cards are kept exactly as you left them.</p>' }
+      '<p>Your score, clock and cards are kept exactly as you left them.</p>' },
+    { v: 83, date: 'Dec 11, 2026', title: 'Challenges, Setathlons and your trophy shelf', body:
+      '<p><b>&#9876;&#65039; Challenges:</b> when you are signed in, tap <b>Challenges</b> on the menu to send a game to other players. Everyone gets the <b>exact same cards</b>, and the best score wins. Pick the game and its settings, give it a name, choose the players and how long they have. ' +
+      'You can also tap <b>Challenge someone</b> on the results screen after a good game: they get the same cards, with your score to beat. Your first finished game counts, and the menu button shows how many challenges are waiting for you.</p>' +
+      '<p><b>&#127941; Setathlon:</b> a challenge with two or more games. Tap <b>New Setathlon</b>, pick a game, then <b>Add another game</b>. In each game, 1st place gets as many points as there are players, 2nd one less, and so on. Most points wins.</p>' +
+      '<p><b>&#127942; Trophy shelf:</b> win a challenge for a trophy, or come 2nd or 3rd for a medal. Find your shelf on the Challenges page or under your name. Tap a trophy to see that challenge. Finished challenges can be archived (only for you).</p>' }
   ];
   var newsJoined = false, newsShown = false;
   function newsLatest() { return NEWS.reduce(function (m, n) { return Math.max(m, n.v); }, 0); }
@@ -6785,7 +6790,7 @@ window.onerror = function (msg, src, line) {
     var head = open ? 'From <b>' + esc(c.creator) + '</b> &middot; ' + chalDaysLeft(c.closes_at)
       : 'From <b>' + esc(c.creator) + '</b> &middot; finished ' + when(c.closed_at || c.closes_at) +
         ((c.winners || []).length ? ' &middot; &#127942; ' + c.winners.map(esc).join(', ') : ' &middot; no winner');
-    var arch = open || !me ? '' : '<button class="ch-arch link-btn" data-id="' + c.id + '" data-on="' + (c.archived ? 0 : 1) + '">' + (c.archived ? 'Unarchive' : '&#128452;&#65039; Archive') + '</button>';
+    var arch = open || !me || !('archived' in c) ? '' : '<button class="ch-arch link-btn" data-id="' + c.id + '" data-on="' + (c.archived ? 0 : 1) + '">' + (c.archived ? 'Unarchive' : '&#128452;&#65039; Archive') + '</button>';
     return '<div class="ch-card' + (myTurn ? ' ch-turn' : '') + (open ? '' : ' ch-closed') + '" id="ch-c' + c.id + '">' + arch +
       '<div class="ch-title">' + (ath ? '&#127941; ' : '&#9876;&#65039; ') + esc(c.name || 'Set Challenge') + '</div>' +
       '<div class="ch-head">' + head + '</div>' + (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') +
@@ -6825,14 +6830,16 @@ window.onerror = function (msg, src, line) {
       if (wait.length) h += '<h3 class="ch-sec">Waiting for the others</h3>' + wait.map(chalCard).join('');
       if (done.length) h += '<h3 class="ch-sec">Finished</h3>' + done.map(chalCard).join('');
       if (nArch) h += '<div class="learn-end"><button id="ch-show-arch">&#128452;&#65039; Archived challenges (' + nArch + ')</button></div>';
+      // Trophy count per player; tap a row for that player's trophy shelf (user 2026-12-11).
       if ((r.trophies || []).length) h += '<h3 class="ch-sec">&#127942; Trophies</h3><table class="ch-tbl ch-troph">' +
-        r.trophies.map(function (t) { return '<tr' + (t.name === me.name ? ' class="ch-me"' : '') + '><td>' + esc(t.name) + '</td><td class="v">' + new Array(Math.min(t.wins, 10) + 1).join('&#127942;') + (t.wins > 10 ? ' ' + t.wins : '') + '</td></tr>'; }).join('') + '</table>';
+        r.trophies.map(function (t) { return '<tr class="ch-tap ch-shelf-row' + (t.name === me.name ? ' ch-me' : '') + '" data-name="' + esc(t.name) + '"><td>' + esc(t.name) + ' <small class="ch-more">trophy shelf &#9656;</small></td><td class="v">&#127942; ' + t.wins + '</td></tr>'; }).join('') + '</table>';
       if (!list.length) h += '<p class="pl-note">No challenges yet. Tap <b>New challenge</b> to pick a game and send the same deal to other players. ' +
         'You can also tap <b>Challenge someone</b> on the results screen after a good game.</p>';
       h += '<p class="pl-note ch-rules">Everyone gets the exact same cards. Your first finished game counts (if you leave a game, starting again shows as another try). ' +
         'A challenge ends when everyone has played or the time runs out. Challenge games also count on the normal leaderboards.</p>';
       box.innerHTML = h;
       if ($('ch-show-arch')) $('ch-show-arch').onclick = function () { chalArchived(list); };
+      [].forEach.call(box.querySelectorAll('.ch-shelf-row'), function (tr) { tr.onclick = function () { chalShelf(openChallenges, tr.getAttribute('data-name')); }; tr.classList.remove('ch-tap'); tr.style.cursor = 'pointer'; });
       chalWire(box, list, openChallenges);
     }
   }
@@ -6883,15 +6890,15 @@ window.onerror = function (msg, src, line) {
   }
   function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   // Trophy shelf: a trophy for each challenge won, a silver or bronze medal for 2nd or 3rd. Tap one to see that challenge.
-  function chalShelf(back) {
-    if (!me) return;
-    var who = me.name;
+  function chalShelf(back, who) {
+    if (!who && !me) return;
+    who = who || me.name;
     chalPage('&#127942; ' + esc(who) + '\'s trophy shelf', '<div id="ch-list"><p class="pl-note">Loading&hellip;</p></div><div class="learn-end"><button id="ch-back" class="primary">Back</button></div>');
     $('ch-back').onclick = back || openChallenges;
-    rpc('challenge_list', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
-      var box = $('ch-list'); if (!box || !me || me.name !== who) return;
-      if (!ok || !r) { box.innerHTML = '<p class="pl-note">Can\'t reach the challenges right now. Check the internet connection.</p>'; return; }
-      var list = r.list || [], items = [];
+    rpc('challenge_shelf', { p_who: who }, function (ok, r) {
+      var box = $('ch-list'); if (!box || $('players-title').textContent.indexOf(who + '\'s trophy shelf') < 0) return;
+      if (!ok || !Array.isArray(r)) { box.innerHTML = '<p class="pl-note">Can\'t reach the challenges right now. Check the internet connection.</p>'; return; }
+      var list = r, items = [], mine = me && me.name === who;
       list.forEach(function (c) {
         if (c.status === 'open' || (c.players || []).length < 2) return;
         var pl = chalPlace(c, who); if (!pl || (!pl.won && pl.place > 3)) return;
@@ -6906,15 +6913,15 @@ window.onerror = function (msg, src, line) {
             '<small>' + (i.pl.won ? 'Won, 1st' : ordinal(i.pl.place)) + ' place' + ' of ' + i.pl.of + ' &middot; ' + esc(c.legs.length > 1 ? c.legs.length + ' games' : (l0 && l0.title) || '') +
             ' &middot; ' + (chalIsAth(c) ? i.pl.total + ' pts' : 'score ' + i.pl.total) + ' &middot; ' + when(c.closed_at || c.closes_at) + '</small></span></button>';
         }).join('') + '</div>'
-        : '<p class="pl-note">No trophies yet. Win a challenge for a &#127942;, or come 2nd or 3rd for a medal.</p>';
-      h += '<p class="pl-note ch-rules">A trophy for each challenge you win (ties share it), and a medal for 2nd or 3rd. Only finished challenges with at least two players count. Tap one to see that challenge.</p>';
+        : '<p class="pl-note">No trophies yet. ' + (mine ? 'Win a challenge for a &#127942;, or come 2nd or 3rd for a medal.' : '') + '</p>';
+      h += '<p class="pl-note ch-rules">A trophy for each challenge won (ties share it), and a medal for 2nd or 3rd. Only finished challenges with at least two players count. Tap one to see that challenge.</p>';
       box.innerHTML = h;
       [].forEach.call(box.querySelectorAll('.sh-item'), function (b) {
         b.onclick = function () {
           var id = +b.getAttribute('data-id'), c = list.filter(function (x) { return x.id === id; })[0]; if (!c) return;
           chalPage('&#9876;&#65039; ' + esc(c.name || 'Set Challenge'), '<div id="ch-list">' + chalCard(c) + '</div><div class="learn-end"><button id="ch-back" class="primary">Back to trophy shelf</button></div>');
-          $('ch-back').onclick = function () { chalShelf(back); };
-          chalWire($('ch-list'), list, function () { chalShelf(back); });
+          $('ch-back').onclick = function () { chalShelf(back, who); };
+          chalWire($('ch-list'), list, function () { chalShelf(back, who); });
         };
       });
     });
