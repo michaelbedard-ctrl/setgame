@@ -1396,7 +1396,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:44"; window.SET_BUILD = 84;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:52"; window.SET_BUILD = 85;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6802,7 +6802,7 @@ window.onerror = function (msg, src, line) {
       '<div class="ch-head">' + head + '</div>' + (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') +
       (ath ? '<div class="ch-small pl-note">Setathlon: in each game 1st place gets ' + ath.np + ' points, 2nd ' + (ath.np - 1) + ', and so on. Most points wins.</div>' : '') + legs +
       '<table class="ch-tbl">' + tr + '</table>' +
-      (!open && me && ('archived' in c) ? '<div class="ch-rm-row"><button class="ch-rematch" data-id="' + c.id + '">&#128257; Rematch</button></div>' : '') + '</div>';
+      (!open && me && (c.players || []).some(function (p) { return p.name === me.name; }) ? '<div class="ch-rm-row"><button class="ch-rematch" data-id="' + c.id + '">&#128257; Rematch</button></div>' : '') + '</div>';
   }
   function openChallenges() {
     chalBack = null;
@@ -6995,8 +6995,15 @@ window.onerror = function (msg, src, line) {
       if (!ok || !r) { td.textContent = 'Couldn\'t save to the challenge (no internet?)'; return; }
       var msg = r.closed && !r.ok ? 'This challenge had already ended.' : r.already ? 'You already had a score in this challenge (' + r.score + ').' :
         r.closed ? 'Everyone has played: the challenge is over!' : (g.chal.n > 1 ? 'Game ' + (g.chal.leg + 1) + ' of ' + g.chal.n + ': ' : 'Challenge: ') + 'number ' + r.place + ' of ' + r.played + ' so far' + (r.waiting ? ', waiting on ' + r.waiting + ' more' : '');
-      td.innerHTML = '&#9876;&#65039; ' + msg + ' <button id="ch-see" class="link-btn">See challenge</button>';
+      td.innerHTML = '&#9876;&#65039; ' + msg + ' <button id="ch-see" class="link-btn">See challenge</button>' + (r.closed && r.ok !== false ? ' <button id="ch-rem" class="link-btn">&#128257; Rematch</button>' : '');
       $('ch-see').onclick = openChallenges;
+      if ($('ch-rem')) $('ch-rem').onclick = function () {
+        var id = g.chal.id;
+        rpc('challenge_list', { p_name: me.name, p_pin: me.pin }, function (ok2, r2) {
+          var c = ok2 && r2 && (r2.list || []).filter(function (x) { return x.id === id; })[0];
+          if (c) chalRematch(c); else toast('results', 'Can\'t reach the challenge right now', 'bad', 2500);
+        });
+      };
       chalRefresh();
     });
   }
