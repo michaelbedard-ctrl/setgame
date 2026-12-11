@@ -1133,6 +1133,13 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .ch-more { color: #74c0fc; font-size: 12px; margin-left: 4px; }
 .ch-tbl tr.ch-det > td { border-top: none; padding-top: 0; }
 .ch-tbl tr.ch-det .ch-opts td { font-size: 13px; }
+/* Tablet (user 2026-12-10): "What is a set?" and Challenges share the top row so the menu fits on one screen.
+   Phones keep the blue bar on its own line, then Challenges. */
+.mode-grid > .learn-btn { margin-bottom: 12px; }
+@media (min-width: 700px) {
+  .mode-grid > .learn-btn { margin: 0; max-width: none; height: 100%; font-size: 19px; line-height: 1.3; }
+  .mode-grid #btn-chal { grid-column: auto; }
+}
 
 </style>
 <title>SET Game</title>
@@ -1158,8 +1165,8 @@ window.onerror = function (msg, src, line) {
   <button id="upd-banner" style="display:none"></button>
   <div id="paused-box" class="paused-box" style="display:none"></div>
   <div class="sub">Find three cards where each feature is all the same or all different.</div>
-  <button id="btn-learn" class="learn-btn">&#127891; New to the game? <b>What is a set?</b></button>
   <div class="mode-grid">
+  <button id="btn-learn" class="learn-btn">&#127891; New to the game? <b>What is a set?</b></button>
   <button class="mode-btn lb-mode ch-mode" id="btn-chal" style="display:none"><i class="mi">&#9876;&#65039;</i><b>Challenges</b><span>Same cards for everyone. Best score wins.</span></button>
   <button class="mode-btn" data-mode="classic"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#127183;</i><b>Classic</b><span>Play the whole deck. Call "no set" when stuck.</span></button>
   <button class="mode-btn" data-mode="build"><i class="glen glen-learn" title="Learning game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg></i><i class="mi">&#128736;&#65039;</i><b>Build the Third Card</b><span>Build the card that completes the set.</span></button>
@@ -1360,7 +1367,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 18:49"; window.SET_BUILD = 78;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:00"; window.SET_BUILD = 79;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1730,6 +1737,7 @@ window.onerror = function (msg, src, line) {
       { key: 'lives', label: 'Mistakes allowed', choices: [[3, '3'], [5, '5'], [10, '10'], [0, 'No limit']], def: 1 },
       { key: 'fakes', label: 'Fake sets', choices: [['random', 'Easy'], ['mixed', 'Mixed'], ['tricky', 'Tricky']], def: 1,
         help: 'About half the hands are real sets. Easy fakes are any three cards; tricky fakes get just one feature wrong.' },
+      PENALTY,
       { key: 'input', label: 'Answer with', choices: [['buttons', 'Buttons'], ['swipe', 'Swipe'], ['both', 'Both']], def: 0,
         help: 'Swipe the cards right for SET, left for NOT.' }] },
     split: { title: 'Set Split', opts: [
@@ -4407,7 +4415,7 @@ window.onerror = function (msg, src, line) {
   function startSon(opt) {
     game = { mode: 'son', opt: opt, start: Date.now(), over: false, points: 0, right: 0, wrong: 0, setsRight: 0, fakesRight: 0,
       lives: opt.lives, busy: false, maxPoints: 0, log: [], helps: 0, penalty: 0, endAt: Date.now() + opt.secs * 1000 };
-    bar('son', [['Correct', 'st-right', 0], ['Mistakes left', 'st-lives', opt.lives ? opt.lives : '&infin;']], [['btn-sonend', 'End']]);
+    bar('son', [['Correct', 'st-right', 0]].concat(opt.penalty ? [['Points', 'st-pts', 0]] : []).concat([['Mistakes left', 'st-lives', opt.lives ? opt.lives : '&infin;']]), [['btn-sonend', 'End']]);
     if (!opt.lives) $('st-lives').innerHTML = '&infin;';
     $('btn-sonend').onclick = function () { sonEnd('Game ended'); };
     $('son-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
@@ -4443,12 +4451,13 @@ window.onerror = function (msg, src, line) {
       game.right++; game.points++;
       if (h.set) { game.setsRight++; collect(h.cards[0], h.cards[1], h.cards[2]); } else game.fakesRight++;
       onRight();
-      setStat('st-right', game.right);
+      setStat('st-right', game.right); if (game.opt.penalty) setStat('st-pts', game.points);
       $('son-cards').className = 'son-cards good';
       recSnap();   // replay: keep the frame with the answer before the next hand arrives
       setTimeout(function () { if (!game.over) sonDeal(); }, 160);
     } else {
       game.wrong++; onWrong();
+      if (game.opt.penalty) { game.points -= 1; game.penalty += 1; setStat('st-pts', game.points); }   // Wrong guess penalty (option, off by default)
       $('son-cards').className = 'son-cards bad';
       toast('son', h.set ? 'That was a set!' : 'Not a set', 'bad', 1100);
       $('son-why').innerHTML = learnWhy(h.cards[0], h.cards[1], h.cards[2]);
@@ -6593,7 +6602,7 @@ window.onerror = function (msg, src, line) {
       var h = game.hand;
       $('son-cards').innerHTML = h.cards.map(function (k) { return '<div class="son-card">' + C.cardSVG(k) + '</div>'; }).join('');
       $('son-cards').className = 'son-cards'; $('son-why').innerHTML = '';
-      setStat('st-right', game.right);
+      setStat('st-right', game.right); if (game.opt.penalty) setStat('st-pts', game.points);
       if (game.opt.lives) setStat('st-lives', game.lives); else $('st-lives').innerHTML = '&infin;';
     } else if (mode === 'whack') {
       whLayout(); whRender(); setStat('st-sets', game.sets); setStat('st-pts', game.points);
@@ -6712,7 +6721,9 @@ window.onerror = function (msg, src, line) {
       else score = open ? (p.started ? '<span class="ch-wait">' + (me && p.name === me.name && chalPausedRow(c.id, 0) ? 'paused, finish it later' : 'started, not finished') + '</span>' : '<span class="ch-wait">not played yet</span>') : '<span class="ch-wait">didn\'t play</span>';
       var med = p.total != null ? (p.won ? '&#127942;' : medal(place - 1)) : '';
       // Finished players: tap the row to see that game's results (the same rows as its results screen).
-      var st = (p.entries || []).filter(function (e) { return e.score != null && e.stats && e.stats.length; });
+      // Other players' game stats stay hidden until you've finished yours (scores always show; user 2026-12-10).
+      var canSee = !open || (me && p.name === me.name) || (mine && mine.done >= n);
+      var st = canSee ? (p.entries || []).filter(function (e) { return e.score != null && e.stats && e.stats.length; }) : [];
       var det = st.map(function (e) {
         return (n > 1 ? '<div class="ch-sub">Game ' + (e.leg + 1) + '</div>' : '') + '<table class="ch-opts">' +
           e.stats.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="v">' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>';
@@ -6876,7 +6887,7 @@ window.onerror = function (msg, src, line) {
   // Picks made while setting up a new challenge, kept when you go back to change the settings.
   var chalDraft = null;
   function chalPickPlayers(ch) {
-    if (!ch.picked) { var d = ch.origin === 'new' && chalDraft || {}; ch.picked = d.picked || {}; ch.days = d.days || 3; ch.note = d.note || ''; }
+    if (!ch.picked) { var d = ch.origin === 'new' && chalDraft || {}; ch.picked = d.picked || {}; ch.days = d.days || 3; ch.note = d.note != null ? d.note : 'Up for a challenge?'; }
     if (ch.origin === 'new') chalDraft = ch;
     var picked = ch.picked;
     chalPage('&#9876;&#65039; Who do you challenge?', '<div class="ch-card"><div class="ch-title">' + esc(ch.legs[0].title) + '</div><div class="ch-head">' + chalOptsShort(ch.legs[0]) + '</div>' +
@@ -6885,7 +6896,7 @@ window.onerror = function (msg, src, line) {
       '<div id="ch-names"><p class="pl-note">Loading players&hellip;</p></div>' +
       '<div class="opt"><div class="label">Time to play</div><div class="seg" id="ch-days">' +
       [[1, '1 day'], [3, '3 days'], [7, '1 week']].map(function (d) { return '<button data-d="' + d[0] + '"' + (d[0] === ch.days ? ' class="on"' : '') + '>' + d[1] + '</button>'; }).join('') + '</div></div>' +
-      '<div class="opt"><div class="label">Message (optional)</div><input id="ch-note" class="ch-note-in" maxlength="200" placeholder="Bet you can\'t beat this!"></div>' +
+      '<div class="opt"><div class="label">Message (optional)</div><input id="ch-note" class="ch-note-in" maxlength="200" placeholder="Up for a challenge?"></div>' +
       '<div class="learn-end"><button id="ch-next" class="primary">Next: check it</button> <button id="ch-back">Back</button></div>');
     $('ch-note').value = ch.note;
     $('ch-note').oninput = function () { ch.note = this.value; };
@@ -6979,6 +6990,7 @@ window.onerror = function (msg, src, line) {
     var g = game, d = g && g.replay, b = $('res-replay');
     if (!d || !me || g.replayId || g.replaySaving) return;
     g.replaySaving = true;
+    if (g.seed) d.seed = g.seed;   // which deal it shows, so it stays hidden from players who still have it to play in a challenge
     b.disabled = true; b.textContent = 'Saving replay…';
     var pay = resultPayload();
     rpc('save_replay', { p_name: me.name, p_pin: me.pin, p_mode: pay.p_mode, p_key: pay.p_key, p_score: pay.p_score,
@@ -7069,7 +7081,20 @@ window.onerror = function (msg, src, line) {
     $('rp-frame').style.visibility = 'hidden';
     rpc('get_replay', { p_id: id }, function (ok, r) {
       if (!ok || !r || !r.data) { $('rp-title').textContent = ok ? 'There\'s no replay #' + id + '.' : 'Can\'t load this replay right now.'; $('rp-back').onclick = back; return; }
-      rpPlay(r, back);
+      // A replay of a deal you still have to play in a challenge stays hidden until you've played it (user 2026-12-10).
+      var seed = r.data.seed;
+      if (!seed || !onlineOn || !me) { rpPlay(r, back); return; }
+      rpc('challenge_list', { p_name: me.name, p_pin: me.pin }, function (ok2, cl) {
+        var hide = ok2 && cl && (cl.list || []).some(function (c) {
+          if (c.status !== 'open') return false;
+          var m = chalMine(c);
+          return (c.legs || []).some(function (l, i) {
+            return +l.seed === +seed && m && !(m.entries || []).some(function (e) { return e.leg === i && e.score != null; });
+          });
+        });
+        if (hide) { $('rp-title').textContent = 'This replay is a deal from a challenge you haven\'t played yet. You can watch it once you\'ve played your game.'; return; }
+        rpPlay(r, back);
+      });
     });
     $('rp-back').onclick = function () { rpStop(); back(); };
   }
@@ -7173,7 +7198,7 @@ window.onerror = function (msg, src, line) {
   wireFullscreen();
 
   // Test hook: lets an automated check drive the game.
-  window.SetGame = { dealWith: function (mode, seed, opt) { nextDeal = seed ? { seed: seed } : null; currentMode = mode; startModeWith(mode, opt || defaultOpts(mode)); return game; }, rideDeal: function () { rideDeal(); }, rideDecide: function (h, r) { rideDecide(h, r); }, whTap: function (i) { whTap(i); }, getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
+  window.SetGame = { openReplay: function (id) { openReplay(id, function () { showScreen('menu'); }); }, dealWith: function (mode, seed, opt) { nextDeal = seed ? { seed: seed } : null; currentMode = mode; startModeWith(mode, opt || defaultOpts(mode)); return game; }, rideDeal: function () { rideDeal(); }, rideDecide: function (h, r) { rideDecide(h, r); }, whTap: function (i) { whTap(i); }, getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
     buildChoose: buildChoose, buildCheck: buildCheck, endGame: endGame, openLearn: openLearn, dropStep: function () { dropStep(); }, dropMove: function (d) { dropMove(d); }, dropHard: function () { dropHard(); }, dropFlip: function () { dropFlip(); }, slotsSpin: function () { slotsSpin(); }, sonAnswer: function (x) { sonAnswer(x); }, openPlayers: openPlayers, setPlayer: function (n) { player = n; playerLabel(); } };
 })();
 
