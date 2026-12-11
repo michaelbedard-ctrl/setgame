@@ -1162,6 +1162,12 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .ch-legres { font-size: 14px; color: #c5d3e0; margin: 2px 0 4px 14px; }
 .ch-legres small { color: #8fa3b8; }
 #setup-add { margin-left: 8px; }
+.ch-rm-row { text-align: right; margin-top: 6px; }
+.ch-rematch { font-size: 15px; padding: 6px 14px; }
+/* Play / Resume buttons line up on the right of each game line */
+.ch-leg .ch-play, .ch-leg .ch-resume { margin-left: auto; }
+.ch-leg .ch-legres { flex-basis: 100%; }
+.ch-leg .ch-legname { flex: 1 1 0; min-width: 0; }
 
 </style>
 <title>SET Game</title>
@@ -1390,7 +1396,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:34"; window.SET_BUILD = 83;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:44"; window.SET_BUILD = 84;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6783,7 +6789,7 @@ window.onerror = function (msg, src, line) {
       var pl = ath && ath.legs[i].length ? '<div class="ch-legres">' + ath.legs[i].map(function (r) {
         return (r.place <= 3 ? medal(r.place - 1) : ordinal(r.place)) + ' ' + esc(r.name) + ' ' + r.score + ' <small>(' + r.pts + ' pt' + (r.pts === 1 ? '' : 's') + ')</small>'; }).join(' &nbsp; ') + '</div>' : '';
       var canPlay = myTurn && !(mine.entries || []).some(function (e) { return e.leg === i && e.score != null; }), pz = canPlay && chalPausedRow(c.id, i);
-      return '<div class="ch-leg">' + (n > 1 ? 'Game ' + (i + 1) + ': ' : '') + '<span><b>' + esc(l.title) + '</b> <small class="ch-set">' + chalOptsShort(l) + '</small></span>' +
+      return '<div class="ch-leg"><span class="ch-legname">' + (n > 1 ? 'Game ' + (i + 1) + ': ' : '') + '<b>' + esc(l.title) + '</b> <small class="ch-set">' + chalOptsShort(l) + '</small></span>' +
         (pz ? ' <button class="primary ch-resume" data-pz="' + pz.id + '">&#9654; Resume</button> <small class="ch-set">paused at score ' + (+pz.score || 0) + ', ' + fmtTime(+pz.elapsed_ms || 0) + ' played</small>'
           : canPlay ? ' <button class="primary ch-play" data-id="' + c.id + '" data-leg="' + i + '">Play</button>' : '') + pl + '</div>';
     }).join('');
@@ -6795,7 +6801,8 @@ window.onerror = function (msg, src, line) {
       '<div class="ch-title">' + (ath ? '&#127941; ' : '&#9876;&#65039; ') + esc(c.name || 'Set Challenge') + '</div>' +
       '<div class="ch-head">' + head + '</div>' + (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') +
       (ath ? '<div class="ch-small pl-note">Setathlon: in each game 1st place gets ' + ath.np + ' points, 2nd ' + (ath.np - 1) + ', and so on. Most points wins.</div>' : '') + legs +
-      '<table class="ch-tbl">' + tr + '</table></div>';
+      '<table class="ch-tbl">' + tr + '</table>' +
+      (!open && me && ('archived' in c) ? '<div class="ch-rm-row"><button class="ch-rematch" data-id="' + c.id + '">&#128257; Rematch</button></div>' : '') + '</div>';
   }
   function openChallenges() {
     chalBack = null;
@@ -6859,6 +6866,9 @@ window.onerror = function (msg, src, line) {
         };
       });
       [].forEach.call(box.querySelectorAll('.ch-resume'), function (b) { b.onclick = function () { b.disabled = true; pauseTake(+b.getAttribute('data-pz')); }; });
+      [].forEach.call(box.querySelectorAll('.ch-rematch'), function (b) {
+        b.onclick = function () { var id = +b.getAttribute('data-id'), c = list.filter(function (x) { return x.id === id; })[0]; if (c) chalRematch(c); };
+      });
       [].forEach.call(box.querySelectorAll('.ch-arch'), function (b) {
         b.onclick = function (e) {
           e.stopPropagation(); b.disabled = true;
@@ -6872,6 +6882,20 @@ window.onerror = function (msg, src, line) {
           });
         };
       });
+  }
+  // Rematch (user 2026-12-11): same games, settings, players and name, with new cards, straight to the check page.
+  function chalRematch(c) {
+    var legs = (c.legs || []).map(function (l) { var o = {}; for (var k in l.opt) o[k] = l.opt[k]; return chalLegOf(l.mode, o, C.newSeed()); });
+    if (!legs.length) return;
+    var picked = {};
+    (c.players || []).forEach(function (p) { if (p.name !== me.name) picked[p.name] = 1; });
+    var span = (new Date(c.closes_at) - new Date(c.created_at)) / 864e5, days = span > 5 ? 7 : span > 2 ? 3 : 1;
+    var ch = { legs: legs, origin: 'new', picked: picked, days: days, note: 'Rematch?', cname: c.name || (legs.length > 1 ? 'Setathlon' : 'Set Challenge') };
+    if (legs.length > 1) ch.ath = true;
+    else ch.back = function () { var l = legs[0]; loadChosen(); chosen[l.mode] = idxFromOpt(l.mode, l.opt) || {}; saveChosen(); chalSetupPending = true; beatNext = true; openSetup(l.mode); };
+    chalDraft = ch;
+    if (ch.ath) ch.back = function () { chalNew(true, true); };
+    chalReview(ch);
   }
   // Finished challenges this player archived (archiving only hides them for this player).
   function chalArchived(list) {
