@@ -1170,6 +1170,8 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .ch-leg .ch-legname { flex: 1 1 0; min-width: 0; }
 .ch-how { font-size: 13px; padding: 0 4px; min-height: 0; white-space: nowrap; }
 .ch-how.ch-how-q { text-decoration: none; font-size: 15px; padding: 0 2px; }
+/* Replay ▶ buttons line up in a column, whatever the width of the score (decimal scores, user 2026-12-11) */
+.rp-sc { display: inline-block; text-align: right; }
 
 </style>
 <title>SET Game</title>
@@ -1398,7 +1400,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 21:50"; window.SET_BUILD = 87;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 22:14"; window.SET_BUILD = 88;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1699,6 +1701,8 @@ window.onerror = function (msg, src, line) {
       { key: 'count', label: 'Questions', choices: [[10, '10'], [20, '20'], [50, '50']], def: 0 },
       { key: 'diff', label: 'Difficulty', choices: [[1, 'Easy'], [2, 'Medium'], [3, 'Hard'], [4, 'Extreme']], def: 1,
         help: 'How many features differ between the two cards you are shown: Easy 1, Medium 2, Hard 3, Extreme 4.' },
+      { key: 'bonus', label: 'Speed bonus', choices: [[false, 'Off'], [true, 'On']], def: 0,
+        help: 'A right answer within 10 seconds earns extra: up to its own points again for an instant answer, less the slower you are, counted to the hundredth of a second. Gets its own leaderboard.' },
       PENALTY, TIMER, SCORING] },
     sheet: { title: 'Find All Sets', opts: [
       { key: 'sheets', label: 'Sheets', choices: [[1, '1'], [3, '3'], [5, '5'], [10, '10']], def: 1 },
@@ -1769,6 +1773,8 @@ window.onerror = function (msg, src, line) {
       { key: 'fakes', label: 'Fake sets', choices: [['random', 'Easy'], ['mixed', 'Mixed'], ['tricky', 'Tricky']], def: 1,
         help: 'About half the hands are real sets. Easy fakes are any three cards; tricky fakes get just one feature wrong.' },
       PENALTY,
+      { key: 'bonus', label: 'Speed bonus', choices: [[false, 'Off'], [true, 'On']], def: 0,
+        help: 'A right answer within 3 seconds earns up to 1 extra point: the faster, the more, counted to the hundredth of a second. Gets its own leaderboard.' },
       { key: 'input', label: 'Answer with', choices: [['buttons', 'Buttons'], ['swipe', 'Swipe'], ['both', 'Both']], def: 0,
         help: 'Swipe the cards right for SET, left for NOT.' }] },
     split: { title: 'Set Split', opts: [
@@ -1935,14 +1941,14 @@ window.onerror = function (msg, src, line) {
     return out;
   }
 
-  var HOWTO_MORE = {"classic": "<h3>Classic: how to play</h3><p>Play through the whole deck, like the card game. Find 3 cards that make a set: for each feature (number, shape, colour, shading) the three cards are either all the same or all different. Tap the 3 cards to take the set. New cards fill the spaces.</p><p><b>How many cards are out:</b> the game starts with 12 cards, and after each set it deals 3 new ones to keep 12 on the table. When there is no set and 3 extra cards are dealt (15, or more), the next sets you find are <b>not replaced</b>: their spots turn into Ben cards until you are back down to 12, and then new cards are dealt again after each set.</p><p><b>No set on the table?</b> Either the game deals 3 more cards for you, or (with \"I call No set\") you press <b>No set</b> yourself and the results show how accurate your calls were.</p><p>The game ends when the deck is used up and no sets are left.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point. With <b>Wrong \"No set\" call</b> set to lose a point, calling No set while a set is on the table costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set per tap.</p>", "build": "<h3>Build the Third Card: how to play</h3><p>You see two cards. Build the card that completes the set by choosing its number, shape, colour and shading, then check your answer.</p><p>Rule: for each feature, if the two cards match, the third is the same; if they differ, the third is the one that's left. (Red + green = purple, 1 + 2 = 3, and so on.)</p><p><b>Difficulty</b> is how many features differ between the two cards: Easy 1, Medium 2, Hard 3, Extreme 4.</p><h4>Scoring</h4><p>Each right answer is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a right answer is worth 1 point for every feature that differs: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong answer costs 1 point.</p>", "sheet": "<h3>Find All Sets: how to play</h3><p>A sheet of cards is laid out. Find <b>every</b> set on it, then tap <b>New sheet</b> to move on. You can show how many sets are on the sheet, and how many of each type (1, 2, 3 or 4 features different) you've found.</p><p>A set can share cards with another set, so keep looking after you find one. With \"Allow sheets with no sets\" on, a sheet might have none: tap New sheet if you think so.</p><p>The results show how many of all the sets you found.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set you haven't found yet.</p>", "levels": "<h3>Beat the Clock: how to play</h3><p>Find a set before the clock runs out. Each level is 10 sets, then the next level gets harder:</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><p>After Insane, the clock gets 5 seconds shorter every level, down to 10 seconds.</p><p>A wrong pick or running out of time uses up a mistake; when they're gone, the game ends. <b>Skip</b> deals new cards but the clock keeps running.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "memory": "<h3>Set Memory: how to play</h3><p>All the cards are face down (you get a quick peek at the start, if that option is on). Flip 3 cards. If they make a set, you keep it and go again. If not, they stay face up for a moment and then turn back over, so try to remember them.</p><p><b>9, 12 or 15 cards:</b> one deal; play until no sets are left. <b>21 cards:</b> each set you find is replaced from the deck until the deck runs out.</p><p><b>Pass and play:</b> with 2 to 4 players, finding a set means you go again, and a miss passes the tablet to the next player. Most points wins, or first to the target with 21 cards.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "attack": "<h3>Time Attack: how to play</h3><p>Find as many sets as you can before the time runs out. New cards are dealt after every set. <b>Skip</b> deals new cards for free.</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>"};
+  var HOWTO_MORE = {"classic": "<h3>Classic: how to play</h3><p>Play through the whole deck, like the card game. Find 3 cards that make a set: for each feature (number, shape, colour, shading) the three cards are either all the same or all different. Tap the 3 cards to take the set. New cards fill the spaces.</p><p><b>How many cards are out:</b> the game starts with 12 cards, and after each set it deals 3 new ones to keep 12 on the table. When there is no set and 3 extra cards are dealt (15, or more), the next sets you find are <b>not replaced</b>: their spots turn into Ben cards until you are back down to 12, and then new cards are dealt again after each set.</p><p><b>No set on the table?</b> Either the game deals 3 more cards for you, or (with \"I call No set\") you press <b>No set</b> yourself and the results show how accurate your calls were.</p><p>The game ends when the deck is used up and no sets are left.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point. With <b>Wrong \"No set\" call</b> set to lose a point, calling No set while a set is on the table costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set per tap.</p>", "build": "<h3>Build the Third Card: how to play</h3><p>You see two cards. Build the card that completes the set by choosing its number, shape, colour and shading, then check your answer.</p><p>Rule: for each feature, if the two cards match, the third is the same; if they differ, the third is the one that's left. (Red + green = purple, 1 + 2 = 3, and so on.)</p><p><b>Difficulty</b> is how many features differ between the two cards: Easy 1, Medium 2, Hard 3, Extreme 4.</p><h4>Scoring</h4><p>Each right answer is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a right answer is worth 1 point for every feature that differs: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong answer costs 1 point.</p><p><b>Speed bonus</b> (an option): a right answer within 10 seconds earns up to its points again, less the slower you are (an instant answer doubles them, 5 seconds adds half), counted to the hundredth of a second.</p>", "sheet": "<h3>Find All Sets: how to play</h3><p>A sheet of cards is laid out. Find <b>every</b> set on it, then tap <b>New sheet</b> to move on. You can show how many sets are on the sheet, and how many of each type (1, 2, 3 or 4 features different) you've found.</p><p>A set can share cards with another set, so keep looking after you find one. With \"Allow sheets with no sets\" on, a sheet might have none: tap New sheet if you think so.</p><p>The results show how many of all the sets you found.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set you haven't found yet.</p>", "levels": "<h3>Beat the Clock: how to play</h3><p>Find a set before the clock runs out. Each level is 10 sets, then the next level gets harder:</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><p>After Insane, the clock gets 5 seconds shorter every level, down to 10 seconds.</p><p>A wrong pick or running out of time uses up a mistake; when they're gone, the game ends. <b>Skip</b> deals new cards but the clock keeps running.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "memory": "<h3>Set Memory: how to play</h3><p>All the cards are face down (you get a quick peek at the start, if that option is on). Flip 3 cards. If they make a set, you keep it and go again. If not, they stay face up for a moment and then turn back over, so try to remember them.</p><p><b>9, 12 or 15 cards:</b> one deal; play until no sets are left. <b>21 cards:</b> each set you find is replaced from the deck until the deck runs out.</p><p><b>Pass and play:</b> with 2 to 4 players, finding a set means you go again, and a miss passes the tablet to the next player. Most points wins, or first to the target with 21 cards.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "attack": "<h3>Time Attack: how to play</h3><p>Find as many sets as you can before the time runs out. New cards are dealt after every set. <b>Skip</b> deals new cards for free.</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>"};
   var HOWTO_WHACK = "<h3>Whack-a-Set: how to play</h3><p>The board is full of cards that keep flipping over. A card turns to Ben for a moment, then comes back as a <b>different</b> card. The old card is shuffled back into the deck.</p><p>Tap three cards that make a set before any of them flips away. Tap a picked card again to un-pick it.</p><h4>Scoring</h4><p>Each set scores 1 point for every feature that is different (1 to 4 points). A wrong pick scores nothing and breaks your streak.</p><h4>Options</h4><p><b>Always a set on the board:</b> the game makes sure there's at least one set showing. <b>Cards you have picked:</b> \"Stay put\" keeps them still while you look for the rest; \"Flip after 2s\" flips any card you've held for 2 seconds, so you can't just sit on it. You can also show how many sets are on the board, and how many of each type.</p>";
   var BENCOIN_HELP = '<h4>&#128176; BenCoins</h4><p><b>BenCoins</b> are the betting money for Set Slots and Set It Ride.</p>' +
     '<ul><li>Everyone starts with <b>1000 BenCoins</b>.</li><li><b>100 more arrive every day at midnight</b> (Halifax time). If you skip a few days, they all arrive the next time you open the game.</li>' +
     '<li>When you\'re <b>signed in</b>, Set Slots and Set It Ride bet your real BenCoins. You sit down with a <b>buy-in</b> (an option, like 100): that\'s your <b>Credits</b> for the session, and the top bar shows your whole BenCoin balance too. Run out and tap <b>+ Buy in</b> for another round, as long as your balance covers it.</li><li>Every bet and every win is saved to your balance as it happens, so quitting in the middle of a hand doesn\'t undo a loss, and closing the game never loses your credits.</li>' +
     '<li>Run out? Wait for midnight: you\'ll get 100 more.</li><li>Not signed in? You play with free practice credits that don\'t count, and can buy in as often as you like.</li>' +
     '<li>Your balance is on your name button on the main menu. <b>Leaderboards</b> shows who has the most, and each player\'s <b>Stats</b> page shows their balance plus their total won or lost.</li></ul>';
-  var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<p><b>Ben cards</b> (option, on to start): from level 2, now and then a Ben card comes along instead of a real card. It falls face down, can't be flipped, and clears like any face-down card (+5) when it touches a set. They come a bit more often at higher levels. <b>Speed up every level</b> can be turned off to keep the starting speed.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>Three Bens is the <b>JACKPOT</b>. A set with all 4 features different on a 5 bet is a <b>BIG WIN</b>. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><h4>Keyboard</h4><p>&#9654; Right arrow = SET, &#9664; Left arrow = NOT (same sides as the buttons and swipes).</p>"};
+  var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<p><b>Ben cards</b> (option, on to start): from level 2, now and then a Ben card comes along instead of a real card. It falls face down, can't be flipped, and clears like any face-down card (+5) when it touches a set. They come a bit more often at higher levels. <b>Speed up every level</b> can be turned off to keep the starting speed.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>Three Bens is the <b>JACKPOT</b>. A set with all 4 features different on a 5 bet is a <b>BIG WIN</b>. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><p><b>Speed bonus</b> (an option): a right answer within 3 seconds earns up to 1 more point, the faster the more, counted to the hundredth of a second. <b>Wrong guess penalty</b> (an option): a wrong answer costs 1 point.</p><h4>Keyboard</h4><p>&#9654; Right arrow = SET, &#9664; Left arrow = NOT (same sides as the buttons and swipes).</p>"};
   // Fills in the how-to texts that are built at run time (safe to call more than once).
   function howtoFill() {
       HOWTO.whack = HOWTO_WHACK;
@@ -1957,7 +1963,7 @@ window.onerror = function (msg, src, line) {
       HOWTO.square = '<h3>Set Square: how to play</h3><p>A set square is 9 cards in a 3 x 3 grid where every row, every column and both diagonals are sets (8 sets, all at once).</p>' +
         '<p><b>Fill the grid:</b> some cards are already placed (on Hard and Insane, none: find the 9 square cards among the spares and lay them out). Tap a spare card, then tap an empty spot to put it there. Tap a card you placed to take it back. Some spare cards don\'t belong.</p>' +
         '<p><b>Unscramble:</b> the 9 cards are there but mixed up. Tap two cards to swap them, until every line is a set.</p>' +
-        '<h4>Scoring</h4><p>Each solved puzzle scores <b>20 points</b>, plus up to 30 for speed (the bonus runs out after 60 seconds on Easy, 75 Medium, 90 Hard, 120 Insane). <b>Show answer</b> scores 0 for that puzzle.</p>' +
+        '<h4>Scoring</h4><p>Each solved puzzle scores <b>20 points</b>, plus up to 30 for speed, counted to the hundredth of a second (the bonus runs out after 60 seconds on Easy, 75 Medium, 90 Hard, 120 Insane). <b>Show answer</b> scores 0 for that puzzle.</p>' +
         '<p class="howto-ex">Fun fact: any 3 cards that aren\'t a set belong to exactly one square, so 3 well-chosen cards tell you the whole grid.</p>';
       if (HOWTO.slots.indexOf('Auto spin') < 0) HOWTO.slots += '<h4>Auto spin</h4><p>Tap <b>AUTO</b> to keep spinning at your bet. It pauses a moment longer after a win. Tap <b>STOP</b> to stop; it also stops when you don\'t have enough credits for the bet.</p>';
       if (HOWTO.slots.indexOf('BenCoins') < 0) HOWTO.slots += BENCOIN_HELP;
@@ -2718,10 +2724,13 @@ window.onerror = function (msg, src, line) {
     game.log.push({ kind: 'build', a: game.cur.a, b: game.cur.b, ans: ans,
       pick: { n: game.pick.n, s: game.pick.s, c: game.pick.c, f: game.pick.f }, ok: C.sameCard(game.pick, ans), pts: pts });
     if (C.sameCard(game.pick, ans)) {
+      // Speed bonus (option, user 2026-12-11): up to the question's points again, fading to 0 at 10 seconds.
+      var bonus = game.opt.bonus ? Math.round(pts * Math.max(0, 10 - (Date.now() - game.markAt) / 1000) / 10 * 100) / 100 : 0;
+      if (bonus) { game.bonus = Math.round(((game.bonus || 0) + bonus) * 100) / 100; game.log[game.log.length - 1].bonus = bonus; }
       onRight(); collect(game.cur.a, game.cur.b, ans);
-      game.right++; game.points += pts;
+      game.right++; game.points = Math.round((game.points + pts + bonus) * 100) / 100;
       $('q-c').className = 'slot right';
-      $('q-note').textContent = 'Correct!' + (game.opt.weighted ? ' +' + pts : '');
+      $('q-note').textContent = 'Correct!' + (game.opt.weighted || bonus ? ' +' + pts : '') + (bonus ? ' + speed ' + bonus : '');
       toast('build', 'Correct!', 'good', 800);
       setStat('st-right', game.right); setStat('st-pts', game.points);
       setTimeout(buildNext, 900);
@@ -3145,6 +3154,7 @@ window.onerror = function (msg, src, line) {
     }
     if (game.helps) rows.splice(rows.length - 1, 0, ['Help used', game.helps + (game.opt.help === 'cost' ? ' (-' + 2 * game.helps + ' points)' : '')]);
     if (game.opt.penalty) rows.splice(rows.length - 1, 0, ['Points lost to wrong guesses', game.penalty - (game.opt.help === 'cost' ? 2 * game.helps : 0)]);
+    if (game.opt.bonus && (game.mode === 'build' || game.mode === 'son')) rows.splice(rows.length - 1, 0, ['Speed bonus points', game.bonus || 0]);
     if (!SPECIAL[game.mode]) {
       rows.unshift([game.mode === 'son' ? 'Fastest answer' : game.mode === 'split' || game.mode === 'square' ? 'Fastest puzzle' : 'Fastest find', game.fastest === null ? '-' : (game.fastest / 1000).toFixed(1) + 's']);
       rows.unshift([game.mode === 'split' || game.mode === 'square' ? 'Puzzles in a row with no mistakes' : 'Longest streak (no mistakes)', game.bestStreak || 0]);
@@ -4462,7 +4472,7 @@ window.onerror = function (msg, src, line) {
   function startSon(opt) {
     game = { mode: 'son', opt: opt, start: Date.now(), over: false, points: 0, right: 0, wrong: 0, setsRight: 0, fakesRight: 0,
       lives: opt.lives, busy: false, maxPoints: 0, log: [], helps: 0, penalty: 0, endAt: Date.now() + opt.secs * 1000 };
-    bar('son', [['Correct', 'st-right', 0]].concat(opt.penalty ? [['Points', 'st-pts', 0]] : []).concat([['Mistakes left', 'st-lives', opt.lives ? opt.lives : '&infin;']]), [['btn-sonend', 'End']]);
+    bar('son', [['Correct', 'st-right', 0]].concat(opt.penalty || opt.bonus ? [['Points', 'st-pts', 0]] : []).concat([['Mistakes left', 'st-lives', opt.lives ? opt.lives : '&infin;']]), [['btn-sonend', 'End']]);
     if (!opt.lives) $('st-lives').innerHTML = '&infin;';
     $('btn-sonend').onclick = function () { sonEnd('Game ended'); };
     $('son-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
@@ -4495,16 +4505,18 @@ window.onerror = function (msg, src, line) {
     $('son-' + (saysSet ? 'yes' : 'no')).classList.add('picked');
     setTimeout(function () { $('son-yes').classList.remove('picked'); $('son-no').classList.remove('picked'); }, 400);
     if (ok) {
-      game.right++; game.points++;
+      // Speed bonus (option, user 2026-12-11): up to 1 more point, fading to 0 at 3 seconds.
+      var sb = game.opt.bonus ? Math.round(Math.max(0, 3 - (Date.now() - game.markAt) / 1000) / 3 * 100) / 100 : 0;
+      game.right++; game.points = Math.round((game.points + 1 + sb) * 100) / 100; if (sb) game.bonus = Math.round(((game.bonus || 0) + sb) * 100) / 100;
       if (h.set) { game.setsRight++; collect(h.cards[0], h.cards[1], h.cards[2]); } else game.fakesRight++;
       onRight();
-      setStat('st-right', game.right); if (game.opt.penalty) setStat('st-pts', game.points);
+      setStat('st-right', game.right); if (game.opt.penalty || game.opt.bonus) setStat('st-pts', game.points);
       $('son-cards').className = 'son-cards good';
       recSnap();   // replay: keep the frame with the answer before the next hand arrives
       setTimeout(function () { if (!game.over) sonDeal(); }, 160);
     } else {
       game.wrong++; onWrong();
-      if (game.opt.penalty) { game.points -= 1; game.penalty += 1; setStat('st-pts', game.points); }   // Wrong guess penalty (option, off by default)
+      if (game.opt.penalty) { game.points = Math.round((game.points - 1) * 100) / 100; game.penalty += 1; setStat('st-pts', game.points); }   // Wrong guess penalty (option, off by default)
       $('son-cards').className = 'son-cards bad';
       toast('son', h.set ? 'That was a set!' : 'Not a set', 'bad', 1100);
       $('son-why').innerHTML = learnWhy(h.cards[0], h.cards[1], h.cards[2]);
@@ -5018,8 +5030,9 @@ window.onerror = function (msg, src, line) {
   }
   function sqSolved() {
     var secs = (Date.now() - game.pStart) / 1000, target = (SQ_LEVEL[game.opt.level] || SQ_LEVEL.easy).target;
-    var pts = 20 + Math.max(0, Math.round(target - secs)) / (target / 30) | 0;
-    game.points += pts; game.solved++;
+    // Speed bonus to 2 decimals (user 2026-12-11; was whole points): up to 30, running out at the level's target time.
+    var pts = Math.round((20 + Math.max(0, target - secs) * 30 / target) * 100) / 100;
+    game.points = Math.round((game.points + pts) * 100) / 100; game.solved++;
     setStat('st-pts', game.points);
     onRight();
     // Every square holds 12 sets (rows, columns, diagonals and the "wrap-around" diagonals): they all go in the set collection.
@@ -5259,6 +5272,7 @@ window.onerror = function (msg, src, line) {
     if (o.help === 'cost') parts.push('help costs 2');
     if (o.penalty) parts.push('wrong-guess penalty');
     if (o.weighted) parts.push('weighted');
+    if (o.bonus && (mode === 'build' || mode === 'son')) parts.push('speed bonus');
     return parts.filter(function (x) { return x; }).join(' · ');
   }
   function recordGame() {
@@ -5443,7 +5457,11 @@ window.onerror = function (msg, src, line) {
       '<p><b>&#9876;&#65039; Challenges:</b> when you are signed in, tap <b>Challenges</b> on the menu to send a game to other players. Everyone gets the <b>exact same cards</b>, and the best score wins. Pick the game and its settings, give it a name, choose the players and how long they have. ' +
       'You can also tap <b>Challenge someone</b> on the results screen after a good game: they get the same cards, with your score to beat. Your first finished game counts, and the menu button shows how many challenges are waiting for you.</p>' +
       '<p><b>&#127941; Setathlon:</b> a challenge with two or more games. Tap <b>New Setathlon</b>, pick a game, then <b>Add another game</b>. In each game, 1st place gets as many points as there are players, 2nd one less, and so on. Most points wins.</p>' +
-      '<p><b>&#127942; Trophy shelf:</b> win a challenge for a trophy, or come 2nd or 3rd for a medal. Find your shelf on the Challenges page or under your name. Tap a trophy to see that challenge. Finished challenges can be archived (only for you).</p>' }
+      '<p><b>&#127942; Trophy shelf:</b> win a challenge for a trophy, or come 2nd or 3rd for a medal. Find your shelf on the Challenges page or under your name. Tap a trophy to see that challenge. Finished challenges can be archived (only for you).</p>' },
+    { v: 88, date: 'Dec 11, 2026', title: 'Sharper scoring for Split and Square', body:
+      '<p><b>&#9201;&#65039; Timed to the hundredth:</b> <b>Set Split</b> and <b>Set Square</b> now count your time to the hundredth of a second and show scores to 2 decimals, so close games are no longer tied by rounding. Set Split\'s speed bonus is also bigger: 3 points for every second you beat the clock.</p>' +
+      '<p><b>&#9989; Old scores rescored:</b> every earlier Split and Square game was rescored exactly from its saved times, so all the scores and leaderboards you see follow the same rules and are valid.</p>' +
+      '<p><b>&#10024; New options:</b> Set Split has a <b>Wrong guess penalty</b> (lose 5 points), and <b>Build the Third Card</b> and <b>Set or Not</b> have a <b>Speed bonus</b> for quick right answers. All are off unless you turn them on, and each has its own leaderboard.</p>' }
   ];
   var newsJoined = false, newsShown = false;
   function newsLatest() { return NEWS.reduce(function (m, n) { return Math.max(m, n.v); }, 0); }
@@ -6656,7 +6674,7 @@ window.onerror = function (msg, src, line) {
       var h = game.hand;
       $('son-cards').innerHTML = h.cards.map(function (k) { return '<div class="son-card">' + C.cardSVG(k) + '</div>'; }).join('');
       $('son-cards').className = 'son-cards'; $('son-why').innerHTML = '';
-      setStat('st-right', game.right); if (game.opt.penalty) setStat('st-pts', game.points);
+      setStat('st-right', game.right); if (game.opt.penalty || game.opt.bonus) setStat('st-pts', game.points);
       if (game.opt.lives) setStat('st-lives', game.lives); else $('st-lives').innerHTML = '&infin;';
     } else if (mode === 'whack') {
       whLayout(); whRender(); setStat('st-sets', game.sets); setStat('st-pts', game.points);
@@ -7232,7 +7250,23 @@ window.onerror = function (msg, src, line) {
   // Small Watch button for leaderboard rows that have a saved replay.
   // Replay button sits before the score; rows without a replay get an empty slot the same width so scores line up (user, 2026-12-09).
   function rpBtn(id) { return id ? '<button class="rp-mini" data-rp="' + id + '" title="Watch replay #' + id + '">&#9654;</button>' : '<span class="rp-mini rp-none"></span>'; }
+  // Line the ▶ buttons up in a column: the score after each button goes in a span as wide as the widest
+  // score in that table (scores can have decimals, user 2026-12-11).
+  function alignRpBtns() {
+    [].forEach.call(document.querySelectorAll('#players-body table'), function (tbl) {
+      var spans = [];
+      [].forEach.call(tbl.querySelectorAll('td > .rp-mini'), function (b) {
+        var td = b.parentNode; if (td.querySelector('.rp-sc')) return;
+        var sp = document.createElement('span'); sp.className = 'rp-sc';
+        while (b.nextSibling) sp.appendChild(b.nextSibling);
+        td.appendChild(sp); spans.push(sp);
+      });
+      var w = 0; spans.forEach(function (sp) { w = Math.max(w, sp.offsetWidth); });
+      if (w) spans.forEach(function (sp) { sp.style.minWidth = w + 'px'; });
+    });
+  }
   function bindRpBtns(back) {
+    try { alignRpBtns(); } catch (e) { /* looks only */ }
     [].forEach.call(document.querySelectorAll('#players-body .rp-mini'), function (b) {
       b.onclick = function (e) { e.stopPropagation(); openReplay(+b.getAttribute('data-rp'), back); };
     });
