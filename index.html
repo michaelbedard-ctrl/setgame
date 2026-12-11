@@ -1148,6 +1148,17 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
   #menu .sub { margin-bottom: 8px; }
   .menu-row button { white-space: nowrap; font-size: 16px; padding: 10px 6px; }
 }
+/* Challenge archive + trophy shelf */
+.ch-card { position: relative; }
+.ch-arch { position: absolute; top: 8px; right: 10px; font-size: 13px; padding: 2px 6px; min-height: 0; }
+.ch-closed .ch-title { padding-right: 90px; }
+.sh-sum { text-align: center; font-size: 26px; margin: 6px 0 12px; }
+.sh-list { max-width: 620px; margin: 0 auto; }
+.sh-item { display: flex; align-items: center; width: 100%; text-align: left; margin: 0 0 8px; padding: 10px 14px; }
+.sh-ic { font-size: 34px; width: 48px; flex: none; text-align: center; }
+.sh-tx { display: block; }
+.sh-tx b { display: block; font-size: 18px; }
+.sh-tx small { color: #9fb2c6; font-size: 14px; }
 
 </style>
 <title>SET Game</title>
@@ -1375,7 +1386,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:06"; window.SET_BUILD = 80;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 20:24"; window.SET_BUILD = 81;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5483,7 +5494,7 @@ window.onerror = function (msg, src, line) {
     showScreen('players');
     var h = '';
     if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="pl-note">Your games are saved to the leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
-      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-paused">&#10074;&#10074; Paused games' + (pausedList.length ? ' (' + pausedList.length + ')' : '') + '</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-news">&#128227; What&#39;s new</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
+      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-shelf">&#127942; Trophy shelf</button> <button id="on-paused">&#10074;&#10074; Paused games' + (pausedList.length ? ' (' + pausedList.length + ')' : '') + '</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-news">&#128227; What&#39;s new</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
       '<label class="pl-note rem-line"><input type="checkbox" id="on-remember"> Remember my game settings (off: games start at the default settings)</label>' +
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
     else h += (guestWaiting() ? '<p class="coin-line guest-note">&#128190; Sign in, or tap <b>New player</b>, and your ' + esc(guestWaiting().p_mode) + ' game (' + guestWaiting().p_score + ') will be saved to the leaderboard.</p>' : '') +
@@ -5505,6 +5516,7 @@ window.onerror = function (msg, src, line) {
       loadChosen(); saveChosen();
     };
     if (me) $('on-replays').onclick = function () { openReplays(me.name, openOnline); };
+    if (me && $('on-shelf')) $('on-shelf').onclick = function () { chalShelf(openOnline); };
     if (me) $('on-paused').onclick = function () { openPausedList(openOnline); };
     $('on-news').onclick = function () { openNewsHistory(openOnline); };
     if (me) { $('on-pin').onclick = changePin; $('on-switch').onclick = function () { setMe(null); openOnline(); }; $('on-out').onclick = function () { setMe(null); showScreen('menu'); }; return; }
@@ -6750,8 +6762,9 @@ window.onerror = function (msg, src, line) {
     var head = open ? 'From <b>' + esc(c.creator) + '</b> &middot; ' + chalDaysLeft(c.closes_at)
       : 'From <b>' + esc(c.creator) + '</b> &middot; finished ' + when(c.closed_at || c.closes_at) +
         ((c.winners || []).length ? ' &middot; &#127942; ' + c.winners.map(esc).join(', ') : ' &middot; no winner');
-    return '<div class="ch-card' + (myTurn ? ' ch-turn' : '') + (open ? '' : ' ch-closed') + '">' +
-      '<div class="ch-title">&#9876;&#65039; ' + esc(c.title || (c.legs[0] && c.legs[0].title) || 'Challenge') + '</div>' +
+    var arch = open || !me ? '' : '<button class="ch-arch link-btn" data-id="' + c.id + '" data-on="' + (c.archived ? 0 : 1) + '">' + (c.archived ? 'Unarchive' : '&#128452;&#65039; Archive') + '</button>';
+    return '<div class="ch-card' + (myTurn ? ' ch-turn' : '') + (open ? '' : ' ch-closed') + '" id="ch-c' + c.id + '">' + arch +
+      '<div class="ch-title">&#9876;&#65039; ' + esc(c.name || 'Set Challenge') + '</div>' +
       '<div class="ch-head">' + head + '</div>' + (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') + legs +
       '<table class="ch-tbl">' + tr + '</table></div>';
   }
@@ -6764,9 +6777,9 @@ window.onerror = function (msg, src, line) {
       $('ch-signin').onclick = openOnline; $('ch-menu').onclick = function () { showScreen('menu'); };
       return;
     }
-    chalPage('&#9876;&#65039; Challenges', '<div class="learn-end ch-top"><button id="ch-new" class="primary">&#10133; New challenge</button></div><div id="ch-list"><p class="pl-note">Loading&hellip;</p></div>' +
+    chalPage('&#9876;&#65039; Challenges', '<div class="learn-end ch-top"><button id="ch-new" class="primary">&#10133; New challenge</button> <button id="ch-shelf">&#127942; Trophy shelf</button></div><div id="ch-list"><p class="pl-note">Loading&hellip;</p></div>' +
       '<div class="learn-end"><button id="ch-menu">Menu</button></div>');
-    $('ch-new').onclick = chalNew; $('ch-menu').onclick = function () { showScreen('menu'); };
+    $('ch-new').onclick = chalNew; $('ch-shelf').onclick = function () { chalShelf(openChallenges); }; $('ch-menu').onclick = function () { showScreen('menu'); };
     var who = me.name, got = 0, lr = null;
     rpc('pause_list', { p_name: me.name, p_pin: me.pin }, function (ok, rows) {
       if (ok && Array.isArray(rows) && me && me.name === who) pausedList = rows;
@@ -6780,12 +6793,14 @@ window.onerror = function (msg, src, line) {
       var list = r.list || [], n = function (c) { return (c.legs || []).length; };
       var turn = list.filter(function (c) { var m = chalMine(c); return c.status === 'open' && m && m.done < n(c); });
       var wait = list.filter(function (c) { var m = chalMine(c); return c.status === 'open' && !(m && m.done < n(c)); });
-      var done = list.filter(function (c) { return c.status !== 'open'; });
+      var done = list.filter(function (c) { return c.status !== 'open' && !c.archived; });
+      var nArch = list.filter(function (c) { return c.status !== 'open' && c.archived; }).length;
       chalWaiting = turn.length; chalBadge();
       var h = '';
       h += '<h3 class="ch-sec">Your turn</h3>' + (turn.map(chalCard).join('') || '<p class="pl-note ch-rules">Nothing waiting for you.</p>');
       if (wait.length) h += '<h3 class="ch-sec">Waiting for the others</h3>' + wait.map(chalCard).join('');
       if (done.length) h += '<h3 class="ch-sec">Finished</h3>' + done.map(chalCard).join('');
+      if (nArch) h += '<div class="learn-end"><button id="ch-show-arch">&#128452;&#65039; Archived challenges (' + nArch + ')</button></div>';
       if ((r.trophies || []).length) h += '<h3 class="ch-sec">&#127942; Trophies</h3><table class="ch-tbl ch-troph">' +
         r.trophies.map(function (t) { return '<tr' + (t.name === me.name ? ' class="ch-me"' : '') + '><td>' + esc(t.name) + '</td><td class="v">' + new Array(Math.min(t.wins, 10) + 1).join('&#127942;') + (t.wins > 10 ? ' ' + t.wins : '') + '</td></tr>'; }).join('') + '</table>';
       if (!list.length) h += '<p class="pl-note">No challenges yet. Tap <b>New challenge</b> to pick a game and send the same deal to other players. ' +
@@ -6793,6 +6808,12 @@ window.onerror = function (msg, src, line) {
       h += '<p class="pl-note ch-rules">Everyone gets the exact same cards. Your first finished game counts (if you leave a game, starting again shows as another try). ' +
         'A challenge ends when everyone has played or the time runs out. Challenge games also count on the normal leaderboards.</p>';
       box.innerHTML = h;
+      if ($('ch-show-arch')) $('ch-show-arch').onclick = function () { chalArchived(list); };
+      chalWire(box, list, openChallenges);
+    }
+  }
+  // Buttons inside challenge cards: Play, Resume, tap a row for game stats, Archive / Unarchive.
+  function chalWire(box, list, after) {
       [].forEach.call(box.querySelectorAll('.ch-play'), function (b) {
         b.onclick = function () {
           var id = +b.getAttribute('data-id'), c = list.filter(function (x) { return x.id === id; })[0];
@@ -6807,7 +6828,72 @@ window.onerror = function (msg, src, line) {
         };
       });
       [].forEach.call(box.querySelectorAll('.ch-resume'), function (b) { b.onclick = function () { b.disabled = true; pauseTake(+b.getAttribute('data-pz')); }; });
-    }
+      [].forEach.call(box.querySelectorAll('.ch-arch'), function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation(); b.disabled = true;
+          var id = +b.getAttribute('data-id'), on = b.getAttribute('data-on') === '1';
+          rpc('challenge_archive', { p_name: me.name, p_pin: me.pin, p_id: id, p_on: on }, function (ok) {
+            b.disabled = false;
+            if (!ok) { toast('players', 'Couldn\'t do that right now (no internet?)', 'bad', 2500); return; }
+            list.forEach(function (x) { if (x.id === id) x.archived = on; });
+            toast('players', on ? 'Archived. Find it under Archived challenges.' : 'Back in your Finished list.', 'good', 2200);
+            after();
+          });
+        };
+      });
+  }
+  // Finished challenges this player archived (archiving only hides them for this player).
+  function chalArchived(list) {
+    var arch = list.filter(function (c) { return c.status !== 'open' && c.archived; });
+    chalPage('&#128452;&#65039; Archived challenges', '<div id="ch-list">' + (arch.map(chalCard).join('') || '<p class="pl-note">No archived challenges.</p>') +
+      '<p class="pl-note ch-rules">Archived challenges are hidden only for you. Tap <b>Unarchive</b> to put one back in your Finished list.</p></div>' +
+      '<div class="learn-end"><button id="ch-back" class="primary">Back</button></div>');
+    $('ch-back').onclick = openChallenges;
+    chalWire($('ch-list'), list, function () { chalArchived(list); });
+  }
+  // Place in a finished challenge (ties share a place), or null if the player didn't finish it.
+  function chalPlace(c, name) {
+    var rows = chalTotals(c).filter(function (p) { return p.total != null; }), mine = rows.filter(function (p) { return p.name === name; })[0];
+    if (!mine) return null;
+    return { place: 1 + rows.filter(function (p) { return p.total > mine.total; }).length, of: (c.players || []).length, won: mine.won, total: mine.total };
+  }
+  function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  // Trophy shelf: a trophy for each challenge won, a silver or bronze medal for 2nd or 3rd. Tap one to see that challenge.
+  function chalShelf(back) {
+    if (!me) return;
+    var who = me.name;
+    chalPage('&#127942; ' + esc(who) + '\'s trophy shelf', '<div id="ch-list"><p class="pl-note">Loading&hellip;</p></div><div class="learn-end"><button id="ch-back" class="primary">Back</button></div>');
+    $('ch-back').onclick = back || openChallenges;
+    rpc('challenge_list', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
+      var box = $('ch-list'); if (!box || !me || me.name !== who) return;
+      if (!ok || !r) { box.innerHTML = '<p class="pl-note">Can\'t reach the challenges right now. Check the internet connection.</p>'; return; }
+      var list = r.list || [], items = [];
+      list.forEach(function (c) {
+        if (c.status === 'open' || (c.players || []).length < 2) return;
+        var pl = chalPlace(c, who); if (!pl || (!pl.won && pl.place > 3)) return;
+        items.push({ c: c, pl: pl, icon: pl.won ? '&#127942;' : pl.place === 2 ? '&#129352;' : '&#129353;', rank: pl.won ? 1 : pl.place });
+      });
+      items.sort(function (a, b) { return a.rank - b.rank || (new Date(b.c.closed_at || b.c.closes_at) - new Date(a.c.closed_at || a.c.closes_at)); });
+      var cnt = [1, 2, 3].map(function (k) { return items.filter(function (i) { return i.rank === k; }).length; });
+      var h = items.length ? '<div class="sh-sum">&#127942; ' + cnt[0] + ' &nbsp; &#129352; ' + cnt[1] + ' &nbsp; &#129353; ' + cnt[2] + '</div><div class="sh-list">' +
+        items.map(function (i) {
+          var c = i.c, l0 = c.legs && c.legs[0];
+          return '<button class="sh-item" data-id="' + c.id + '"><span class="sh-ic">' + i.icon + '</span><span class="sh-tx"><b>' + esc(c.name || 'Set Challenge') + '</b>' +
+            '<small>' + (i.pl.won ? 'Won, 1st' : ordinal(i.pl.place)) + ' place' + ' of ' + i.pl.of + ' &middot; ' + esc(c.legs.length > 1 ? c.legs.length + ' games' : (l0 && l0.title) || '') +
+            ' &middot; score ' + i.pl.total + ' &middot; ' + when(c.closed_at || c.closes_at) + '</small></span></button>';
+        }).join('') + '</div>'
+        : '<p class="pl-note">No trophies yet. Win a challenge for a &#127942;, or come 2nd or 3rd for a medal.</p>';
+      h += '<p class="pl-note ch-rules">A trophy for each challenge you win (ties share it), and a medal for 2nd or 3rd. Only finished challenges with at least two players count. Tap one to see that challenge.</p>';
+      box.innerHTML = h;
+      [].forEach.call(box.querySelectorAll('.sh-item'), function (b) {
+        b.onclick = function () {
+          var id = +b.getAttribute('data-id'), c = list.filter(function (x) { return x.id === id; })[0]; if (!c) return;
+          chalPage('&#9876;&#65039; ' + esc(c.name || 'Set Challenge'), '<div id="ch-list">' + chalCard(c) + '</div><div class="learn-end"><button id="ch-back" class="primary">Back to trophy shelf</button></div>');
+          $('ch-back').onclick = function () { chalShelf(back); };
+          chalWire($('ch-list'), list, function () { chalShelf(back); });
+        };
+      });
+    });
   }
   function chalReady(c, leg) {
     var l = c.legs[leg], others = chalTotals(c).filter(function (p) { return p.total != null && p.name !== me.name; });
@@ -6895,7 +6981,7 @@ window.onerror = function (msg, src, line) {
   // Picks made while setting up a new challenge, kept when you go back to change the settings.
   var chalDraft = null;
   function chalPickPlayers(ch) {
-    if (!ch.picked) { var d = ch.origin === 'new' && chalDraft || {}; ch.picked = d.picked || {}; ch.days = d.days || 3; ch.note = d.note != null ? d.note : 'Up for a challenge?'; }
+    if (!ch.picked) { var d = ch.origin === 'new' && chalDraft || {}; ch.picked = d.picked || {}; ch.days = d.days || 3; ch.note = d.note != null ? d.note : 'Up for a challenge?'; ch.cname = d.cname || 'Set Challenge'; }
     if (ch.origin === 'new') chalDraft = ch;
     var picked = ch.picked;
     chalPage('&#9876;&#65039; Who do you challenge?', '<div class="ch-card"><div class="ch-title">' + esc(ch.legs[0].title) + '</div><div class="ch-head">' + chalOptsShort(ch.legs[0]) + '</div>' +
@@ -6904,10 +6990,13 @@ window.onerror = function (msg, src, line) {
       '<div id="ch-names"><p class="pl-note">Loading players&hellip;</p></div>' +
       '<div class="opt"><div class="label">Time to play</div><div class="seg" id="ch-days">' +
       [[1, '1 day'], [3, '3 days'], [7, '1 week']].map(function (d) { return '<button data-d="' + d[0] + '"' + (d[0] === ch.days ? ' class="on"' : '') + '>' + d[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="opt"><div class="label">Challenge name</div><input id="ch-cname" class="ch-note-in" maxlength="60" placeholder="Set Challenge"></div>' +
       '<div class="opt"><div class="label">Message (optional)</div><input id="ch-note" class="ch-note-in" maxlength="200" placeholder="Up for a challenge?"></div>' +
       '<div class="learn-end"><button id="ch-next" class="primary">Next: check it</button> <button id="ch-back">Back</button></div>');
     $('ch-note').value = ch.note;
     $('ch-note').oninput = function () { ch.note = this.value; };
+    $('ch-cname').value = ch.cname;
+    $('ch-cname').oninput = function () { ch.cname = this.value; };
     $('ch-back').onclick = ch.back;
     [].forEach.call($('ch-days').querySelectorAll('button'), function (b) {
       b.onclick = function () { ch.days = +b.getAttribute('data-d'); [].forEach.call($('ch-days').querySelectorAll('button'), function (x) { x.className = x === b ? 'on' : ''; }); };
@@ -6933,6 +7022,7 @@ window.onerror = function (msg, src, line) {
     });
     $('ch-next').onclick = function () {
       ch.note = $('ch-note').value;
+      ch.cname = $('ch-cname').value.trim() || 'Set Challenge';
       if (!Object.keys(picked).length) { toast('players', 'Pick at least one player', 'bad', 2000); return; }
       chalReview(ch);
     };
@@ -6943,12 +7033,13 @@ window.onerror = function (msg, src, line) {
     function picked0() { return ch.picked; }
     var l0 = ch.legs[0], days = ch.days, dayTxt = days === 7 ? '1 week' : days + ' day' + (days > 1 ? 's' : '');
     chalPage('&#9876;&#65039; Check your challenge', '<div class="ch-card">' +
-      '<div class="ch-title">' + esc(l0.title) + '</div>' +
+      '<div class="ch-title">&#9876;&#65039; ' + esc(ch.cname || 'Set Challenge') + '</div>' +
+      '<div class="ch-sub">Game</div><div><b>' + esc(l0.title) + '</b></div>' +
       '<div class="ch-sub">Settings</div>' + chalOptsHTML(l0) +
       (ch.origin === 'new' ? '<button id="ch-edit-set" class="link-btn">Change settings</button>' : '<p class="pl-note ch-small">Same cards and settings as the game you just played.</p>') +
       (ch.entry ? '<p class="ch-beat">Your score to beat: <b>' + ch.entry.score + '</b></p>' : '') +
       '<div class="ch-sub">Players (' + names.length + ')</div><div class="ch-names-list">' + names.map(esc).join(', ') + (ch.origin === 'new' ? ', and you' : '') + '</div>' +
-      '<button id="ch-edit-pl" class="link-btn">Change players, time or message</button>' +
+      '<button id="ch-edit-pl" class="link-btn">Change name, players, time or message</button>' +
       '<div class="ch-sub">Time to play</div><div>' + dayTxt + '</div>' +
       (ch.note ? '<div class="ch-sub">Message</div><div class="ch-note">&ldquo;' + esc(ch.note) + '&rdquo;</div>' : '') +
       '</div><div class="learn-end"><button id="ch-send" class="primary">Send challenge</button> <button id="ch-back">Back</button></div>');
@@ -6959,7 +7050,7 @@ window.onerror = function (msg, src, line) {
       var btn = this, noteTxt = ch.note;
       btn.disabled = true;
       rpc('challenge_create', { p_name: me.name, p_pin: me.pin, p_title: ch.legs.length > 1 ? ch.legs.length + ' games' : l0.title,
-        p_note: noteTxt, p_days: days, p_legs: ch.legs, p_players: names, p_entry: ch.entry || null, p_origin: ch.origin }, function (ok, r) {
+        p_note: noteTxt, p_days: days, p_legs: ch.legs, p_players: names, p_entry: ch.entry || null, p_origin: ch.origin, p_cname: ch.cname || 'Set Challenge' }, function (ok, r) {
         btn.disabled = false;
         if (!ok || !r || !r.id) { toast('players', (r && r.message) || 'Couldn\'t send the challenge (no internet?)', 'bad', 3000); return; }
         if (ch.origin === 'new') chalDraft = null;
