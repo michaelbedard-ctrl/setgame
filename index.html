@@ -1169,6 +1169,7 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .ch-leg .ch-legres { flex-basis: 100%; }
 .ch-leg .ch-legname { flex: 1 1 0; min-width: 0; }
 .ch-how { font-size: 13px; padding: 0 4px; min-height: 0; white-space: nowrap; }
+.ch-how.ch-how-q { text-decoration: none; font-size: 15px; padding: 0 2px; }
 
 </style>
 <title>SET Game</title>
@@ -1397,7 +1398,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 21:14"; window.SET_BUILD = 86;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-10 21:50"; window.SET_BUILD = 87;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1782,6 +1783,8 @@ window.onerror = function (msg, src, line) {
         help: 'A count in the top bar of how many different full splits the table has (usually 1 on Hard).' },
       { key: 'tint', label: 'Tint finished sets', choices: [[true, 'Yes'], [false, 'No']], def: 0,
         help: 'Shades each finished set\'s cards in its colour, as well as the coloured frame. Just a look: it doesn\'t change the leaderboard.' },
+      { key: 'penalty', label: 'Wrong guess penalty', choices: [[false, 'Off'], [true, 'Lose 5 points']], def: 0,
+        help: 'Each pick that isn\'t a set costs 5 points, about 1.7 seconds of speed bonus. Gets its own leaderboard.' },
       FILL, TIMER_ON] },
     square: { title: 'Set Square', opts: [
       { key: 'kind', label: 'Puzzle', choices: [['fill', 'Fill the grid'], ['swap', 'Unscramble']], def: 0,
@@ -1950,7 +1953,7 @@ window.onerror = function (msg, src, line) {
         '<p><b>Flip finished sets</b> (button at the top) turns your finished sets face down, so only the cards left to place show. Tap it again to turn them back up.</p>' +
         '<p><b>Head start</b> (option): one card of each set starts tinted, and every set you make must use exactly one tinted card.</p>' +
         '<p>After each table you see how many sets could be made on it, how many ways there were to split it, and (with the head start) how many sets and ways the tinted cards left. The results page lists them for every table.</p>' +
-        '<h4>Scoring</h4><p>Each solved table scores <b>10 points per set</b>, plus a speed bonus: 1 point for every second under 15 seconds per set. <b>Show answer</b> shows a solution and scores 0 for that table.</p>';
+        '<h4>Scoring</h4><p>Each solved table scores <b>10 points per set</b>, plus a speed bonus: <b>3 points for every second</b> under 15 seconds per set, counted to the hundredth of a second (scores keep 2 decimals). <b>Show answer</b> shows a solution and scores 0 for that table. With the <b>Wrong guess penalty</b> option on, each wrong pick costs 5 points.</p>';
       HOWTO.square = '<h3>Set Square: how to play</h3><p>A set square is 9 cards in a 3 x 3 grid where every row, every column and both diagonals are sets (8 sets, all at once).</p>' +
         '<p><b>Fill the grid:</b> some cards are already placed (on Hard and Insane, none: find the 9 square cards among the spares and lay them out). Tap a spare card, then tap an empty spot to put it there. Tap a card you placed to take it back. Some spare cards don\'t belong.</p>' +
         '<p><b>Unscramble:</b> the 9 cards are there but mixed up. Tap two cards to swap them, until every line is a set.</p>' +
@@ -2308,9 +2311,10 @@ window.onerror = function (msg, src, line) {
   }
   function wrongGuess(noSetCall) {
     if (!(noSetCall ? game.opt.callPen : game.opt.penalty)) return '';
-    game.points -= 1; game.penalty += 1;
+    var lose = game.mode === 'split' ? 5 : 1;   // Set Split: 5 points a wrong pick (user 2026-12-11)
+    game.points = Math.round((game.points - lose) * 100) / 100; game.penalty += lose;
     refreshStats();
-    return ' (-1)';
+    return ' (-' + lose + ')';
   }
   function refreshStats() {
     if (game.mode === 'classic') classicStats();
@@ -4711,15 +4715,16 @@ window.onerror = function (msg, src, line) {
   function splitHintUses(c) { for (var k in game.hintCards) if (game.hintCards[k] === c) return true; return false; }
   function splitSolved() {
     var secs = (Date.now() - game.pStart) / 1000, n = game.opt.sets;
-    var pts = n * 10 + Math.max(0, Math.round(n * 15 - secs));
-    game.points += pts; game.solved++;
+    // Speed bonus: 3 points for every second under 15 s per set, kept to 2 decimals (user 2026-12-11; was 1 point, whole numbers).
+    var pts = Math.round((n * 10 + Math.max(0, 3 * (n * 15 - secs))) * 100) / 100;
+    game.points = Math.round((game.points + pts) * 100) / 100; game.solved++;
     setStat('st-pts', game.points);
     onRight();
     var groups = [];
     game.grp.forEach(function (g, i) { (groups[g] = groups[g] || []).push(i); });
     groups.forEach(function (t) { if (t) collect(game.board[t[0]], game.board[t[1]], game.board[t[2]]); });
     game.log.push({ kind: 'split', no: game.puzzle, secs: secs, pts: pts, miss: game.pMiss, decoys: game.pDecoys, ways: game.pWays, sets: game.pSets, hintSets: game.pHintSets, hintWays: game.pHintWays });
-    splitBanner('Solved! +' + pts, (pts > n * 10 ? 'Speed bonus ' + (pts - n * 10) + '. ' : '') + splitFacts(game.log[game.log.length - 1]), 'good');
+    splitBanner('Solved! +' + pts, (pts > n * 10 ? 'Speed bonus ' + (Math.round((pts - n * 10) * 100) / 100) + '. ' : '') + splitFacts(game.log[game.log.length - 1]), 'good');
     game.busy = true;
     setTimeout(function () { game.busy = false; if (game.over) return; if (game.puzzle >= game.opt.puzzles) endGame('All puzzles solved!'); else splitNext(); }, 3400);
   }
@@ -6800,7 +6805,7 @@ window.onerror = function (msg, src, line) {
       var pl = ath && ath.legs[i].length ? '<div class="ch-legres">' + ath.legs[i].map(function (r) {
         return (r.place <= 3 ? medal(r.place - 1) : ordinal(r.place)) + ' ' + esc(r.name) + ' ' + r.score + ' <small>(' + r.pts + ' pt' + (r.pts === 1 ? '' : 's') + ')</small>'; }).join(' &nbsp; ') + '</div>' : '';
       var canPlay = myTurn && !(mine.entries || []).some(function (e) { return e.leg === i && e.score != null; }), pz = canPlay && chalPausedRow(c.id, i);
-      return '<div class="ch-leg"><span class="ch-legname">' + (n > 1 ? 'Game ' + (i + 1) + ': ' : '') + '<b>' + esc(l.title) + '</b> <small class="ch-set">' + chalOptsShort(l) + '</small> ' + '<button class="link-btn ch-how" data-mode="' + l.mode + '">&#10067; scoring</button>' + '</span>' +
+      return '<div class="ch-leg"><span class="ch-legname">' + (n > 1 ? 'Game ' + (i + 1) + ': ' : '') + '<b>' + esc(l.title) + '</b> <small class="ch-set">' + chalOptsShort(l) + '</small> ' + '<button class="link-btn ch-how ch-how-q" data-mode="' + l.mode + '" title="How to play &amp; scoring">&#10067;</button>' + '</span>' +
         (pz ? ' <button class="primary ch-resume" data-pz="' + pz.id + '">&#9654; Resume</button> <small class="ch-set">paused at score ' + (+pz.score || 0) + ', ' + fmtTime(+pz.elapsed_ms || 0) + ' played</small>'
           : canPlay ? ' <button class="primary ch-play" data-id="' + c.id + '" data-leg="' + i + '">Play</button>' : '') + pl + '</div>';
     }).join('');
