@@ -1409,7 +1409,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-11 21:17"; window.SET_BUILD = 91;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-11 21:34"; window.SET_BUILD = 92;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1954,7 +1954,7 @@ window.onerror = function (msg, src, line) {
   var HOWTO_WHACK = "<h3>Whack-a-Set: how to play</h3><p>The board is full of cards that keep flipping over. A card turns to Ben for a moment, then comes back as a <b>different</b> card. The old card is shuffled back into the deck.</p><p>Tap three cards that make a set before any of them flips away. Tap a picked card again to un-pick it.</p><h4>Scoring</h4><p>Each set scores 1 point for every feature that is different (1 to 4 points). A wrong pick scores nothing and breaks your streak.</p><h4>Options</h4><p><b>Always a set on the board:</b> the game makes sure there's at least one set showing. <b>Cards you have picked:</b> \"Stay put\" keeps them still while you look for the rest; \"Flip after 2s\" flips any card you've held for 2 seconds, so you can't just sit on it. You can also show how many sets are on the board, and how many of each type.</p>";
   var BENCOIN_HELP = '<h4>&#128176; BenCoins</h4><p><b>BenCoins</b> are the betting money for Set Slots and Set It Ride.</p>' +
     '<ul><li>Everyone starts with <b>1000 BenCoins</b>.</li><li><b>100 more arrive every day at midnight</b> (Halifax time). If you skip a few days, they all arrive the next time you open the game.</li>' +
-    '<li>When you\'re <b>signed in</b>, Set Slots and Set It Ride bet your real BenCoins. You sit down with a <b>buy-in</b> (an option, like 100): that\'s your <b>Credits</b> for the session, and the top bar shows your whole BenCoin balance too. Run out and tap <b>+ Buy in</b> for another round, as long as your balance covers it.</li><li>Every bet and every win is saved to your balance as it happens, so quitting in the middle of a hand doesn\'t undo a loss, and closing the game never loses your credits.</li>' +
+    '<li>When you\'re <b>signed in</b>, Set Slots and Set It Ride bet your real BenCoins. You sit down with a <b>buy-in</b> (an option, like 100): that\'s your <b>Credits</b> for the session, and the top bar shows the BenCoins you have left off the table. Cash out and your credits go back on your balance. Run out and tap <b>+ Buy in</b> for another round, as long as your balance covers it.</li><li>Every bet and every win is saved to your balance as it happens, so quitting in the middle of a hand doesn\'t undo a loss, and closing the game never loses your credits.</li>' +
     '<li>Run out? Wait for midnight: you\'ll get 100 more.</li><li>Not signed in? You play with free practice credits that don\'t count, and can buy in as often as you like.</li>' +
     '<li>Your balance is on your name button on the main menu. <b>Leaderboards</b> shows who has the most, and each player\'s <b>Stats</b> page shows their balance plus their total won or lost.</li></ul>';
   var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<p><b>Ben cards</b> (option, on to start): from level 2, now and then a Ben card comes along instead of a real card. It falls face down, can't be flipped, and clears like any face-down card (+5) when it touches a set. They come a bit more often at higher levels. <b>Speed up every level</b> can be turned off to keep the starting speed.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>Three Bens is the <b>JACKPOT</b>. A set with all 4 features different on a 5 bet is a <b>BIG WIN</b>. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><p><b>Speed bonus</b> (an option): a right answer within 3 seconds earns up to 1 more point, the faster the more, counted to the hundredth of a second. <b>Wrong guess penalty</b> (an option): a wrong answer costs 1 point.</p><h4>Keyboard</h4><p>&#9654; Right arrow = SET, &#9664; Left arrow = NOT (same sides as the buttons and swipes).</p>"};
@@ -2076,7 +2076,7 @@ window.onerror = function (msg, src, line) {
     wireFullscreen();
   }
   function setStat(id, v) {
-    if (id === 'st-cred' && game && game.opt && game.opt.coins === true) coinSync();
+    if (id === 'st-cred' && game && game.opt && game.opt.coins === true) { coinSync(); var w = $('st-wallet'); if (w && game.wallet != null) w.textContent = game.wallet - game.credits; }
     var el = $(id); if (el) el.textContent = v; el = $(id + '-big'); if (el) el.textContent = v; }
 
   // ---------- Board layout (fits any number of cards to the space) ----------
@@ -6335,7 +6335,9 @@ window.onerror = function (msg, src, line) {
   // includes the stack and nothing is lost if the page is closed. A buy-in only moves the session limit.
   function casinoStats(opt) {
     var st = [['Credits', 'st-cred', opt.credits]];
-    if (opt.coins === true) st.unshift(['&#128176; BenCoins', 'st-wallet', opt.wallet]);
+    // The top bar shows the BenCoins left off the table (balance minus this session's credits), user 2026-12-12:
+    // a buy-in takes coins off it, cashing out puts the credits back.
+    if (opt.coins === true) st.unshift(['&#128176; BenCoins', 'st-wallet', opt.wallet - opt.credits]);
     return st;
   }
   function casinoBuyIn() {
@@ -6361,7 +6363,7 @@ window.onerror = function (msg, src, line) {
     var d = game.credits - (game.coinSynced == null ? game.opt.credits : game.coinSynced);
     if (!d || !me) return;
     game.coinSynced = game.credits;
-    if (game.wallet != null) { game.wallet += d; var w = $('st-wallet'); if (w) w.textContent = game.wallet; }
+    if (game.wallet != null) game.wallet += d;
     rpc('coins_add', { p_name: me.name, p_pin: me.pin, p_delta: d }, function (ok) { if (!ok) toast(game.mode, 'BenCoins didn\'t save (no internet?)', 'bad', 1500); });
   }
   // Family high score for this game + settings, shown in the top bar while playing.
