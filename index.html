@@ -1409,7 +1409,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-11 06:43"; window.SET_BUILD = 89;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-11 18:22"; window.SET_BUILD = 90;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6836,8 +6836,10 @@ window.onerror = function (msg, src, line) {
   function chalAwards(list, who) {
     var items = [];
     chalNorm(list).forEach(function (c) {
-      if (c.status === 'open' || (c.players || []).length < 2) return;
+      if (c.status === 'open' || !(c.players || []).length) return;
       var p = (c.players || []).filter(function (x) { return x.name === who; })[0]; if (!p) return;
+      // Only one person played: they win it unless they started it (user 2026-12-11).
+      if (c.players.length < 2 && (!p.won || p.name === c.creator)) return;
       var pl = chalPlace(c, who), rank = pl && pl.won ? 1 : pl && pl.place <= 3 ? pl.place : 4;
       if (!pl) pl = { place: 0, of: c.players.length, won: false, total: null };
       items.push({ c: c, pl: pl, rank: rank, icon: rank === 1 ? (chalIsAth(c) ? '&#127941;' : '&#127942;') : rank === 2 ? '&#129352;' : rank === 3 ? '&#129353;' : '&#127895;&#65039;' });
@@ -6882,7 +6884,7 @@ window.onerror = function (msg, src, line) {
     }).join('');
     var head = open ? 'From <b>' + esc(c.creator) + '</b> &middot; ' + chalDaysLeft(c.closes_at)
       : 'From <b>' + esc(c.creator) + '</b> &middot; finished ' + when(c.closed_at || c.closes_at) +
-        ((c.winners || []).length ? ' &middot; &#127942; ' + c.winners.map(esc).join(', ') : ' &middot; no winner');
+        ((c.winners || []).length ? ' &middot; &#127942; ' + c.winners.map(esc).join(', ') : ' &middot; no winner' + ((c.players || []).length < 2 ? ' (nobody else played)' : ''));
     var arch = open || !me || !('archived' in c) ? '' : '<button class="ch-arch link-btn" data-id="' + c.id + '" data-on="' + (c.archived ? 0 : 1) + '">' + (c.archived ? 'Unarchive' : '&#128452;&#65039; Archive') + '</button>';
     return '<div class="ch-card' + (myTurn ? ' ch-turn' : '') + (open ? '' : ' ch-closed') + '" id="ch-c' + c.id + '">' + arch +
       '<div class="ch-title">' + (ath ? '&#127941; ' : '&#9876;&#65039; ') + esc(c.name || 'Set Challenge') + '</div>' +
@@ -7033,11 +7035,11 @@ window.onerror = function (msg, src, line) {
         items.map(function (i) {
           var c = i.c, l0 = c.legs && c.legs[0];
           return '<button class="sh-item" data-id="' + c.id + '"><span class="sh-ic">' + i.icon + '</span><span class="sh-tx"><b>' + esc(c.name || 'Set Challenge') + '</b>' +
-            '<small>' + (i.pl.won ? 'Won, 1st place of ' + i.pl.of : i.pl.place ? ordinal(i.pl.place) + ' place of ' + i.pl.of : 'Took part, ' + i.pl.of + ' players') + ' &middot; ' + esc(c.legs.length > 1 ? c.legs.length + ' games' : (l0 && l0.title) || '') +
+            '<small>' + (i.pl.won ? (i.pl.of < 2 ? 'Won, the only one to play' : 'Won, 1st place of ' + i.pl.of) : i.pl.place ? ordinal(i.pl.place) + ' place of ' + i.pl.of : 'Took part, ' + i.pl.of + ' players') + ' &middot; ' + esc(c.legs.length > 1 ? c.legs.length + ' games' : (l0 && l0.title) || '') +
             (i.pl.total != null ? ' &middot; ' + (chalIsAth(c) ? i.pl.total + ' pts' : 'score ' + i.pl.total) : '') + ' &middot; ' + when(c.closed_at || c.closes_at) + '</small></span></button>';
         }).join('') + '</div>'
         : '<p class="pl-note">No trophies yet. ' + (mine ? 'Play a challenge for a &#127895;&#65039; ribbon, win one for a &#127942;, or come 2nd or 3rd for a medal.' : '') + '</p>';
-      h += '<p class="pl-note ch-rules">A trophy for each challenge won (ties share it), a medal for 2nd or 3rd, and a ribbon for taking part in any other. Only finished challenges with at least two players count, and declining (or not playing in time) earns nothing. Tap one to see that challenge.</p>';
+      h += '<p class="pl-note ch-rules">A trophy for each challenge won (ties share it), a medal for 2nd or 3rd, and a ribbon for taking part in any other. Only finished challenges with at least two players count (or one, if they didn\'t start it), and declining (or not playing in time) earns nothing. Tap one to see that challenge.</p>';
       box.innerHTML = h;
       [].forEach.call(box.querySelectorAll('.sh-item'), function (b) {
         b.onclick = function () {
