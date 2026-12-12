@@ -1181,6 +1181,12 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .rv-son-hand .rv-cards { margin-right: 0; }
 .rv-son-hand .rv-lbl { font-size: 13px; }
 .rv-son-none { margin-left: 4px; }
+/* Challenges tile pulses while a challenge waits for you; faster as the soonest one runs out of time (2026-12-12) */
+@keyframes chpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,135,135,0), inset 0 0 0 300px rgba(255,135,135,0); } 50% { box-shadow: 0 0 14px 3px rgba(255,135,135,.55), inset 0 0 0 300px rgba(255,135,135,.14); } }
+.mode-btn.ch-pulse1 { animation: chpulse 4s ease-in-out infinite; }
+.mode-btn.ch-pulse2 { animation: chpulse 3s ease-in-out infinite; }
+.mode-btn.ch-pulse3 { animation: chpulse 2s ease-in-out infinite; }
+.mode-btn.ch-pulse4 { animation: chpulse 1.2s ease-in-out infinite; }
 
 </style>
 <title>SET Game</title>
@@ -1409,7 +1415,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-11 21:34"; window.SET_BUILD = 92;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-12 05:32"; window.SET_BUILD = 93;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6792,8 +6798,19 @@ window.onerror = function (msg, src, line) {
   function chalPausedRow(id, leg) { return pausedList.filter(function (r) { return r.mode === chalPauseMode(id, leg); })[0] || null; }
   function chalRefresh() {
     if (!onlineOn || !me) { chalWaiting = 0; chalBadge(); return; }
-    rpc('challenge_waiting', { p_name: me.name, p_pin: me.pin }, function (ok, n) { if (ok && typeof n === 'number') { chalWaiting = n; chalBadge(); } });
+    rpc('challenge_due', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
+      if (ok && r && typeof r.n === 'number') {
+        chalWaiting = r.n;
+        // soonest deadline, in this device's clock (server time can differ)
+        chalDueAt = r.soonest && r.now ? Date.now() + (new Date(r.soonest) - new Date(r.now)) : null;
+        chalBadge(); return;
+      }
+      rpc('challenge_waiting', { p_name: me.name, p_pin: me.pin }, function (ok2, n) { if (ok2 && typeof n === 'number') { chalWaiting = n; chalBadge(); } });
+    });
   }
+  // Menu tile pulses slowly while a challenge waits for you, faster as the soonest one runs out of time (user 2026-12-12).
+  var chalDueAt = null;
+  setInterval(function () { if (chalWaiting > 0) chalBadge(); }, 600000);
   window.setChalRefresh = chalRefresh;
   function chalBadge() {
     var b = $('btn-chal'); if (!b) return;
@@ -6802,6 +6819,9 @@ window.onerror = function (msg, src, line) {
       if (!el) { el = document.createElement('i'); el.className = 'chal-badge'; b.appendChild(el); }
       el.textContent = chalWaiting; el.title = chalWaiting + ' challenge' + (chalWaiting > 1 ? 's' : '') + ' waiting for you';
     } else if (el) el.parentNode.removeChild(el);
+    var h = chalDueAt ? (chalDueAt - Date.now()) / 36e5 : 999;
+    var lvl = chalWaiting > 0 ? (h < 6 ? 4 : h < 24 ? 3 : h < 72 ? 2 : 1) : 0;
+    b.className = b.className.replace(/ ?ch-pulse\d/g, '') + (lvl ? ' ch-pulse' + lvl : '');
   }
   function chalPlayTag() {
     if (!game || !game.chal) return;
@@ -6933,7 +6953,9 @@ window.onerror = function (msg, src, line) {
       var wait = list.filter(function (c) { var m = chalMine(c); return c.status === 'open' && !(m && m.done < n(c)); });
       var done = list.filter(function (c) { return c.status !== 'open' && !c.archived; });
       var nArch = list.filter(function (c) { return c.status !== 'open' && c.archived; }).length;
-      chalWaiting = turn.length; chalBadge();
+      chalWaiting = turn.length;
+      chalDueAt = turn.length ? Math.min.apply(null, turn.map(function (c) { return new Date(c.closes_at).getTime(); })) : null;
+      chalBadge();
       var h = '';
       h += '<h3 class="ch-sec">Your turn</h3>' + (turn.map(chalCard).join('') || '<p class="pl-note ch-rules">Nothing waiting for you.</p>');
       if (wait.length) h += '<h3 class="ch-sec">Waiting for the others</h3>' + wait.map(chalCard).join('');
