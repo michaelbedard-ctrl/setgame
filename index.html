@@ -1409,7 +1409,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-11 18:22"; window.SET_BUILD = 90;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-11 21:17"; window.SET_BUILD = 91;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3948,8 +3948,14 @@ window.onerror = function (msg, src, line) {
       '<b>' + label + '</b><span>+' + win + ' credits</span></div>';
     j.className = 'slot-jackpot show';
     clearTimeout(slotsJackpot.t);
-    slotsJackpot.t = setTimeout(function () { j.className = 'slot-jackpot'; }, 4200);
-    j.onclick = function () { j.className = 'slot-jackpot'; };
+    // A JACKPOT (three Bens) stays up until tapped, and auto spin waits for it; BIG WIN and DOUBLE SET close
+    // by themselves, sooner while auto spin is on (user 2026-12-12).
+    var auto = game && game.mode === 'slots' && game.auto;
+    if (!ben) slotsJackpot.t = setTimeout(function () { j.className = 'slot-jackpot'; }, auto ? 2200 : 4200);
+    j.onclick = function () {
+      j.className = 'slot-jackpot';
+      if (ben && game && game.mode === 'slots' && game.auto && !game.over && !game.spinning) slotsAutoNext(0, false);
+    };
   }
   function reelHTML(k) { return k ? C.cardSVG(k) : C.cardBackSVG(); }
   function startSlots(opt) {
@@ -4021,8 +4027,9 @@ window.onerror = function (msg, src, line) {
     if (!game.auto) return;
     if (game.credits < game.bet) { slotsAuto(false); toast('slots', 'Auto spin stopped: not enough credits for that bet', 'info', 2000); return; }
     clearTimeout(slotAutoTimer);
+    if (jack === true) return;   // three-Ben JACKPOT: auto spin picks up again when the jackpot screen is tapped
     slotAutoTimer = setTimeout(function () { if (game && game.mode === 'slots' && game.auto && !game.over && $('slots').classList.contains('active')) slotsSpin(); else slotsAuto(false); },
-      jack ? 4500 : win > game.bet ? 2400 : 1100);
+      jack ? 2600 : win > game.bet ? 2400 : 1100);
   }
   function slotsResult(k) {
     var bens = k.filter(function (x) { return !x; }).length;
