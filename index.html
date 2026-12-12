@@ -1098,7 +1098,8 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .ch-sec { width: min(900px, 94%); margin: 18px auto 6px; color: #ffd43b; font-size: 18px; }
 .ch-card { width: min(900px, 94%); margin: 0 auto 10px; background: #1f2d3b; border: 2px solid #3d5368; border-radius: 14px; padding: 8px 14px; box-sizing: border-box; }
 .ch-card.ch-turn { border-color: #ff8787; }
-.ch-card.ch-closed { opacity: .92; }
+.ch-card.ch-closed { opacity: .92; border-color: #4f8f63; }
+.ch-card.ch-wait-o { border-color: #c9a64a; }   /* outline: red = your turn, amber = waiting for others, green = finished (2026-12-12) */
 .ch-title { font-weight: bold; font-size: 18px; color: #fff; }
 .ch-head { font-size: 14px; color: #b9c8d8; margin: 2px 0 4px; }
 .ch-note { font-style: italic; color: #ffe8a3; margin: 4px 0; }
@@ -1415,7 +1416,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-12 05:32"; window.SET_BUILD = 93;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-12 05:52"; window.SET_BUILD = 94;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6915,7 +6916,7 @@ window.onerror = function (msg, src, line) {
       : 'From <b>' + esc(c.creator) + '</b> &middot; finished ' + when(c.closed_at || c.closes_at) +
         ((c.winners || []).length ? ' &middot; &#127942; ' + c.winners.map(esc).join(', ') : ' &middot; no winner' + ((c.players || []).length < 2 ? ' (nobody else played)' : ''));
     var arch = open || !me || !('archived' in c) ? '' : '<button class="ch-arch link-btn" data-id="' + c.id + '" data-on="' + (c.archived ? 0 : 1) + '">' + (c.archived ? 'Unarchive' : '&#128452;&#65039; Archive') + '</button>';
-    return '<div class="ch-card' + (myTurn ? ' ch-turn' : '') + (open ? '' : ' ch-closed') + '" id="ch-c' + c.id + '">' + arch +
+    return '<div class="ch-card' + (myTurn ? ' ch-turn' : open ? ' ch-wait-o' : ' ch-closed') + '" id="ch-c' + c.id + '">' + arch +
       '<div class="ch-title">' + (ath ? '&#127941; ' : '&#9876;&#65039; ') + esc(c.name || 'Set Challenge') + '</div>' +
       '<div class="ch-head">' + head + '</div>' + (c.note ? '<div class="ch-note">&ldquo;' + esc(c.note) + '&rdquo;</div>' : '') +
       (ath ? '<div class="ch-small pl-note">Setathlon: in each game 1st place gets ' + ath.np + ' points, 2nd ' + (ath.np - 1) + ', and so on. Most points wins.</div>' : '') + legs +
@@ -6952,6 +6953,10 @@ window.onerror = function (msg, src, line) {
       var turn = list.filter(function (c) { var m = chalMine(c); return c.status === 'open' && m && m.done < n(c); });
       var wait = list.filter(function (c) { var m = chalMine(c); return c.status === 'open' && !(m && m.done < n(c)); });
       var done = list.filter(function (c) { return c.status !== 'open' && !c.archived; });
+      // Order (user 2026-12-12): your turn and waiting = least time left first; finished = most recently finished first.
+      var tLeft = function (a, b) { return new Date(a.closes_at) - new Date(b.closes_at); };
+      var tDone = function (a, b) { return new Date(b.closed_at || b.closes_at) - new Date(a.closed_at || a.closes_at); };
+      turn.sort(tLeft); wait.sort(tLeft); done.sort(tDone);
       var nArch = list.filter(function (c) { return c.status !== 'open' && c.archived; }).length;
       chalWaiting = turn.length;
       chalDueAt = turn.length ? Math.min.apply(null, turn.map(function (c) { return new Date(c.closes_at).getTime(); })) : null;
