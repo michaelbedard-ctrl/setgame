@@ -819,6 +819,9 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .lb-tab.on { background: #2f7de1; border-color: #6aa8ff; color: #fff; }
 .lb-bar { display: inline-block; width: 90px; height: 10px; background: #18212c; border-radius: 5px; vertical-align: middle; overflow: hidden; }
 .lb-bar i { display: block; height: 100%; background: #f5c542; }
+/* Sets found: fixed-width percent so every bar starts at the same spot */
+.lb-barcell { white-space: nowrap; }
+.lb-pct { display: inline-block; min-width: 3.4em; margin-left: 6px; text-align: right; font-variant-numeric: tabular-nums; }
 
 .screen { overscroll-behavior: contain; }
 .dp-music { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; }
@@ -966,14 +969,14 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .sp-banner span { display: block; font-size: 17px; color: #dce6f0; line-height: 1.4; }
 
 /* Menu: a small icon at the left of each game button; Setris in its block-letter logo */
-.mode-btn[data-mode], #btn-boards, #btn-chal { position: relative; padding-left: 66px; }
+.mode-btn[data-mode], #btn-boards, #btn-chal, #btn-wanted { position: relative; padding-left: 66px; }
 .mode-btn .mi { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 34px; line-height: 1; width: 40px; text-align: center; }
 .mode-btn b.menu-logo { font-size: 24px; letter-spacing: 2px; margin: 0; text-shadow: 0 2px 0 #0b1116; }
 .mode-btn b.menu-logo small { letter-spacing: 0; text-shadow: none; }
 .mode-btn small.beta { font-size: 11px; font-weight: 800; color: #1b2530; background: #ffd43b; border-radius: 6px; padding: 1px 6px; vertical-align: 3px; letter-spacing: 1px; }
 @media (min-width: 700px) { .mode-grid .mode-btn b.menu-logo { font-size: 22px; } }
 @media (max-height: 500px), (max-width: 600px) {
-  .mode-btn[data-mode], #btn-boards, #btn-chal { padding-left: 50px; }
+  .mode-btn[data-mode], #btn-boards, #btn-chal, #btn-wanted { padding-left: 50px; }
   .mode-btn .mi { left: 10px; font-size: 26px; width: 32px; }
   .mode-btn b.menu-logo { font-size: 18px; }
 }
@@ -1196,6 +1199,52 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .mode-btn.ch-pulse3 { animation: chpulse 2s ease-in-out infinite; }
 .mode-btn.ch-pulse4 { animation: chpulse 1.2s ease-in-out infinite; }
 
+/* ---------- Most Wanted bounties (2026-12-17) ---------- */
+.mode-btn.lb-mode.wanted-mode { border-color: #e0a85a; }
+.mode-btn.lb-mode.wanted-mode b { color: #f3c27a; }
+.wanted-page { background: #5a3b22 repeating-linear-gradient(90deg, #5a3b22 0 38px, #4e331d 38px 40px); border-radius: 14px; padding: 14px 10px 18px; font-family: Georgia, serif; color: #f0e2c0; }
+.wanted-page .pl-h3 { color: #f3d27a; text-align: center; letter-spacing: 2px; }
+.wanted-page .pl-note, .wanted-page .small { color: #e8d6ad; text-align: center; }
+.wanted-head { display: flex; align-items: center; gap: 12px; max-width: 820px; margin: 0 auto 12px; }
+.wanted-head h3 { margin: 0 0 4px; color: #f3d27a; letter-spacing: 5px; font-size: 26px; text-shadow: 2px 2px 0 #2b1a0c; }
+.wanted-head p { margin: 4px 0; text-align: left; }
+.wanted-sheriff { width: 96px; height: 96px; flex: none; }
+.wanted-wall { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 8px 0 14px; }
+.wanted-poster { position: relative; display: flex; flex-direction: column; align-items: center; width: 210px; padding: 14px 10px 14px; border: none; border-radius: 0; cursor: pointer;
+  background: radial-gradient(ellipse at 50% 40%, #f4e4bc 0, #e8cf96 70%, #caa66a 100%); color: #3b2412; font-family: Georgia, serif; text-align: center;
+  box-shadow: 4px 6px 12px rgba(0,0,0,.55); transform: rotate(-1.4deg); }
+.wanted-poster:nth-child(even) { transform: rotate(1.2deg); }
+.wanted-poster.on { outline: 4px solid #f3d27a; }
+.wp-nail { position: absolute; top: 6px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: radial-gradient(#999, #333); }
+.wp-w { font-weight: 900; font-size: 42px; letter-spacing: 3px; line-height: 1; margin-top: 8px; }
+.wp-da { font-size: 11px; letter-spacing: 2px; font-weight: bold; border-top: 2px solid #3b2412; border-bottom: 2px solid #3b2412; margin: 5px 6px; padding: 2px 4px; }
+.wp-mug { display: flex; justify-content: center; gap: 5px; margin: 8px 0 4px; filter: sepia(.35); }
+.wp-mug svg { width: 48px; height: 72px; }
+.wp-who { font-size: 15px; font-weight: bold; font-variant: small-caps; }
+.wp-rw { font-size: 12px; letter-spacing: 3px; margin-top: 6px; }
+.wp-amt { font-weight: 900; font-size: 30px; line-height: 1.05; }
+.wp-amt small { font-size: 13px; letter-spacing: 2px; }
+.wp-x2 { font-size: 12px; font-style: italic; }
+.wp-cnt { margin-top: 6px; font-size: 13px; font-weight: bold; }
+.wp-stamp { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg); border: 4px solid #b3261e; color: #b3261e; font-weight: 900; font-size: 28px;
+  letter-spacing: 3px; padding: 2px 10px; background: rgba(244,228,188,.4); }
+.wanted-set { display: flex; flex-wrap: wrap; justify-content: center; width: 150px; background: #f1e2bd; }
+.wanted-set .ws-tag { width: 100%; text-align: center; font-size: 11px; color: #3b2412; margin-top: 3px; font-weight: bold; }
+.wanted-set.never { box-shadow: 0 0 0 2px #b3261e; }
+.wanted-page .pl-table { background: rgba(244,228,188,.92); color: #3b2412; margin: 0 auto; }
+.wanted-page .pl-table th { color: #3b2412; }
+.wanted-trip { display: flex; gap: 2px; } .wanted-trip .card-svg { width: 26px; height: 39px; }
+.bounty-box { border-color: #e0a85a; box-shadow: 0 0 40px rgba(224,168,90,.6); max-width: 92vw; }
+.bounty-box b { color: #f3c27a; }
+.bounty-ben { width: 90px; height: 90px; display: block; margin: 0 auto; }
+.bounty-row { margin-top: 10px; }
+.bounty-row .trip { display: flex; justify-content: center; gap: 4px; }
+.bounty-row .trip .card-svg { width: 36px; height: 54px; }
+.bounty-row i { display: block; color: #e8d6ad; font-size: 14px; }
+@media (max-width: 600px) { .wanted-poster { width: 160px; } .wp-w { font-size: 30px; } .wp-mug svg { width: 36px; height: 54px; } .wp-amt { font-size: 22px; } .wanted-sheriff { width: 64px; height: 64px; } .wanted-head h3 { font-size: 20px; } }
+.wanted-page .pl-table .small { color: #6b4a2a; text-align: left; }
+.mi .mi-ben { width: 1.25em; height: 1.25em; vertical-align: middle; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1237,6 +1286,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="ride"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
   <button class="mode-btn" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
+  <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
   </div>
   <div class="menu-row">
@@ -1423,7 +1473,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-12 18:37"; window.SET_BUILD = 95;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-17 14:57"; window.SET_BUILD = 96;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5913,13 +5963,89 @@ window.onerror = function (msg, src, line) {
       h += '<p class="pl-note">' + (mode ? 'Different sets found in ' + esc(mode) + '.' : 'Different sets found in any game (Setris doesn\'t count, it\'s luck).') + ' There are 1080 in all.</p>';
       h += !list.length ? '<p>No sets found yet. Go play!</p>' :
         '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Sets</th><th>of 1080</th></tr>' + list.map(function (r, i) {
-          return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + tieMedal(list, i, 'n') + '</td><td>' + nameLink(r.name) + '</td><td>' + r.n + '</td><td>' +
-            '<span class="lb-bar"><i style="width:' + Math.max(1, Math.round(r.n / 10.8)) + '%"></i></span> ' + (r.n / 10.8).toFixed(1) + '%</td></tr>'; }).join('') + '</table>';
+          return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + tieMedal(list, i, 'n') + '</td><td>' + nameLink(r.name) + '</td><td>' + r.n + '</td><td class="lb-barcell">' +
+            '<span class="lb-bar"><i style="width:' + Math.max(1, Math.round(r.n / 10.8)) + '%"></i></span><span class="lb-pct">' + (r.n / 10.8).toFixed(1) + '%</span></td></tr>'; }).join('') + '</table>';
       $('players-body').innerHTML = h + '<div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
       $('on-back').onclick = openBoards;
       navTop([LB_ROOT, ['Sets found', null]]);
       bindNames();
       [].forEach.call(document.querySelectorAll('.lb-tab'), function (b) { b.onclick = function () { openSetBoard(b.getAttribute('data-m') || null); }; });
+    });
+  }
+
+  // ---------- Most Wanted: BenCoin bounties for sets nobody has caught (user 2026-12-17, update39.sql) ----------
+  // Bounty = 250 x 2^(features different - 1). Never found: luck game (Setris, Slots, Ride) = 1x and it moves to
+  // the luck list; any other game = 2x. Luck-only sets pay 1x the first time someone finds them in another game.
+  var WANTED_GANG = { 1: 'The Lone Strays', 2: 'The Two-Face Gang', 3: 'The Triple Cross Gang', 4: 'The Four-Way Outlaws' };
+  function bountyReward(pts) { return 250 * Math.pow(2, pts - 1); }
+  function setCardsOf(id) { return id.split('.').map(function (x) { x = +x; return { n: Math.floor(x / 27), s: Math.floor(x / 9) % 3, c: Math.floor(x / 3) % 3, f: x % 3 }; }); }
+  function sheriffBen(cls) {
+    return '<svg class="' + (cls || 'sheriff-ben') + '" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +
+      '<image href="ben_head.svg" xlink:href="ben_head.svg" x="10" y="18" width="100" height="100"/>' +
+      '<path d="M8 44 Q60 30 112 44 Q100 52 60 48 Q20 52 8 44Z" fill="#7a4a22" stroke="#3b2412" stroke-width="2"/>' +
+      '<path d="M32 44 Q30 14 46 10 Q60 18 74 10 Q90 14 88 44 Q60 38 32 44Z" fill="#8b5a2b" stroke="#3b2412" stroke-width="2"/>' +
+      '<path d="M33 38 Q60 32 87 38 L87 43 Q60 37 33 43Z" fill="#3b2412"/>' +
+      '<polygon points="94,78 98,88 109,88 100,94 104,105 94,98 84,105 88,94 79,88 90,88" fill="#f3c94a" stroke="#7a5a10" stroke-width="1.5"/></svg>';
+  }
+  function wantedCount() {
+    if (!onlineOn) return;
+    rpc('bounty_board', {}, function (ok, b) {
+      if (!ok || !b) return;
+      var n = (b.wanted || []).length, el = $('wanted-n');
+      if (el) el.textContent = n ? n + ' set' + (n > 1 ? 's' : '') + ' wanted. Bounties up to 4000 BenCoins!' : 'Every outlaw is behind bars.';
+    });
+  }
+  function bountyLine(b) {
+    return (b.kind === 'never2x' ? 'Never caught before, and not in a luck game: double!' : b.kind === 'never-luck' ? 'First catch ever (luck game, so it goes on the luck list)' : 'First catch outside Setris, Slots and Ride');
+  }
+  function bountySplash(list) {
+    var el = $('hs-splash'), sum = list.reduce(function (a, b) { return a + +b.coins; }, 0);
+    el.innerHTML = '<div class="hs-box bounty-box">' + sheriffBen('bounty-ben') + '<b>BOUNTY COLLECTED!</b><div class="hs-score">+' + sum + '</div><span>BenCoins from Sheriff Ben</span>' +
+      list.map(function (b) { return '<div class="bounty-row"><div class="trip">' + setCardsOf(b.set).map(function (k) { return C.cardSVG(k); }).join('') + '</div><i>' + bountyLine(b) + ' &middot; +' + b.coins + '</i></div>'; }).join('') + '</div>';
+    el.className = 'hs-splash show';
+    clearTimeout(hsSplash.t); hsSplash.t = setTimeout(function () { el.className = 'hs-splash'; }, 9000);
+    el.onclick = function () { el.className = 'hs-splash'; };
+  }
+  function bountyLater(r) {
+    if (!r || !r.bounty || !r.bounty.length) return;
+    setTimeout(function () { bountySplash(r.bounty); }, 1500); refreshCoins(); wantedCount();
+  }
+  function openWanted(back, tier) {
+    back = back || function () { showScreen('menu'); };
+    $('players-title').textContent = 'Most Wanted';
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    rpc('bounty_board', {}, function (ok, b) {
+      if (!ok || !b) { $('players-body').innerHTML = '<p>Can\'t reach Sheriff Ben right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; $('on-back').onclick = back; return; }
+      var W = { 1: [], 2: [], 3: [], 4: [] }, never = 0, luck = 0;
+      (b.wanted || []).forEach(function (w) { W[w.pts].push(w); if (w.status === 'never') never++; else luck++; });
+      var h = '<div class="wanted-page"><div class="wanted-head">' + sheriffBen('wanted-sheriff') + '<div><h3>&#9733; MOST WANTED &#9733;</h3><p>Sheriff Ben is lookin\' for <b>' + never + '</b> set' + (never === 1 ? '' : 's') +
+        ' nobody has ever caught, and <b>' + luck + '</b> only ever caught by luck (in Setris, Set Slots or Set It Ride). Catch one in any game to collect the bounty. First one there gets paid.</p>' +
+        '<p class="small">Never caught: double bounty in any game but Setris, Slots and Ride, or the plain bounty there (then it joins the luck list). Luck list: plain bounty in any other game.</p></div></div><div class="wanted-wall">';
+      [1, 2, 3, 4].forEach(function (d) {
+        var list = W[d], nv = list.filter(function (w) { return w.status === 'never'; }).length, eg = list.length ? setCardsOf(list[0].set) : null;
+        if (!eg) { var e = []; for (var i = 0; i < 3; i++) e.push({ n: d > 0 ? i : 0, s: d > 1 ? i : 0, c: d > 2 ? i : 0, f: d > 3 ? i : 0 }); eg = e; }
+        h += '<button class="wanted-poster' + (tier === d ? ' on' : '') + '" data-d="' + d + '"><span class="wp-nail"></span><span class="wp-w">WANTED</span><span class="wp-da">' + d + ' FEATURE' + (d > 1 ? 'S' : '') + ' DIFFERENT</span>' +
+          '<span class="wp-mug">' + eg.map(function (k) { return C.cardSVG(k); }).join('') + '</span><span class="wp-who">' + WANTED_GANG[d] + '</span><span class="wp-rw">REWARD</span>' +
+          '<span class="wp-amt">' + bountyReward(d) + ' <small>BENCOINS</small></span><span class="wp-x2">' + (nv ? 'Double for the never-caught' : '&nbsp;') + '</span>' +
+          '<span class="wp-cnt">' + (list.length ? nv + ' never caught &middot; ' + (list.length - nv) + ' luck only' : 'All brought in') + '</span>' +
+          (list.length ? '' : '<span class="wp-stamp">CAPTURED</span>') + '</button>';
+      });
+      h += '</div>';
+      if (tier) {
+        var tl = W[tier];
+        h += '<h3 class="pl-h3">' + WANTED_GANG[tier] + ': ' + tl.length + ' still at large</h3>' + (!tl.length ? '<p>Nobody left. Every one is behind bars.</p>' :
+          '<div class="sb-grid">' + tl.map(function (w) { return '<div class="sb-set wanted-set ' + w.status + '">' + setCardsOf(w.set).map(function (k) { return '<div class="lc">' + C.cardSVG(k) + '</div>'; }).join('') +
+            '<span class="ws-tag">' + (w.status === 'never' ? 'Never caught &middot; up to ' + 2 * bountyReward(w.pts) : 'Luck only &middot; ' + bountyReward(w.pts)) + '</span></div>'; }).join('') + '</div>');
+      } else h += '<p class="pl-note">Tap a poster to see the sets still at large.</p>';
+      var cl = b.claims || [];
+      h += '<h3 class="pl-h3">Brought in</h3>' + (!cl.length ? '<p class="small">No bounties collected yet.</p>' : '<table class="pl-table"><tr><th>Set</th><th>Caught by</th><th>Game</th><th>Bounty</th><th>When</th></tr>' + cl.map(function (c) {
+        return '<tr><td><div class="trip wanted-trip">' + setCardsOf(c.set).map(function (k) { return C.cardSVG(k); }).join('') + '</div></td><td>' + nameLink(c.name) + '</td><td>' + esc(c.mode) +
+          (c.kind === 'never-luck' ? '<br><span class="small">now on the luck list</span>' : '') + '</td><td>' + c.coins + (c.kind === 'never2x' ? ' (double)' : '') + '</td><td class="small">' + new Date(c.at).toLocaleDateString() + '</td></tr>'; }).join('') + '</table>');
+      $('players-body').innerHTML = h + '</div><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
+      $('on-back').onclick = back;
+      bindNames();
+      [].forEach.call(document.querySelectorAll('.wanted-poster'), function (p) { p.onclick = function () { var d = +p.getAttribute('data-d'); openWanted(back, tier === d ? null : d); }; });
     });
   }
   function openCoinBoard() {
@@ -6272,8 +6398,8 @@ window.onerror = function (msg, src, line) {
     var p; try { p = JSON.parse(raw); } catch (e) { return; }
     if (!p || !p.p_name || Date.now() - (p.at || 0) > 7 * 864e5) return;
     var title = p.p_mode, score = p.p_score; delete p.at;
-    rpc('submit_result', p, function (ok) {
-      if (ok) toast('menu', 'Saved your unfinished ' + title + ' game (score ' + score + ')', 'good', 3500);
+    rpc('submit_result', p, function (ok, r) {
+      if (ok) { toast('menu', 'Saved your unfinished ' + title + ' game (score ' + score + ')', 'good', 3500); bountyLater(r); }
       else localStorage.setItem('setPending', raw);   // try again next time
     });
   }
@@ -6338,7 +6464,7 @@ window.onerror = function (msg, src, line) {
     delete g.want; delete g.at; delete g.guestId; g.p_name = me.name; g.p_pin = me.pin;
     if (gid) rpc('claim_guest', { p_name: me.name, p_pin: me.pin, p_id: gid }, function () {});
     rpc('submit_result', g, function (ok, r) {
-      if (ok && r) toast('menu', 'Saved your ' + g.p_mode + ' game (' + g.p_score + ') as ' + me.name + (r.place === 1 && r.players > 1 ? ': top of the leaderboard!' : ''), 'good', 4000);
+      if (ok && r) { toast('menu', 'Saved your ' + g.p_mode + ' game (' + g.p_score + ') as ' + me.name + (r.place === 1 && r.players > 1 ? ': top of the leaderboard!' : ''), 'good', 4000); bountyLater(r); }
       else toast('menu', 'Couldn\'t save your ' + (at && game && game.pinRetry === at ? '' : 'guest ') + 'game (no internet?)', 'bad', 3000);
       if (ok && r && at && game && game.pinRetry === at && game.replay && !game.replayId) saveReplayNow(true);   // after "Sign in again": its replay too
     });
@@ -6375,6 +6501,14 @@ window.onerror = function (msg, src, line) {
       $('on-see').onclick = function () { openBoard(key, function () { showScreen('results'); }); };
       if (r.have != null && (game.collected || []).length) tbl.insertAdjacentHTML('beforeend', '<tr class="rec"><td>' + MODES[game.mode].title + ' set collection</td><td class="v">' + r.have + ' of 1080' +
         (r.added ? ' <span class="rec-new">+' + r.added + ' new</span>' : '') + '</td></tr>');
+      if (r.bounty && r.bounty.length) {
+        var bsum = r.bounty.reduce(function (a, b) { return a + +b.coins; }, 0);
+        tbl.insertAdjacentHTML('beforeend', '<tr class="rec"><td>&#129312; Most Wanted bount' + (r.bounty.length > 1 ? 'ies' : 'y') + '</td><td class="v"><span class="rec-new">+' + bsum + ' BenCoins</span> <button id="on-wanted" class="link-btn">See posters</button></td></tr>');
+        $('on-wanted').onclick = function () { openWanted(function () { showScreen('results'); }); };
+        var hsUp = $('hs-splash').className.indexOf('show') >= 0;
+        setTimeout(function () { bountySplash(r.bounty); }, hsUp ? 5200 : 300);
+        refreshCoins(); wantedCount();
+      }
     });
   }
   // Slots / Set It Ride buy-ins. Credits = this session's stack; signed in, the top bar also shows the whole
@@ -7587,6 +7721,7 @@ window.onerror = function (msg, src, line) {
 
   if (onlineOn) { $('btn-feedback').style.display = ''; $('btn-feedback').onclick = openFeedback;
     $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); };
+    $('btn-wanted').style.display = ''; $('btn-wanted').querySelector('.mi').innerHTML = sheriffBen('mi-ben'); $('btn-wanted').onclick = function () { openWanted(); }; setTimeout(wantedCount, 1000);
     $('btn-chal').style.display = ''; $('btn-chal').onclick = openChallenges; setTimeout(chalRefresh, 1200); player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); setTimeout(newsCheck, 800); }
   else if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); $('btn-player').onclick = openPlayers; }
   $('players-back').onclick = function () { showScreen('menu'); };
@@ -7594,6 +7729,7 @@ window.onerror = function (msg, src, line) {
 
   // Test hook: lets an automated check drive the game.
   window.SetGame = { openReplay: function (id) { openReplay(id, function () { showScreen('menu'); }); }, dealWith: function (mode, seed, opt) { nextDeal = seed ? { seed: seed } : null; currentMode = mode; startModeWith(mode, opt || defaultOpts(mode)); return game; }, rideDeal: function () { rideDeal(); }, rideDecide: function (h, r) { rideDecide(h, r); }, whTap: function (i) { whTap(i); }, getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
+    openWanted: function () { openWanted(); }, bountySplash: function (l) { bountySplash(l); },
     buildChoose: buildChoose, buildCheck: buildCheck, endGame: endGame, openLearn: openLearn, dropStep: function () { dropStep(); }, dropMove: function (d) { dropMove(d); }, dropHard: function () { dropHard(); }, dropFlip: function () { dropFlip(); }, slotsSpin: function () { slotsSpin(); }, sonAnswer: function (x) { sonAnswer(x); }, openPlayers: openPlayers, setPlayer: function (n) { player = n; playerLabel(); } };
 })();
 
