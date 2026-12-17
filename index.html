@@ -1473,7 +1473,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-17 17:15"; window.SET_BUILD = 97;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-17 17:35"; window.SET_BUILD = 98;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5594,7 +5594,9 @@ window.onerror = function (msg, src, line) {
     { v: 88, date: 'Dec 11, 2026', title: 'Sharper scoring for Split and Square', body:
       '<p><b>&#9201;&#65039; Timed to the hundredth:</b> <b>Set Split</b> and <b>Set Square</b> now count your time to the hundredth of a second and show scores to 2 decimals, so close games are no longer tied by rounding. Set Split\'s speed bonus is also bigger: 3 points for every second you beat the clock.</p>' +
       '<p><b>&#9989; Old scores rescored:</b> every earlier Split and Square game was rescored exactly from its saved times, so all the scores and leaderboards you see follow the same rules and are valid.</p>' +
-      '<p><b>&#10024; New options:</b> Set Split has a <b>Wrong guess penalty</b> (lose 5 points), and <b>Build the Third Card</b> and <b>Set or Not</b> have a <b>Speed bonus</b> for quick right answers. All are off unless you turn them on, and each has its own leaderboard.</p>' }
+      '<p><b>&#10024; New options:</b> Set Split has a <b>Wrong guess penalty</b> (lose 5 points), and <b>Build the Third Card</b> and <b>Set or Not</b> have a <b>Speed bonus</b> for quick right answers. All are off unless you turn them on, and each has its own leaderboard.</p>' },
+    { v: 98, date: 'Dec 17, 2026', title: 'Most Wanted: bounties for missing sets', body:
+      '<p><b>&#129312; Most Wanted!</b> Sheriff Ben is after 55 sets that nobody has caught, or that were only caught by luck in Setris, Slots or Ride. Find one in any game to collect a bounty of up to 4,000 BenCoins. Only the first finder gets paid! Tap <b>Most Wanted</b> on the menu to see the posters.</p>' }
   ];
   var newsJoined = false, newsShown = false;
   function newsLatest() { return NEWS.reduce(function (m, n) { return Math.max(m, n.v); }, 0); }
