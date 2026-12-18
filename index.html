@@ -1473,7 +1473,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-17 17:35"; window.SET_BUILD = 98;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-17 21:37"; window.SET_BUILD = 99;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6601,7 +6601,8 @@ window.onerror = function (msg, src, line) {
   function recSnap() {
     if (!Rec.on) return;
     if (Rec.game !== game) { recStop(); return; }
-    var html = recTok(Rec.el.innerHTML);
+    // The screen's own classes (Setris drop-narrow/onehand/paused, Classic rush) change its layout, so they go first in every frame.
+    var html = '<!--cls ' + Rec.el.className + '-->' + recTok(Rec.el.innerHTML);
     if (html === Rec.last) return;
     Rec.last = html;
     var parts = html.split(/(?=<)/), ids = new Array(parts.length), i;
@@ -7670,7 +7671,12 @@ window.onerror = function (msg, src, line) {
     if (!RP) return;
     RP.i = Math.max(0, Math.min(RP.list.length - 1, i));
     var doc = $('rp-frame').contentDocument, el = doc && doc.getElementById(RP.sid);
-    if (el) el.innerHTML = RP.list[RP.i].map(function (x) { return RP.d.pool[x]; }).join('').replace(/<svg data-k="([^"]+)"><\/svg>/g, function (m, k) { return rpCard(k); });
+    if (el) {
+      var html = RP.list[RP.i].map(function (x) { return RP.d.pool[x]; }).join(''), cls = html.match(/^<!--cls ([^>]*)-->/);
+      // Older replays didn't record the screen's classes: a Setris game on a phone in portrait was in its narrow layout.
+      el.className = cls ? cls[1].replace(/\bactive\b/, '') + ' active' : 'screen active' + (RP.sid === 'drop' && RP.d.w < 640 && RP.d.h > RP.d.w ? ' drop-narrow' : '');
+      el.innerHTML = html.replace(/<svg data-k="([^"]+)"><\/svg>/g, function (m, k) { return rpCard(k); });
+    }
     $('rp-seek').value = RP.i;
     var n = 0; RP.marks.forEach(function (j) { if (j <= RP.i) n++; });
     $('rp-time').textContent = fmtTime(RP.t[RP.i]) + ' / ' + fmtTime(RP.t[RP.t.length - 1]) + (RP.marks.length ? ' · set ' + n + ' of ' + RP.marks.length : '');
