@@ -1245,6 +1245,59 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .wanted-page .pl-table .small { color: #6b4a2a; text-align: left; }
 .mi .mi-ben { width: 1.25em; height: 1.25em; vertical-align: middle; }
 
+/* ---------- Set It Rain (2026-12-19) ---------- */
+.mode-btn.beta-only { display: none; }
+body.beta-on .mode-btn.beta-only { display: block; }
+.mode-btn small.betatag { font-size: 13px; font-weight: 900; color: #1b2530; background: linear-gradient(#ffe066, #fab005); border: 2px solid #fff3bf;
+  border-radius: 999px; padding: 0 8px; vertical-align: middle; letter-spacing: 1px; }
+@media (max-height: 500px), (max-width: 600px) { .mode-btn small.betatag { font-size: 11px; padding: 0 6px; } }
+.rn-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; padding-top: 4px; }
+.rn-wrap { position: relative; border-radius: 10px 10px 4px 4px; overflow: hidden;
+  background: linear-gradient(#16233a 0%, #2a4466 60%, #4c6f93 100%); box-shadow: inset 0 0 0 2px #5d7da0; touch-action: none; }
+/* background snow: two layers of dots drifting down at different speeds */
+.rn-wrap::before, .rn-wrap::after { content: ''; position: absolute; left: 0; right: 0; top: -200px; bottom: 0; pointer-events: none; }
+.rn-wrap::before { opacity: .55; background-image: radial-gradient(circle, #fff 1.6px, transparent 2.2px), radial-gradient(circle, #fff 1.1px, transparent 1.7px), radial-gradient(circle, #fff 1.3px, transparent 1.9px), radial-gradient(circle, #fff .9px, transparent 1.5px);
+  background-size: 97px 113px, 61px 71px, 131px 89px, 43px 53px; background-position: 0 0, 30px 20px, 77px 51px, 11px 37px; animation: rnsnow 9s linear infinite; }
+.rn-wrap::after { opacity: .35; background-image: radial-gradient(circle, #fff 2.4px, transparent 3px), radial-gradient(circle, #fff 2px, transparent 2.6px); background-size: 151px 167px, 109px 127px; background-position: 60px 40px, 13px 90px; animation: rnsnow2 6s linear infinite; }
+@keyframes rnsnow { to { transform: translate(-30px, 180px); } }
+@keyframes rnsnow2 { to { transform: translate(20px, 140px); } }
+.rn-wrap.blizzard::before { animation-duration: 3s; opacity: .75; }
+.rn-wrap.blizzard::after { animation-duration: 2s; opacity: .55; }
+.rn-sky { position: absolute; left: 0; right: 0; top: 0; height: var(--rnch); overflow: hidden; }
+.rn-card { position: absolute; left: 0; top: 0; border-radius: 8px; cursor: pointer; will-change: transform; z-index: 2; }
+.rn-card svg { border-radius: 8px; box-shadow: 0 0 10px 2px rgba(200, 230, 255, .55); }
+/* frosty snow cap on each falling card */
+.rn-card::before { content: ''; position: absolute; left: 6%; right: 6%; top: -5px; height: 11px; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 20% 70%, #fff 40%, transparent 42%), radial-gradient(ellipse at 50% 55%, #fff 45%, transparent 47%), radial-gradient(ellipse at 80% 70%, #fff 40%, transparent 42%);
+  filter: drop-shadow(0 1px 1px rgba(120, 150, 190, .6)); }
+.rn-card::after { content: '\2744'; position: absolute; right: 3px; bottom: 1px; font-size: 13px; line-height: 1; color: #74c0fc; opacity: .9; pointer-events: none; }
+.rn-card svg { width: 100%; display: block; }
+.rn-card.sel { z-index: 3; }
+.rn-card.sel svg { box-shadow: 0 0 0 4px #ffd43b, 0 0 14px 4px rgba(255, 212, 59, .6); border-radius: 8px; }
+.rn-card.bad svg { box-shadow: 0 0 0 4px #ff6b6b; border-radius: 8px; }
+.rn-card.low:not(.sel) svg { box-shadow: 0 0 0 2px rgba(255, 107, 107, .75); border-radius: 8px; }
+.rn-card.pop { pointer-events: none; animation: rnpop .45s ease-out forwards; }
+.rn-card.pop svg { box-shadow: 0 0 0 4px #51cf66; border-radius: 8px; }
+@keyframes rnpop { to { opacity: 0; margin-top: -30px; filter: brightness(1.6); } }
+.rn-card.splash { pointer-events: none; animation: rnsplash .5s ease-in forwards; }
+@keyframes rnsplash { to { opacity: 0; margin-top: 14px; filter: brightness(2) blur(2px); } }
+.rn-ripple { position: absolute; bottom: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 4px #fff;
+  animation: rnripple .7s ease-out forwards; pointer-events: none; z-index: 1; }
+@keyframes rnripple { to { width: 110px; height: 30px; margin-left: -55px; margin-bottom: -8px; opacity: 0; } }
+.rn-clouds { position: absolute; left: 0; right: 0; top: 0; height: var(--rnch); overflow: hidden; pointer-events: none; z-index: 5; }
+.rn-cloud { position: absolute; left: 0; top: 0; will-change: transform; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+.rn-cloud svg { width: 100%; height: 100%; display: block; }
+.rn-wx { position: absolute; top: 6px; right: 10px; z-index: 6; font-size: 22px; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.rn-wind { color: #e7f5ff; font-weight: 900; }
+.rn-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; z-index: 6; background: linear-gradient(#ffffff, #d6e4f0);
+  border-top: 2px solid #f8fbff; border-radius: 40% 40% 0 0 / 8px 8px 0 0; display: flex; align-items: center; justify-content: center; font-size: 13px; overflow: hidden; white-space: nowrap; }
+.rn-banner { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%) scale(.9); z-index: 8; opacity: 0; pointer-events: none;
+  background: rgba(20, 30, 42, .88); border: 2px solid #74c0fc; border-radius: 14px; padding: 12px 26px; text-align: center; transition: opacity .3s, transform .3s; max-width: 90%; }
+.rn-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.rn-banner b { display: block; font-size: 30px; color: #ffd43b; }
+.rn-banner span { display: block; font-size: 16px; color: #d0ebff; margin-top: 4px; }
+@media (max-height: 500px), (max-width: 600px) { .rn-banner b { font-size: 22px; } .rn-banner span { font-size: 13px; } .rn-wx { font-size: 17px; } }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1275,16 +1328,17 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="classic"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#127183;</i><b>Classic</b><span>Play the whole deck. Call "no set" when stuck.</span></button>
   <button class="mode-btn" data-mode="build"><i class="glen glen-learn" title="Learning game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg></i><i class="mi">&#128736;&#65039;</i><b>Build the Third Card</b><span>Build the card that completes the set.</span></button>
   <button class="mode-btn" data-mode="sheet"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#128269;</i><b>Find All Sets</b><span>Find every set on a 21-card sheet.</span></button>
-  <button class="mode-btn" data-mode="split"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#9986;&#65039;</i><b>Set Split <small class="newtag">NEW</small></b><span>Use every card on the table to make the sets.</span></button>
+  <button class="mode-btn" data-mode="split"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#9986;&#65039;</i><b>Set Split</b><span>Use every card on the table to make the sets.</span></button>
   <button class="mode-btn" data-mode="levels"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#9200;</i><b>Beat the Clock</b><span>Find a set before the clock runs out.</span></button>
   <button class="mode-btn" data-mode="attack"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#9201;&#65039;</i><b>Time Attack</b><span>How many sets before time is up?</span></button>
   <button class="mode-btn" data-mode="memory"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#129504;</i><b>Set Memory</b><span>Cards face down. Find sets from memory.</span></button>
-  <button class="mode-btn" data-mode="square"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#128307;</i><b>Set Square <small class="newtag">NEW</small></b><span>A 3 x 3 grid where every line is a set.</span></button>
+  <button class="mode-btn" data-mode="square"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#128307;</i><b>Set Square</b><span>A 3 x 3 grid where every line is a set.</span></button>
   <button class="mode-btn" data-mode="son"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#129300;</i><b>Set or Not</b><span>Is it a set? Call it as fast as you can.</span></button>
   <button class="mode-btn" data-mode="whack"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle"><g transform="rotate(45 20 20)"><path d="M20 -6c5 0 7 3 6.6 8L24 31h-8L13.4 2C13 -3 15 -6 20 -6z" fill="#d9a066" stroke="#7a4b20" stroke-width="1.4"/><path d="M22.5 -2.5c1.3.8 1.9 2.2 1.7 4.2L22.4 24" stroke="#f6d8a8" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="17.2" y="31" width="5.6" height="9" rx="1.2" fill="#3b2a1a"/><ellipse cx="20" cy="41.5" rx="5" ry="2.2" fill="#7a4b20"/></g></svg></i><b>Whack-a-Set</b><span>Grab a set before the cards flip away.</span></button>
   <button class="mode-btn" data-mode="slots"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
   <button class="mode-btn" data-mode="ride"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
   <button class="mode-btn" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
+  <button class="mode-btn beta-only" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#127784;&#65039;</i><b><small class="betatag">BETA</small> Set It Snow</b><span>Cards snow down. Catch the sets before they land.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
@@ -1360,6 +1414,18 @@ window.onerror = function (msg, src, line) {
     <button id="dc-left2" class="dbtn corner oh">&#9664;</button>
     <button id="dc-right2" class="dbtn corner oh">&#9654;</button>
   </div>
+</div>
+
+<div id="rain" class="screen">
+  <div class="bar" id="rain-bar"></div>
+  <div class="toast" id="rain-toast"></div>
+  <div class="rn-area" id="rn-area"><div class="rn-wrap" id="rn-wrap">
+    <div class="rn-sky" id="rn-sky"></div>
+    <div class="rn-clouds" id="rn-clouds"></div>
+    <div class="rn-wx" id="rn-wx"></div>
+    <div class="rn-banner" id="rn-banner"></div>
+    <div class="rn-ground" id="rn-ground"></div>
+  </div></div>
 </div>
 
 <div id="whack" class="screen">
@@ -1473,7 +1539,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-17 21:37"; window.SET_BUILD = 99;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 01:49"; window.SET_BUILD = 100;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1830,6 +1896,16 @@ window.onerror = function (msg, src, line) {
         help: 'A different tune for each level (up to level 10), with a quiet break between levels. You can change it on the Pause screen too.' },
       { key: 'hands', label: 'Buttons', choices: [['two', 'Two hands'], ['one', 'One hand']], def: 0,
         help: 'Two hands: arrows in the outer corners, Drop inside, Flip and Pause above. One hand: each side has the same square, Left and Right on top, Flip (outside) and Drop (inside) below, with Pause in the middle, so either thumb can play.' }] },
+    rain: { title: 'Set It Snow', opts: [
+      { key: 'speed', label: 'Starting speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
+        help: 'The same pace as Setris. Cards fall a little faster every level (10 sets), and a few more are in the sky at once.' },
+      { key: 'lives', label: 'Cards that can hit the ground', choices: [[5, '5'], [10, '10'], [20, '20']], def: 1,
+        help: 'The game ends when this many cards have landed.' },
+      { key: 'extra', label: 'Extra card for a 4-different set', choices: [[true, 'Yes'], [false, 'No']], def: 0,
+        help: 'A set where all 4 features are different gives you one more card that can hit the ground.' },
+      { key: 'weather', label: 'Weather', choices: [[true, 'On'], [false, 'Off']], def: 0,
+        help: 'Level 3: clouds drift across and hide cards for a moment. Level 5: wind blows the snow at an angle. Level 7: a blizzard sends each card its own way. Later levels mix them. Off: just snow that falls faster.' },
+      PENALTY] },
     whack: { title: 'Whack-a-Set', opts: [
       { key: 'mins', label: 'Game length', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min']], def: 1 },
       { key: 'size', label: 'Cards on the board', choices: [[9, '9'], [12, '12'], [16, '16'], [20, '20'], [21, '21']], def: 1,
@@ -2029,6 +2105,11 @@ window.onerror = function (msg, src, line) {
   // Fills in the how-to texts that are built at run time (safe to call more than once).
   function howtoFill() {
       HOWTO.whack = HOWTO_WHACK;
+      HOWTO.rain = '<h3>Set It Snow: how to play</h3><p>Cards drift down like snowflakes. Tap three falling cards that make a set to catch them before they hit the ground. Tap a picked card again to let it go.</p>' +
+      '<p><b>Always a way out:</b> every card has a set waiting for it in the sky before it gets near the ground. If a card has no partners, the next card to fall is one that makes a set with it.</p>' +
+      '<p><b>The ground:</b> the game ends when 10 cards have landed (5, 10 or 20, an option). A set with all 4 features different gives you one extra card back (an option, on to start).</p>' +
+      '<h4>Scoring</h4><table class="howto-table"><tr><td>Each set</td><td>1 point for every feature that is different: 1 to 4 points</td></tr><tr><td>Wrong pick</td><td>Nothing lost, unless the Wrong guess penalty option is on (-1)</td></tr></table>' +
+      '<h4>Levels and weather</h4><p>Every 10 sets is a new level: the snow falls faster and a few more cards are in the sky. With Weather on: level 3 brings clouds that drift across and hide cards (you can still tap them), level 5 wind blows every card at an angle, level 7 a blizzard sends each card its own way, and later levels mix them.</p>';
       for (var hk in HOWTO_MORE) HOWTO[hk] = HOWTO_MORE[hk];
       HOWTO.split = '<h3>Set Split: how to play</h3><p>The table holds a number of cards (12 to start: you pick the board size). Your job: use <b>every</b> card, each in exactly one set.</p>' +
         '<p>Tap 3 cards to make a set. It is tinted in its own colour. Tap any tinted card to break that set up again.</p>' +
@@ -2405,6 +2486,7 @@ window.onerror = function (msg, src, line) {
     else if (game.mode === 'sheet') sheetUpdate();
     else if (game.mode === 'levels' || game.mode === 'attack') rushStats();
     else if (game.mode === 'memory') memoryStats();
+    else if (game.mode === 'rain') rnStats();
     else setStat('st-pts', game.points);
   }
   function helpButton(buttons) {
@@ -3121,6 +3203,7 @@ window.onerror = function (msg, src, line) {
     clearInterval(dropClock);
     clearInterval(sonTick);
     clearInterval(whTick); clearInterval(whClock);
+    if (rnRaf) { cancelAnimationFrame(rnRaf); rnRaf = 0; }
     $('play-timebar').style.display = $('play-timebar2').style.display = 'none';
     $('play-overlay').classList.remove('show');
     var ms = Date.now() - game.start, rows = [];
@@ -3170,6 +3253,16 @@ window.onerror = function (msg, src, line) {
       rows.push(['Wrong picks', game.misses]);
       rows.push(['Sets by features different', [1, 2, 3, 4].map(function (d) { return d + ': ' + game.byType[d]; }).join(', ')]);
       rows.push(['Cards that flipped', game.flips]);
+      rows.push(['Time', fmtTime(ms)]);
+      if (game.sets) rows.push(['Average per set', (ms / game.sets / 1000).toFixed(1) + 's']);
+    } else if (game.mode === 'rain') {
+      rows.push(['Sets caught', game.sets]);
+      rows.push(['Level reached', game.level + 1]);
+      rows.push(['Sets by features different', [1, 2, 3, 4].map(function (d) { return d + ': ' + game.byType[d]; }).join(', ')]);
+      rows.push(['Cards that hit the ground', game.splashes]);
+      if (game.opt.extra !== false) rows.push(['Extra cards earned (4 different)', game.extraEarned]);
+      rows.push(['Wrong picks', game.misses]);
+      rows.push(['Cards that fell', game.fell]);
       rows.push(['Time', fmtTime(ms)]);
       if (game.sets) rows.push(['Average per set', (ms / game.sets / 1000).toFixed(1) + 's']);
     } else if (game.mode === 'ride') {
@@ -3242,7 +3335,7 @@ window.onerror = function (msg, src, line) {
         rows.unshift(['Always taking a top-scoring set', game.topSetLo === game.topSetHi ? game.topSetLo : game.topSetLo + ' to ' + game.topSetHi]);
         rows.unshift(['Best possible for this deal', (game.dealExact ? '' : 'at least ') + game.dealBest]);
         rows.unshift(['Best set on each table you saw', game.maxPoints]);
-      } else if (game.mode !== 'son' && game.mode !== 'whack') rows.unshift(['Best possible score', game.maxPoints]);
+      } else if (game.mode !== 'son' && game.mode !== 'whack' && game.mode !== 'rain') rows.unshift(['Best possible score', game.maxPoints]);
     }
     if (game.pauses || game.resumes) rows.push(['Paused', (game.pauses || 0) + ' time' + (game.pauses === 1 ? '' : 's') +
       (game.resumes ? ' (saved and picked up later ' + (game.resumes === 1 ? 'once' : game.resumes + ' times') + ')' : '')]);
@@ -3514,6 +3607,7 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'ride') startRide(opt);
     else if (mode === 'son') startSon(opt);
     else if (mode === 'whack') startWhack(opt);
+    else if (mode === 'rain') startRain(opt);
     else if (mode === 'split') startSplit(opt);
     else if (mode === 'square') startSquare(opt);
     else startSheet(opt);
@@ -4577,6 +4671,293 @@ window.onerror = function (msg, src, line) {
   });
   window.addEventListener('resize', function () { if (game && game.mode === 'whack' && !game.over) whLayout(); });
 
+  // ---------- Set It Snow (user 2026-12-19, first called Set It Rain; mode key stays 'rain'): cards snow down; tap three that make a set before they land ----------
+  // Pace follows Setris: a card falls one row (one card height) every 1000/700/450 ms (slow/normal/fast), 12% faster
+  // each level (10 sets). The sky is RN_ROWS card heights tall. No card is left without a way out: when a falling card
+  // makes no set with the others, the next card dealt is the one that completes a set with it (and with another lonely
+  // card when there is one). If a lonely card gets low before the next card is due, that card comes early.
+  var RN_ROWS = 11, RN_SPEEDS = { slow: 1000, normal: 700, fast: 450 }, rnRaf = 0, rnLast = 0, rnEls = {}, rnLay = null, rnClockAt = 0;
+  function rnRowMs() { return Math.max(200, Math.round(RN_SPEEDS[game.opt.speed] * Math.pow(0.88, game.level))); }
+  function rnGap() { return rnRowMs() * (RN_ROWS + 1) / Math.min(8, 5 + game.level * 0.4); }   // about 5 cards in the sky at level 1, up to 8
+  function rnWeather(lv) {   // lv counts from 0 (level 1)
+    var w = { clouds: 0, wind: 0, spin: 0 };
+    if (game.opt.weather === false) return w;
+    if (lv === 2) w.clouds = 1;
+    else if (lv === 3) w.clouds = 2;
+    else if (lv === 4) w.wind = 1;
+    else if (lv === 5) { w.wind = 1; w.clouds = 1; }
+    else if (lv === 6) w.spin = 1;
+    else if (lv === 7) { w.spin = 1; w.clouds = 1; }
+    else if (lv >= 8) { if (lv % 2) w.spin = 1; else w.wind = 1; w.clouds = 2; }
+    if (w.wind) w.wind = (C.rng() < 0.5 ? -1 : 1) * Math.min(0.32, 0.16 + 0.02 * (lv - 4));   // lanes sideways per row fallen
+    if (w.spin) w.spin = Math.min(0.3, 0.14 + 0.02 * (lv - 6));
+    return w;
+  }
+  function rnWeatherText(w) {
+    var t = [];
+    if (w.clouds) t.push(w.clouds > 1 ? 'Clouds roll in' : 'A cloud rolls in');
+    if (w.wind) t.push('Wind from the ' + (w.wind > 0 ? 'left' : 'right'));
+    if (w.spin) t.push('Blizzard! Every card blows its own way');
+    return t.join(' &middot; ');
+  }
+  function rnWeatherIcon(w) {
+    return (w.clouds ? '&#9729;&#65039;' : '') + (w.wind ? '<span class="rn-wind">&#128168;' + (w.wind > 0 ? '&rarr;' : '&larr;') + '</span>' : '') + (w.spin ? '&#127744;&#10052;&#65039;' : '');
+  }
+  function startRain(opt) {
+    game = { mode: 'rain', opt: opt, start: Date.now(), over: false, points: 0, sets: 0, misses: 0, splashes: 0, extraEarned: 0, fell: 0, early: 0,
+      lives: opt.lives, level: 0, deck: C.shuffle(C.makeDeck()), drops: [], sel: [], clouds: [], byType: { 1: 0, 2: 0, 3: 0, 4: 0 },
+      helps: 0, penalty: 0, maxPoints: 0, log: [], nextId: 1, spawnIn: 200, el: 0, cols: 0 };
+    game.weather = rnWeather(0);
+    bar('rain', [['Score', 'st-pts', 0], ['Sets', 'st-sets', 0], ['Level', 'st-level', 1], ['&#10052;&#65039; Left', 'st-lives', opt.lives], ['&#9201;', 'st-rtime', '0:00']], [['btn-rnend', 'End']]);
+    $('btn-rnend').onclick = function () { endGame('Game ended'); };
+    $('rain-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
+    rnClear();
+    showScreen('rain');
+    rnLayout();
+    rnRender(); rnStats();
+    markStart();
+    rnBanner('Set It Snow', 'Tap three cards that make a set before they land');
+    rnLoop();
+  }
+  function rnClear() {
+    $('rn-sky').innerHTML = ''; $('rn-clouds').innerHTML = ''; rnEls = {};
+    var b = $('rn-banner'); b.className = 'rn-banner'; b.innerHTML = '';
+  }
+  function rnLoop() { if (!rnRaf) { rnLast = 0; rnRaf = requestAnimationFrame(rnFrame); } }
+  function rnFrame(ts) {
+    rnRaf = 0;
+    if (!game || game.mode !== 'rain' || game.over) return;
+    var dt = rnLast ? Math.min(100, ts - rnLast) : 16;
+    rnLast = ts;
+    if (!game.paused && !game.ending) rnStep(dt);
+    rnRaf = requestAnimationFrame(rnFrame);
+  }
+  function rnDrop(id) { for (var i = 0; i < game.drops.length; i++) if (game.drops[i].id === id) return game.drops[i]; return null; }
+  function rnX(d) {
+    var x = d.x0 + d.vx * (d.y + 1) + (d.amp ? d.amp * Math.sin(d.ph + d.y * 0.9) : 0);
+    return Math.max(0, Math.min(game.cols - 1, x));
+  }
+  // A card is "lonely" when no two other falling cards make a set with it.
+  function rnLonely(d) {
+    var ids = {};
+    game.drops.forEach(function (e) { if (e !== d) ids[cardId(e.card)] = 1; });
+    for (var i = 0; i < game.drops.length; i++) {
+      var e = game.drops[i];
+      if (e !== d && ids[cardId(C.third(d.card, e.card))]) return false;
+    }
+    return true;
+  }
+  function rnTake(card) {
+    var id = cardId(card);
+    for (var i = 0; i < game.deck.length; i++) if (cardId(game.deck[i]) === id) return game.deck.splice(i, 1)[0];
+    return null;
+  }
+  function rnBack(card) { game.deck.splice(Math.floor(C.rng() * (game.deck.length + 1)), 0, card); }
+  function rnLonelies() {
+    return game.drops.filter(rnLonely).sort(function (a, b) { return b.y - a.y; });   // lowest first
+  }
+  function rnNextCard() {
+    if (game.drops.length >= 2) {
+      var lone = rnLonelies();
+      if (lone.length) {
+        var L = lone[0], P = lone[1];
+        if (!P) game.drops.forEach(function (e) { if (e !== L && (!P || e.y < P.y)) P = e; });   // else the highest card: it stays the longest
+        var t = rnTake(C.third(L.card, P.card));
+        if (t) { t.fix = 1; return t; }
+      }
+    }
+    return game.deck.pop();
+  }
+  function rnSpawn() {
+    var card = rnNextCard(), w = game.weather, cols = game.cols, vx = 0, amp = 0, ph = 0;
+    if (!card) return;
+    if (w.wind) vx = w.wind;
+    else if (w.spin) { vx = (C.rng() * 2 - 1) * w.spin; amp = 0.2 + C.rng() * 0.35; ph = C.rng() * 6.28; }
+    var maxVx = (cols - 1) * 0.8 / (RN_ROWS + 1);
+    vx = Math.max(-maxVx, Math.min(maxVx, vx));
+    var travel = vx * (RN_ROWS + 1), lo = Math.max(0, -travel), hi = Math.min(cols - 1, cols - 1 - travel);
+    if (hi < lo) hi = lo;
+    // Keep clear of the cards still near the top, and of the last spot used.
+    var spots = [], x, ok;
+    for (x = lo; x <= hi + 0.001; x += 0.5) {
+      ok = game.drops.every(function (e) { return e.y > 1.4 || Math.abs(rnX(e) - x) >= 1.05; }) && (game.lastX == null || Math.abs(game.lastX - x) >= 1);
+      if (ok) spots.push(x);
+    }
+    if (!spots.length) for (x = lo; x <= hi + 0.001; x += 0.5) if (game.drops.every(function (e) { return e.y > 1.1 || Math.abs(rnX(e) - x) >= 1; })) spots.push(x);
+    if (!spots.length) { delete card.fix; game.spawnIn = 120; game.deck.push(card); return false; }   // no room yet: try again in a moment
+    x = spots[Math.floor(C.rng() * spots.length)];
+    game.lastX = x;
+    if (card.fix) { delete card.fix; game.fixes = (game.fixes || 0) + 1; }
+    game.drops.push({ id: game.nextId++, card: card, x0: x, vx: +vx.toFixed(3), amp: +amp.toFixed(3), ph: +ph.toFixed(2), y: -1 });
+    game.fell++;
+    return true;
+  }
+  function rnStep(dt) {
+    game.el += dt;
+    var rowMs = rnRowMs(), dy = dt / rowMs;
+    game.drops.forEach(function (d) { d.y += dy; });
+    game.drops.filter(function (d) { return d.y >= RN_ROWS - 1; }).forEach(rnSplash);
+    if (game.over || game.ending) return;
+    rnClouds(dt);
+    game.spawnIn -= dt;
+    if (game.spawnIn <= 0) {
+      if (rnSpawn() !== false) game.spawnIn = rnGap() * (0.8 + C.rng() * 0.4);
+    } else if (game.spawnIn > rowMs * 0.6 && game.drops.length >= 2) {
+      // A lonely card is getting low and the next card isn't due in time: deal it now.
+      var lone = rnLonelies()[0], need = lone ? RN_ROWS - 2 - lone.y : 99;
+      if (lone && need < 3 && game.spawnIn > need * rowMs * 0.5) { if (rnSpawn() !== false) { game.early++; game.spawnIn = rnGap() * (0.8 + C.rng() * 0.4); } }
+    }
+    rnRender();
+    if (game.el - rnClockAt >= 250) { rnClockAt = game.el; setStat('st-rtime', fmtTime(game.el)); }
+  }
+  // ---------- clouds ----------
+  function rnClouds(dt) {
+    var want = game.weather.clouds || 0, cols = game.cols;
+    while (game.clouds.length < want) rnCloudNew(true);
+    game.clouds.forEach(function (c) {
+      c.x += c.v * dt / 1000;
+      var out = c.v > 0 ? c.x > cols + 0.3 : c.x + c.w < -0.3;
+      if (out) {
+        if (game.clouds.length > want) c.gone = true;
+        else rnCloudReset(c);
+      }
+    });
+    game.clouds = game.clouds.filter(function (c) { return !c.gone; });
+  }
+  function rnCloudNew() { var c = { id: game.nextId++ }; rnCloudReset(c); game.clouds.push(c); }
+  function rnCloudReset(c) {
+    c.w = +(2.2 + C.rng() * 1.2).toFixed(2);
+    c.h = +(2 + C.rng() * 0.8).toFixed(2);
+    c.v = +((C.rng() < 0.5 ? -1 : 1) * (0.35 + C.rng() * 0.3)).toFixed(2);
+    c.x = c.v > 0 ? -c.w - 0.2 : game.cols + 0.2;
+    c.y = +(1 + C.rng() * (RN_ROWS - 6)).toFixed(2);
+  }
+  var RN_CLOUD = '<svg viewBox="0 0 200 100" preserveAspectRatio="none"><g fill="#eef2f6" stroke="#c9d3dd" stroke-width="2">' +
+    '<ellipse cx="45" cy="62" rx="42" ry="30"/><ellipse cx="90" cy="40" rx="48" ry="36"/><ellipse cx="140" cy="48" rx="44" ry="34"/><ellipse cx="165" cy="68" rx="33" ry="26"/>' +
+    '<ellipse cx="100" cy="72" rx="70" ry="26"/></g><g fill="#f7f9fb"><ellipse cx="45" cy="62" rx="40" ry="28"/><ellipse cx="90" cy="40" rx="46" ry="34"/><ellipse cx="140" cy="48" rx="42" ry="32"/>' +
+    '<ellipse cx="165" cy="68" rx="31" ry="24"/><ellipse cx="100" cy="72" rx="68" ry="24"/></g></svg>';
+  // ---------- drawing ----------
+  function rnLayout() {
+    var area = $('rn-area'); if (!area || !game) return;
+    var W = area.clientWidth - 16, H = area.clientHeight - 30;   // room for the ground strip
+    var ch = H / RN_ROWS, cw = ch * 1.5;
+    if (!game.cols) game.cols = Math.max(4, Math.min(8, Math.floor(W / (cw * 1.2))));
+    if (cw * 1.2 * game.cols > W) { cw = W / game.cols / 1.2; ch = cw / 1.5; }
+    rnLay = { cw: cw, ch: ch, lane: cw * 1.2 };
+    var sky = $('rn-wrap');
+    sky.style.width = Math.round(rnLay.lane * game.cols) + 'px';
+    sky.style.height = Math.round(ch * RN_ROWS + 22) + 'px';
+    sky.style.setProperty('--rnch', Math.round(ch * RN_ROWS) + 'px');
+    sky.style.setProperty('--rncw', Math.round(cw) + 'px');
+    for (var id in rnEls) rnEls[id].style.width = Math.round(cw) + 'px';
+    rnRender();
+  }
+  function rnPos(el, x, y, w) { el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; if (w) el.style.width = w; }
+  function rnRender() {
+    if (!rnLay || !game || game.mode !== 'rain') return;
+    var sky = $('rn-sky'), seen = {}, L = rnLay, pad = (L.lane - L.cw) / 2;
+    game.drops.forEach(function (d) {
+      var el = rnEls[d.id];
+      if (!el) {
+        el = document.createElement('div'); el.setAttribute('data-id', d.id);
+        el.innerHTML = C.cardSVGWide(d.card); el.style.width = Math.round(L.cw) + 'px';
+        sky.appendChild(el); rnEls[d.id] = el;
+      }
+      seen[d.id] = 1;
+      rnPos(el, rnX(d) * L.lane + pad, d.y * L.ch);
+      var cls = 'rn-card' + (game.sel.indexOf(d.id) >= 0 ? ' sel' : '') + (d.y > RN_ROWS - 3 ? ' low' : '') + (d.flash ? ' ' + d.flash : '');
+      if (el.className !== cls) el.className = cls;
+    });
+    for (var id in rnEls) if (!seen[id] && !rnEls[id].dying) { sky.removeChild(rnEls[id]); delete rnEls[id]; }
+    var cl = $('rn-clouds'), cseen = {};
+    game.clouds.forEach(function (c) {
+      var el = cl.querySelector('[data-c="' + c.id + '"]');
+      if (!el) { el = document.createElement('div'); el.className = 'rn-cloud'; el.setAttribute('data-c', c.id); el.innerHTML = RN_CLOUD; cl.appendChild(el); }
+      cseen[c.id] = 1;
+      el.style.width = Math.round(c.w * L.lane) + 'px'; el.style.height = Math.round(c.h * L.ch) + 'px';
+      rnPos(el, c.x * L.lane, c.y * L.ch);
+    });
+    [].slice.call(cl.children).forEach(function (el) { if (!cseen[el.getAttribute('data-c')]) cl.removeChild(el); });
+    var wx = rnWeatherIcon(game.weather), wel = $('rn-wx');
+    if (wel.getAttribute('data-w') !== wx) { wel.innerHTML = wx; wel.setAttribute('data-w', wx); $('rn-wrap').classList.toggle('blizzard', !!game.weather.spin); }
+  }
+  function rnStats() {
+    setStat('st-pts', game.points); setStat('st-sets', game.sets); setStat('st-level', game.level + 1); setStat('st-lives', game.lives);
+    setStat('st-rtime', fmtTime(game.el));
+    var g = $('rn-ground');
+    if (g) g.innerHTML = '<span>' + new Array(Math.min(game.lives, 30) + 1).join('&#10052;&#65039;') + (game.lives > 30 ? ' +' + (game.lives - 30) : '') + '</span>';
+  }
+  function rnBanner(big, small) {
+    var b = $('rn-banner');
+    b.innerHTML = '<b>' + big + '</b>' + (small ? '<span>' + small + '</span>' : '');
+    b.className = 'rn-banner show';
+    clearTimeout(rnBanner.t); rnBanner.t = setTimeout(function () { b.className = 'rn-banner'; }, 2600);
+  }
+  function rnKill(d, cls, ms) {
+    var el = rnEls[d.id];
+    if (el) { el.dying = true; el.className = 'rn-card ' + cls; delete rnEls[d.id]; setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, ms); }
+  }
+  // ---------- play ----------
+  function rnSplash(d) {
+    game.drops.splice(game.drops.indexOf(d), 1);
+    var j = game.sel.indexOf(d.id); if (j >= 0) game.sel.splice(j, 1);
+    rnBack(d.card);
+    rnKill(d, 'splash', 500);
+    if (rnLay) {
+      var s = document.createElement('div'); s.className = 'rn-ripple';
+      s.style.left = Math.round(rnX(d) * rnLay.lane + rnLay.lane / 2) + 'px';
+      $('rn-sky').appendChild(s); setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 700);
+    }
+    game.splashes++; game.lives--;
+    game.log.push({ at: Math.round(game.el / 100) / 10, landed: cardId(d.card) });
+    rnStats();
+    if (game.lives <= 0) {
+      game.ending = true; game.sel = [];
+      rnBanner('Snowed in!', game.sets + ' set' + (game.sets === 1 ? '' : 's') + ' caught');
+      setTimeout(function () { if (game.mode === 'rain' && !game.over) { game.ending = false; endGame('Snowed in!'); } }, 1400);
+    } else toast('rain', 'Landed! ' + game.lives + ' left', 'bad', 900);
+  }
+  function rnTap(id) {
+    if (!game || game.mode !== 'rain' || game.over || game.paused || game.ending) return;
+    var d = rnDrop(id); if (!d) return;
+    var j = game.sel.indexOf(id);
+    if (j >= 0) { game.sel.splice(j, 1); rnRender(); return; }
+    game.sel.push(id);
+    if (game.sel.length < 3) { rnRender(); return; }
+    var ds = game.sel.map(rnDrop), k = ds.map(function (x) { return x.card; });
+    game.sel = [];
+    if (C.isSet(k[0], k[1], k[2])) {
+      var n = C.diffCount(k[0], k[1]), msg = 'Caught! +' + n;
+      game.sets++; game.points += n; game.byType[n]++;
+      collect(k[0], k[1], k[2]); onRight();
+      ds.forEach(function (x) { game.drops.splice(game.drops.indexOf(x), 1); rnBack(x.card); rnKill(x, 'pop', 450); });
+      game.log.push({ at: Math.round(game.el / 100) / 10, set: k.map(cardId), d: n, low: +Math.max(ds[0].y, ds[1].y, ds[2].y).toFixed(1) });
+      if (n === 4 && game.opt.extra !== false) { game.lives++; game.extraEarned++; msg += ' and an extra \u2744\uFE0F'; }
+      toast('rain', msg, 'good', 1100);
+      if (game.sets % 10 === 0) rnLevelUp();
+      rnStats();
+    } else {
+      game.misses++; onWrong();
+      var pen = wrongGuess();
+      toast('rain', 'Not a set' + pen + '. ' + whyNot(k[0], k[1], k[2]), 'bad', 1500);
+      ds.forEach(function (x) { x.flash = 'bad'; });
+      setTimeout(function () { ds.forEach(function (x) { delete x.flash; }); }, 400);
+      rnStats();
+    }
+    rnRender();
+  }
+  function rnLevelUp() {
+    game.level++;
+    game.weather = rnWeather(game.level);
+    var t = rnWeatherText(game.weather);
+    rnBanner('Level ' + (game.level + 1), (t ? t + ' &middot; ' : '') + 'faster snow');
+  }
+  $('rn-sky').addEventListener('pointerdown', function (e) {
+    var el = e.target.closest && e.target.closest('.rn-card');
+    if (el && !el.dying) { e.preventDefault(); rnTap(+el.getAttribute('data-id')); }
+  });
+  window.addEventListener('resize', function () { if (game && game.mode === 'rain' && !game.over) setTimeout(rnLayout, 50); });
+
   var sonTick = null;
   function sonFake(kind) {
     var deck = C.shuffle(C.makeDeck()), a = deck[0], b = deck[1], t = C.third(a, b);
@@ -5216,7 +5597,9 @@ window.onerror = function (msg, src, line) {
     son: { cols: [['Most right', 'right'], ['Best accuracy', 'pct', '%'], ['Best time per hand', 'lowAvg', 's']],
       extra: function () { var a = game.right + game.wrong; return { right: game.right, pct: pctOf(game.right, a), lowAvg: secsPer(a) }; } },
     whack: { cols: [['Most sets', 'sets'], ['Fewest wrong picks', 'lowMiss'], ['Best time per set', 'lowAvg', 's']],
-      extra: function () { return { sets: game.sets, lowMiss: game.sets ? game.misses : null, lowAvg: secsPer(game.sets) }; } }
+      extra: function () { return { sets: game.sets, lowMiss: game.sets ? game.misses : null, lowAvg: secsPer(game.sets) }; } },
+    rain: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most 4-different sets', 'four']],
+      extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4] }; } }
   };
   function statFmt(v, kind) {
     if (v == null || v === '') return '-';
@@ -5393,6 +5776,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'ride') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.hands + ' hand' + (o.hands > 1 ? 's' : ''), o.advice ? 'dealer advice' : '');
     if (mode === 'slots' && o.wild) parts.push('wild Bens');
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
+    if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '');
     if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
     if (mode === 'split') parts.push(o.sets * 3 + ' cards', { easy: 'Easy', medium: 'Medium', hard: 'Hard' }[o.level], o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''), o.hint ? 'head start' : '');
     if (mode === 'square') parts.push({ fill: 'Fill the grid', swap: 'Unscramble', spot: 'Spot the square' }[o.kind], { easy: 'Easy', medium: 'Medium', hard: 'Hard', insane: 'Insane' }[o.level] || 'Easy', o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''));
@@ -5543,6 +5927,7 @@ window.onerror = function (msg, src, line) {
   var myCoins = null, coinToast = 0;
   function meLabel() {
     document.body.classList.toggle('need-signin', !!onlineOn && !me);
+    document.body.classList.toggle('beta-on', betaOn());
     $('btn-player').innerHTML = '&#128100; ' + (me ? esc(me.name) + (myCoins != null ? ' <span class="btn-coins">&#128176; ' + myCoins + '</span>' : '') : 'Sign in');
   }
   // Balance on the menu button: fetched on load, after signing in and whenever the menu comes back.
@@ -5651,6 +6036,9 @@ window.onerror = function (msg, src, line) {
       else newsLocal('setNewsHide', cb.checked ? 0 : 1);
     };
   }
+  // Beta games (menu tile class beta-only) show only for the hidden test account until the user opens them up.
+  function betaOn() { return !!(typeof me !== 'undefined' && me && /^set-up$/i.test(me.name)); }
+  function betaHidden(m) { var b = document.querySelector('#menu .mode-btn[data-mode="' + m + '"]'); return !!(b && b.classList.contains('beta-only') && !betaOn()); }
   function setMe(m) { me = m; myCoins = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(saveGuestGame, 0); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
   // Personal link: opens the game signed in as you on any device. Shown in a popup to select and copy.
@@ -5889,7 +6277,7 @@ window.onerror = function (msg, src, line) {
       var order = [].map.call(document.querySelectorAll('#menu .mode-btn[data-mode]'), function (b) { return b.getAttribute('data-mode'); });
       Object.keys(MODES).forEach(function (m) { if (order.indexOf(m) < 0) order.push(m); });
       order.forEach(function (m) {
-        if (!MODES[m]) return;
+        if (!MODES[m] || betaHidden(m)) return;
         var t = MODES[m].title, g = per[t], mi = document.querySelector('#menu .mode-btn[data-mode="' + m + '"] .mi');
         h += '<button class="lb-game" data-mode="' + m + '"' + (g ? '' : ' disabled') + '><b>' + (mi ? '<i class="lb-mi">' + mi.innerHTML + '</i> ' : '') + lbTitle(m, t) + '</b><span>' +
           (g ? g.games + ' game' + (g.games == 1 ? '' : 's') + ', ' + g.boards + ' board' + (g.boards == 1 ? '' : 's') : 'No scores yet') + '</span></button>';
@@ -5914,7 +6302,7 @@ window.onerror = function (msg, src, line) {
   function lbOrder() {
     var order = [].map.call(document.querySelectorAll('#menu .mode-btn[data-mode]'), function (b) { return b.getAttribute('data-mode'); });
     Object.keys(MODES).forEach(function (m) { if (order.indexOf(m) < 0) order.push(m); });
-    return order.filter(function (m) { return MODES[m]; });
+    return order.filter(function (m) { return MODES[m] && !betaHidden(m); });
   }
   function openOverall() {
     lbHere = function () { openOverall(); };
@@ -6582,7 +6970,7 @@ window.onerror = function (msg, src, line) {
   // ---------- Game recording and replays ----------
   // While a game runs, its screen is snapshotted (card pictures shortened to a code) whenever it changes.
   // Pieces of HTML are stored once in a pool; each frame only keeps what changed since the frame before.
-  var REC_SCREENS = { play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
+  var REC_SCREENS = { rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
   function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && (!Rec || !Rec.on || Rec.game !== game)) recStart(id); }
   var Rec = { on: false }, recObs = window.MutationObserver ? new MutationObserver(function () {
     if (!Rec.on || Rec.wait) return;
@@ -6632,9 +7020,9 @@ window.onerror = function (msg, src, line) {
   // The longer games can be paused (clock stopped, cards hidden). Signed-in players can also save the paused game
   // and pick it up later, on any device, for 7 days. The database allows several paused games per game (update28.sql);
   // the app keeps one per game for now. Finished games carry extra.paused / extra.resumed ("pause used"), boards don't split.
-  var PAUSABLE = { classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
-  var BAR_OF = { build: 'build', son: 'son', whack: 'whack', square: 'sq' };
-  var END_BTNS = ['btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend'];
+  var PAUSABLE = { rain: 1, classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
+  var BAR_OF = { rain: 'rain', build: 'build', son: 'son', whack: 'whack', square: 'sq' };
+  var END_BTNS = ['btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend', 'btn-rnend'];
   // End asks first (user 2026-12-10): the first tap turns the button into "Sure? Tap again", the second ends the game.
   var endOk = false;
   function endConfirm(b) {
@@ -6901,6 +7289,9 @@ window.onerror = function (msg, src, line) {
       if (game.opt.lives) setStat('st-lives', game.lives); else $('st-lives').innerHTML = '&infin;';
     } else if (mode === 'whack') {
       whLayout(); whRender(); setStat('st-sets', game.sets); setStat('st-pts', game.points);
+    } else if (mode === 'rain') {
+      rnClear(); rnLayout(); rnStats(); rnLoop();
+      setTimeout(function () { if (game.mode === 'rain' && !game.over && !game.paused) { pauseGame(); game.pauses--; } }, 50);   // comes back paused: Resume when ready
     } else if (mode === 'square') {
       sqDraw(); setStat('st-puz', game.puzzle + ' / ' + game.opt.puzzles); setStat('st-pts', game.points);
     } else if (mode === 'drop') {
@@ -6946,7 +7337,7 @@ window.onerror = function (msg, src, line) {
     });
     return { pts: pts, legs: legs, np: np };
   }
-  function chalOk(mode, opt) { return !!MODES[mode] && !CHAL_NO[mode] && !(mode === 'memory' && opt && opt.players > 1); }
+  function chalOk(mode, opt) { return !!MODES[mode] && !CHAL_NO[mode] && !betaHidden(mode) && !(mode === 'memory' && opt && opt.players > 1); }
   function chalLegOf(mode, opt, seed) {
     var o = {}; for (var k in opt) o[k] = opt[k];
     return { mode: mode, title: MODES[mode].title, key: gameKey(mode, o), opt: o, seed: seed };
