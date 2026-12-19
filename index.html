@@ -1301,6 +1301,100 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .rn-card.hint svg { animation: rnhint .9s ease-in-out infinite alternate; }
 .rn-card.hint.sel svg, .rn-card.hint.bad svg { animation: none; }
 @keyframes rnhint { from { box-shadow: 0 0 0 2px #a5d8ff, 0 0 6px 1px rgba(165, 216, 255, .5); } to { box-shadow: 0 0 0 5px #d0ebff, 0 0 18px 6px rgba(116, 192, 252, .85); } }
+/* ---------- Set Racer (2026-12-19) ---------- */
+.rc-barben { width: 46px; height: 46px; margin-right: 12px; flex: none; } .rc-barben svg { width: 100%; height: 100%; display: block; }
+@media (max-height: 500px), (max-width: 600px) { .rc-barben { width: 34px; height: 34px; margin-right: 6px; } }
+.rc-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; overflow: hidden; }
+#racer.rc-port .rc-area { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
+.rc-road { position: absolute; left: 0; right: 0; top: 0; bottom: 0; touch-action: none; --rcu: 50px; --rco: 0px;
+  background: repeating-linear-gradient(180deg, #4f9d46 0, #4f9d46 calc(var(--rcu) * 1.5), #5aab4f calc(var(--rcu) * 1.5), #5aab4f calc(var(--rcu) * 3));
+  background-position: 0 var(--rco); }
+.rc-strip { position: absolute; top: 0; bottom: 0; background: #50555c; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+.rc-strip::before, .rc-strip::after { content: ''; position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px;
+  background: repeating-linear-gradient(180deg, #f1f3f5 0, #f1f3f5 calc(var(--rcu) * 1.4), transparent calc(var(--rcu) * 1.4), transparent calc(var(--rcu) * 3));
+  background-position: 0 var(--rco); opacity: .75; }
+.rc-strip::before { left: 33.33%; } .rc-strip::after { left: 66.67%; }
+.rc-curb { position: absolute; top: 0; bottom: 0; width: calc(var(--rcu) * .22);
+  background: repeating-linear-gradient(180deg, #e03131 0, #e03131 calc(var(--rcu) * .5), #fff calc(var(--rcu) * .5), #fff calc(var(--rcu) * 1));
+  background-position: 0 var(--rco); }
+.rc-curb.l { left: calc(var(--rcu) * -.22); } .rc-curb.r { right: calc(var(--rcu) * -.22); }
+.rc-objs { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
+.rc-o { position: absolute; left: 0; top: 0; will-change: transform; z-index: 2; }
+.rc-o svg { width: 100%; height: 100%; display: block; }
+.rc-card svg, .rc-ben svg, .rc-gsign svg { border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,.45); }
+.rc-o.hint { border-radius: 8px; animation: rchint .8s ease-in-out infinite alternate; }
+@keyframes rchint { from { box-shadow: 0 0 0 3px rgba(105,219,124,.6), 0 0 8px 2px rgba(105,219,124,.4); } to { box-shadow: 0 0 0 4px #69db7c, 0 0 16px 6px rgba(105,219,124,.85); } }
+.rc-o.hit svg { animation: rcflyr .7s ease-out forwards; }
+.rc-o.hit.l svg { animation-name: rcflyl; }
+@keyframes rcflyr { to { transform: translate(140%, -60%) rotate(80deg); opacity: 0; } }
+@keyframes rcflyl { to { transform: translate(-140%, -60%) rotate(-80deg); opacity: 0; } }
+.rc-tree { border-radius: 50%; z-index: 1; background: radial-gradient(circle at 40% 38%, #69db7c 0, #2f9e44 45%, #1f6e30 100%); box-shadow: 3px 5px 0 rgba(0,0,0,.25); }
+.rc-tree.t1 { background: radial-gradient(circle at 40% 38%, #8ce99a 0, #37b24d 45%, #2b6e33 100%); }
+.rc-tree.t2 { border-radius: 40%; background: radial-gradient(circle at 45% 40%, #c0eb75 0, #74b816 50%, #4a7a0e 100%); }
+.rc-bridge { z-index: 5; display: flex; align-items: center; justify-content: center; opacity: .93;
+  background: linear-gradient(180deg, #868e96 0, #adb5bd 12%, #ced4da 50%, #adb5bd 88%, #6c757d 100%);
+  border-top: 4px solid #495057; border-bottom: 4px solid #495057; box-shadow: 0 calc(var(--rcu) * .5) calc(var(--rcu) * .3) rgba(0,0,0,.35); }
+.rc-bridge span { font-weight: 900; color: #1b2530; letter-spacing: 2px; font-size: calc(var(--rcu) * .42); white-space: nowrap; }
+.rc-groof { z-index: 1; background: #2b3036; border-radius: 4px; box-shadow: 0 0 0 3px #868e96; }
+.rc-groof span { position: absolute; left: 50%; top: calc(var(--rcu) * -.62); transform: translateX(-50%); white-space: nowrap; background: #f59f00; color: #1b2530;
+  font-weight: 900; padding: 2px 10px; border-radius: 6px; font-size: calc(var(--rcu) * .34); letter-spacing: 1px; }
+.rc-gwall { z-index: 3; border-radius: 3px; background: repeating-linear-gradient(0deg, #b04a30 0, #b04a30 8px, #8f3a25 8px, #8f3a25 10px); box-shadow: inset 0 0 0 2px #5c2617; }
+.rc-gsign { z-index: 2; opacity: .95; }
+.rc-car { position: absolute; left: 0; top: 0; z-index: 4; will-change: transform; }
+.rc-car .rc-body { position: absolute; inset: 0; z-index: 2; }
+.rc-car .rc-body svg { width: 100%; height: 100%; display: block; border-radius: 8px; box-shadow: 0 0 0 3px #e03131, 0 5px 8px rgba(0,0,0,.5); }
+.rc-wheel { position: absolute; width: calc(var(--rcu) * .2); height: calc(var(--rcu) * .38); background: #111; border-radius: 4px; z-index: 1;
+  box-shadow: inset 0 3px 0 #444, inset 0 -3px 0 #444; }
+.rc-wheel.fl { left: calc(var(--rcu) * -.2); top: calc(var(--rcu) * .1); } .rc-wheel.fr { right: calc(var(--rcu) * -.2); top: calc(var(--rcu) * .1); }
+.rc-wheel.rl { left: calc(var(--rcu) * -.22); bottom: calc(var(--rcu) * -.1); height: calc(var(--rcu) * .46); width: calc(var(--rcu) * .24); }
+.rc-wheel.rr { right: calc(var(--rcu) * -.22); bottom: calc(var(--rcu) * -.1); height: calc(var(--rcu) * .46); width: calc(var(--rcu) * .24); }
+.rc-fwing { position: absolute; left: calc(var(--rcu) * -.16); right: calc(var(--rcu) * -.16); top: calc(var(--rcu) * -.2); height: calc(var(--rcu) * .14);
+  background: #e03131; border: 2px solid #1a1a1a; border-radius: 4px; z-index: 3; }
+.rc-pod { position: absolute; left: 22%; right: 22%; top: calc(100% - 4px); height: calc(var(--rcu) * .62); background: #c92a2a; border: 2px solid #1a1a1a; border-radius: 0 0 10px 10px; z-index: 1; }
+.rc-ben { position: absolute; left: 50%; width: calc(var(--rcu) * .62); height: calc(var(--rcu) * .62); margin-left: calc(var(--rcu) * -.31); top: calc(100% - var(--rcu) * .12); z-index: 3; }
+.rc-ben svg { width: 100%; height: 100%; display: block; }
+.rc-rwing { position: absolute; left: calc(var(--rcu) * -.04); right: calc(var(--rcu) * -.04); top: calc(100% + var(--rcu) * .5); height: calc(var(--rcu) * .16);
+  background: #1a1a1a; border-radius: 3px; z-index: 2; box-shadow: inset 0 -3px 0 #e03131; }
+.rc-car.blink { animation: rcblink .25s steps(2) infinite; }
+@keyframes rcblink { 50% { opacity: .35; } }
+.rc-car.swap .rc-body { animation: rcswap .7s ease-out; }
+@keyframes rcswap { 0% { transform: scale(1.35); filter: brightness(1.8); } 100% { transform: scale(1); filter: none; } }
+.rc-road.flash-good::after, .rc-road.flash-bad::after { content: ''; position: absolute; inset: 0; pointer-events: none; animation: rcfl .5s ease-out forwards; z-index: 6; }
+.rc-road.flash-good::after { background: radial-gradient(ellipse at 50% 85%, rgba(105,219,124,.55), transparent 60%); }
+.rc-road.flash-bad::after { background: radial-gradient(ellipse at 50% 85%, rgba(255,107,107,.55), transparent 60%); }
+@keyframes rcfl { to { opacity: 0; } }
+.rc-banner { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%) scale(.9); z-index: 8; opacity: 0; pointer-events: none; text-align: center;
+  background: rgba(20, 28, 38, .82); border-radius: 14px; padding: 12px 26px; transition: opacity .25s, transform .25s; max-width: 90%; }
+.rc-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.rc-banner b { display: block; font-size: 34px; color: #ffd43b; }
+.rc-banner span { display: block; font-size: 16px; color: #e9ecef; margin-top: 4px; }
+@media (max-height: 500px), (max-width: 600px) { .rc-banner b { font-size: 24px; } .rc-banner span { font-size: 13px; } }
+/* Buttons: Left, Right, Pause. Both hands = arrows in the bottom corners; left or right hand = all three on that side. */
+.rcb { position: absolute; z-index: 9; width: 110px; height: 96px; font-size: 34px; font-weight: bold; border-radius: 18px; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: rgba(43, 125, 233, .85); border: 2px solid #5aa0ff; color: #fff; padding: 0; }
+.rcb.down { background: #1c5fb8; transform: scale(.96); }
+.rcb.rcp { width: 110px; height: 56px; font-size: 18px; background: rgba(58, 63, 71, .9); border-color: #6c7684; }
+#rc-left { left: calc(env(safe-area-inset-left, 0px) + 14px); bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+#rc-right { right: calc(env(safe-area-inset-right, 0px) + 14px); bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+#rc-pause { right: calc(env(safe-area-inset-right, 0px) + 14px); bottom: calc(env(safe-area-inset-bottom, 0px) + 124px); }
+#racer.rc-hl #rc-right { right: auto; left: calc(env(safe-area-inset-left, 0px) + 134px); }
+#racer.rc-hl #rc-pause { right: auto; left: calc(env(safe-area-inset-left, 0px) + 14px); width: 230px; }
+#racer.rc-hr #rc-left { left: auto; right: calc(env(safe-area-inset-right, 0px) + 134px); }
+#racer.rc-hr #rc-pause { width: 230px; }
+#racer.rc-port .rcb { height: 80px; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); width: 30%; max-width: 150px; }
+#racer.rc-port .rcb.rcp { width: 22%; max-width: 110px; left: 50%; right: auto; transform: translateX(-50%); }
+#racer.rc-port.rc-hl #rc-left { left: 8px; } #racer.rc-port.rc-hl #rc-right { left: calc(8px + min(30%, 150px) + 8px); }
+#racer.rc-port.rc-hl #rc-pause { left: auto; right: 8px; transform: none; }
+#racer.rc-port.rc-hr #rc-right { right: 8px; } #racer.rc-port.rc-hr #rc-left { right: calc(8px + min(30%, 150px) + 8px); }
+#racer.rc-port.rc-hr #rc-pause { left: 8px; right: auto; transform: none; }
+#racer.rc-port .rcb.down { transform: scale(.96); } #racer.rc-port .rcb.rcp.down { transform: translateX(-50%) scale(.96); }
+@media (max-height: 500px) { .rcb { width: 84px; height: 72px; font-size: 26px; } .rcb.rcp { width: 84px; height: 44px; font-size: 14px; }
+  #rc-pause { bottom: calc(env(safe-area-inset-bottom, 0px) + 94px); }
+  #racer.rc-hl #rc-right { left: calc(env(safe-area-inset-left, 0px) + 106px); } #racer.rc-hl #rc-pause, #racer.rc-hr #rc-pause { width: 176px; }
+  #racer.rc-hr #rc-left { right: calc(env(safe-area-inset-right, 0px) + 106px); } }
+.rc-gline { z-index: 1; opacity: .85; border-radius: 2px;
+  background-color: #f8f9fa; background-image: linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%), linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%);
+  background-size: calc(var(--rcu) * .32) calc(var(--rcu) * .32); background-position: 0 0, calc(var(--rcu) * .16) calc(var(--rcu) * .16); }
 
 </style>
 <title>SET Game</title>
@@ -1343,6 +1437,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="ride"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
   <button class="mode-btn" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
   <button class="mode-btn" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#10052;&#65039;</i><b>Set It Snow <small class="beta">BETA</small></b><span>Cards snow down. Catch the sets before they land.</span></button>
+  <button class="mode-btn beta-only" data-mode="racer"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#127950;&#65039;</i><b>Set Racer <small class="beta">BETA</small></b><span>Your car is a card. Drive through the sets.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
@@ -1418,6 +1513,20 @@ window.onerror = function (msg, src, line) {
     <button id="dc-left2" class="dbtn corner oh">&#9664;</button>
     <button id="dc-right2" class="dbtn corner oh">&#9654;</button>
   </div>
+</div>
+
+<div id="racer" class="screen">
+  <div class="bar" id="racer-bar"></div>
+  <div class="toast" id="racer-toast"></div>
+  <div class="rc-area" id="rc-area"><div class="rc-road" id="rc-road">
+    <div class="rc-strip" id="rc-strip"><div class="rc-curb l"></div><div class="rc-curb r"></div></div>
+    <div class="rc-objs" id="rc-objs"></div>
+    <div class="rc-car" id="rc-car"></div>
+    <div class="rc-banner" id="rc-banner"></div>
+  </div></div>
+  <button id="rc-left" class="rcb">&#9664;</button>
+  <button id="rc-right" class="rcb">&#9654;</button>
+  <button id="rc-pause" class="rcb rcp">&#10074;&#10074; Pause</button>
 </div>
 
 <div id="rain" class="screen">
@@ -1543,7 +1652,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 14:01"; window.SET_BUILD = 108;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 14:28"; window.SET_BUILD = 109;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1912,6 +2021,20 @@ window.onerror = function (msg, src, line) {
       { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['all', 'Every set'], ['low', 'Lowest card\'s sets']], def: 0,
         help: 'Shows you where the sets are: their cards get a pulsing icy blue outline. Every set: every card that is part of a set glows. Lowest card\'s sets: only the sets that include the card closest to the ground glow, so you know which one to save first (nothing glows if it has no set yet). A card melting on the ground counts as the lowest. Games with help on get their own leaderboard.' },
       PENALTY] },
+    racer: { title: 'Set Racer', opts: [
+      { key: 'speed', label: 'Starting speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['vfast', 'Very fast']], def: 1,
+        help: 'The road gets a little faster every level (10 gates).' },
+      { key: 'lives', label: 'Crashes allowed', choices: [[3, '3'], [5, '5'], [10, '10']], def: 1,
+        help: 'Hitting a card, a Ben card or a garage wall is a crash. The race ends when you run out of cars.' },
+      { key: 'wrong', label: 'Driving through a gate that is not a set', choices: [[0, 'No points'], [1, 'Lose 1 point'], [2, 'Lose 2 points'], ['crash', 'Counts as a crash']], def: 1 },
+      { key: 'fakes', label: 'Fake gates', choices: [['easy', 'Easy'], ['mixed', 'Mixed'], ['tricky', 'Tricky']], def: 1,
+        help: 'Easy: the two gate cards are random. Tricky: they are only one feature away from making a set with your car. Mixed: some of each.' },
+      { key: 'extra', label: 'Extra car for a 4-different set', choices: [[true, 'Yes'], [false, 'No']], def: 0,
+        help: 'A set where all 4 features are different gives you one more crash.' },
+      { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['on', 'Show set gates']], def: 0,
+        help: 'The two cards of every gate that makes a set with your car glow green. Games with help on get their own leaderboard.' },
+      { key: 'hands', label: 'Buttons', choices: [['both', 'Both hands'], ['left', 'Left hand'], ['right', 'Right hand']], def: 0,
+        help: 'Both hands: Left in the bottom left corner, Right in the bottom right corner. Left hand or Right hand: Left, Right and Pause are all on that side. You can also steer with the arrow keys, or by holding a finger on the road (the car drives towards it). Space pauses.' }] },
     whack: { title: 'Whack-a-Set', opts: [
       { key: 'mins', label: 'Game length', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min']], def: 1 },
       { key: 'size', label: 'Cards on the board', choices: [[9, '9'], [12, '12'], [16, '16'], [20, '20'], [21, '21']], def: 1,
@@ -2116,6 +2239,14 @@ window.onerror = function (msg, src, line) {
       '<p><b>Melting:</b> a card that reaches the ground melts away over a few seconds. Until it is gone you can still use it in a set.</p><p><b>Piling up:</b> a card that falls onto a landed card sits on top of it. Only the bottom card melts; when it goes, the cards above drop down. A third card on a pile is too heavy: the bottom card is crushed and counts as melted.</p><p><b>Help</b> (option): the cards of a set get a pulsing icy blue outline. <b>Every set</b> lights up every card that is part of a set. <b>Lowest card\'s sets</b> lights up only the sets that use the card closest to the ground (a melting card counts as the lowest), so you know which one to save first.</p><p><b>The ground:</b> the game ends when 10 cards have melted away (5, 10 or 20, an option). A set with all 4 features different gives you one extra card back (an option, on to start).</p>' +
       '<h4>Scoring</h4><table class="howto-table"><tr><td>Each set</td><td>1 point for every feature that is different: 1 to 4 points</td></tr><tr><td>Wrong pick</td><td>Nothing lost, unless the Wrong guess penalty option is on (-1)</td></tr></table>' +
       '<h4>Levels and weather</h4><p>Every 10 sets is a new level: the snow falls faster and a few more cards are in the sky. With Weather on: level 3 brings clouds that drift across and hide cards (you can still tap them), level 5 wind blows every card at an angle, level 7 a blizzard sends each card its own way, and later levels mix them.</p>';
+      HOWTO.racer = '<h3>Set Racer: how to play</h3><p>Your race car is a SET card, with Ben at the wheel. The road scrolls towards you and you can only steer left and right.</p>' +
+      '<p><b>Gates:</b> two cards with a gap between them. Drive through the gap and the two gate cards plus your car\'s card are checked. If the three make a set, you score. If not, you get no points (or lose some, an option). You can drive around a gate if you don\'t like it.</p>' +
+      '<p><b>Walls</b> (from level 2): cards across the whole road with only two gaps. One gap makes a set with your car and one doesn\'t. Pick the right one!</p>' +
+      '<p><b>Bridges and garages</b> change your card. Driving under a bridge gives you a new card. A garage has three bays, each with a card on the floor: drive into the one you want to become. Mind the walls between the bays.</p>' +
+      '<p><b>Crashes:</b> hitting any card on the road (face up or a face-down Ben card) or a garage wall is a crash. A crash slows you down for a moment. Knock over a gate card and that gate scores nothing. The race ends when you run out of cars (5 to start: 3, 5 or 10, an option).</p>' +
+      '<h4>Scoring</h4><table class="howto-table"><tr><td>Through a set gate</td><td>1 point for every feature that is different: 1 to 4 points</td></tr><tr><td>Set with all 4 different</td><td>An extra car too (option, on to start)</td></tr><tr><td>Through a gate that isn\'t a set</td><td>Lose 1 point (option: nothing, 1, 2, or a crash)</td></tr></table>' +
+      '<h4>Levels</h4><p>Every 10 gates is a new level: the road gets faster and the gaps a little narrower.</p>' +
+      '<h4>Steering</h4><p>Hold the <b>&#9664;</b> and <b>&#9654;</b> buttons, use the arrow keys, or hold a finger on the road and the car drives towards it. The <b>Buttons</b> option puts them for both hands, or all on the left or the right. Space or <b>&#10074;&#10074;</b> pauses.</p>';
       for (var hk in HOWTO_MORE) HOWTO[hk] = HOWTO_MORE[hk];
       HOWTO.split = '<h3>Set Split: how to play</h3><p>The table holds a number of cards (12 to start: you pick the board size). Your job: use <b>every</b> card, each in exactly one set.</p>' +
         '<p>Tap 3 cards to make a set. It is tinted in its own colour. Tap any tinted card to break that set up again.</p>' +
@@ -2493,6 +2624,7 @@ window.onerror = function (msg, src, line) {
     else if (game.mode === 'levels' || game.mode === 'attack') rushStats();
     else if (game.mode === 'memory') memoryStats();
     else if (game.mode === 'rain') rnStats();
+    else if (game.mode === 'racer') rcStats();
     else setStat('st-pts', game.points);
   }
   function helpButton(buttons) {
@@ -3210,6 +3342,7 @@ window.onerror = function (msg, src, line) {
     clearInterval(sonTick);
     clearInterval(whTick); clearInterval(whClock);
     if (rnRaf) { cancelAnimationFrame(rnRaf); rnRaf = 0; }
+    if (rcRaf) { cancelAnimationFrame(rcRaf); rcRaf = 0; }
     $('play-timebar').style.display = $('play-timebar2').style.display = 'none';
     $('play-overlay').classList.remove('show');
     var ms = Date.now() - game.start, rows = [];
@@ -3273,6 +3406,18 @@ window.onerror = function (msg, src, line) {
       rows.push(['Cards that fell', game.fell]);
       rows.push(['Time', fmtTime(ms)]);
       if (game.sets) rows.push(['Average per set', (ms / game.sets / 1000).toFixed(1) + 's']);
+    } else if (game.mode === 'racer') {
+      rows.push(['Sets driven through', game.sets]);
+      rows.push(['Level reached', game.level + 1]);
+      rows.push(['Distance', rcDist()]);
+      rows.push(['Sets by features different', [1, 2, 3, 4].map(function (d) { return d + ': ' + game.byType[d]; }).join(', ')]);
+      rows.push(['Gates that weren\'t sets driven through', game.misses]);
+      rows.push(['Set gates you drove around', game.aroundSets]);
+      rows.push(['Crashes', game.crashes + (game.benHits ? ' (' + game.benHits + ' into Ben cards)' : '')]);
+      if (game.opt.extra !== false) rows.push(['Extra cars earned (4 different)', game.extraEarned]);
+      rows.push(['Cards you drove', game.cards.length + ' (' + game.bridges + ' bridge' + (game.bridges === 1 ? '' : 's') + ', ' + game.garages + ' garage' + (game.garages === 1 ? '' : 's') + ')']);
+      rows.push(['Time', fmtTime(game.drive || 0)]);
+      if (game.sets) rows.push(['Average per set', ((game.drive || 0) / game.sets / 1000).toFixed(1) + 's']);
     } else if (game.mode === 'ride') {
       rows.push(['Most credits', game.peak]);
       rows.push(['Hands played', game.handsPlayed]);
@@ -3343,7 +3488,7 @@ window.onerror = function (msg, src, line) {
         rows.unshift(['Always taking a top-scoring set', game.topSetLo === game.topSetHi ? game.topSetLo : game.topSetLo + ' to ' + game.topSetHi]);
         rows.unshift(['Best possible for this deal', (game.dealExact ? '' : 'at least ') + game.dealBest]);
         rows.unshift(['Best set on each table you saw', game.maxPoints]);
-      } else if (game.mode !== 'son' && game.mode !== 'whack' && game.mode !== 'rain') rows.unshift(['Best possible score', game.maxPoints]);
+      } else if (game.mode !== 'son' && game.mode !== 'whack' && game.mode !== 'rain' && game.mode !== 'racer') rows.unshift(['Best possible score', game.maxPoints]);
     }
     if (game.pauses || game.resumes) rows.push(['Paused', (game.pauses || 0) + ' time' + (game.pauses === 1 ? '' : 's') +
       (game.resumes ? ' (saved and picked up later ' + (game.resumes === 1 ? 'once' : game.resumes + ' times') + ')' : '')]);
@@ -3616,6 +3761,7 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'son') startSon(opt);
     else if (mode === 'whack') startWhack(opt);
     else if (mode === 'rain') startRain(opt);
+    else if (mode === 'racer') startRacer(opt);
     else if (mode === 'split') startSplit(opt);
     else if (mode === 'square') startSquare(opt);
     else startSheet(opt);
@@ -5032,6 +5178,400 @@ window.onerror = function (msg, src, line) {
   });
   window.addEventListener('resize', function () { if (game && game.mode === 'rain' && !game.over) setTimeout(rnLayout, 50); });
 
+  // ---------- Set Racer (user 2026-12-19): an old-school scrolling racer. Your car IS a SET card. ----------
+  // The road scrolls down; the car at the bottom only steers left and right. Gates are two cards with a gap between:
+  // drive through the gap and the two gate cards plus your card are checked: a set scores 1 point per feature different.
+  // Walls block the whole road and leave two gaps, one a set and one not. Bridges give you a new card; garages let you
+  // pick one of three. Ben cards (face down) and loose cards are just in the way: hitting anything solid is a crash.
+  // Units: u = the width of a card on the road. The road is RC_W u wide. World y = distance down the track (u);
+  // game.d is how far the front of the car's card has gone.
+  var RC_W = 9, RC_CW = 0.9, RC_CH = 1.35, RC_PH = 1.5, RC_SPEEDS = { slow: 3.2, normal: 4.2, fast: 5.4, vfast: 6.8 },
+    rcRaf = 0, rcLast = 0, rcEls = {}, rcLay = null, rcClockAt = 0, rcKeys = { l: 0, r: 0 }, rcBtn = { l: 0, r: 0 }, rcPtr = null;
+  var RC_HELMET = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><clipPath id="rc-hc"><ellipse cx="50" cy="62" rx="35" ry="31"/></clipPath></defs>' +
+    '<circle cx="50" cy="54" r="47" fill="#e03131" stroke="#1a1a1a" stroke-width="2"/>' +
+    '<image href="ben_head.svg" xlink:href="ben_head.svg" x="10" y="16" width="80" height="80" clip-path="url(#rc-hc)"/>' +
+    '<path d="M5 60 C3 8 97 8 95 60 L86 60 C84 50 80 46 76 46 L24 46 C20 46 16 50 14 60 Z" fill="#e03131" stroke="#1a1a1a" stroke-width="2"/>' +
+    '<path d="M44 9.5 C46 9 54 9 56 9.5 L57 46 L43 46 Z" fill="#fff"/>' +
+    '<path d="M18 50 Q50 36 82 50 L80 44 Q50 31 20 44 Z" fill="#1d2433" opacity=".85"/>' +
+    '<path d="M14 60 Q12 86 34 95 L66 95 Q88 86 86 60 Q95 82 80 94 Q50 104 20 94 Q5 82 14 60 Z" fill="#c92a2a" stroke="#1a1a1a" stroke-width="1.5"/></svg>';
+  function rcHelmet() { return RC_HELMET; }
+  // The car: wheels, front wing, the card as the body, Ben in his helmet behind it, rear wing.
+  function rcCarHTML(card) {
+    return '<div class="rc-wheel fl"></div><div class="rc-wheel fr"></div><div class="rc-wheel rl"></div><div class="rc-wheel rr"></div>' +
+      '<div class="rc-fwing"></div><div class="rc-body">' + C.cardSVG(card) + '</div><div class="rc-pod"></div><div class="rc-ben">' + RC_HELMET + '</div><div class="rc-rwing"></div>';
+  }
+  function rcSpeed() { return RC_SPEEDS[game.opt.speed] * Math.min(2.2, Math.pow(1.06, game.level)); }
+  function rcGapW() { return Math.max(1.55, 2.1 - 0.06 * game.level); }
+  function startRacer(opt) {
+    game = { mode: 'racer', opt: opt, start: Date.now(), over: false, points: 0, sets: 0, misses: 0, crashes: 0, aroundSets: 0, aroundFakes: 0,
+      gates: 0, walls: 0, bridges: 0, garages: 0, swaps: 0, extraEarned: 0, benHits: 0, lives: opt.lives, level: 0, byType: { 1: 0, 2: 0, 3: 0, 4: 0 },
+      d: 0, x: (RC_W - RC_CW) / 2, objs: [], gatesL: [], swapsL: [], nextY: 9, rows: 0, nextId: 1, el: 0, count: 2400, inv: 0, slow: 0,
+      card: C.makeDeck()[Math.floor(C.rng() * 81)], cards: [], helps: 0, penalty: 0, maxPoints: 0, log: [], noSwapUntil: 0 };
+    game.future = game.card; game.cards.push(cardId(game.card));
+    bar('racer', [['Score', 'st-pts', 0], ['Sets', 'st-sets', 0], ['Level', 'st-level', 1], ['&#128663; Left', 'st-lives', opt.lives], ['&#9201;', 'st-ctime', '0:00']], [['btn-rcend', 'End']]);
+    $('btn-rcend').onclick = function () { endGame('Race over'); };
+    $('racer-bar').insertAdjacentHTML('afterbegin', '<div class="rc-barben">' + RC_HELMET + '</div>');
+    rcClear(); rcHands();
+    showScreen('racer');
+    rcLayout(); rcFill(); rcRender(); rcStats();
+    markStart();
+    rcLoop();
+  }
+  function rcHands() {
+    var s = $('racer'), h = game.opt.hands || 'both';
+    s.classList.toggle('rc-hl', h === 'left'); s.classList.toggle('rc-hr', h === 'right');
+  }
+  function rcClear() {
+    $('rc-objs').innerHTML = ''; rcEls = {}; rcKeys.l = rcKeys.r = 0; rcBtn.l = rcBtn.r = 0; rcPtr = null;
+    var b = $('rc-banner'); b.className = 'rc-banner'; b.innerHTML = '';
+    $('rc-car').innerHTML = ''; $('rc-car').removeAttribute('data-k');
+  }
+  function rcLoop() { if (!rcRaf) { rcLast = 0; rcRaf = requestAnimationFrame(rcFrame); } }
+  function rcFrame(ts) {
+    rcRaf = 0;
+    if (!game || game.mode !== 'racer' || game.over) return;
+    var dt = rcLast ? Math.min(100, ts - rcLast) : 16;
+    rcLast = ts;
+    if (!game.paused && !game.ending) rcStep(dt);
+    rcRaf = requestAnimationFrame(rcFrame);
+  }
+  // ---------- the track ----------
+  function rcRand(a, b) { return a + C.rng() * (b - a); }
+  function rcRandCard() { return { n: Math.floor(C.rng() * 3), s: Math.floor(C.rng() * 3), c: Math.floor(C.rng() * 3), f: Math.floor(C.rng() * 3) }; }
+  function rcSame(a, b) { return cardId(a) === cardId(b); }
+  // A fake gate: Easy = any two cards that don't make a set with yours; Tricky = one feature away from a set.
+  function rcPair(K, isSet) {
+    var a, b, t;
+    do { a = rcRandCard(); } while (rcSame(a, K));
+    t = C.third(K, a);
+    if (isSet) return [a, t];
+    var tricky = game.opt.fakes === 'tricky' || (game.opt.fakes !== 'easy' && C.rng() < 0.5);
+    do {
+      if (tricky) { b = { n: t.n, s: t.s, c: t.c, f: t.f }; var at = ['n', 's', 'c', 'f'][Math.floor(C.rng() * 4)]; b[at] = (b[at] + 1 + Math.floor(C.rng() * 2)) % 3; }
+      else b = rcRandCard();
+    } while (rcSame(b, t) || rcSame(b, K) || rcSame(b, a));
+    return C.rng() < 0.5 ? [a, b] : [b, a];
+  }
+  function rcObj(o) { o.id = game.nextId++; game.objs.push(o); return o; }
+  function rcCard(x, y, card, gate) { return rcObj({ k: card ? 'card' : 'ben', x: x, y: y, w: 1, h: RC_PH, card: card || null, solid: true, gate: gate || 0 }); }
+  // A gate: post card, gap, post card. x = left edge of the left post.
+  function rcGate(x, y, g, isSet, row) {
+    var pr = rcPair(game.future, isSet), id = game.nextId++;
+    var a = rcCard(x, y, pr[0], id), b = rcCard(x + 1 + g, y, pr[1], id);
+    game.gatesL.push({ id: id, y: y + RC_PH / 2, x0: x + 1, x1: x + 1 + g, cards: [pr[0], pr[1]], set: !!isSet, mine: cardId(game.future), row: row, posts: [a.id, b.id] });
+    rcLine(x + 1, y, g);
+    return [a, b];
+  }
+  function rcLine(x, y, g) { rcObj({ k: 'gline', x: x, y: y + RC_PH / 2 - 0.16, w: g, h: 0.32, solid: false }); }   // chequered line across a gate's gap
+  function rcTrees(y, h) {
+    if (!rcLay || rcLay.side < 0.6) return;
+    var n = Math.floor(rcRand(0, 3));
+    for (var i = 0; i < n; i++) {
+      var left = C.rng() < 0.5, x = left ? -rcRand(0.6, Math.min(rcLay.side, 3)) : RC_W + rcRand(0.6, Math.min(rcLay.side, 3));
+      rcObj({ k: 'tree', x: x - 0.45, y: y + rcRand(0, h), w: 0.9, h: 0.9, solid: false, t: Math.floor(C.rng() * 3) });
+    }
+  }
+  // Builds the next stretch of road. Rows: gate, two gates, wall (two gaps), junk, bridge (new card), garage (pick a card).
+  function rcRow() {
+    var lv = game.level, y = game.nextY, g = rcGapW(), rowNo = ++game.rows, kind, r = C.rng(), len = RC_PH;
+    var spacing = rcSpeed() * Math.max(1.15, 2.1 * Math.pow(0.94, lv));
+    if (game.waitGarage) kind = 'junk';
+    else if (rowNo >= game.noSwapUntil + 9 && C.rng() < 0.35) kind = C.rng() < 0.5 ? 'bridge' : 'garage';
+    else if (lv >= 1 && r < Math.min(0.35, 0.16 + 0.03 * lv)) kind = 'wall';
+    else if (r < 0.62) kind = 'gate';
+    else if (r < 0.8) kind = 'twin';
+    else kind = 'junk';
+    if (kind === 'gate') {
+      var x = rcRand(0, RC_W - 2 - g);
+      rcGate(x, y, g, C.rng() < 0.55, rowNo);
+      // Now and then a loose card or a Ben card beside it.
+      if (lv >= 1 && C.rng() < 0.5) {
+        var free = x > RC_W - (x + 2 + g) ? [0, x - 1.3] : [x + 2 + g + 1.3, RC_W];
+        if (free[1] - free[0] >= 1) rcCard(rcRand(free[0], free[1] - 1), y + rcRand(-2, 2), C.rng() < 0.6 ? null : rcRandCard());
+      }
+    } else if (kind === 'twin') {
+      var w2 = 2 + g, slack = RC_W - 2 * w2, s1 = rcRand(0, slack), s2 = rcRand(0.3, slack - s1);
+      if (slack < 0.3) { s1 = 0; s2 = slack; }
+      var one = C.rng() < 0.5;
+      rcGate(s1, y, g, one, rowNo);
+      rcGate(s1 + w2 + s2, y, g, !one || C.rng() < 0.25, rowNo);
+    } else if (kind === 'wall') {
+      // [left block] gap [middle block] gap [right block], each block solid cards; the cards next to a gap are its gate.
+      var rest = RC_W - 2 * g, opts = [];
+      [1, 2].forEach(function (a) { [1, 2].forEach(function (c) { if (rest - a - c >= 2) opts.push([a, c]); }); });
+      var ac = opts[Math.floor(C.rng() * opts.length)], A = ac[0], Cc = ac[1], B = rest - A - Cc;
+      var setLeft = C.rng() < 0.5, gid1 = game.nextId++, gid2 = game.nextId++;
+      var p1 = rcPair(game.future, setLeft), p2 = rcPair(game.future, !setLeft);
+      var fill = function (x0, w, leftPost, rightPost) {
+        var n = Math.max(1, Math.round(w)), step = n > 1 ? (w - 1) / (n - 1) : 0, made = [];
+        for (var i = 0; i < n; i++) {
+          var card = i === n - 1 && rightPost ? rightPost.c : i === 0 && leftPost ? leftPost.c : (C.rng() < 0.5 ? null : rcRandCard());
+          var gid = i === n - 1 && rightPost ? rightPost.g : i === 0 && leftPost ? leftPost.g : 0;
+          made.push(rcCard(x0 + i * step, y, card, gid));
+        }
+        return made;
+      };
+      var L = fill(0, A, null, { c: p1[0], g: gid1 }), M = fill(A + g, B, { c: p1[1], g: gid1 }, { c: p2[0], g: gid2 }), R = fill(A + g + B + g, Cc, { c: p2[1], g: gid2 }, null);
+      game.gatesL.push({ id: gid1, y: y + RC_PH / 2, x0: A, x1: A + g, cards: p1, set: setLeft, mine: cardId(game.future), row: rowNo, wall: 1, posts: [L[L.length - 1].id, M[0].id] });
+      game.gatesL.push({ id: gid2, y: y + RC_PH / 2, x0: A + g + B, x1: A + 2 * g + B, cards: p2, set: !setLeft, mine: cardId(game.future), row: rowNo, wall: 1, posts: [M[M.length - 1].id, R[0].id] });
+      rcLine(A, y, g); rcLine(A + g + B, y, g);
+      spacing *= 1.25;
+    } else if (kind === 'junk') {
+      var n = 1 + Math.floor(rcRand(0, Math.min(3, 1.6 + lv * 0.3))), placed = [];
+      for (var i = 0; i < n; i++) {
+        for (var tries = 0; tries < 12; tries++) {
+          var jx = rcRand(0, RC_W - 1), jy = y + rcRand(0, 2.5);
+          var ok = placed.every(function (p) { return Math.abs(p.x - jx) > 2.4 || Math.abs(p.y - jy) > 2.2; });
+          if (ok) { placed.push(rcCard(jx, jy, C.rng() < 0.55 ? null : rcRandCard())); break; }
+        }
+      }
+      len = 4; spacing *= 0.75;
+    } else if (kind === 'bridge') {
+      var nc; do { nc = rcRandCard(); } while (rcSame(nc, game.future));
+      rcObj({ k: 'bridge', x: -6, y: y, w: RC_W + 12, h: 1.6, solid: false });
+      game.swapsL.push({ y: y + 0.8, kind: 'bridge', card: nc });
+      game.future = nc; game.noSwapUntil = rowNo; len = 1.6;
+    } else {   // garage: three bays, a card over each; drive into one to become that card. Walls between bays are solid.
+      var bw = 1.9, ww = (RC_W - 3 * bw) / 4, picks = [], gy = y, gh = 2.2;
+      while (picks.length < 3) { var pc = rcRandCard(); if (!rcSame(pc, game.future) && picks.every(function (q) { return !rcSame(q, pc); })) picks.push(pc); }
+      rcObj({ k: 'groof', x: -0.2, y: gy, w: RC_W + 0.4, h: gh, solid: false });
+      for (var j = 0; j < 4; j++) rcObj({ k: 'gwall', x: j * (ww + bw), y: gy, w: ww, h: gh, solid: true });
+      var bays = [];
+      for (j = 0; j < 3; j++) {
+        var bx = ww + j * (ww + bw);
+        bays.push({ x0: bx, x1: bx + bw, card: picks[j] });
+        rcObj({ k: 'gsign', x: bx + (bw - 1.1) / 2, y: gy + (gh - 1.65) / 2, w: 1.1, h: 1.65, card: picks[j], solid: false });   // the card lies on the bay floor
+      }
+      game.swapsL.push({ y: gy + gh / 2, kind: 'garage', bays: bays });
+      game.waitGarage = true; game.noSwapUntil = rowNo; len = gh + 1.6;
+    }
+    rcTrees(y, len + spacing);
+    game.nextY = y + len + spacing;
+  }
+  function rcFill() { var ahead = rcLay ? rcLay.ahead + 3 : 14; while (game.nextY < game.d + ahead) rcRow(); }
+  // ---------- each frame ----------
+  function rcStep(dt) {
+    game.el += dt;
+    if (game.count > 0) {   // start lights
+      var before = Math.ceil(game.count / 800);
+      game.count -= dt;
+      var now = Math.ceil(game.count / 800);
+      if (game.count <= 0) { rcBanner('GO!', ''); }
+      else if (now !== before || !game.countShown) { game.countShown = 1; rcBanner(String(now), now === 3 ? 'Drive between two cards that make a set with your car' : ''); }
+      rcRender(); return;
+    }
+    game.drive = (game.drive || 0) + dt;
+    var sp = rcSpeed();
+    if (game.slow > 0) { game.slow = Math.max(0, game.slow - dt); sp *= 1 - 0.65 * game.slow / 1500; }
+    var dd = sp * dt / 1000;
+    game.d += dd;
+    // Steering: buttons/keys hold a direction; a finger on the road pulls the car towards it.
+    var dir = (rcKeys.r || rcBtn.r ? 1 : 0) - (rcKeys.l || rcBtn.l ? 1 : 0), steer = (5.2 + 0.25 * game.level) * dt / 1000;
+    if (dir) game.x += dir * steer;
+    else if (rcPtr && rcPtr.tx != null) { var want = rcPtr.tx - RC_CW / 2, dx = want - game.x; game.x += Math.max(-steer, Math.min(steer, dx)); }
+    game.x = Math.max(0, Math.min(RC_W - RC_CW, game.x));
+    if (game.inv > 0) game.inv = Math.max(0, game.inv - dt);
+    rcCollide();
+    if (game.over || game.ending) { rcRender(); return; }
+    rcJudge();
+    rcFill();
+    // Forget what is well behind the car.
+    var gone = game.d - 4;
+    game.objs = game.objs.filter(function (o) { return o.y + o.h > gone - 2; });
+    rcRender();
+    if (game.el - rcClockAt >= 250) { rcClockAt = game.el; setStat('st-ctime', fmtTime(game.drive)); }
+  }
+  function rcCollide() {
+    if (game.inv > 0) return;
+    var cx0 = game.x + 0.08, cx1 = game.x + RC_CW - 0.08, cy0 = game.d - RC_CH + 0.1, cy1 = game.d - 0.05;   // a little forgiving at the edges
+    for (var i = 0; i < game.objs.length; i++) {
+      var o = game.objs[i];
+      if (!o.solid || o.hit) continue;
+      if (o.x < cx1 && o.x + o.w > cx0 && o.y < cy1 && o.y + o.h > cy0) { rcCrash(o); return; }
+    }
+  }
+  function rcCrash(o, why) {
+    game.crashes++; game.lives--;
+    if (o) {
+      if (o.k !== 'gwall') { o.hit = 1; o.solid = false; o.fly = game.x + RC_CW / 2 < o.x + o.w / 2 ? 1 : -1; }
+      if (o.k === 'ben') game.benHits++;
+      if (o.gate) game.gatesL.forEach(function (g) { if (g.id === o.gate) g.broken = 1; });
+      if (o.k === 'gwall') game.x = game.x + RC_CW / 2 < o.x + o.w / 2 ? o.x - RC_CW - 0.05 : o.x + o.w + 0.05;   // bounce off the garage wall
+    }
+    game.inv = 1500; game.slow = 1500;
+    game.log.push({ at: rcAt(), crash: o ? (o.card ? cardId(o.card) : o.k) : why, post: o && o.gate ? 1 : undefined, x: +game.x.toFixed(2) });
+    rcStats();
+    if (game.lives <= 0) {
+      game.ending = true;
+      rcBanner('Wrecked!', game.sets + ' set' + (game.sets === 1 ? '' : 's') + ' &middot; ' + rcDist() + ' driven');
+      setTimeout(function () { if (game.mode === 'racer' && !game.over) { game.ending = false; endGame('Wrecked!'); } }, 1500);
+    } else toast('racer', (why === 'wrong' ? 'Wrong gate: crash! ' : 'Crash! ') + game.lives + ' left', 'bad', 1000);
+  }
+  function rcAt() { return Math.round(game.drive / 100) / 10; }
+  function rcDist() { var m = Math.round(game.d * 3); return m >= 1000 ? (m / 1000).toFixed(2) + ' km' : m + ' m'; }
+  function rcJudge() {
+    var mid = game.d - RC_CH / 2, cx = game.x + RC_CW / 2, rows = {};
+    game.gatesL.forEach(function (g) {
+      if (g.done || mid < g.y) return;
+      g.done = 1;
+      var thru = cx > g.x0 && cx < g.x1;
+      (rows[g.row] = rows[g.row] || []).push(g);
+      if (!thru) { if (g.set && !g.broken) game.aroundSets++; else if (!g.set) game.aroundFakes++; return; }
+      g.thru = 1;
+      var K = game.card, a = g.cards[0], b = g.cards[1], ok = C.isSet(K, a, b);
+      game.log.push({ at: rcAt(), gate: [cardId(K), cardId(a), cardId(b)], set: ok ? 1 : 0, wall: g.wall, broken: g.broken });
+      if (g.broken) { toast('racer', 'Knocked a post: no points for that gate', 'bad', 1100); return; }
+      if (ok) {
+        var n = C.diffCount(K, a), msg = 'Set! +' + n;
+        game.sets++; game.points += n; game.byType[n]++;
+        collect(K, a, b); onRight();
+        if (n === 4 && game.opt.extra !== false) { game.lives++; game.extraEarned++; msg += ' and an extra car'; }
+        toast('racer', msg, 'good', 1100); rcFlash('good');
+      } else {
+        game.misses++; onWrong();
+        var w = game.opt.wrong, pen = '';
+        if (w === 'crash') { rcFlash('bad'); rcCrash(null, 'wrong'); return; }
+        if (w) { var lose = +w; game.points = Math.round((game.points - lose) * 100) / 100; game.penalty += lose; pen = ' (-' + lose + ')'; }
+        toast('racer', 'Not a set' + pen + '. ' + whyNot(K, a, b), 'bad', 1500); rcFlash('bad');
+      }
+      rcStats();
+    });
+    // Count each row once, for levels and the best possible score (the best set gate in the row).
+    for (var r in rows) {
+      var gs = rows[r];
+      game.gates++; if (gs[0].wall) game.walls++;
+      var best = 0; gs.forEach(function (g) { if (g.set) best = Math.max(best, C.diffCount(game.card, g.cards[0])); });
+      game.maxPoints += best;
+      if (game.gates % 10 === 0) rcLevelUp();
+    }
+    game.gatesL = game.gatesL.filter(function (g) { return !g.done; });
+    game.swapsL.forEach(function (s) {
+      if (s.done || mid < s.y) return;
+      s.done = 1;
+      var nc = null;
+      if (s.kind === 'bridge') { nc = s.card; game.bridges++; }
+      else { game.garages++; game.waitGarage = false; s.bays.forEach(function (b) { if (cx > b.x0 && cx < b.x1) nc = b.card; }); }
+      if (nc && !rcSame(nc, game.card)) {
+        game.card = nc; game.future = nc; game.swaps++; game.cards.push(cardId(nc));
+        game.log.push({ at: rcAt(), swap: cardId(nc), by: s.kind });
+        toast('racer', s.kind === 'bridge' ? 'Under the bridge: new card!' : 'Pit stop: new card!', 'info', 1200);
+        $('rc-car').classList.remove('swap'); void $('rc-car').offsetWidth; $('rc-car').classList.add('swap');
+      } else if (s.kind === 'garage') game.future = game.card;
+    });
+    game.swapsL = game.swapsL.filter(function (s) { return !s.done; });
+  }
+  function rcFlash(kind) { var r = $('rc-road'); r.classList.remove('flash-good', 'flash-bad'); void r.offsetWidth; r.classList.add('flash-' + kind); }
+  function rcLevelUp() {
+    game.level++;
+    rcBanner('Level ' + (game.level + 1), 'Faster!' + (game.level === 1 ? ' Walls with two gaps from now on' : ''));
+    rcStats();
+  }
+  // ---------- drawing ----------
+  function rcLayout() {
+    var area = $('rc-area'), s = $('racer'); if (!area || !game) return;
+    var W = area.clientWidth, H = area.clientHeight, port = W < H * 1.05;
+    s.classList.toggle('rc-port', port);
+    W = area.clientWidth; H = area.clientHeight;   // the control strip changes the area in portrait
+    var side = port ? 12 : (game.opt.hands === 'both' || !game.opt.hands ? 140 : 250);
+    var roadPx = Math.max(200, Math.min(W - 2 * side, H * 0.95));
+    var u = roadPx / RC_W, left = (W - roadPx) / 2;
+    rcLay = { u: u, left: left, W: W, H: H, carTop: H - 0.35 * u - (RC_CH + 0.75) * u, side: left / u };
+    rcLay.ahead = rcLay.carTop / u + 1;
+    var road = $('rc-strip');
+    road.style.left = Math.round(left) + 'px'; road.style.width = Math.round(roadPx) + 'px';
+    $('rc-road').style.setProperty('--rcu', u.toFixed(1) + 'px');
+    var car = $('rc-car');
+    car.style.width = Math.round(RC_CW * u) + 'px'; car.style.height = Math.round(RC_CH * u) + 'px';
+    for (var id in rcEls) delete rcEls[id];
+    $('rc-objs').innerHTML = '';
+    if (game.objs) rcRender();
+  }
+  function rcPos(el, x, y) { el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; }
+  var RC_TREES = ['#2f9e44', '#37b24d', '#2b8a3e'];
+  function rcRender() {
+    if (!rcLay || !game || game.mode !== 'racer') return;
+    var L = rcLay, u = L.u, box = $('rc-objs'), seen = {}, hint = game.opt.hint === 'on', top = L.carTop + 0.25 * u;
+    // Road markings and grass scroll with the distance.
+    var off = Math.round((game.d * u) % (u * 3)) + 'px';
+    var strip = $('rc-strip'); if (strip.getAttribute('data-o') !== off) { strip.setAttribute('data-o', off); strip.style.setProperty('--rco', off); $('rc-road').style.setProperty('--rco', off); }
+    var hintIds = {};
+    if (hint) game.gatesL.forEach(function (g) { if (g.set && !g.broken) g.posts.forEach(function (p) { hintIds[p] = 1; }); });
+    game.objs.forEach(function (o) {
+      var sy = top - (o.y + o.h - game.d) * u;
+      if (sy > L.H + 10 || sy + o.h * u < -u * 2) return;
+      var el = rcEls[o.id];
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'rc-o rc-' + o.k + (o.k === 'tree' ? ' t' + o.t : '');
+        if (o.k === 'card' || o.k === 'gsign') el.innerHTML = C.cardSVG(o.card);
+        else if (o.k === 'ben') el.innerHTML = C.cardBackSVG();
+        else if (o.k === 'bridge') el.innerHTML = '<span>&#127753; NEW CARD &#127753;</span>';
+        else if (o.k === 'groof') el.innerHTML = '<span>PIT STOP &middot; PICK A CARD</span>';
+        el.style.width = Math.round(o.w * u) + 'px'; el.style.height = Math.round(o.h * u) + 'px';
+        box.appendChild(el); rcEls[o.id] = el;
+      }
+      seen[o.id] = 1;
+      var cls = 'rc-o rc-' + o.k + (o.k === 'tree' ? ' t' + o.t : '') + (o.hit ? ' hit' + (o.fly > 0 ? ' r' : ' l') : '') + (hintIds[o.id] ? ' hint' : '');
+      if (el.className !== cls) el.className = cls;
+      rcPos(el, L.left + o.x * u, sy);
+    });
+    for (var id in rcEls) if (!seen[id]) { if (rcEls[id].parentNode) rcEls[id].parentNode.removeChild(rcEls[id]); delete rcEls[id]; }
+    var car = $('rc-car'), k = String(cardId(game.card));
+    if (car.getAttribute('data-k') !== k) { car.setAttribute('data-k', k); car.innerHTML = rcCarHTML(game.card); }
+    rcPos(car, L.left + game.x * u, top);
+    var cc = 'rc-car' + (game.inv > 0 ? ' blink' : '') + (car.classList.contains('swap') ? ' swap' : '');
+    if (car.className !== cc) car.className = cc;
+  }
+  function rcStats() {
+    setStat('st-pts', game.points); setStat('st-sets', game.sets); setStat('st-level', game.level + 1); setStat('st-lives', game.lives);
+    setStat('st-ctime', fmtTime(game.drive || 0));
+  }
+  function rcBanner(big, small) {
+    var b = $('rc-banner');
+    b.innerHTML = '<b>' + big + '</b>' + (small ? '<span>' + small + '</span>' : '');
+    b.className = 'rc-banner show';
+    clearTimeout(rcBanner.t); rcBanner.t = setTimeout(function () { b.className = 'rc-banner'; }, big.length <= 3 ? 700 : 2200);
+  }
+  // ---------- controls: Left / Right / Pause buttons, arrow keys, or a finger on the road ----------
+  function rcLive() { return game && game.mode === 'racer' && !game.over && $('racer').classList.contains('active'); }
+  [['rc-left', 'l'], ['rc-right', 'r']].forEach(function (p) {
+    var b = $(p[0]);
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); rcBtn[p[1]] = 1; try { b.setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ } b.classList.add('down'); });
+    var up = function () { rcBtn[p[1]] = 0; b.classList.remove('down'); };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+  });
+  $('rc-pause').onclick = function () { if (rcLive()) pauseGame(); };
+  $('rc-road').addEventListener('pointerdown', function (e) {
+    if (!rcLive() || !rcLay) return;
+    e.preventDefault();
+    var r = $('rc-road').getBoundingClientRect();
+    rcPtr = { id: e.pointerId, tx: (e.clientX - r.left - rcLay.left) / rcLay.u };
+    try { $('rc-road').setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ }
+  });
+  $('rc-road').addEventListener('pointermove', function (e) {
+    if (!rcPtr || rcPtr.id !== e.pointerId || !rcLay) return;
+    var r = $('rc-road').getBoundingClientRect();
+    rcPtr.tx = (e.clientX - r.left - rcLay.left) / rcLay.u;
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { $('rc-road').addEventListener(ev, function (e) { if (rcPtr && rcPtr.id === e.pointerId) rcPtr = null; }); });
+  document.addEventListener('keydown', function (e) {
+    if (!rcLive()) return;
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') rcKeys.l = 1;
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') rcKeys.r = 1;
+    else if (k === ' ' || k === 'Spacebar' || k === 'p' || k === 'P' || k === 'Escape') { if (!e.repeat) pauseGame(); }
+    else return;
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+  document.addEventListener('keyup', function (e) {
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') rcKeys.l = 0;
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') rcKeys.r = 0;
+  });
+  window.addEventListener('blur', function () { rcKeys.l = rcKeys.r = 0; rcBtn.l = rcBtn.r = 0; rcPtr = null; });
+  window.addEventListener('resize', function () { if (game && game.mode === 'racer' && !game.over) setTimeout(rcLayout, 50); });
+
   var sonTick = null;
   function sonFake(kind) {
     var deck = C.shuffle(C.makeDeck()), a = deck[0], b = deck[1], t = C.third(a, b);
@@ -5673,7 +6213,9 @@ window.onerror = function (msg, src, line) {
     whack: { cols: [['Most sets', 'sets'], ['Fewest wrong picks', 'lowMiss'], ['Best time per set', 'lowAvg', 's']],
       extra: function () { return { sets: game.sets, lowMiss: game.sets ? game.misses : null, lowAvg: secsPer(game.sets) }; } },
     rain: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most 4-different sets', 'four']],
-      extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4] }; } }
+      extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4] }; } },
+    racer: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Longest drive', 'dist', 'm']],
+      extra: function () { return { level: game.level + 1, sets: game.sets, dist: Math.round(game.d * 3), crashes: game.crashes, wrong: game.misses, around: game.aroundSets }; } }
   };
   function statFmt(v, kind) {
     if (v == null || v === '') return '-';
@@ -5851,6 +6393,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'slots' && o.wild) parts.push('wild Bens');
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
     if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
+    if (mode === 'racer') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' crashes', o.wrong === 'crash' ? 'wrong gate = crash' : o.wrong ? 'wrong gate -' + o.wrong : 'wrong gate 0', { easy: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes', o.extra === false ? 'no extra cars' : '', o.hint === 'on' ? 'help: set gates' : '');
     if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
     if (mode === 'split') parts.push(o.sets * 3 + ' cards', { easy: 'Easy', medium: 'Medium', hard: 'Hard' }[o.level], o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''), o.hint ? 'head start' : '');
     if (mode === 'square') parts.push({ fill: 'Fill the grid', swap: 'Unscramble', spot: 'Spot the square' }[o.kind], { easy: 'Easy', medium: 'Medium', hard: 'Hard', insane: 'Insane' }[o.level] || 'Easy', o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''));
@@ -7049,7 +7592,7 @@ window.onerror = function (msg, src, line) {
   // ---------- Game recording and replays ----------
   // While a game runs, its screen is snapshotted (card pictures shortened to a code) whenever it changes.
   // Pieces of HTML are stored once in a pool; each frame only keeps what changed since the frame before.
-  var REC_SCREENS = { rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
+  var REC_SCREENS = { racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
   function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && (!Rec || !Rec.on || Rec.game !== game)) recStart(id); }
   var Rec = { on: false }, recObs = window.MutationObserver ? new MutationObserver(function () {
     if (!Rec.on || Rec.wait) return;
@@ -7099,9 +7642,9 @@ window.onerror = function (msg, src, line) {
   // The longer games can be paused (clock stopped, cards hidden). Signed-in players can also save the paused game
   // and pick it up later, on any device, for 7 days. The database allows several paused games per game (update28.sql);
   // the app keeps one per game for now. Finished games carry extra.paused / extra.resumed ("pause used"), boards don't split.
-  var PAUSABLE = { rain: 1, classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
-  var BAR_OF = { rain: 'rain', build: 'build', son: 'son', whack: 'whack', square: 'sq' };
-  var END_BTNS = ['btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend', 'btn-rnend'];
+  var PAUSABLE = { racer: 1, rain: 1, classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
+  var BAR_OF = { racer: 'racer', rain: 'rain', build: 'build', son: 'son', whack: 'whack', square: 'sq' };
+  var END_BTNS = ['btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend', 'btn-rnend', 'btn-rcend'];
   // End asks first (user 2026-12-10): the first tap turns the button into "Sure? Tap again", the second ends the game.
   var endOk = false;
   function endConfirm(b) {
@@ -7371,6 +7914,9 @@ window.onerror = function (msg, src, line) {
     } else if (mode === 'rain') {
       rnClear(); rnLayout(); rnStats(); rnLoop();
       setTimeout(function () { if (game.mode === 'rain' && !game.over && !game.paused) { pauseGame(); game.pauses--; } }, 50);   // comes back paused: Resume when ready
+    } else if (mode === 'racer') {
+      rcClear(); rcHands(); rcLayout(); rcStats(); rcLoop();
+      setTimeout(function () { if (game.mode === 'racer' && !game.over && !game.paused) { pauseGame(); game.pauses--; } }, 50);   // comes back paused: Resume when ready
     } else if (mode === 'square') {
       sqDraw(); setStat('st-puz', game.puzzle + ' / ' + game.opt.puzzles); setStat('st-pts', game.points);
     } else if (mode === 'drop') {
