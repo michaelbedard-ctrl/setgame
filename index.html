@@ -1558,6 +1558,13 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .rl-out { width: 0; min-width: 100%; }
 .rl-ob { min-width: 0; overflow: hidden; font-size: var(--rlObF, 12px); }
 .rl-area.rl-side .rl-out { width: 120px; min-width: 120px; }
+/* Chips on the bottom betting squares sit inside the square, so they are never cut off (user 2026-12-19). */
+.rl-sb .rl-chip, .rl-ob .rl-chip { top: 2px; right: 2px; bottom: auto; left: auto; transform: none; width: calc(var(--rlW) * .4); height: calc(var(--rlW) * .4); font-size: max(10px, calc(var(--rlW) * .18)); }
+.rl-wheels { cursor: pointer; }
+.rl-hist td { vertical-align: middle; }
+.rl-hc { white-space: nowrap; }
+.rl-hc span { display: inline-block; width: 30px; margin-right: 3px; vertical-align: middle; }
+.rl-hc svg { width: 100%; height: auto; display: block; }
 
 </style>
 <title>SET Game</title>
@@ -1838,7 +1845,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 18:02"; window.SET_BUILD = 122;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 18:08"; window.SET_BUILD = 123;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2465,7 +2472,7 @@ window.onerror = function (msg, src, line) {
         '<p><b>Bonus:</b> an extra 1-bet side bet on just your first 3 cards. It is paid even if you take bets back, and it can\'t be taken back.</p>' + rideTables() +
         '<p>Tip: pulling back bet 1 is usually right unless your 3 cards are already a set or you hold two cards that pair with lots of others. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>' + BENCOIN_HELP;
       HOWTO.roul = '<h3>Rouleset: how to play</h3><p>SET roulette with <b>three wheels</b>, each holding all 81 cards (and a Ben pocket, unless you turn it off). You bet on one board, then all three wheels spin.</p>' +
-        '<p><b>Placing chips:</b> pick a chip (1, 2 or 5) and tap the board. You can put down up to <b>10 chips</b> a spin (the <b>Table limit</b> option makes it 25, or no limit). Tap the middle of a card to bet on that card, the edge between two cards for a <b>split</b> (both cards), or the corner where four cards meet for a <b>corner</b>. Tap a row\'s shape on the left for the whole <b>row</b>, or a column\'s shading swatch at the top for the whole <b>column</b>. The big <b>1 2 3</b> on the left and the <b>colour</b> bars on top cover 27 cards each, and so do the shape and shading buttons under the board. The <b>set bets</b> under that win when the three wheel cards make a set. <b>Pair</b> wins when two (or all three) wheels stop on the same card, and <b>3 of a kind</b> when all three do. The <b>&#10006; chip</b> button takes chips off: with it picked, each tap on a bet removes one chip from it. Undo takes your last chip back; Clear takes them all. Small screen? Tap the <b>&#128269;</b> in the board\'s top corner, then tap where you want to bet: the board zooms in there. Tap it again to zoom out.</p>' +
+        '<p><b>Placing chips:</b> pick a chip (1, 2 or 5) and tap the board. You can put down up to <b>10 chips</b> a spin (the <b>Table limit</b> option makes it 25, or no limit). Tap the middle of a card to bet on that card, the edge between two cards for a <b>split</b> (both cards), or the corner where four cards meet for a <b>corner</b>. Tap a row\'s shape on the left for the whole <b>row</b>, or a column\'s shading swatch at the top for the whole <b>column</b>. The big <b>1 2 3</b> on the left and the <b>colour</b> bars on top cover 27 cards each, and so do the shape and shading buttons under the board. The <b>set bets</b> under that win when the three wheel cards make a set. <b>Pair</b> wins when two (or all three) wheels stop on the same card, and <b>3 of a kind</b> when all three do. The <b>&#10006; chip</b> button takes chips off: with it picked, each tap on a bet removes one chip from it. Undo takes your last chip back; Clear takes them all. Small screen? Tap the <b>&#128269;</b> in the board\'s top corner, then tap where you want to bet: the board zooms in there. Tap it again to zoom out. Tap any <b>wheel</b> between spins to see the spin history.</p>' +
         '<p><b>Three wheels, one bet:</b> every chip plays on all three wheels and is paid for <b>each wheel</b> that lands on one of its cards. A chip on a single card pays 27 per wheel, so if two wheels stop on it you get 54.</p>' +
         '<p>Your chips stay on the board after a spin: tap <b>SPIN</b> again to play the same bets, or change them first.</p>' + rlPayTable() +
         '<p><b>Ben pocket</b> (option, on to start): like the green zero in roulette, each wheel also has a Ben. A wheel on Ben pays only chips on Ben, and that spin can\'t make a set. That small edge is the house\'s. With it off, every bet pays back exactly what it costs over time, so luck decides.</p>' + BENCOIN_HELP;
@@ -5235,7 +5242,7 @@ window.onerror = function (msg, src, line) {
     var stake = rlStake();
     game.last = { res: {} };
     Object.keys(out).forEach(function (k) { game.last.res[k] = { win: out[k].win4 > 0 }; });
-    game.log.push({ n: game.spins, wheels: res.map(function (k) { return k == null ? 'Ben' : C.describe(rlCard(k)); }), set: isSet ? d : 0,
+    game.log.push({ n: game.spins, k: res.slice(), pair: pair ? (trip ? 3 : 2) : 0, wheels: res.map(function (k) { return k == null ? 'Ben' : C.describe(rlCard(k)); }), set: isSet ? d : 0,
       bets: Object.keys(out).map(function (k) { return [k, out[k].v, out[k].hits, out[k].win4 / 4]; }), stake: stake, win: win, credits: game.credits });
     // Mark the wheel cards on the board (a numbered marker per wheel, like the dolly in roulette).
     var board = $('rl-board');
@@ -5273,6 +5280,27 @@ window.onerror = function (msg, src, line) {
     if (setWin && win >= 100) slotsJackpot(win, 'rl-jackpot', trip ? '3 OF A KIND!' : pair && game.bets['s:pair'] && !(isSet && (game.bets['s:set'] || game.bets['s:d' + d])) ? 'PAIR WIN!' : 'SET WIN!');
     if (game.credits < 1) { setTimeout(casinoBroke, 1300); return; }
   }
+  // Spin history (user 2026-12-19): tap any wheel between spins to see every spin so far, newest first.
+  function rlHistory() {
+    if (!game || game.mode !== 'roul' || game.spinning) return;
+    rlZoomStop();
+    var L = game.log.filter(function (e) { return e && e.k; }), h = '<h3>Spin history</h3>';
+    if (!L.length) h += '<p>No spins yet. Place your chips and tap <b>SPIN</b>.</p>';
+    else {
+      var sets = 0, pairs = 0, bens = 0;
+      L.forEach(function (e) { if (e.set) sets++; if (e.pair) pairs++; e.k.forEach(function (k) { if (k == null) bens++; }); });
+      h += '<p class="small">' + L.length + ' spin' + (L.length === 1 ? '' : 's') + ': ' + sets + ' set' + (sets === 1 ? '' : 's') + ', ' + pairs + ' pair' + (pairs === 1 ? '' : 's') + (game.opt.ben ? ', ' + bens + ' Ben' + (bens === 1 ? '' : 's') : '') + '.</p>';
+      h += '<table class="howto-table rl-hist"><tr><th>#</th><th>Wheels 1 2 3</th><th>Result</th><th>Bet</th><th>Won</th></tr>';
+      L.slice().reverse().forEach(function (e) {
+        var r = e.pair === 3 ? '3 of a kind!' : e.pair ? 'Pair' : '';
+        if (e.set) r = (r ? r + ', ' : '') + e.set + '-point set';
+        h += '<tr><td>' + e.n + '</td><td class="rl-hc">' + e.k.map(function (k) { return '<span>' + (k == null ? C.cardBackSVG() : C.cardSVG(rlCard(k))) + '</span>'; }).join('') + '</td><td>' + (r || '-') + '</td><td>' + e.stake + '</td><td>' + (e.win ? '<b>+' + e.win + '</b>' : '0') + '</td></tr>';
+      });
+      h += '</table>';
+    }
+    $('howto-body').innerHTML = h; $('howto').classList.add('show');
+  }
+  $('rl-wheels').addEventListener('click', rlHistory);
   function rlPayTable() {
     var row = function (a, b) { return '<tr><td>' + a + '</td><td>' + b + '</td></tr>'; };
     return '<p>Each chip pays for <b>every wheel</b> that lands on one of its cards. With all 3 wheels on your card, you are paid 3 times.</p>' +
