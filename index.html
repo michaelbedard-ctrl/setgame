@@ -1824,7 +1824,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 17:45"; window.SET_BUILD = 119;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 17:51"; window.SET_BUILD = 120;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5088,8 +5088,10 @@ window.onerror = function (msg, src, line) {
       var p = Math.floor(C.rng() * P), k = pk[p];
       res.push(k < 0 ? null : k);
       var cur = game.rot[w], target = -p * seg + (Math.random() - 0.5) * seg * 0.6;
+      // The middle wheel turns the other way, and every spin all three switch direction (user 2026-12-19).
+      var dir = (game.spins % 2 ? 1 : -1) * (w === 1 ? -1 : 1);
       var d = ((target - cur) % 360 + 360) % 360;
-      game.rot[w] = cur + 360 * (4 + w) + d;
+      game.rot[w] = dir > 0 ? cur + 360 * (4 + w) + d : cur - 360 * (4 + w) + (d - 360);
       var sp = $('rl-spin' + w);
       sp.style.transition = 'transform ' + (2.4 + w * 0.7).toFixed(1) + 's cubic-bezier(.12,.62,.18,1)';
       sp.style.transform = 'rotate(' + game.rot[w].toFixed(2) + 'deg)';
