@@ -1543,7 +1543,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 08:28"; window.SET_BUILD = 106;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 08:35"; window.SET_BUILD = 107;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6055,7 +6055,10 @@ window.onerror = function (msg, src, line) {
       '<p><b>&#9989; Old scores rescored:</b> every earlier Split and Square game was rescored exactly from its saved times, so all the scores and leaderboards you see follow the same rules and are valid.</p>' +
       '<p><b>&#10024; New options:</b> Set Split has a <b>Wrong guess penalty</b> (lose 5 points), and <b>Build the Third Card</b> and <b>Set or Not</b> have a <b>Speed bonus</b> for quick right answers. All are off unless you turn them on, and each has its own leaderboard.</p>' },
     { v: 98, date: 'Dec 17, 2026', title: 'Most Wanted: bounties for missing sets', body:
-      '<p><b>&#129312; Most Wanted!</b> Sheriff Ben is after 55 sets that nobody has caught, or that were only caught by luck in Setris, Slots or Ride. Find one in any game to collect a bounty of up to 4,000 BenCoins. Only the first finder gets paid! Tap <b>Most Wanted</b> on the menu to see the posters.</p>' }
+      '<p><b>&#129312; Most Wanted!</b> Sheriff Ben is after 55 sets that nobody has caught, or that were only caught by luck in Setris, Slots or Ride. Find one in any game to collect a bounty of up to 4,000 BenCoins. Only the first finder gets paid! Tap <b>Most Wanted</b> on the menu to see the posters.</p>' },
+    { v: 107, date: 'Dec 19, 2026', title: 'New game: Set It Snow', body:
+      '<p><b>&#10052;&#65039; New game: Set It Snow!</b> Cards drift down like snowflakes. Tap three that make a set to catch them before they melt away. A card that lands stays on the ground and melts, and you can still use it until it\'s gone. Cards pile up on landed ones, but a pile of three crushes the bottom card. Let too many melt (10 to start) and you\'re snowed in. A set with all 4 features different earns one back.</p>' +
+      '<p>Every 10 sets the snow falls faster, and the weather turns: clouds, then wind, then a blizzard. Turn on Help to see the sets glow icy blue. Find it on the menu next to Setris.</p>' }
   ];
   var newsJoined = false, newsShown = false;
   function newsLatest() { return NEWS.reduce(function (m, n) { return Math.max(m, n.v); }, 0); }
