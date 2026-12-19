@@ -1297,6 +1297,11 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .rn-banner span { display: block; font-size: 16px; color: #d0ebff; margin-top: 4px; }
 @media (max-height: 500px), (max-width: 600px) { .rn-banner b { font-size: 22px; } .rn-banner span { font-size: 13px; } .rn-wx { font-size: 17px; } }
 
+.rn-card.melt svg { filter: saturate(.6) brightness(1.08); }
+.rn-card.hint svg { animation: rnhint .9s ease-in-out infinite alternate; }
+.rn-card.hint.sel svg, .rn-card.hint.bad svg { animation: none; }
+@keyframes rnhint { from { box-shadow: 0 0 0 2px #a5d8ff, 0 0 6px 1px rgba(165, 216, 255, .5); } to { box-shadow: 0 0 0 5px #d0ebff, 0 0 18px 6px rgba(116, 192, 252, .85); } }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1538,7 +1543,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 02:08"; window.SET_BUILD = 101;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 07:47"; window.SET_BUILD = 102;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1896,14 +1901,16 @@ window.onerror = function (msg, src, line) {
       { key: 'hands', label: 'Buttons', choices: [['two', 'Two hands'], ['one', 'One hand']], def: 0,
         help: 'Two hands: arrows in the outer corners, Drop inside, Flip and Pause above. One hand: each side has the same square, Left and Right on top, Flip (outside) and Drop (inside) below, with Pause in the middle, so either thumb can play.' }] },
     rain: { title: 'Set It Snow', opts: [
-      { key: 'speed', label: 'Starting speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
+      { key: 'speed', label: 'Starting speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['vfast', 'Very fast']], def: 1,
         help: 'Cards fall a little faster every level (10 sets), and more of them are in the sky at once.' },
-      { key: 'lives', label: 'Cards that can hit the ground', choices: [[5, '5'], [10, '10'], [20, '20']], def: 1,
-        help: 'The game ends when this many cards have landed.' },
+      { key: 'lives', label: 'Cards that can melt away', choices: [[5, '5'], [10, '10'], [20, '20']], def: 1,
+        help: 'A card that lands melts away (you can still use it until it is gone). The game ends when this many have melted.' },
       { key: 'extra', label: 'Extra card for a 4-different set', choices: [[true, 'Yes'], [false, 'No']], def: 0,
-        help: 'A set where all 4 features are different gives you one more card that can hit the ground.' },
+        help: 'A set where all 4 features are different gives you one more card that can melt away.' },
       { key: 'weather', label: 'Weather', choices: [[true, 'On'], [false, 'Off']], def: 0,
         help: 'Level 3: clouds drift across and hide cards for a moment. Level 5: wind blows the snow at an angle. Level 7: a blizzard sends each card its own way. Later levels mix them. Off: just snow that falls faster.' },
+      { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['all', 'Every set'], ['low', 'Lowest card\'s sets']], def: 0,
+        help: 'Cards that can make a set pulse with an icy blue outline. Every set: all of them. Lowest card\'s sets: only the sets with the lowest card that has one (a melting card counts as the lowest, the more melted the lower). Help games get their own leaderboard.' },
       PENALTY] },
     whack: { title: 'Whack-a-Set', opts: [
       { key: 'mins', label: 'Game length', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min']], def: 1 },
@@ -2106,7 +2113,7 @@ window.onerror = function (msg, src, line) {
       HOWTO.whack = HOWTO_WHACK;
       HOWTO.rain = '<h3>Set It Snow: how to play</h3><p>Cards drift down like snowflakes. Tap three falling cards that make a set to catch them before they hit the ground. Tap a picked card again to let it go.</p>' +
       '<p><b>Always a way out:</b> every card has a set waiting for it in the sky before it gets near the ground. If a card is part way down with no partners, a card that makes a set with it (and one of the other cards) falls next.</p>' +
-      '<p><b>The ground:</b> the game ends when 10 cards have landed (5, 10 or 20, an option). A set with all 4 features different gives you one extra card back (an option, on to start).</p>' +
+      '<p><b>Melting:</b> a card that reaches the ground melts away over a few seconds. Until it is gone you can still use it in a set.</p><p><b>Help</b> (option): cards that can make a set pulse with an icy blue outline, either every set or only the sets with the lowest card (a melting card counts as lowest).</p><p><b>The ground:</b> the game ends when 10 cards have melted away (5, 10 or 20, an option). A set with all 4 features different gives you one extra card back (an option, on to start).</p>' +
       '<h4>Scoring</h4><table class="howto-table"><tr><td>Each set</td><td>1 point for every feature that is different: 1 to 4 points</td></tr><tr><td>Wrong pick</td><td>Nothing lost, unless the Wrong guess penalty option is on (-1)</td></tr></table>' +
       '<h4>Levels and weather</h4><p>Every 10 sets is a new level: the snow falls faster and a few more cards are in the sky. With Weather on: level 3 brings clouds that drift across and hide cards (you can still tap them), level 5 wind blows every card at an angle, level 7 a blizzard sends each card its own way, and later levels mix them.</p>';
       for (var hk in HOWTO_MORE) HOWTO[hk] = HOWTO_MORE[hk];
@@ -3258,8 +3265,9 @@ window.onerror = function (msg, src, line) {
       rows.push(['Sets caught', game.sets]);
       rows.push(['Level reached', game.level + 1]);
       rows.push(['Sets by features different', [1, 2, 3, 4].map(function (d) { return d + ': ' + game.byType[d]; }).join(', ')]);
-      rows.push(['Cards that hit the ground', game.splashes]);
+      rows.push(['Cards that melted away', game.splashes]);
       if (game.opt.extra !== false) rows.push(['Extra cards earned (4 different)', game.extraEarned]);
+      if (game.melted) rows.push(['Caught while melting', game.melted]);
       rows.push(['Wrong picks', game.misses]);
       rows.push(['Cards that fell', game.fell]);
       rows.push(['Time', fmtTime(ms)]);
@@ -4675,9 +4683,9 @@ window.onerror = function (msg, src, line) {
   // each level (10 sets). The sky is RN_ROWS card heights tall. No card is left without a way out: when a falling card
   // makes no set with the others, the next card dealt is the one that completes a set with it (and with another lonely
   // card when there is one). If a lonely card gets low before the next card is due, that card comes early.
-  var RN_ROWS = 11, RN_SPEEDS = { slow: 1400, normal: 1000, fast: 700 }, RN_GAPS = { slow: 2000, normal: 1400, fast: 1000 }, rnRaf = 0, rnLast = 0, rnEls = {}, rnLay = null, rnClockAt = 0;
+  var RN_ROWS = 11, RN_MELT = 3, RN_SPEEDS = { slow: 1960, normal: 1400, fast: 1000, vfast: 700 }, RN_GAPS = { slow: 2800, normal: 2000, fast: 1400, vfast: 1000 }, rnRaf = 0, rnLast = 0, rnEls = {}, rnLay = null, rnClockAt = 0;
   // User 2026-12-19 after playing v100: more cards in the sky at once, so the set has to be spotted. Cards fall slower than
-  // Setris and come every 1.4 s (normal), so about 8-9 are falling at level 1. Each level the gap shrinks a bit more than
+  // Setris and come every 2.0 s (normal; user 2026-12-19 shifted speeds: old Slow = Normal, old Normal = Fast, old Fast = Very fast), so about 8-9 are falling at level 1. Each level the gap shrinks a bit more than
   // the fall speeds up, so the sky gets busier (about 12 cards by level 8).
   function rnRowMs() { return Math.max(250, Math.round(RN_SPEEDS[game.opt.speed] * Math.pow(0.92, game.level))); }
   function rnGap() { return Math.max(300, RN_GAPS[game.opt.speed] * Math.pow(0.88, game.level)); }
@@ -4736,7 +4744,8 @@ window.onerror = function (msg, src, line) {
   }
   function rnDrop(id) { for (var i = 0; i < game.drops.length; i++) if (game.drops[i].id === id) return game.drops[i]; return null; }
   function rnX(d) {
-    var x = d.x0 + d.vx * (d.y + 1) + (d.amp ? d.amp * Math.sin(d.ph + d.y * 0.9) : 0);
+    var y = Math.min(d.y, RN_ROWS - 1);   // landed cards stay put while they melt
+    var x = d.x0 + d.vx * (y + 1) + (d.amp ? d.amp * Math.sin(d.ph + y * 0.9) : 0);
     return Math.max(0, Math.min(game.cols - 1, x));
   }
   // A card is "lonely" when no two other falling cards make a set with it.
@@ -4804,7 +4813,8 @@ window.onerror = function (msg, src, line) {
     game.el += dt;
     var rowMs = rnRowMs(), dy = dt / rowMs;
     game.drops.forEach(function (d) { d.y += dy; });
-    game.drops.filter(function (d) { return d.y >= RN_ROWS - 1; }).forEach(rnSplash);
+    // A card that reaches the ground melts away over RN_MELT rows' time and can still be used in a set until it's gone (user 2026-12-19).
+    game.drops.filter(function (d) { return d.y >= RN_ROWS - 1 + RN_MELT; }).forEach(rnSplash);
     if (game.over || game.ending) return;
     rnClouds(dt);
     game.spawnIn -= dt;
@@ -4863,7 +4873,7 @@ window.onerror = function (msg, src, line) {
   function rnPos(el, x, y, w) { el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; if (w) el.style.width = w; }
   function rnRender() {
     if (!rnLay || !game || game.mode !== 'rain') return;
-    var sky = $('rn-sky'), seen = {}, L = rnLay, pad = (L.lane - L.cw) / 2;
+    var sky = $('rn-sky'), seen = {}, L = rnLay, pad = (L.lane - L.cw) / 2, hint = rnHint();
     game.drops.forEach(function (d) {
       var el = rnEls[d.id];
       if (!el) {
@@ -4872,8 +4882,11 @@ window.onerror = function (msg, src, line) {
         sky.appendChild(el); rnEls[d.id] = el;
       }
       seen[d.id] = 1;
-      rnPos(el, rnX(d) * L.lane + pad, d.y * L.ch);
-      var cls = 'rn-card' + (game.sel.indexOf(d.id) >= 0 ? ' sel' : '') + (d.y > RN_ROWS - 3 ? ' low' : '') + (d.flash ? ' ' + d.flash : '');
+      var melt = Math.max(0, d.y - (RN_ROWS - 1)) / RN_MELT;
+      rnPos(el, rnX(d) * L.lane + pad, Math.min(d.y, RN_ROWS - 1) * L.ch);
+      var op = melt > 0 ? String(+(1 - 0.85 * melt).toFixed(2)) : '';
+      if (el.style.opacity !== op) el.style.opacity = op;
+      var cls = 'rn-card' + (game.sel.indexOf(d.id) >= 0 ? ' sel' : '') + (d.y > RN_ROWS - 3 ? ' low' : '') + (melt > 0 ? ' melt' : '') + (hint[d.id] ? ' hint' : '') + (d.flash ? ' ' + d.flash : '');
       if (el.className !== cls) el.className = cls;
     });
     for (var id in rnEls) if (!seen[id] && !rnEls[id].dying) { sky.removeChild(rnEls[id]); delete rnEls[id]; }
@@ -4888,6 +4901,20 @@ window.onerror = function (msg, src, line) {
     [].slice.call(cl.children).forEach(function (el) { if (!cseen[el.getAttribute('data-c')]) cl.removeChild(el); });
     var wx = rnWeatherIcon(game.weather), wel = $('rn-wx');
     if (wel.getAttribute('data-w') !== wx) { wel.innerHTML = wx; wel.setAttribute('data-w', wx); $('rn-wrap').classList.toggle('blizzard', !!game.weather.spin); }
+  }
+  // Help option: which cards pulse icy blue. 'all' = every card in a set; 'low' = the sets of the lowest card that has one.
+  function rnHint() {
+    var h = {}, mode = game.opt.hint;
+    if (!mode || mode === 'off' || game.ending) return h;
+    var ds = game.drops, sets = C.findSets(ds.map(function (d) { return d.card; }));
+    if (!sets.length) return h;
+    if (mode === 'low') {
+      var lowY = -99;
+      sets.forEach(function (t) { t.forEach(function (i) { if (ds[i].y > lowY) lowY = ds[i].y; }); });
+      sets = sets.filter(function (t) { return t.some(function (i) { return ds[i].y === lowY; }); });
+    }
+    sets.forEach(function (t) { t.forEach(function (i) { h[ds[i].id] = 1; }); });
+    return h;
   }
   function rnStats() {
     setStat('st-pts', game.points); setStat('st-sets', game.sets); setStat('st-level', game.level + 1); setStat('st-lives', game.lives);
@@ -4923,7 +4950,7 @@ window.onerror = function (msg, src, line) {
       game.ending = true; game.sel = [];
       rnBanner('Snowed in!', game.sets + ' set' + (game.sets === 1 ? '' : 's') + ' caught');
       setTimeout(function () { if (game.mode === 'rain' && !game.over) { game.ending = false; endGame('Snowed in!'); } }, 1400);
-    } else toast('rain', 'Landed! ' + game.lives + ' left', 'bad', 900);
+    } else toast('rain', 'Melted! ' + game.lives + ' left', 'bad', 900);
   }
   function rnTap(id) {
     if (!game || game.mode !== 'rain' || game.over || game.paused || game.ending) return;
@@ -4938,6 +4965,7 @@ window.onerror = function (msg, src, line) {
       var n = C.diffCount(k[0], k[1]), msg = 'Caught! +' + n;
       game.sets++; game.points += n; game.byType[n]++;
       collect(k[0], k[1], k[2]); onRight();
+      ds.forEach(function (x) { if (x.y > RN_ROWS - 1) game.melted = (game.melted || 0) + 1; });
       ds.forEach(function (x) { game.drops.splice(game.drops.indexOf(x), 1); rnBack(x.card); rnKill(x, 'pop', 450); });
       game.log.push({ at: Math.round(game.el / 100) / 10, set: k.map(cardId), d: n, low: +Math.max(ds[0].y, ds[1].y, ds[2].y).toFixed(1) });
       if (n === 4 && game.opt.extra !== false) { game.lives++; game.extraEarned++; msg += ' and an extra \u2744\uFE0F'; }
@@ -5784,7 +5812,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'ride') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.hands + ' hand' + (o.hands > 1 ? 's' : ''), o.advice ? 'dealer advice' : '');
     if (mode === 'slots' && o.wild) parts.push('wild Bens');
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
-    if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '');
+    if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
     if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
     if (mode === 'split') parts.push(o.sets * 3 + ' cards', { easy: 'Easy', medium: 'Medium', hard: 'Hard' }[o.level], o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''), o.hint ? 'head start' : '');
     if (mode === 'square') parts.push({ fill: 'Fill the grid', swap: 'Unscramble', spot: 'Spot the square' }[o.kind], { easy: 'Easy', medium: 'Medium', hard: 'Hard', insane: 'Insane' }[o.level] || 'Easy', o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''));
