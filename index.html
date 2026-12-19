@@ -1543,7 +1543,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 08:02"; window.SET_BUILD = 103;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 08:08"; window.SET_BUILD = 104;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1910,7 +1910,7 @@ window.onerror = function (msg, src, line) {
       { key: 'weather', label: 'Weather', choices: [[true, 'On'], [false, 'Off']], def: 0,
         help: 'Level 3: clouds drift across and hide cards for a moment. Level 5: wind blows the snow at an angle. Level 7: a blizzard sends each card its own way. Later levels mix them. Off: just snow that falls faster.' },
       { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['all', 'Every set'], ['low', 'Lowest card\'s sets']], def: 0,
-        help: 'Cards that can make a set pulse with an icy blue outline. Every set: all of them. Lowest card\'s sets: only the sets with the lowest card that has one (a melting card counts as the lowest, the more melted the lower). Help games get their own leaderboard.' },
+        help: 'Shows you where the sets are: their cards get a pulsing icy blue outline. Every set: every card that is part of a set glows. Lowest card\'s sets: only the sets that use the card closest to the ground glow, so you know which one to save first. A card melting on the ground counts as the lowest. Games with help on get their own leaderboard.' },
       PENALTY] },
     whack: { title: 'Whack-a-Set', opts: [
       { key: 'mins', label: 'Game length', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min']], def: 1 },
@@ -2113,7 +2113,7 @@ window.onerror = function (msg, src, line) {
       HOWTO.whack = HOWTO_WHACK;
       HOWTO.rain = '<h3>Set It Snow: how to play</h3><p>Cards drift down like snowflakes. Tap three falling cards that make a set to catch them before they hit the ground. Tap a picked card again to let it go.</p>' +
       '<p><b>Always a way out:</b> every card has a set waiting for it in the sky before it gets near the ground. If a card is part way down with no partners, a card that makes a set with it (and one of the other cards) falls next.</p>' +
-      '<p><b>Melting:</b> a card that reaches the ground melts away over a few seconds. Until it is gone you can still use it in a set.</p><p><b>Piling up:</b> a card that falls onto a landed card sits on top of it. Only the bottom card melts; when it goes, the cards above drop down. A third card on a pile is too heavy: the bottom card is crushed and counts as melted.</p><p><b>Help</b> (option): cards that can make a set pulse with an icy blue outline, either every set or only the sets with the lowest card (a melting card counts as lowest).</p><p><b>The ground:</b> the game ends when 10 cards have melted away (5, 10 or 20, an option). A set with all 4 features different gives you one extra card back (an option, on to start).</p>' +
+      '<p><b>Melting:</b> a card that reaches the ground melts away over a few seconds. Until it is gone you can still use it in a set.</p><p><b>Piling up:</b> a card that falls onto a landed card sits on top of it. Only the bottom card melts; when it goes, the cards above drop down. A third card on a pile is too heavy: the bottom card is crushed and counts as melted.</p><p><b>Help</b> (option): the cards of a set get a pulsing icy blue outline. <b>Every set</b> lights up every card that is part of a set. <b>Lowest card\'s sets</b> lights up only the sets that use the card closest to the ground (a melting card counts as the lowest), so you know which one to save first.</p><p><b>The ground:</b> the game ends when 10 cards have melted away (5, 10 or 20, an option). A set with all 4 features different gives you one extra card back (an option, on to start).</p>' +
       '<h4>Scoring</h4><table class="howto-table"><tr><td>Each set</td><td>1 point for every feature that is different: 1 to 4 points</td></tr><tr><td>Wrong pick</td><td>Nothing lost, unless the Wrong guess penalty option is on (-1)</td></tr></table>' +
       '<h4>Levels and weather</h4><p>Every 10 sets is a new level: the snow falls faster and a few more cards are in the sky. With Weather on: level 3 brings clouds that drift across and hide cards (you can still tap them), level 5 wind blows every card at an angle, level 7 a blizzard sends each card its own way, and later levels mix them.</p>';
       for (var hk in HOWTO_MORE) HOWTO[hk] = HOWTO_MORE[hk];
