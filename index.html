@@ -1543,7 +1543,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 08:08"; window.SET_BUILD = 104;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 08:17"; window.SET_BUILD = 105;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1910,7 +1910,7 @@ window.onerror = function (msg, src, line) {
       { key: 'weather', label: 'Weather', choices: [[true, 'On'], [false, 'Off']], def: 0,
         help: 'Level 3: clouds drift across and hide cards for a moment. Level 5: wind blows the snow at an angle. Level 7: a blizzard sends each card its own way. Later levels mix them. Off: just snow that falls faster.' },
       { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['all', 'Every set'], ['low', 'Lowest card\'s sets']], def: 0,
-        help: 'Shows you where the sets are: their cards get a pulsing icy blue outline. Every set: every card that is part of a set glows. Lowest card\'s sets: only the sets that use the card closest to the ground glow, so you know which one to save first. A card melting on the ground counts as the lowest. Games with help on get their own leaderboard.' },
+        help: 'Shows you where the sets are: their cards get a pulsing icy blue outline. Every set: every card that is part of a set glows. Lowest card\'s sets: only the sets that include the card closest to the ground glow, so you know which one to save first (nothing glows if it has no set yet). A card melting on the ground counts as the lowest. Games with help on get their own leaderboard.' },
       PENALTY] },
     whack: { title: 'Whack-a-Set', opts: [
       { key: 'mins', label: 'Game length', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min']], def: 1 },
@@ -4937,16 +4937,16 @@ window.onerror = function (msg, src, line) {
     var wx = rnWeatherIcon(game.weather), wel = $('rn-wx');
     if (wel.getAttribute('data-w') !== wx) { wel.innerHTML = wx; wel.setAttribute('data-w', wx); $('rn-wrap').classList.toggle('blizzard', !!game.weather.spin); }
   }
-  // Help option: which cards pulse icy blue. 'all' = every card in a set; 'low' = the sets of the lowest card that has one.
+  // Help option: which cards pulse icy blue. 'all' = every card in a set; 'low' = only the sets that include the lowest card (none if it has no set).
   function rnHint() {
     var h = {}, mode = game.opt.hint;
     if (!mode || mode === 'off' || game.ending) return h;
     var ds = game.drops, sets = C.findSets(ds.map(function (d) { return d.card; }));
     if (!sets.length) return h;
-    if (mode === 'low') {
-      var lowY = -99;
-      sets.forEach(function (t) { t.forEach(function (i) { if (rnDepth(ds[i]) > lowY) lowY = rnDepth(ds[i]); }); });
-      sets = sets.filter(function (t) { return t.some(function (i) { return rnDepth(ds[i]) === lowY; }); });
+    if (mode === 'low') {   // only the sets that include the single lowest card (user 2026-12-19); none if it has no set
+      var low = 0;
+      for (var k = 1; k < ds.length; k++) if (rnDepth(ds[k]) > rnDepth(ds[low])) low = k;
+      sets = sets.filter(function (t) { return t.indexOf(low) >= 0; });
     }
     sets.forEach(function (t) { t.forEach(function (i) { h[ds[i].id] = 1; }); });
     return h;
