@@ -1845,7 +1845,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 18:08"; window.SET_BUILD = 123;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 18:20"; window.SET_BUILD = 124;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -8261,6 +8261,11 @@ window.onerror = function (msg, src, line) {
         p_context: { v: window.SET_BUILD || null, w: window.innerWidth, h: window.innerHeight } }, function (ok, r) {
         $('fb-send').disabled = false;
         if (ok && r === 'ok') { $('fb').classList.remove('show'); toast('menu', 'Thanks! Your note was sent.', 'good', 2200); }
+        // "chips please" (update40.sql): the note is sent and the answer says whether 1000 BenCoins came with it.
+        else if (ok && typeof r === 'string' && r.indexOf('Thanks!') === 0) {
+          $('fb').classList.remove('show'); toast('menu', r, 'good', 4000);
+          if (/BenCoins added/.test(r)) { coinToast = Date.now(); refreshCoins(); }
+        }
         else $('fb-who').textContent = ok && r ? r : 'Couldn\'t send right now. Check your connection and try again.';
       });
     };
