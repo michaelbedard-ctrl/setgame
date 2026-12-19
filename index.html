@@ -1489,6 +1489,19 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .rl-area.rl-side .rl-ob { height: auto; flex: 1; font-size: 11px; min-height: 0; }
 .rl-area.rl-side .rl-sb { flex-direction: row; gap: 4px; }
 .rl-area.rl-side .rl-ob svg { height: 14px; }
+/* Set Racer: missed set gates blink green; Ben cars coming the other way (2026-12-19) */
+.rc-o.missed { border-radius: 8px; animation: rcmiss .3s steps(2) infinite; }
+@keyframes rcmiss { 0% { box-shadow: 0 0 0 4px #51cf66, 0 0 18px 6px rgba(81,207,102,.9); } 100% { box-shadow: none; } }
+.rc-onc { z-index: 3; }
+.rc-onc .rc-in { position: absolute; inset: 0; transform: rotate(180deg); }
+.rc-onc .rc-body { position: absolute; inset: 0; z-index: 2; }
+.rc-onc .rc-body svg { width: 100%; height: 100%; display: block; border-radius: 8px; box-shadow: 0 0 0 3px #1c7ed6; }
+.rc-onc .rc-fwing, .rc-onc .rc-pod { background: #1c7ed6; }
+.rc-onc .rc-rwing { box-shadow: inset 0 -3px 0 #1c7ed6; }
+.rc-onc .rc-helm { position: absolute; left: 50%; width: calc(var(--rcu) * .62); height: calc(var(--rcu) * .62); margin-left: calc(var(--rcu) * -.31); top: calc(100% - var(--rcu) * .12); z-index: 3; }
+.rc-onc .rc-helm svg { transform: rotate(180deg); }
+.rc-onc .rc-body svg { transform: rotate(180deg); }
+#racer-toast { top: calc(var(--barH, 58px) + 10px); }
 
 </style>
 <title>SET Game</title>
@@ -1769,7 +1782,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 14:45"; window.SET_BUILD = 111;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 14:59"; window.SET_BUILD = 112;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2364,6 +2377,8 @@ window.onerror = function (msg, src, line) {
       '<p><b>Gates:</b> two cards with a gap between them. Drive through the gap and the two gate cards plus your car\'s card are checked. If the three make a set, you score. If not, you get no points (or lose some, an option). You can drive around a gate if you don\'t like it.</p>' +
       '<p><b>Walls</b> (from level 2): cards across the whole road with only two gaps. One gap makes a set with your car and one doesn\'t. Pick the right one!</p>' +
       '<p><b>Bridges and garages</b> change your card. Driving under a bridge gives you a new card. A garage has three bays, each with a card on the floor: drive into the one you want to become. Mind the walls between the bays.</p>' +
+      '<p><b>Ben cars</b> drive down the road towards you. From level 3 some of them weave from side to side. Don\'t hit them head on!</p>' +
+      '<p><b>Missed a set?</b> If you drive past a gate that would have made a set, its two cards blink green as they go by.</p>' +
       '<p><b>Ben crossing:</b> some Ben cards walk across the road, slow or fast, from either side. Time it so you don\'t hit him.</p>' +
       '<p><b>Crashes:</b> hitting any card on the road (face up, a Ben card standing still or one crossing the road) or a garage wall is a crash. A crash slows you down for a moment. Knock over a gate card and that gate scores nothing. The race ends when you run out of cars (5 to start: 3, 5 or 10, an option).</p>' +
       '<h4>Scoring</h4><table class="howto-table"><tr><td>Through a set gate</td><td>1 point for every feature that is different: 1 to 4 points</td></tr><tr><td>Set with all 4 different</td><td>An extra car too (option, on to start)</td></tr><tr><td>Through a gate that isn\'t a set</td><td>Lose 1 point (option: nothing, 1, 2, or a crash)</td></tr></table>' +
@@ -3540,7 +3555,7 @@ window.onerror = function (msg, src, line) {
       rows.push(['Sets by features different', [1, 2, 3, 4].map(function (d) { return d + ': ' + game.byType[d]; }).join(', ')]);
       rows.push(['Gates that weren\'t sets driven through', game.misses]);
       rows.push(['Set gates you drove around', game.aroundSets]);
-      rows.push(['Crashes', game.crashes + (game.benHits ? ' (' + game.benHits + ' into Ben cards' + (game.walkHits ? ', ' + game.walkHits + ' of them crossing the road' : '') + ')' : '')]);
+      rows.push(['Crashes', game.crashes + (game.benHits ? ' (' + game.benHits + ' into Ben cards' + (game.walkHits ? ', ' + game.walkHits + ' of them crossing the road' : '') + ')' : '') + (game.oncHits ? ', ' + game.oncHits + ' head-on with a Ben car' : '')]);
       if (game.opt.extra !== false) rows.push(['Extra cars earned (4 different)', game.extraEarned]);
       rows.push(['Cards you drove', game.cards.length + ' (' + game.bridges + ' bridge' + (game.bridges === 1 ? '' : 's') + ', ' + game.garages + ' garage' + (game.garages === 1 ? '' : 's') + ')']);
       rows.push(['Time', fmtTime(game.drive || 0)]);
@@ -5704,6 +5719,7 @@ window.onerror = function (msg, src, line) {
     game.future = game.card; game.cards.push(cardId(game.card));
     bar('racer', [['Score', 'st-pts', 0], ['Sets', 'st-sets', 0], ['Level', 'st-level', 1], ['&#128663; Left', 'st-lives', opt.lives], ['&#9201;', 'st-ctime', '0:00']], [['btn-rcend', 'End']]);
     $('btn-rcend').onclick = function () { endGame('Race over'); };
+    var rbm = $('racer-msg'); if (rbm) rbm.removeAttribute('id');   // the top bar is too full here: messages show on the road instead
     $('racer-bar').insertAdjacentHTML('afterbegin', '<div class="rc-barben">' + RC_HELMET + '</div>');
     rcClear(); rcHands();
     showScreen('racer');
@@ -5848,6 +5864,19 @@ window.onerror = function (msg, src, line) {
       rcObj({ k: 'ben', x: xa - v * T, y: by, w: 1, h: RC_PH, solid: true, vx: +v.toFixed(2), walk: 1 });
       game.crossers = (game.crossers || 0) + 1;
     }
+    // Ben cars coming the other way (user 2026-12-19): more of them as the levels go up, and from level 3 some weave
+    // from side to side so they're harder to read. Each is timed to be somewhere on the road when it meets the car.
+    if (spacing > 2.5 && C.rng() < Math.min(0.55, 0.12 + 0.06 * lv)) {
+      var oy = y + len + spacing * rcRand(0.3, 0.7), ov = rcRand(1, Math.min(4, 1.8 + 0.25 * lv)), meet = (oy - game.d) / (rcSpeed() + ov);
+      var oc = { k: 'onc', x: rcRand(0, RC_W - RC_CW), y: oy, w: RC_CW, h: RC_CH, solid: true, vy: +ov.toFixed(2), t: 0 };
+      if (lv >= 2 && C.rng() < Math.min(0.75, 0.2 * (lv - 1))) {
+        oc.amp = +rcRand(0.6, Math.min(2.4, 0.8 + 0.25 * lv)).toFixed(2); oc.wf = +rcRand(0.7, 1.6).toFixed(2);
+        oc.ph = +(rcRand(0, 6.28) - oc.wf * meet).toFixed(2);   // phase so the weave is random where they meet
+        oc.bx = Math.max(oc.amp, Math.min(RC_W - RC_CW - oc.amp, oc.x));
+      }
+      rcObj(oc);
+      game.oncoming = (game.oncoming || 0) + 1;
+    }
     game.nextY = y + len + spacing;
   }
   function rcFill() { var ahead = rcLay ? rcLay.ahead + 3 : 14; while (game.nextY < game.d + ahead) rcRow(); }
@@ -5873,7 +5902,14 @@ window.onerror = function (msg, src, line) {
     else if (rcPtr && rcPtr.tx != null) { var want = rcPtr.tx - RC_CW / 2, dx = want - game.x; game.x += Math.max(-steer, Math.min(steer, dx)); }
     game.x = Math.max(0, Math.min(RC_W - RC_CW, game.x));
     if (game.inv > 0) game.inv = Math.max(0, game.inv - dt);
-    game.objs.forEach(function (o) { if (o.vx && !o.hit) o.x += o.vx * dt / 1000; });
+    game.objs.forEach(function (o) {
+      if (o.hit) return;
+      if (o.vx) o.x += o.vx * dt / 1000;
+      if (o.vy) {
+        o.y -= o.vy * dt / 1000; o.t += dt / 1000;
+        if (o.amp) o.x = o.bx + o.amp * Math.sin(o.ph + o.wf * o.t);
+      }
+    });
     rcCollide();
     if (game.over || game.ending) { rcRender(); return; }
     rcJudge();
@@ -5899,6 +5935,7 @@ window.onerror = function (msg, src, line) {
       if (o.k !== 'gwall') { o.hit = 1; o.solid = false; o.fly = game.x + RC_CW / 2 < o.x + o.w / 2 ? 1 : -1; }
       if (o.k === 'ben') game.benHits++;
       if (o.walk) game.walkHits = (game.walkHits || 0) + 1;
+      if (o.k === 'onc') game.oncHits = (game.oncHits || 0) + 1;
       if (o.gate) game.gatesL.forEach(function (g) { if (g.id === o.gate) g.broken = 1; });
       if (o.k === 'gwall') game.x = game.x + RC_CW / 2 < o.x + o.w / 2 ? o.x - RC_CW - 0.05 : o.x + o.w + 0.05;   // bounce off the garage wall
     }
@@ -5920,7 +5957,14 @@ window.onerror = function (msg, src, line) {
       g.done = 1;
       var thru = cx > g.x0 && cx < g.x1;
       (rows[g.row] = rows[g.row] || []).push(g);
-      if (!thru) { if (g.set && !g.broken) game.aroundSets++; else if (!g.set) game.aroundFakes++; return; }
+      if (!thru) {
+        if (g.set && !g.broken) {   // a set you didn't take: its two cards blink green as they go by (user 2026-12-19)
+          game.aroundSets++; g.missed = 1;
+          game.objs.forEach(function (o) { if (g.posts.indexOf(o.id) >= 0) o.missed = 1; });
+          game.log.push({ at: rcAt(), missed: [cardId(game.card), cardId(g.cards[0]), cardId(g.cards[1])] });
+        } else if (!g.set) game.aroundFakes++;
+        return;
+      }
       g.thru = 1;
       var K = game.card, a = g.cards[0], b = g.cards[1], ok = C.isSet(K, a, b);
       game.log.push({ at: rcAt(), gate: [cardId(K), cardId(a), cardId(b)], set: ok ? 1 : 0, wall: g.wall, broken: g.broken });
@@ -5943,6 +5987,7 @@ window.onerror = function (msg, src, line) {
     // Count each row once, for levels and the best possible score (the best set gate in the row).
     for (var r in rows) {
       var gs = rows[r];
+      if (gs.some(function (g) { return g.missed; }) && !gs.some(function (g) { return g.thru; })) toast('racer', 'Missed a set!', 'info', 1000);
       game.gates++; if (gs[0].wall) game.walls++;
       var best = 0; gs.forEach(function (g) { if (g.set) best = Math.max(best, C.diffCount(game.card, g.cards[0])); });
       game.maxPoints += best;
@@ -6009,13 +6054,15 @@ window.onerror = function (msg, src, line) {
         el.className = 'rc-o rc-' + o.k + (o.k === 'tree' ? ' t' + o.t : '');
         if (o.k === 'card' || o.k === 'gsign') el.innerHTML = C.cardSVG(o.card);
         else if (o.k === 'ben') el.innerHTML = C.cardBackSVG();
+        else if (o.k === 'onc') el.innerHTML = '<div class="rc-in"><div class="rc-wheel fl"></div><div class="rc-wheel fr"></div><div class="rc-wheel rl"></div><div class="rc-wheel rr"></div>' +
+          '<div class="rc-fwing"></div><div class="rc-body">' + C.cardBackSVG() + '</div><div class="rc-pod"></div><div class="rc-helm">' + RC_HELMET + '</div><div class="rc-rwing"></div></div>';
         else if (o.k === 'bridge') el.innerHTML = '<span>&#127753; NEW CARD &#127753;</span>';
         else if (o.k === 'groof') el.innerHTML = '<span>PIT STOP &middot; PICK A CARD</span>';
         el.style.width = Math.round(o.w * u) + 'px'; el.style.height = Math.round(o.h * u) + 'px';
         box.appendChild(el); rcEls[o.id] = el;
       }
       seen[o.id] = 1;
-      var cls = 'rc-o rc-' + o.k + (o.k === 'tree' ? ' t' + o.t : '') + (o.hit ? ' hit' + (o.fly > 0 ? ' r' : ' l') : '') + (hintIds[o.id] ? ' hint' : '') + (o.walk && !o.hit ? ' walk' + (o.vx < 0 ? ' wl' : '') : '');
+      var cls = 'rc-o rc-' + o.k + (o.k === 'tree' ? ' t' + o.t : '') + (o.hit ? ' hit' + (o.fly > 0 ? ' r' : ' l') : '') + (hintIds[o.id] ? ' hint' : '') + (o.walk && !o.hit ? ' walk' + (o.vx < 0 ? ' wl' : '') : '') + (o.missed && !o.hit ? ' missed' : '');
       if (el.className !== cls) el.className = cls;
       rcPos(el, L.left + o.x * u, sy);
     });
