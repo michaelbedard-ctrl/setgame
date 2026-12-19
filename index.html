@@ -1248,9 +1248,8 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 /* ---------- Set It Rain (2026-12-19) ---------- */
 .mode-btn.beta-only { display: none; }
 body.beta-on .mode-btn.beta-only { display: block; }
-.mode-btn small.betatag { font-size: 13px; font-weight: 900; color: #1b2530; background: linear-gradient(#ffe066, #fab005); border: 2px solid #fff3bf;
-  border-radius: 999px; padding: 0 8px; vertical-align: middle; letter-spacing: 1px; }
-@media (max-height: 500px), (max-width: 600px) { .mode-btn small.betatag { font-size: 11px; padding: 0 6px; } }
+/* BETA tag: same look as the one Split and Square had in v49 */
+.mode-btn small.beta { font-size: 11px; font-weight: 800; color: #1b2530; background: #ffd43b; border-radius: 6px; padding: 1px 6px; vertical-align: 3px; letter-spacing: 1px; }
 .rn-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; padding-top: 4px; }
 .rn-wrap { position: relative; border-radius: 10px 10px 4px 4px; overflow: hidden;
   background: linear-gradient(#16233a 0%, #2a4466 60%, #4c6f93 100%); box-shadow: inset 0 0 0 2px #5d7da0; touch-action: none; }
@@ -1338,7 +1337,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="slots"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
   <button class="mode-btn" data-mode="ride"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
   <button class="mode-btn" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
-  <button class="mode-btn beta-only" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#127784;&#65039;</i><b><small class="betatag">BETA</small> Set It Snow</b><span>Cards snow down. Catch the sets before they land.</span></button>
+  <button class="mode-btn beta-only" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#10052;&#65039;</i><b>Set It Snow <small class="beta">BETA</small></b><span>Cards snow down. Catch the sets before they land.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
@@ -1539,7 +1538,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 01:49"; window.SET_BUILD = 100;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 02:08"; window.SET_BUILD = 101;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -1898,7 +1897,7 @@ window.onerror = function (msg, src, line) {
         help: 'Two hands: arrows in the outer corners, Drop inside, Flip and Pause above. One hand: each side has the same square, Left and Right on top, Flip (outside) and Drop (inside) below, with Pause in the middle, so either thumb can play.' }] },
     rain: { title: 'Set It Snow', opts: [
       { key: 'speed', label: 'Starting speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
-        help: 'The same pace as Setris. Cards fall a little faster every level (10 sets), and a few more are in the sky at once.' },
+        help: 'Cards fall a little faster every level (10 sets), and more of them are in the sky at once.' },
       { key: 'lives', label: 'Cards that can hit the ground', choices: [[5, '5'], [10, '10'], [20, '20']], def: 1,
         help: 'The game ends when this many cards have landed.' },
       { key: 'extra', label: 'Extra card for a 4-different set', choices: [[true, 'Yes'], [false, 'No']], def: 0,
@@ -2106,7 +2105,7 @@ window.onerror = function (msg, src, line) {
   function howtoFill() {
       HOWTO.whack = HOWTO_WHACK;
       HOWTO.rain = '<h3>Set It Snow: how to play</h3><p>Cards drift down like snowflakes. Tap three falling cards that make a set to catch them before they hit the ground. Tap a picked card again to let it go.</p>' +
-      '<p><b>Always a way out:</b> every card has a set waiting for it in the sky before it gets near the ground. If a card has no partners, the next card to fall is one that makes a set with it.</p>' +
+      '<p><b>Always a way out:</b> every card has a set waiting for it in the sky before it gets near the ground. If a card is part way down with no partners, a card that makes a set with it (and one of the other cards) falls next.</p>' +
       '<p><b>The ground:</b> the game ends when 10 cards have landed (5, 10 or 20, an option). A set with all 4 features different gives you one extra card back (an option, on to start).</p>' +
       '<h4>Scoring</h4><table class="howto-table"><tr><td>Each set</td><td>1 point for every feature that is different: 1 to 4 points</td></tr><tr><td>Wrong pick</td><td>Nothing lost, unless the Wrong guess penalty option is on (-1)</td></tr></table>' +
       '<h4>Levels and weather</h4><p>Every 10 sets is a new level: the snow falls faster and a few more cards are in the sky. With Weather on: level 3 brings clouds that drift across and hide cards (you can still tap them), level 5 wind blows every card at an angle, level 7 a blizzard sends each card its own way, and later levels mix them.</p>';
@@ -4676,9 +4675,12 @@ window.onerror = function (msg, src, line) {
   // each level (10 sets). The sky is RN_ROWS card heights tall. No card is left without a way out: when a falling card
   // makes no set with the others, the next card dealt is the one that completes a set with it (and with another lonely
   // card when there is one). If a lonely card gets low before the next card is due, that card comes early.
-  var RN_ROWS = 11, RN_SPEEDS = { slow: 1000, normal: 700, fast: 450 }, rnRaf = 0, rnLast = 0, rnEls = {}, rnLay = null, rnClockAt = 0;
-  function rnRowMs() { return Math.max(200, Math.round(RN_SPEEDS[game.opt.speed] * Math.pow(0.88, game.level))); }
-  function rnGap() { return rnRowMs() * (RN_ROWS + 1) / Math.min(8, 5 + game.level * 0.4); }   // about 5 cards in the sky at level 1, up to 8
+  var RN_ROWS = 11, RN_SPEEDS = { slow: 1400, normal: 1000, fast: 700 }, RN_GAPS = { slow: 2000, normal: 1400, fast: 1000 }, rnRaf = 0, rnLast = 0, rnEls = {}, rnLay = null, rnClockAt = 0;
+  // User 2026-12-19 after playing v100: more cards in the sky at once, so the set has to be spotted. Cards fall slower than
+  // Setris and come every 1.4 s (normal), so about 8-9 are falling at level 1. Each level the gap shrinks a bit more than
+  // the fall speeds up, so the sky gets busier (about 12 cards by level 8).
+  function rnRowMs() { return Math.max(250, Math.round(RN_SPEEDS[game.opt.speed] * Math.pow(0.92, game.level))); }
+  function rnGap() { return Math.max(300, RN_GAPS[game.opt.speed] * Math.pow(0.88, game.level)); }
   function rnWeather(lv) {   // lv counts from 0 (level 1)
     var w = { clouds: 0, wind: 0, spin: 0 };
     if (game.opt.weather === false) return w;
@@ -4757,11 +4759,17 @@ window.onerror = function (msg, src, line) {
     return game.drops.filter(rnLonely).sort(function (a, b) { return b.y - a.y; });   // lowest first
   }
   function rnNextCard() {
-    if (game.drops.length >= 2) {
-      var lone = rnLonelies();
-      if (lone.length) {
-        var L = lone[0], P = lone[1];
-        if (!P) game.drops.forEach(function (e) { if (e !== L && (!P || e.y < P.y)) P = e; });   // else the highest card: it stays the longest
+    // A lonely card only gets its partner once it is part way down (not straight away, or every three cards in a row
+    // would be a set), and the partner is picked at random from older cards, not the last two that fell.
+    if (game.drops.length >= 3) {
+      var lone = rnLonelies(), L = lone[0];
+      if (L && L.y >= RN_ROWS * 0.4) {
+        var newest = game.drops.map(function (e) { return e.id; }).sort(function (a, b) { return b - a; }).slice(0, 2);
+        var pool = game.drops.filter(function (e) { return e !== L && newest.indexOf(e.id) < 0; });
+        if (!pool.length) pool = game.drops.filter(function (e) { return e !== L; });
+        var lp = pool.filter(function (e) { return lone.indexOf(e) >= 0; });
+        if (lp.length && C.rng() < 0.6) pool = lp;
+        var P = pool[Math.floor(C.rng() * pool.length)];
         var t = rnTake(C.third(L.card, P.card));
         if (t) { t.fix = 1; return t; }
       }
@@ -4805,7 +4813,7 @@ window.onerror = function (msg, src, line) {
     } else if (game.spawnIn > rowMs * 0.6 && game.drops.length >= 2) {
       // A lonely card is getting low and the next card isn't due in time: deal it now.
       var lone = rnLonelies()[0], need = lone ? RN_ROWS - 2 - lone.y : 99;
-      if (lone && need < 3 && game.spawnIn > need * rowMs * 0.5) { if (rnSpawn() !== false) { game.early++; game.spawnIn = rnGap() * (0.8 + C.rng() * 0.4); } }
+      if (lone && need < 3 && game.spawnIn > need * rowMs * 0.6) { if (rnSpawn() !== false) { game.early++; game.spawnIn = rnGap() * (0.8 + C.rng() * 0.4); } }
     }
     rnRender();
     if (game.el - rnClockAt >= 250) { rnClockAt = game.el; setStat('st-rtime', fmtTime(game.el)); }
