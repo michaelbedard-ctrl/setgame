@@ -294,7 +294,7 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .pl-table td:not(:first-child), .pl-table th:not(:first-child) { text-align: right; }
 #pl-remove.confirm { background: #c92a2a; border-color: #ff8787; }
 #results tr.rec-head td { padding-top: 16px; color: #74c0fc; font-weight: bold; border-bottom: 1px solid #34465a; }
-.rec-new { background: #2f9e44; color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 13px; margin-left: 6px; }
+.rec-new { background: #2f9e44; color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 13px; margin-left: 6px; white-space: nowrap; display: inline-block; }
 @media (max-height: 500px), (max-width: 600px) {
   #players { padding: 10px 12px 24px; }
   .pl-pick { font-size: 17px; padding: 9px 12px; }
@@ -1543,7 +1543,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 08:35"; window.SET_BUILD = 107;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 14:01"; window.SET_BUILD = 108;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6948,6 +6948,8 @@ window.onerror = function (msg, src, line) {
     var pay = resultPayload(); pay.p_name = who; pay.p_pin = me.pin;
     rpc('submit_result', pay, function (ok, r) {
       var td = $('on-res'); if (!td) return;
+      // The first score on a board is a record too (user 2026-12-19: a new game's first top score kept no replay), so its replay saves itself.
+      if (ok && r && r.first) saveReplayNow(true);
       if (ok && r && r.newBest && !r.first || ok && r && r.first && r.players > 1 && r.place === 1) {
         saveReplayNow(true);
         if (r.place === 1 && r.players > 1) hsSplash('family', +r.best, esc(who) + ' is top of ' + r.players + ' players');
