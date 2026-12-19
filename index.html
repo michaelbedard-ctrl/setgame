@@ -1502,6 +1502,11 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .rc-onc .rc-helm svg { transform: rotate(180deg); }
 .rc-onc .rc-body svg { transform: rotate(180deg); }
 #racer-toast { top: calc(var(--barH, 58px) + 10px); }
+.rl-bet.ww { box-shadow: inset 0 0 0 3px #ffd43b, 0 0 14px rgba(255,212,59,.9); z-index: 2; filter: brightness(1.25); }
+.rl-rowh.ww, .rl-colh.ww, .rl-num.ww, .rl-ob.ww { background-color: #7a6410; }
+.rl-sb.ww { background-color: #8a6a10; }
+.rl-ben.ww { background: #ffd43b; color: #1b2530; }
+.rl-x { position: absolute; top: -7px; right: -5px; font-style: normal; font-size: 11px; font-weight: 900; background: #ffd43b; color: #1b2530; border-radius: 8px; padding: 0 4px; line-height: 15px; z-index: 4; pointer-events: none; }
 
 </style>
 <title>SET Game</title>
@@ -1782,7 +1787,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 15:18"; window.SET_BUILD = 115;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 15:24"; window.SET_BUILD = 116;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4975,8 +4980,8 @@ window.onerror = function (msg, src, line) {
   }
   function rlClearMarks() {
     game.last = null;
-    [].forEach.call(document.querySelectorAll('#roul .hit, #roul .won, #roul .lost'), function (el) { el.classList.remove('hit', 'won', 'lost'); });
-    [].forEach.call(document.querySelectorAll('#rl-board .rl-mark'), function (el) { el.parentNode.removeChild(el); });
+    [].forEach.call(document.querySelectorAll('#roul .hit, #roul .won, #roul .lost, #roul .ww'), function (el) { el.classList.remove('hit', 'won', 'lost', 'ww'); });
+    [].forEach.call(document.querySelectorAll('#roul .rl-mark, #roul .rl-x'), function (el) { el.parentNode.removeChild(el); });
   }
   // Chips: one stack per bet, showing the credits on it. Card bets sit on the card, its edge or its corner.
   function rlRender() {
@@ -5076,7 +5081,19 @@ window.onerror = function (msg, src, line) {
       el.insertAdjacentHTML('beforeend', '<i class="rl-mark m' + w + '">' + (w + 1) + '</i>');
     });
     Object.keys(out).forEach(function (k) { var b = document.querySelector('#roul .rl-bet[data-key="' + k + '"]'); if (b) b.classList.add(out[k].hits ? 'won' : 'lost'); });
-    if (isSet) RL_SETS.forEach(function (s) { if (s[0] === 'set' || s[0] === 'd' + d) { var b = document.querySelector('#roul .rl-bet[data-key="s:' + s[0] + '"]'); if (b) b.classList.add('hit'); } });
+    // Light up every spot that would have paid this spin (user 2026-12-19), with xN when more than one wheel hit it.
+    var ww = {};
+    res.forEach(function (k) {
+      if (k == null) { ww.b = (ww.b || 0) + 1; return; }
+      var c = rlCard(k), r = Math.floor(k / 9), col = k % 9;
+      ['r:' + r, 'c:' + col, 'a:n:' + c.n, 'a:s:' + c.s, 'a:c:' + c.c, 'a:f:' + c.f].forEach(function (key) { ww[key] = (ww[key] || 0) + 1; });
+    });
+    if (isSet) { ww['s:set'] = 1; ww['s:d' + d] = 1; }
+    Object.keys(ww).forEach(function (key) {
+      var el = document.querySelector('#roul .rl-bet[data-key="' + key + '"]'); if (!el) return;
+      el.classList.add('ww');
+      if (ww[key] > 1) el.insertAdjacentHTML('beforeend', '<i class="rl-x">&times;' + ww[key] + '</i>');
+    });
     game.spinning = false;
     rlRender();
     var ws = $('rl-win');
@@ -5696,9 +5713,11 @@ window.onerror = function (msg, src, line) {
   // game.d is how far the front of the car's card has gone.
   var RC_W = 9, RC_CW = 0.9, RC_CH = 1.35, RC_PH = 1.5, RC_SPEEDS = { slow: 3.2, normal: 4.2, fast: 5.4, vfast: 6.8 },
     rcRaf = 0, rcLast = 0, rcEls = {}, rcLay = null, rcClockAt = 0, rcKeys = { l: 0, r: 0 }, rcBtn = { l: 0, r: 0 }, rcPtr = null;
+  // Ben's head picture: the published one-file build only swaps it in inside cards.js, so take the address from there.
+  var RC_BEN = (C.cardBackSVG().match(/ href="([^"]+)"/) || [])[1] || 'ben_head.svg';
   var RC_HELMET = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><clipPath id="rc-hc"><ellipse cx="50" cy="62" rx="35" ry="31"/></clipPath></defs>' +
     '<circle cx="50" cy="54" r="47" fill="#e03131" stroke="#1a1a1a" stroke-width="2"/>' +
-    '<image href="ben_head.svg" xlink:href="ben_head.svg" x="10" y="16" width="80" height="80" clip-path="url(#rc-hc)"/>' +
+    '<image href="' + RC_BEN + '" xlink:href="' + RC_BEN + '" x="10" y="16" width="80" height="80" clip-path="url(#rc-hc)"/>' +
     '<path d="M5 60 C3 8 97 8 95 60 L86 60 C84 50 80 46 76 46 L24 46 C20 46 16 50 14 60 Z" fill="#e03131" stroke="#1a1a1a" stroke-width="2"/>' +
     '<path d="M44 9.5 C46 9 54 9 56 9.5 L57 46 L43 46 Z" fill="#fff"/>' +
     '<path d="M18 50 Q50 36 82 50 L80 44 Q50 31 20 44 Z" fill="#1d2433" opacity=".85"/>' +
