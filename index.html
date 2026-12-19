@@ -1807,7 +1807,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 15:29"; window.SET_BUILD = 117;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 15:43"; window.SET_BUILD = 118;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5962,10 +5962,25 @@ window.onerror = function (msg, src, line) {
     if (game.inv > 0) game.inv = Math.max(0, game.inv - dt);
     game.objs.forEach(function (o) {
       if (o.hit) return;
-      if (o.vx) o.x += o.vx * dt / 1000;
+      if (o.vx) {   // Ben crossing: turns back rather than walk into a card in his way
+        var nx = o.x + o.vx * dt / 1000;
+        if (!rcBlocked(o, nx, o.y - 0.1, o.y + o.h + 0.1)) o.x = nx;
+        else if (!o.turnAt || game.el - o.turnAt > 600) { o.vx = -o.vx; o.turnAt = game.el; game.dodges = (game.dodges || 0) + 1; }
+      }
       if (o.vy) {
         o.y -= o.vy * dt / 1000; o.t += dt / 1000;
-        if (o.amp) o.x = o.bx + o.amp * Math.sin(o.ph + o.wf * o.t);
+        // Ben cars steer around cards, walls and other Bens ahead of them (user 2026-12-19), then carry on weaving.
+        var base = o.amp ? o.bx : o.x, off = o.amp ? o.amp * Math.sin(o.ph + o.wf * o.t) : 0, ahead = 3 + o.vy * 0.4;
+        if (rcBlocked(o, base + off, o.y - ahead, o.y + o.h)) {
+          var best = null;
+          for (var cx = 0; cx <= RC_W - RC_CW + 0.001; cx += 0.1) {
+            if (!rcBlocked(o, cx, o.y - ahead, o.y + o.h) && (best === null || Math.abs(cx - base - off) < Math.abs(best - base - off))) best = cx;
+          }
+          if (best !== null) { var mv = Math.max(-1, Math.min(1, best - base - off)) * (3 + 0.2 * game.level) * dt / 1000; base += Math.abs(best - base - off) < Math.abs(mv) ? best - base - off : mv; }
+          game.dodges = (game.dodges || 0) + (o.dodging ? 0 : 1); o.dodging = 1;
+        } else o.dodging = 0;
+        if (o.amp) { o.bx = Math.max(0, Math.min(RC_W - RC_CW, base)); o.x = Math.max(0, Math.min(RC_W - RC_CW, o.bx + off)); }
+        else o.x = Math.max(0, Math.min(RC_W - RC_CW, base));
       }
     });
     rcCollide();
@@ -5977,6 +5992,15 @@ window.onerror = function (msg, src, line) {
     game.objs = game.objs.filter(function (o) { return o.y + o.h > gone - 2; });
     rcRender();
     if (game.el - rcClockAt >= 250) { rcClockAt = game.el; setStat('st-ctime', fmtTime(game.drive)); }
+  }
+  // Is anything solid (other than Ben himself) in the box x..x+width, y0..y1?
+  function rcBlocked(me, x, y0, y1) {
+    for (var i = 0; i < game.objs.length; i++) {
+      var o = game.objs[i];
+      if (o === me || !o.solid || o.hit) continue;
+      if (o.x < x + me.w + 0.05 && o.x + o.w > x - 0.05 && o.y < y1 && o.y + o.h > y0) return true;
+    }
+    return false;
   }
   function rcCollide() {
     if (game.inv > 0) return;
