@@ -1578,6 +1578,17 @@ body.beta-on .mode-btn.beta-only { display: block; }
 @media (max-height: 500px), (max-width: 600px) { .slot-jp { margin-bottom: 6px; padding: 3px 14px 4px; } .slot-jp b { font-size: 26px; } .slot-jp .jp-lbl { font-size: 10px; letter-spacing: 2px; } .jp-box em.jp-prog { font-size: 18px; } }
 @media (max-height: 500px) { .slot-jp { padding: 2px 10px 3px; } .slot-jp .jp-sub { display: none; } .slot-jp b { font-size: 22px; } }
 
+/* BenCoin history (update47) */
+.cl-table td, .cl-table th { text-align: left !important; vertical-align: top; }
+.cl-table .cl-amt, .cl-table .cl-bal, .cl-table th:nth-child(3), .cl-table th:nth-child(4) { text-align: right !important; white-space: nowrap; }
+.cl-table .cl-when { white-space: nowrap; color: #9fb2c6; font-size: 14px; }
+.cl-table .cl-amt.up { color: #6fdc8c; font-weight: bold; }
+.cl-table .cl-amt.down { color: #ff7b7b; font-weight: bold; }
+.cl-table .cl-bal { color: #c9d6e3; }
+.cl-table .small { color: #9fb2c6; }
+#on-coins.tap { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
+@media (max-width: 600px) { .cl-table { font-size: 14px; } .cl-table td, .cl-table th { padding: 6px 4px; } .cl-table .cl-when { font-size: 12px; } }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1857,7 +1868,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 21:29"; window.SET_BUILD = 128;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 23:53"; window.SET_BUILD = 129;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3730,6 +3741,7 @@ window.onerror = function (msg, src, line) {
       rows.unshift(['Cashed out', game.credits]);
       rows.unshift([net >= 0 ? 'You won' : 'You lost', Math.abs(net) + (game.opt.coins === true ? ' BenCoins' : ' credits')]);
       if (game.opt.coins === true && game.wallet != null) rows.push(['&#128176; BenCoin balance now', game.wallet]);
+      if (game.opt.coins === true && me && game.coinSess && !game.coinInfoSent) { game.coinInfoSent = true; rpc('coin_game_info', { p_name: me.name, p_pin: me.pin, p_sess: game.coinSess, p_info: { bought: game.bought, credits: game.credits, jp: game.jpWon || 0 } }, function () {}); }
     } else rows.unshift(['Your score', game.points]);
     $('res-title').textContent = title;
     buildReview();
@@ -7578,7 +7590,7 @@ window.onerror = function (msg, src, line) {
     showScreen('players');
     var h = '';
     if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="pl-note">Your games are saved to the leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
-      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-shelf">&#127942; Trophy shelf</button> <button id="on-paused">&#10074;&#10074; Paused games' + (pausedList.length ? ' (' + pausedList.length + ')' : '') + '</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-news">&#128227; What&#39;s new</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
+      '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-shelf">&#127942; Trophy shelf</button> <button id="on-coinlog">&#129534; BenCoin history</button> <button id="on-paused">&#10074;&#10074; Paused games' + (pausedList.length ? ' (' + pausedList.length + ')' : '') + '</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-news">&#128227; What&#39;s new</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
       '<label class="pl-note rem-line"><input type="checkbox" id="on-remember"> Remember my game settings (off: games start at the default settings)</label>' +
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
     else h += (guestWaiting() ? '<p class="coin-line guest-note">&#128190; Sign in, or tap <b>New player</b>, and your ' + esc(guestWaiting().p_mode) + ' game (' + guestWaiting().p_score + ') will be saved to the leaderboard.</p>' : '') +
@@ -7602,6 +7614,7 @@ window.onerror = function (msg, src, line) {
     if (me) $('on-replays').onclick = function () { openReplays(me.name, openOnline); };
     if (me && $('on-shelf')) $('on-shelf').onclick = function () { chalShelf(openOnline); };
     if (me) $('on-paused').onclick = function () { openPausedList(openOnline); };
+    if (me) { $('on-coinlog').onclick = function () { openCoinHistory(openOnline); }; $('on-coins').onclick = function () { openCoinHistory(openOnline); }; $('on-coins').classList.add('tap'); }
     $('on-news').onclick = function () { openNewsHistory(openOnline); };
     if (me) { $('on-pin').onclick = changePin; $('on-switch').onclick = function () { setMe(null); openOnline(); }; $('on-out').onclick = function () { setMe(null); showScreen('menu'); }; return; }
     rpc('player_names', {}, function (ok, names) {
@@ -8458,7 +8471,9 @@ window.onerror = function (msg, src, line) {
     if (!d || !me) return;
     game.coinSynced = game.credits;
     if (game.wallet != null) game.wallet += d;
-    rpc('coins_add', { p_name: me.name, p_pin: me.pin, p_delta: d }, function (ok) { if (!ok) toast(game.mode, 'BenCoins didn\'t save (no internet?)', 'bad', 1500); });
+    if (!game.coinSess) game.coinSess = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    rpc('coins_add', { p_name: me.name, p_pin: me.pin, p_delta: d, p_mode: MODES[game.mode] ? MODES[game.mode].title : game.mode, p_sess: game.coinSess,
+      p_info: { bought: game.bought, credits: game.credits, jp: game.jpWon || 0 } }, function (ok) { if (!ok) toast(game.mode, 'BenCoins didn\'t save (no internet?)', 'bad', 1500); });
   }
   // Family high score for this game + settings, shown in the top bar while playing.
   function showHighScore() {
@@ -8725,6 +8740,61 @@ window.onerror = function (msg, src, line) {
   }
   // Your paused games, from the name page (user 2026-12-10).
   var pausedPage = null;
+  // ---------- BenCoin history (user 2026-12-19, update47.sql): your own coin lines, newest first ----------
+  var coinLogBack = null;
+  function coinLogWhat(r) {
+    var i = r.info || {}, m = r.mode ? esc(r.mode) : '', x;
+    switch (r.kind) {
+      case 'start': return 'Starting coins';
+      case 'daily': return 'Daily 100' + (r.note ? ' (' + esc(r.note) + ')' : '');
+      case 'chips': return '&ldquo;Chips please&rdquo; bonus';
+      case 'bounty': return '&#129312; Most Wanted bounty' + (i.pts ? ': a ' + i.pts + '-different set' : '') + (m ? ' in ' + m : '') + (i.kind === 'never2x' ? ' (double)' : '');
+      case 'milestone': return '&#127881; ' + esc(r.note || 'Milestone');
+      case 'site': return '&#127881; Site milestone: ' + esc(r.note || '');
+      case 'jackpot': return '&#127920; Progressive jackpot' + (m ? ' (' + m + ')' : '');
+      case 'game':
+        x = (m || 'Casino game');
+        if (i.bought != null && i.credits != null) x += '<br><span class="small">Bought in ' + i.bought + ', cashed out ' + i.credits + (i.jp ? ' (with a ' + i.jp + ' jackpot)' : '') + '</span>';
+        else if (r.n > 1) x += '<br><span class="small">' + r.n + ' wins and losses</span>';
+        return x;
+      case 'gift': return '&#127873; ' + esc(r.note || 'Gift');
+      case 'early': return esc(r.note || 'Earlier changes');
+      default: return esc(r.note || 'Adjustment');
+    }
+  }
+  function openCoinHistory(back) {
+    if (!me) return;
+    coinLogBack = back || openOnline;
+    $('players-title').textContent = 'BenCoin history';
+    showScreen('players');
+    $('players-body').innerHTML = '<p class="coin-line" id="cl-coins">&#128176; &hellip; BenCoins</p><div id="cl-box"><p class="small">Loading&hellip;</p></div>' +
+      '<div class="learn-end"><button id="cl-back" class="primary">Back</button></div>';
+    $('cl-back').onclick = function () { var b = coinLogBack; coinLogBack = null; b(); };
+    var rows = [];
+    var load = function () {
+      rpc('coin_history', { p_name: me.name, p_pin: me.pin, p_offset: rows.length }, function (ok, r) {
+        var box = $('cl-box'); if (!box || !$('cl-back')) return;
+        if (!ok || !r) { box.innerHTML = '<p>Can\'t load your BenCoin history right now. Check the internet connection.</p>'; return; }
+        rows = rows.concat(r.rows || []);
+        $('cl-coins').innerHTML = '&#128176; <b>' + (+r.coins).toLocaleString() + '</b> BenCoins' +
+          (r.gift > 0 ? ' <span class="small">(' + (+r.gift).toLocaleString() + ' of them are gift coins that leaderboards leave out)</span>' : '');
+        var h = '<table class="pl-table cl-table"><tr><th>When</th><th>What</th><th>Coins</th><th>Balance</th></tr>';
+        rows.forEach(function (l) {
+          var t = l.kind === 'early' ? '&mdash;' : (l.kind === 'daily' && l.backfill ? new Date(l.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : when(l.at));
+          h += '<tr class="cl-' + l.kind + '"><td class="cl-when">' + t + '</td><td class="cl-what">' + coinLogWhat(l) + '</td>' +
+            '<td class="cl-amt ' + (l.delta > 0 ? 'up' : l.delta < 0 ? 'down' : '') + '">' + (l.delta > 0 ? '+' : l.delta < 0 ? '&minus;' : '') + Math.abs(l.delta).toLocaleString() + '</td>' +
+            '<td class="cl-bal">' + (l.balance != null ? (+l.balance).toLocaleString() : '') + '</td></tr>';
+        });
+        h += '</table>';
+        if (!rows.length) h = '<p class="pl-note">No BenCoin history yet.</p>';
+        if (rows.length < (r.total || 0)) h += '<p><button id="cl-more">Show older</button></p>';
+        h += '<p class="pl-note small">Each Set Slots, Set It Ride or Rouleset session is one line: what you won or lost. Lines from before Dec 20, 2026 were rebuilt from saved games and bonuses; daily 100s from back then are placed on the days you collected them, and anything that couldn\'t be matched is one &ldquo;earlier changes&rdquo; line.</p>';
+        box.innerHTML = h;
+        if ($('cl-more')) $('cl-more').onclick = function () { this.disabled = true; this.textContent = 'Loading…'; load(); };
+      });
+    };
+    load();
+  }
   function openPausedList(back) {
     pausedPage = back || function () { showScreen('menu'); };
     $('players-title').textContent = 'Paused games';
