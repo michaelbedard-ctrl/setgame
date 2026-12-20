@@ -801,6 +801,9 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .dl-hs { color: #ffd43b; font-size: 18px; text-align: center; margin-top: 6px; } .dl-hs .hs-who, .dl-hs .hs-me { color: #c9d4e0; font-size: 14px; } .dl-hs b { font-size: 22px; }
 .coin-line { font-size: 22px; color: #ffd43b; margin: 4px 0 8px; } .coin-line b { font-size: 28px; }
 #btn-player .btn-coins { color: #ffd43b; font-weight: bold; margin-left: 6px; }
+#btn-player .btn-pts { color: #ffe066; font-weight: bold; margin-left: 6px; }
+.pts-line { cursor: pointer; }
+@media (max-width: 600px) { #btn-player .btn-pts { display: none; } }   /* phones: points only on the signed-in page, the menu button is too narrow */
 #upd-banner { display: block; margin: 4px auto 10px; position: relative;
   z-index: 5; background: #f5c542; color: #222; font-weight: bold; border: 0; border-radius: 22px;
   padding: 10px 18px; font-size: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.45); max-width: 92vw; animation: updPulse 2s ease-in-out infinite; }
@@ -1868,7 +1871,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-20 07:05"; window.SET_BUILD = 130;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-20 07:21"; window.SET_BUILD = 131;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -7425,15 +7428,26 @@ window.onerror = function (msg, src, line) {
     x.onerror = function () { cb(false, null); };
     x.send(JSON.stringify(body || {}));
   }
-  var myCoins = null, coinToast = 0;
+  var myCoins = null, myPoints = null, coinToast = 0;
+  // Lifetime points (user 2026-12-20, update51.sql): every game's score added up, casino games left out.
+  function fmtPts(v) { return Math.round(+v || 0).toLocaleString('en-US'); }
+  function refreshPoints(cb) {
+    rpc('points_board', {}, function (ok, rows) {
+      if (!ok || !rows) { if (cb) cb(null); return; }
+      var mine = null; rows.forEach(function (r, i) { if (me && r.name === me.name) mine = { points: +r.points, games: +r.games, place: i + 1, of: rows.length, row: r }; });
+      if (mine) { myPoints = mine.points; var j = mine.place - 1; while (j > 0 && Math.round(rows[j - 1].points) === Math.round(mine.points)) j--; mine.place = j + 1; } else if (me) myPoints = 0;
+      meLabel(); if (cb) cb(mine, rows);
+    });
+  }
   function meLabel() {
     document.body.classList.toggle('need-signin', !!onlineOn && !me);
     document.body.classList.toggle('beta-on', betaOn());
-    $('btn-player').innerHTML = '&#128100; ' + (me ? esc(me.name) + (myCoins != null ? ' <span class="btn-coins">&#128176; ' + myCoins + '</span>' : '') : 'Sign in');
+    $('btn-player').innerHTML = '&#128100; ' + (me ? esc(me.name) + (myCoins != null ? ' <span class="btn-coins">&#128176; ' + myCoins + '</span>' : '') + (myPoints != null ? ' <span class="btn-pts">&#11088; ' + fmtPts(myPoints) + '</span>' : '') : 'Sign in');
   }
   // Balance on the menu button: fetched on load, after signing in and whenever the menu comes back.
   function refreshCoins() {
-    if (!onlineOn || !me) { myCoins = null; return; }
+    if (!onlineOn || !me) { myCoins = null; myPoints = null; return; }
+    refreshPoints();
     rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
       if (!ok || !r || r.coins == null) return;
       myCoins = +r.coins; meLabel();
@@ -7443,7 +7457,8 @@ window.onerror = function (msg, src, line) {
         if (!ok2 || !list || !list.length) return;
         var msg = list.map(function (m) {
           return m.kind === 'hundred' ? '100 games played! +' + m.coins + ' BenCoins'
-            : 'Game #' + m.n + ' on the site' + (m.how === 'next' ? ' was a guest\'s, so it passed to your game' : m.how === 'back' ? ' (paid back)' : '') + ': +' + m.coins + ' BenCoins';
+            : m.kind === 'allsets' ? 'All 1080 sets found! +' + m.coins + ' BenCoins'
+            : 'Game #' + m.n + (m.kind === 'day' ? ' of the day' : ' on the site') + (m.how === 'next' ? ' was a guest\'s, so it passed to your game' : m.how === 'back' ? ' (paid back)' : '') + ': +' + m.coins + ' BenCoins';
         }).join(' \u2022 ');
         coinToast = Date.now(); toast('menu', '\uD83C\uDF89 ' + msg + '. Thanks for playing!', 'good', 7000);
       });
@@ -7560,7 +7575,7 @@ window.onerror = function (msg, src, line) {
   // Beta games (menu tile class beta-only) show only for the hidden test account until the user opens them up.
   function betaOn() { return !!(typeof me !== 'undefined' && me && /^set-up$/i.test(me.name)); }
   function betaHidden(m) { var b = document.querySelector('#menu .mode-btn[data-mode="' + m + '"]'); return !!(b && b.classList.contains('beta-only') && !betaOn()); }
-  function setMe(m) { me = m; myCoins = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(saveGuestGame, 0); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
+  function setMe(m) { me = m; myCoins = null; myPoints = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(saveGuestGame, 0); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
   // Personal link: opens the game signed in as you on any device. Shown in a popup to select and copy.
   function myLink() {
@@ -7589,7 +7604,7 @@ window.onerror = function (msg, src, line) {
     $('players-title').textContent = me ? 'Hi, ' + me.name + '!' : 'Who are you?';
     showScreen('players');
     var h = '';
-    if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="pl-note">Your games are saved to the leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
+    if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="coin-line pts-line" id="on-points">&#11088; &hellip; points</p><p class="pl-note">Your games are saved to the leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
       '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-shelf">&#127942; Trophy shelf</button> <button id="on-coinlog">&#129534; BenCoin history</button> <button id="on-paused">&#10074;&#10074; Paused games' + (pausedList.length ? ' (' + pausedList.length + ')' : '') + '</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-news">&#128227; What&#39;s new</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
       '<label class="pl-note rem-line"><input type="checkbox" id="on-remember"> Remember my game settings (off: games start at the default settings)</label>' +
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
@@ -7603,6 +7618,9 @@ window.onerror = function (msg, src, line) {
     $('on-boards').onclick = function () { lbFromMenu = false; openBoards(); };
     $('on-stats').onclick = function () { if (NAV2 && me) openOnlineStats(me.name); else openStatsList(); };   // new navigation: your own stats first, Everyone for the rest
     if (me) rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) { var c = $('on-coins'); if (c && ok && r) c.innerHTML = '&#128176; <b>' + r.coins + '</b> BenCoins' + (r.added ? ' <span class="rec-new">+' + r.added + ' today</span>' : ''); });
+    if (me) refreshPoints(function (mine) { var c = $('on-points'); if (!c) return;
+      c.innerHTML = mine ? '&#11088; <b>' + fmtPts(mine.points) + '</b> points from ' + mine.games + ' game' + (mine.games == 1 ? '' : 's') + ' <span class="small">(#' + mine.place + ' of ' + mine.of + ')</span>' : '&#11088; <b>0</b> points so far. Play a game!';
+      c.onclick = function () { lbFromMenu = false; openPointsBoard(null); }; });
     if (me) $('on-coinhelp').onclick = function () { $('howto-body').innerHTML = BENCOIN_HELP.replace('<h4>', '<h3>').replace('</h4>', '</h3>'); $('howto').classList.add('show'); };
     if (!me) $('on-new').onclick = newPlayer;
     if (me) $('on-link').onclick = showMyLink;
@@ -7804,7 +7822,8 @@ window.onerror = function (msg, src, line) {
         h += '<button class="lb-game" data-mode="' + m + '"' + (g ? '' : ' disabled') + '><b>' + (mi ? '<i class="lb-mi">' + mi.innerHTML + '</i> ' : '') + lbTitle(m, t) + '</b><span>' +
           (g ? g.games + ' game' + (g.games == 1 ? '' : 's') + ', ' + g.boards + ' board' + (g.boards == 1 ? '' : 's') : 'No scores yet') + '</span></button>';
       });
-      h += '<button class="lb-game" id="lb-coins"><b>&#127974; BenCoins</b><span>Who has the most</span></button>' +
+      h += '<button class="lb-game" id="lb-points"><b>&#11088; Total points</b><span>Every point from every game, added up</span></button>' +
+        '<button class="lb-game" id="lb-coins"><b>&#127974; BenCoins</b><span>Who has the most</span></button>' +
         '<button class="lb-game" id="lb-sets"><b>&#127941; Sets found</b><span>Who has collected the most of the 1080 sets</span></button>';
       h += '</div><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
       $('players-body').innerHTML = h;
@@ -7813,6 +7832,7 @@ window.onerror = function (msg, src, line) {
       navSwitch(openBoards);
       $('lb-overall').onclick = openOverall;
       $('lb-coins').onclick = openCoinBoard;
+      $('lb-points').onclick = function () { openPointsBoard(null); };
       $('lb-sets').onclick = function () { openSetBoard(null); };
       [].forEach.call(document.querySelectorAll('.lb-game[data-mode]'), function (b) { b.onclick = function () { openGameBoards(b.getAttribute('data-mode'), openBoards); }; });
     });
@@ -7831,7 +7851,7 @@ window.onerror = function (msg, src, line) {
     $('players-title').textContent = 'Overall';
     $('players-body').innerHTML = '<p class="small">Loading…</p>';
     showScreen('players');
-    var order = lbOrder(), ov = {}, coins = null, sets = null, left = order.length + 2;
+    var order = lbOrder(), ov = {}, coins = null, sets = null, pts = null, left = order.length + 3;
     function done() {
       if (--left > 0) return;
       var h = '<p class="pl-note">The top player in every game (best high score with any options). Tap a game for its leaderboards.</p>' +
@@ -7846,6 +7866,8 @@ window.onerror = function (msg, src, line) {
       });
       var c = coins && coins[0], st = null;
       if (sets) sets.forEach(function (r) { if (+r.total > 0 && (!st || +r.total > +st.total)) st = r; });
+      var pt = pts && pts[0];
+      h += '<tr class="lb-click" id="ov-points"><td>&#11088; Total points</td>' + (pt ? '<td>' + nameLink(pt.name) + (pts.length > 1 && Math.round(pts[1].points) === Math.round(pt.points) ? ' <span class="lb-tie">tie</span>' : '') + '</td><td>' + fmtPts(pt.points) + '</td><td>' + pt.games + '</td><td class="small">all games</td>' : '<td colspan="4" class="small">No data</td>') + '</tr>';
       h += '<tr class="lb-click" id="ov-coins"><td>&#127974; BenCoins</td>' + (c ? '<td>' + nameLink(c.name) + '</td><td>' + c.coins + '</td><td colspan="2" class="small">most coins</td>' : '<td colspan="4" class="small">No data</td>') + '</tr>';
       h += '<tr class="lb-click" id="ov-sets"><td>&#127941; Sets found</td>' + (st ? '<td>' + nameLink(st.name) + '</td><td>' + st.total + '</td><td colspan="2" class="small">of 1080 sets</td>' : '<td colspan="4" class="small">No data</td>') + '</tr>';
       h += '</table><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
@@ -7855,11 +7877,39 @@ window.onerror = function (msg, src, line) {
       bindNames();
       [].forEach.call(document.querySelectorAll('#players-body tr[data-mode]'), function (tr) { tr.onclick = function () { openGameBoards(tr.getAttribute('data-mode'), openOverall); }; });
       $('ov-coins').onclick = openCoinBoard;
+      $('ov-points').onclick = function () { openPointsBoard(null); };
       $('ov-sets').onclick = function () { openSetBoard(null); };
     }
     order.forEach(function (m) { rpc('game_overview', { p_mode: MODES[m].title }, function (ok, r) { ov[m] = ok ? r : null; done(); }); });
     rpc('coin_board', {}, function (ok, r) { coins = ok ? r : null; done(); });
+    rpc('points_board', {}, function (ok, r) { pts = ok ? r : null; done(); });
     rpc('set_board', {}, function (ok, r) { sets = ok ? r : null; done(); });
+  }
+  // Total points board (user 2026-12-20): every score added up, All games or one game. Casino games (BenCoin scores) left out.
+  function openPointsBoard(mode) {
+    lbHere = function () { openPointsBoard(mode); };
+    $('players-title').textContent = 'Total points';
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    rpc('points_board', {}, function (ok, rows) {
+      if (!ok || !rows) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; lbHome(); return; }
+      var modes = {};
+      rows.forEach(function (r) { for (var m in r.modes) modes[m] = 1; });
+      var list = rows.map(function (r) { var g = mode ? r.modes[mode] : r; return { name: r.name, points: g ? Math.round(+g.points) : 0, games: g ? +g.games : 0 }; })
+        .filter(function (r) { return r.games > 0; }).sort(function (a, b) { return b.points - a.points || b.games - a.games; });
+      var tabs = lbOrder().map(function (k) { return MODES[k].title; }); Object.keys(modes).forEach(function (t) { if (tabs.indexOf(t) < 0) tabs.push(t); });
+      var h = '<div class="lb-tabs"><button class="lb-tab' + (mode ? '' : ' on') + '" data-m="">All games</button>' +
+        tabs.map(function (t) { return modes[t] ? '<button class="lb-tab' + (mode === t ? ' on' : '') + '" data-m="' + esc(t) + '">' + esc(t) + '</button>' : ''; }).join('') + '</div>';
+      h += '<p class="pl-note">' + (mode ? 'Every point scored in ' + esc(mode) + ', added up over all your games.' : 'Every point from every game you have played, added up. Set Slots, Set It Ride and Rouleset don\'t count: they score in BenCoins.') + '</p>';
+      h += !list.length ? '<p>No points yet. Go play!</p>' :
+        '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Points</th><th>Games</th></tr>' + list.map(function (r, i) {
+          return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + tieMedal(list, i, 'points') + '</td><td>' + nameLink(r.name) + '</td><td>' + fmtPts(r.points) + '</td><td>' + r.games + '</td></tr>'; }).join('') + '</table>';
+      $('players-body').innerHTML = h + '<div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
+      $('on-back').onclick = openBoards;
+      navTop([LB_ROOT, ['Total points', null]]);
+      bindNames();
+      [].forEach.call(document.querySelectorAll('.lb-tab'), function (b) { b.onclick = function () { openPointsBoard(b.getAttribute('data-m') || null); }; });
+    });
   }
   // Set collection race: distinct sets found out of 1080, all games (no Setris) or one game.
   function openSetBoard(mode) {
@@ -8332,8 +8382,11 @@ window.onerror = function (msg, src, line) {
       if (!ok || !id) return;
       // Site milestone (update44.sql): a guest who just played game #100, #500... can sign in now to claim it.
       rpc('guest_milestone', { p_id: id }, function (ok3, m) {
-        var b = $('gs-save');
-        if (ok3 && m && m.n && b) b.closest('tr').insertAdjacentHTML('beforebegin', '<tr class="rec-head guest-beat"><td colspan="2">\uD83C\uDF89 That was game #' + m.n + ' on the site! Sign in or join now to claim ' + m.coins + ' BenCoins. If a signed-in player finishes a game first, it goes to them.</td></tr>');
+        var b = $('gs-save'); if (!(ok3 && m && b)) return;
+        var parts = [];
+        if (m.n) parts.push('game #' + m.n + ' on the site (' + m.coins + ' BenCoins)');
+        if (m.day_n) parts.push('game #' + m.day_n + ' of the day (' + m.day_coins + ' BenCoins)');
+        if (parts.length) b.closest('tr').insertAdjacentHTML('beforebegin', '<tr class="rec-head guest-beat"><td colspan="2">\uD83C\uDF89 That was ' + parts.join(' and ') + '! Sign in or join now to claim it. If a signed-in player finishes a game first, it goes to them.</td></tr>');
       });
       try { var g = JSON.parse(localStorage.getItem('setGuestGame')); if (g && g.at === at) { g.guestId = id; localStorage.setItem('setGuestGame', JSON.stringify(g)); } } catch (e) { /* ignore */ }
     });
