@@ -1566,6 +1566,18 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .rl-hc span { display: inline-block; width: 30px; margin-right: 3px; vertical-align: middle; }
 .rl-hc svg { width: 100%; height: auto; display: block; }
 
+/* Set Slots progressive jackpot meter (update44.sql) */
+.slot-jp { display: none; text-align: center; margin: 0 0 12px; padding: 6px 22px 8px; border-radius: 16px; background: linear-gradient(#5a0d0d, #2a0606);
+  border: 3px solid #ffd43b; box-shadow: 0 0 18px rgba(255,212,59,.45); color: #fff; }
+.slot-jp.show { display: block; }
+.slot-jp .jp-lbl { display: block; font-size: 13px; letter-spacing: 3px; color: #ffd43b; font-weight: bold; }
+.slot-jp b { display: block; font-size: 40px; line-height: 1.05; color: #ffd43b; font-family: 'Courier New', monospace; text-shadow: 0 0 12px rgba(255,212,59,.7); }
+.slot-jp .jp-sub { display: block; font-size: 12px; color: #f5d48a; }
+.jp-box em.jp-prog { display: block; font-style: normal; font-size: 30px; font-weight: bold; color: #ffd43b; margin-top: 10px; text-shadow: 0 0 14px #ffd43b; }
+.jp-why { color: #ffd43b; font-size: 18px; margin: 0 0 6px; }
+@media (max-height: 500px), (max-width: 600px) { .slot-jp { margin-bottom: 6px; padding: 3px 14px 4px; } .slot-jp b { font-size: 26px; } .slot-jp .jp-lbl { font-size: 10px; letter-spacing: 2px; } .jp-box em.jp-prog { font-size: 18px; } }
+@media (max-height: 500px) { .slot-jp { padding: 2px 10px 3px; } .slot-jp .jp-sub { display: none; } .slot-jp b { font-size: 22px; } }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1845,7 +1857,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 18:45"; window.SET_BUILD = 126;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 19:54"; window.SET_BUILD = 127;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2291,7 +2303,7 @@ window.onerror = function (msg, src, line) {
       { key: 'grid', label: 'Machine', choices: [[3, '3 cards'], [9, '3 x 3 grid']], def: 0,
         help: '3 x 3 grid: nine cards, and every row, column and diagonal (8 lines) that is a set pays 4 per feature that differs, times your bet. About 1 spin in 10 hits a set, and some hit two or more.' },
       { key: 'wild', label: 'Wild Bens', choices: [[false, 'Off'], [true, 'On']], def: 0,
-        help: 'Ben faces show up now and then and count as any card, so a line with a Ben is always a set. Three Bens is the jackpot. Payouts shift a little to keep it fair.' }] }
+        help: 'Ben faces show up now and then and count as any card, so a line with a Ben is always a set. Three Bens is the jackpot. Payouts shift a little to keep it fair. Signed in, 1 in 10 of each bet also feeds the family\'s progressive jackpot, and 3 Bens anywhere wins it all.' }] }
   };
   var chosen = {};   // mode -> {key: choiceIndex}; saved per player on this device (user, 2026-12-10: "default to last setting")
   var chosenWho = null;
@@ -3649,6 +3661,8 @@ window.onerror = function (msg, src, line) {
       rows.push(['Spins', game.spins]);
       rows.push(['Sets hit', game.setsHit + (game.spins ? ' (1 in ' + (game.setsHit ? Math.round(game.spins / game.setsHit) : game.spins) + ' spins)' : '')]);
       if (game.opt.grid !== 9) rows.push(['So close (3 of 4)', game.nears]);
+      if (game.jpWon) rows.push(['&#127920; Progressive jackpot', '+' + game.jpWon + ' BenCoins']);
+      else if (game.jpFed) rows.push(['Added to the progressive jackpot', Math.floor(game.jpFed * 10) / 10]);
       rows.push(['Biggest win', game.bestWin]);
       rows.push(['Time', fmtTime(ms)]);
     } else if (game.mode === 'drop') {
@@ -4446,6 +4460,57 @@ window.onerror = function (msg, src, line) {
   //  3 cards: each card is a Ben 6% of the time. Set 10 per feature, 3 of 4 = 3, one Ben = 2, two Bens = 10, three Bens = 200.
   //  3 x 3:   each spot is a Ben 2% of the time. Set line 2 per feature, a line with a Ben = 1, three or more Bens anywhere = 50.
   var WILD3 = { q: 0.06, set: 10, near3: 3, one: 2, two: 10, three: 200 }, WILD9 = { q: 0.02, set: 2, line: 1, bonus: 50 };
+
+  // Progressive jackpot (update44.sql, user 2026-12-19): 10% of every signed-in BenCoin bet on a Wild Bens machine goes into
+  // one family-wide pot (started at 1000, back-figured from past Wild Bens bets). 3 Bens anywhere wins the whole pot, on top of
+  // the machine's own 3-Ben prize, and it restarts at 1000. Guests and the hidden test account never feed or win it.
+  var JP_RATE = 0.10, jpPot = null, jpLast = null;
+  function jpOn() { return !!(game && game.mode === 'slots' && game.opt.wild && game.opt.coins === true && me && onlineOn); }
+  function jpShow() {
+    var el = $('slot-jp'); if (!el) return;
+    if (!game || game.mode !== 'slots' || !game.opt.wild || !onlineOn) { el.className = 'slot-jp'; return; }
+    el.className = 'slot-jp show';
+    el.innerHTML = '<span class="jp-lbl">PROGRESSIVE JACKPOT</span><b>' + (jpPot == null ? '&hellip;' : Math.floor(jpPot).toLocaleString()) + '</b>' +
+      '<span class="jp-sub">' + (jpOn() ? '3 Bens anywhere wins it all' : 'Sign in to play for it') +
+      (jpLast ? '<br>Last won by ' + esc(jpLast.name) + ': ' + (+jpLast.amount).toLocaleString() : '') + '</span>';
+  }
+  function jpRefresh() { if (onlineOn) rpc('jackpot_peek', {}, function (ok, r) { if (ok && r) { jpPot = +r.pot; jpLast = r.last || null; jpShow(); } }); }
+  function jpFeed(bet) {
+    if (!jpOn()) return;
+    var g = game; g.jpFed = Math.round(((g.jpFed || 0) + bet * JP_RATE) * 100) / 100;
+    if (jpPot != null) jpPot += bet * JP_RATE;
+    jpShow();
+    rpc('jackpot_feed', { p_name: me.name, p_pin: me.pin, p_bet: bet }, function (ok, r) {
+      if (ok && r && r.pot != null && (jpPot == null || Math.floor(jpPot) !== +r.pot)) { jpPot = +r.pot; jpShow(); }
+    });
+  }
+  function jpWin(prize) {
+    if (!jpOn()) return;
+    var g = game;
+    rpc('jackpot_win', { p_name: me.name, p_pin: me.pin, p_bet: g.bet, p_grid: g.opt.grid === 9 ? 9 : 3 }, function (ok, r) {
+      if (!ok || !r) { toast('slots', 'The progressive jackpot didn\'t reach the server (no internet?)', 'bad', 3000); return; }
+      jpPot = +r.pot;
+      if (r.test) { jpShow(); toast('slots', 'Test account: the progressive jackpot isn\'t paid', 'info', 2500); return; }
+      var won = +r.won || 0;
+      if (won) jpLast = { name: me.name, amount: won };
+      jpShow();
+      if (!won) return;
+      g.jpWon = (g.jpWon || 0) + won; g.jpHits = (g.jpHits || 0) + 1;
+      if (g !== game || g.over) { toast('menu', '&#127920; Progressive jackpot! +' + won + ' BenCoins added to your balance', 'good', 5000); return; }
+      // The server already put it on the balance, so it goes on the table without a second BenCoin save.
+      g.coinSynced = (g.coinSynced == null ? g.opt.credits : g.coinSynced) + won;
+      if (g.wallet != null) g.wallet += won;
+      g.credits += won; g.points = g.credits;
+      if (prize + won > g.bestWin) g.bestWin = prize + won;
+      if (g.credits > g.peak) g.peak = g.credits;
+      setStat('st-cred', g.credits);
+      slotsJackpot(prize + won, null, 'JACKPOT!', 'PROGRESSIVE JACKPOT +' + won.toLocaleString() + ' BenCoins');
+      $('slot-why').insertAdjacentHTML('afterbegin', '<p class="jp-why">&#127920; Progressive jackpot: <b>+' + won.toLocaleString() + '</b> BenCoins</p>');
+      if (!g.spinning) { $('slot-spin').disabled = g.credits < g.bet; }
+    });
+  }
+  HOWTO.slots += '<h4>&#127920; Progressive jackpot</h4><p>With <b>Wild Bens</b> on and signed in, 1 in 10 of every BenCoin you bet goes into one jackpot shared by the whole family. ' +
+    'It grows with every spin, from everyone. <b>3 Bens anywhere</b> (3 Bens on the 3-card machine, 3 or more on the 3x3) wins the whole jackpot, on any bet, on top of the 3-Ben prize. Then it starts again at 1000.</p>';
   // Pay table rows for the current machine, biggest first: [key, label, pays per 1 credit bet].
   function slotsRows() {
     var w = game.opt.wild, g9 = game.opt.grid === 9, m = g9 ? (w ? WILD9.set : SLOT_GRID_MULT) : (w ? WILD3.set : SLOT_SET_MULT), rows = [];
@@ -4457,7 +4522,7 @@ window.onerror = function (msg, src, line) {
     return rows.sort(function (a, b) { return b[2] - a[2]; });
   }
   function slotsTable() {
-    var h = '<table class="pay-table"><tr><th>' + (game.opt.grid === 9 ? 'Any row, column or diagonal' : 'Pays') + '</th><th>Bet ' + game.bet + '</th></tr>';
+    var h = '<div class="slot-jp" id="slot-jp"></div><table class="pay-table"><tr><th>' + (game.opt.grid === 9 ? 'Any row, column or diagonal' : 'Pays') + '</th><th>Bet ' + game.bet + '</th></tr>';
     slotsRows().forEach(function (r) { h += '<tr data-k="' + r[0] + '"><td>' + r[1] + '</td><td>' + r[2] * game.bet + '</td></tr>'; });
     return h + '</table>';
   }
@@ -4475,14 +4540,14 @@ window.onerror = function (msg, src, line) {
     el.className = 'slot-win show' + (win >= 20 * game.bet ? ' big' : '');
     if (jackpot) slotsJackpot(win, null, jackpot === 'big' ? 'BIG WIN!' : 'JACKPOT!');
   }
-  function slotsJackpot(win, id, label) {
+  function slotsJackpot(win, id, label, sub) {
     label = label || 'JACKPOT!';
     var ben = label === 'JACKPOT!';
     var j = $(id || 'slot-jackpot'), conf = '', cols = ['#e03131', '#2f9e44', '#7048e8', '#ffd43b', '#4dabf7'];
     for (var i = 0; i < 60; i++) conf += '<i style="left:' + Math.random() * 100 + '%;background:' + cols[i % 5] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) +
       's;animation-duration:' + (1.8 + Math.random() * 1.6).toFixed(2) + 's"></i>';
     j.innerHTML = conf + '<div class="jp-box' + (ben ? '' : ' jp-big') + '">' + (ben ? '<div class="jp-ben">' + C.cardBackSVG() + '</div>' : '<div class="jp-star">&#127881;</div>') +
-      '<b>' + label + '</b><span>+' + win + ' credits</span></div>';
+      '<b>' + label + '</b><span>+' + win + ' credits</span>' + (sub ? '<em class="jp-prog">' + sub + '</em>' : '') + '</div>';
     j.className = 'slot-jackpot show';
     clearTimeout(slotsJackpot.t);
     // A JACKPOT (three Bens) stays up until tapped, and auto spin waits for it; BIG WIN and DOUBLE SET close
@@ -4510,6 +4575,7 @@ window.onerror = function (msg, src, line) {
     $('slot-reels').className = 'slot-reels' + (nCells === 9 ? ' grid9' : '');
     $('slot-pay').innerHTML = slotsTable();
     $('slot-why').innerHTML = '<p class="slot-hint">Tap Spin. A set pays big!</p>';
+    jpShow(); jpRefresh();
     slotsBet(1);
     showScreen('slots');
   }
@@ -4518,7 +4584,7 @@ window.onerror = function (msg, src, line) {
     game.bet = b;
     var bs = document.querySelectorAll('.slot-bet');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', +bs[i].getAttribute('data-bet') === b);
-    $('slot-pay').innerHTML = slotsTable();
+    $('slot-pay').innerHTML = slotsTable(); jpShow();
     $('slot-spin').disabled = game.credits < b;
   }
   function slotsSpin() {
@@ -4527,6 +4593,7 @@ window.onerror = function (msg, src, line) {
     game.spinning = true; game.spins++;
     game.credits -= game.bet; game.points = game.credits;
     setStat('st-cred', game.credits); setStat('st-spins', game.spins);
+    jpFeed(game.bet);
     $('slot-spin').disabled = true;
     $('slot-why').innerHTML = '';
     slotsMark([]); slotsWinShow(0); slotsDrawLines([]);
@@ -4576,6 +4643,7 @@ window.onerror = function (msg, src, line) {
       slotsMark(['ben' + bens]);
       slotsPay(bw, bens === 3 ? 'JACKPOT! Three Bens: +' + bw : (bens === 2 ? 'Two wild Bens: +' : 'Wild Ben makes a set: +') + bw,
         bens === 1 ? '<p class="slot-hint">Ben fills in as whatever card completes the set.</p>' : '', bens === 3);
+      if (bens === 3) jpWin(bw);
       return;
     }
     var good = C.ATTRS.filter(function (a) { return (k[0][a] + k[1][a] + k[2][a]) % 3 === 0; }).length, win = 0, msg;
@@ -4614,6 +4682,7 @@ window.onerror = function (msg, src, line) {
     var bens = k.filter(function (x) { return !x; }).length;
     if (bens >= 3) {
       var bonus = WILD9.bonus * game.bet; win += bonus; lines.push('Three Bens! Bonus +' + bonus); keys.push('ben3'); jack = true;
+      jpWin(bonus);
       k.forEach(function (x, i) { if (!x) hit[i] = 1; });
     }
     SLOT_LINES.forEach(function (L, li) {
@@ -7356,6 +7425,15 @@ window.onerror = function (msg, src, line) {
       if (!ok || !r || r.coins == null) return;
       myCoins = +r.coins; meLabel();
       if (r.added && Date.now() - coinToast > 5000) { coinToast = Date.now(); toast('menu', '+' + r.added + ' BenCoins arrived! You have ' + r.coins + '.', 'good', 3000); }
+      // Milestone bonuses (update42 + update44): the server pays them; this shows the news once.
+      rpc('milestone_news', { p_name: me.name, p_pin: me.pin }, function (ok2, list) {
+        if (!ok2 || !list || !list.length) return;
+        var msg = list.map(function (m) {
+          return m.kind === 'hundred' ? '100 games played! +' + m.coins + ' BenCoins'
+            : 'Game #' + m.n + ' on the site' + (m.how === 'next' ? ' was a guest\'s, so it passed to your game' : m.how === 'back' ? ' (paid back)' : '') + ': +' + m.coins + ' BenCoins';
+        }).join(' \u2022 ');
+        coinToast = Date.now(); toast('menu', '\uD83C\uDF89 ' + msg + '. Thanks for playing!', 'good', 7000);
+      });
     });
   }
   window.setRefreshCoins = refreshCoins;
@@ -8238,6 +8316,11 @@ window.onerror = function (msg, src, line) {
     var dev = guestDevice(), at = pay.at;
     if (dev) rpc('submit_guest', { p_device: dev, p_mode: pay.p_mode, p_key: pay.p_key, p_score: pay.p_score, p_extra: pay.p_extra }, function (ok, id) {
       if (!ok || !id) return;
+      // Site milestone (update44.sql): a guest who just played game #100, #500... can sign in now to claim it.
+      rpc('guest_milestone', { p_id: id }, function (ok3, m) {
+        var b = $('gs-save');
+        if (ok3 && m && m.n && b) b.closest('tr').insertAdjacentHTML('beforebegin', '<tr class="rec-head guest-beat"><td colspan="2">\uD83C\uDF89 That was game #' + m.n + ' on the site! Sign in or join now to claim ' + m.coins + ' BenCoins. If a signed-in player finishes a game first, it goes to them.</td></tr>');
+      });
       try { var g = JSON.parse(localStorage.getItem('setGuestGame')); if (g && g.at === at) { g.guestId = id; localStorage.setItem('setGuestGame', JSON.stringify(g)); } } catch (e) { /* ignore */ }
     });
     var top = game.familyTop, beat = pay.p_score > 0 && (top == null || pay.p_score > top);
