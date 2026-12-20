@@ -1307,15 +1307,15 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .rc-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; overflow: hidden; }
 #racer.rc-port .rc-area { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
 .rc-road { position: absolute; left: 0; right: 0; top: 0; bottom: 0; touch-action: none; --rcu: 50px; --rco: 0px;
-  background: repeating-linear-gradient(180deg, #4f9d46 0, #4f9d46 calc(var(--rcu) * 1.5), #5aab4f calc(var(--rcu) * 1.5), #5aab4f calc(var(--rcu) * 3));
+  background-image: repeating-linear-gradient(180deg, #4f9d46 0, #4f9d46 calc(var(--rcu) * 1.5), #5aab4f calc(var(--rcu) * 1.5), #5aab4f calc(var(--rcu) * 3));
   background-position: 0 var(--rco); }
 .rc-strip { position: absolute; top: 0; bottom: 0; background: #50555c; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
 .rc-strip::before, .rc-strip::after { content: ''; position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px;
-  background: repeating-linear-gradient(180deg, #f1f3f5 0, #f1f3f5 calc(var(--rcu) * 1.4), transparent calc(var(--rcu) * 1.4), transparent calc(var(--rcu) * 3));
+  background-image: repeating-linear-gradient(180deg, #f1f3f5 0, #f1f3f5 calc(var(--rcu) * 1.4), transparent calc(var(--rcu) * 1.4), transparent calc(var(--rcu) * 3));
   background-position: 0 var(--rco); opacity: .75; }
 .rc-strip::before { left: 33.33%; } .rc-strip::after { left: 66.67%; }
 .rc-curb { position: absolute; top: 0; bottom: 0; width: calc(var(--rcu) * .22);
-  background: repeating-linear-gradient(180deg, #e03131 0, #e03131 calc(var(--rcu) * .5), #fff calc(var(--rcu) * .5), #fff calc(var(--rcu) * 1));
+  background-image: repeating-linear-gradient(180deg, #e03131 0, #e03131 calc(var(--rcu) * .5), #fff calc(var(--rcu) * .5), #fff calc(var(--rcu) * 1));
   background-position: 0 var(--rco); }
 .rc-curb.l { left: calc(var(--rcu) * -.22); } .rc-curb.r { right: calc(var(--rcu) * -.22); }
 .rc-objs { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
@@ -1868,7 +1868,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 23:53"; window.SET_BUILD = 129;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-20 07:05"; window.SET_BUILD = 130;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
