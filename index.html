@@ -1894,7 +1894,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-20 15:36"; window.SET_BUILD = 133;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-20 16:56"; window.SET_BUILD = 134;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -6368,11 +6368,17 @@ window.onerror = function (msg, src, line) {
         game.log.push({ at: rcAt(), swap: cardId(nc), by: s.kind });
         toast('racer', s.kind === 'bridge' ? 'Under the bridge: new card!' : 'Pit stop: new card!', 'info', 1200);
         $('rc-car').classList.remove('swap'); void $('rc-car').offsetWidth; $('rc-car').classList.add('swap');
+        clearTimeout(rcFlash.s); rcFlash.s = setTimeout(function () { $('rc-car').classList.remove('swap'); }, 750);
       } else if (s.kind === 'garage') game.future = game.card;
     });
     game.swapsL = game.swapsL.filter(function (s) { return !s.done; });
   }
-  function rcFlash(kind) { var r = $('rc-road'); r.classList.remove('flash-good', 'flash-bad'); void r.offsetWidth; r.classList.add('flash-' + kind); }
+  // The flash and the new-card pop are taken off again once they've played, so replays (which redraw the screen many
+  // times a second and so restart every animation) show them once instead of pulsing (user 2026-12-20).
+  function rcFlash(kind) {
+    var r = $('rc-road'); r.classList.remove('flash-good', 'flash-bad'); void r.offsetWidth; r.classList.add('flash-' + kind);
+    clearTimeout(rcFlash.t); rcFlash.t = setTimeout(function () { r.classList.remove('flash-good', 'flash-bad'); }, 550);
+  }
   function rcLevelUp() {
     game.level++;
     rcBanner('Level ' + (game.level + 1), 'Faster!' + (game.level === 1 ? ' Walls with two gaps from now on' : ''));
@@ -9785,6 +9791,7 @@ window.onerror = function (msg, src, line) {
       for (var j = 0; j < d.frames.length; j++) if (d.frames[j][0] > m) { if (marks[marks.length - 1] !== j) marks.push(j); break; }
     });
     RP = { list: list, t: t, i: 0, playing: false, speed: 1, timer: null, sid: d.sid, d: d, back: back, marks: marks };
+    if (d.sid === 'racer') rpRacerFx();
     $('rp-pset').style.display = $('rp-nset').style.display = marks.length ? '' : 'none';
     $('rp-title').textContent = 'Replay #' + r.id + ' · ' + (r.name || '') + ' · ' + (r.mode || '') + (r.score != null ? ' · score ' + (+r.score) : '') +
       (r.played_at ? ' · ' + new Date(r.played_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '');
@@ -9798,6 +9805,30 @@ window.onerror = function (msg, src, line) {
     $('rp-seek').max = list.length - 1;
     rpFit(); rpShow(0); fr.style.visibility = '';
     rpToggle(true);
+  }
+  // Set Racer replays: older games left the green/red flash and the new-card pop on until the next gate, and every redraw
+  // restarted them, so they pulsed. Note when each one starts and drop it from the picture after it has played once.
+  function rpRacerFx() {
+    var fx = [], prev = { f: '', s: false, ft: 0, st: 0 };
+    RP.list.forEach(function (ids, j) {
+      var road = '', car = '';
+      for (var k = 0; k < ids.length; k++) {
+        var piece = RP.d.pool[ids[k]];
+        if (!road && piece.indexOf('id="rc-road"') >= 0) road = piece;
+        else if (!car && piece.indexOf('id="rc-car"') >= 0) car = piece;
+        if (road && car) break;
+      }
+      var m = road.match(/flash-(good|bad)/), f = m ? m[1] : '', sw = /class="[^"]*\bswap\b/.test(car);
+      var cur = { f: f, s: sw, ft: f && f === prev.f ? prev.ft : RP.t[j], st: sw && prev.s ? prev.st : RP.t[j] };
+      fx.push(cur); prev = cur;
+    });
+    RP.fx = fx;
+  }
+  function rpRacerStrip(html, i) {
+    var x = RP.fx[i], now = RP.t[i];
+    if (x.f && now - x.ft > 550) html = html.replace(/(class="rc-road)[^"]*(")/, '$1$2');
+    if (x.s && now - x.st > 750) html = html.replace(/(class="rc-car[^"]*?) swap\b/, '$1');
+    return html;
   }
   function rpFit() {
     if (!RP) return;
@@ -9814,6 +9845,7 @@ window.onerror = function (msg, src, line) {
       var html = RP.list[RP.i].map(function (x) { return RP.d.pool[x]; }).join(''), cls = html.match(/^<!--cls ([^>]*)-->/);
       // Older replays didn't record the screen's classes: a Setris game on a phone in portrait was in its narrow layout.
       el.className = cls ? cls[1].replace(/\bactive\b/, '') + ' active' : 'screen active' + (RP.sid === 'drop' && RP.d.w < 640 && RP.d.h > RP.d.w ? ' drop-narrow' : '');
+      if (RP.fx) html = rpRacerStrip(html, RP.i);
       el.innerHTML = html.replace(/<svg data-k="([^"]+)"><\/svg>/g, function (m, k) { return rpCard(k); });
     }
     $('rp-seek').value = RP.i;
