@@ -1591,6 +1591,28 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .cl-table .small { color: #9fb2c6; }
 #on-coins.tap { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
 @media (max-width: 600px) { .cl-table { font-size: 14px; } .cl-table td, .cl-table th { padding: 6px 4px; } .cl-table .cl-when { font-size: 12px; } }
+/* Rouleset: the spin's result sits beside SPIN (user 2026-12-20). Screens under 500px wide keep it in the top bar. */
+.rl-res { flex: 0 0 auto; width: 112px; height: 52px; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: 22px; font-weight: bold; color: #fff; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.rl-res small { font-size: 14px; }
+.rl-res.show { opacity: 1; }
+.rl-res.good { background: #2f9e44; } .rl-res.bad { background: #c92a2a; } .rl-res.info { background: #3b5bdb; }
+@media (min-width: 601px) and (max-width: 900px) and (min-height: 501px) {
+  .rl-ctrl { gap: 6px; }
+  .rl-chipv { width: 50px; height: 50px; font-size: 19px; }
+  #rl-spinbtn { width: 130px; }
+  .rl-res { width: 92px; font-size: 19px; }
+  .rl-res small { font-size: 12px; }
+}
+@media (max-height: 500px), (max-width: 600px) {
+  .rl-res { width: 70px; height: 42px; font-size: 15px; gap: 3px; border-radius: 21px; }
+  .rl-res small { font-size: 10px; }
+}
+@media (max-width: 500px) { .rl-res { display: none; } }
+@media (min-width: 441px) and (max-width: 560px) {
+  .rl-ctrl { gap: 3px; padding: 0 3px; }
+  .rl-chipv { width: 38px; height: 38px; font-size: 15px; flex-shrink: 0; }
+}
 
 </style>
 <title>SET Game</title>
@@ -1797,6 +1819,7 @@ window.onerror = function (msg, src, line) {
     <div class="rl-count" id="rl-count"></div>
     <button id="rl-undo">Undo</button><button id="rl-clear">Clear</button>
     <button id="rl-spinbtn" class="primary">SPIN</button>
+    <div class="rl-res" id="rl-res"></div>
   </div>
 </div>
 
@@ -1871,7 +1894,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-20 07:53"; window.SET_BUILD = 132;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-20 15:36"; window.SET_BUILD = 133;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3734,6 +3757,9 @@ window.onerror = function (msg, src, line) {
         rows.unshift(['Always taking a top-scoring set', game.topSetLo === game.topSetHi ? game.topSetLo : game.topSetLo + ' to ' + game.topSetHi]);
         rows.unshift(['Best possible for this deal', (game.dealExact ? '' : 'at least ') + game.dealBest]);
         rows.unshift(['Best set on each table you saw', game.maxPoints]);
+        // Perfect game (user, 2026-12-20): matched the deal's exact best, finished, no help. update52.sql pays 20000.
+        if (game.dealExact && game.over && !game.quitEarly && !game.helps && game.points >= game.dealBest)
+          rows.unshift(['&#127942; Perfect game!', me ? '+20,000 BenCoins' : 'Worth 20,000 BenCoins once saved under your name']);
       } else if (game.mode !== 'son' && game.mode !== 'whack' && game.mode !== 'rain' && game.mode !== 'racer') rows.unshift(['Best possible score', game.maxPoints]);
     }
     if (game.pauses || game.resumes) rows.push(['Paused', (game.pauses || 0) + ' time' + (game.pauses === 1 ? '' : 's') +
@@ -5065,6 +5091,7 @@ window.onerror = function (msg, src, line) {
     rlChipV(1);
     showScreen('roul');
     rlSize();
+    $('rl-res').className = 'rl-res';
     rlRender();
     rlSay('Pick a chip, tap the board to bet' + (rlMax() ? ' (up to ' + rlMax() + ' chips)' : '') + ', then <b>SPIN</b>.');
   }
@@ -5191,6 +5218,7 @@ window.onerror = function (msg, src, line) {
     game.credits -= stake; game.points = game.credits; game.staked += stake; game.chipsBet += game.chips.length;
     setStat('st-cred', game.credits); setStat('st-spins', game.spins);
     $('rl-win').className = 'slot-win';
+    $('rl-res').className = 'rl-res';
     var pk = rlPockets(), P = pk.length, seg = 360 / P, res = [];
     for (var w = 0; w < 3; w++) {
       var p = Math.floor(C.rng() * P), k = pk[p];
@@ -5359,8 +5387,12 @@ window.onerror = function (msg, src, line) {
     var ws = $('rl-win');
     if (win) { ws.innerHTML = '<span>WIN</span> +' + win; void ws.offsetWidth; ws.className = 'slot-win show' + (win >= 20 * Math.max(1, stake) ? ' big' : ''); }
     var msg = trip ? '3 OF A KIND! All three wheels on the same card' : pair ? 'PAIR! Two wheels on the same card' : isSet ? 'SET! The wheels made a ' + d + '-point set' : bens ? (bens > 1 ? bens + ' Bens!' : 'Ben!') + ' No set this spin' : 'No set this spin';
-    rlSay((isSet || pair ? '&#127881; <b>' + msg + '</b>' : msg) + (win ? '. You won <b>' + win + '</b>' : '. No win') + (stake <= game.credits ? '. Same bets? Tap <b>SPIN</b>.' : '.'));
-    toast('roul', win ? 'WIN +' + win : 'No win', win > stake ? 'good' : win ? 'info' : 'bad', 1500);
+    // The spin's result sits beside SPIN until the next spin (user 2026-12-20: it didn't fit in the top bar on tablets).
+    var rs = $('rl-res');
+    rs.innerHTML = win ? '<small>WIN</small> +' + win : 'No win';
+    rs.className = 'rl-res show ' + (win > stake ? 'good' : win ? 'info' : 'bad');
+    if (!rs.offsetWidth) toast('roul', win ? 'WIN +' + win : 'No win', win > stake ? 'good' : win ? 'info' : 'bad', 1500);
+    rlSay((isSet || pair ? '&#127881; <b>' + msg + '</b>' : msg) + (rs.offsetWidth ? '' : win ? '. You won <b>' + win + '</b>' : '. No win') + (stake <= game.credits ? '. Same bets? Tap <b>SPIN</b>.' : '.'));
     var setWin = (isSet && ((game.bets['s:set'] || 0) + (game.bets['s:d' + d] || 0)) > 0) || (pair && game.bets['s:pair']) || (trip && game.bets['s:trip']);
     if (setWin && win >= 100) slotsJackpot(win, 'rl-jackpot', trip ? '3 OF A KIND!' : pair && game.bets['s:pair'] && !(isSet && (game.bets['s:set'] || game.bets['s:d' + d])) ? 'PAIR WIN!' : 'SET WIN!');
     if (game.credits < 1) { setTimeout(casinoBroke, 1300); return; }
@@ -7458,6 +7490,7 @@ window.onerror = function (msg, src, line) {
         var msg = list.map(function (m) {
           return m.kind === 'hundred' ? '100 games played! +' + m.coins + ' BenCoins'
             : m.kind === 'allsets' ? 'All 1080 sets found! +' + m.coins + ' BenCoins'
+            : m.kind === 'perfect' ? 'Perfect Classic game (' + m.score + ' of ' + m.best + ')! +' + m.coins + ' BenCoins'
             : 'Game #' + m.n + (m.kind === 'day' ? ' of the day' : ' on the site') + (m.how === 'next' ? ' was a guest\'s, so it passed to your game' : m.how === 'back' ? ' (paid back)' : '') + ': +' + m.coins + ' BenCoins';
         }).join(' \u2022 ');
         coinToast = Date.now(); toast('menu', '\uD83C\uDF89 ' + msg + '. Thanks for playing!', 'good', 7000);
