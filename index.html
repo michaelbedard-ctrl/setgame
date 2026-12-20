@@ -1857,7 +1857,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 19:54"; window.SET_BUILD = 127;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-19 21:29"; window.SET_BUILD = 128;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2303,7 +2303,7 @@ window.onerror = function (msg, src, line) {
       { key: 'grid', label: 'Machine', choices: [[3, '3 cards'], [9, '3 x 3 grid']], def: 0,
         help: '3 x 3 grid: nine cards, and every row, column and diagonal (8 lines) that is a set pays 4 per feature that differs, times your bet. About 1 spin in 10 hits a set, and some hit two or more.' },
       { key: 'wild', label: 'Wild Bens', choices: [[false, 'Off'], [true, 'On']], def: 0,
-        help: 'Ben faces show up now and then and count as any card, so a line with a Ben is always a set. Three Bens is the jackpot. Payouts shift a little to keep it fair. Signed in, 1 in 10 of each bet also feeds the family\'s progressive jackpot, and 3 Bens anywhere wins it all.' }] }
+        help: 'Ben faces show up now and then and count as any card, so a line with a Ben is always a set. Three Bens is the jackpot. Payouts shift a little to keep it fair. Signed in, 1 in 10 of each bet also feeds the family\'s progressive jackpot, and 3 Bens in a line (any row, column or diagonal on the 3x3) wins it all.' }] }
   };
   var chosen = {};   // mode -> {key: choiceIndex}; saved per player on this device (user, 2026-12-10: "default to last setting")
   var chosenWho = null;
@@ -4462,7 +4462,7 @@ window.onerror = function (msg, src, line) {
   var WILD3 = { q: 0.06, set: 10, near3: 3, one: 2, two: 10, three: 200 }, WILD9 = { q: 0.02, set: 2, line: 1, bonus: 50 };
 
   // Progressive jackpot (update44.sql, user 2026-12-19): 10% of every signed-in BenCoin bet on a Wild Bens machine goes into
-  // one family-wide pot (started at 1000, back-figured from past Wild Bens bets). 3 Bens anywhere wins the whole pot, on top of
+  // one family-wide pot (started at 1000, back-figured from past Wild Bens bets). 3 Bens in a line wins the whole pot, on top of
   // the machine's own 3-Ben prize, and it restarts at 1000. Guests and the hidden test account never feed or win it.
   var JP_RATE = 0.10, jpPot = null, jpLast = null;
   function jpOn() { return !!(game && game.mode === 'slots' && game.opt.wild && game.opt.coins === true && me && onlineOn); }
@@ -4471,7 +4471,7 @@ window.onerror = function (msg, src, line) {
     if (!game || game.mode !== 'slots' || !game.opt.wild || !onlineOn) { el.className = 'slot-jp'; return; }
     el.className = 'slot-jp show';
     el.innerHTML = '<span class="jp-lbl">PROGRESSIVE JACKPOT</span><b>' + (jpPot == null ? '&hellip;' : Math.floor(jpPot).toLocaleString()) + '</b>' +
-      '<span class="jp-sub">' + (jpOn() ? '3 Bens anywhere wins it all' : 'Sign in to play for it') +
+      '<span class="jp-sub">' + (jpOn() ? '3 Bens in a line wins it all' : 'Sign in to play for it') +
       (jpLast ? '<br>Last won by ' + esc(jpLast.name) + ': ' + (+jpLast.amount).toLocaleString() : '') + '</span>';
   }
   function jpRefresh() { if (onlineOn) rpc('jackpot_peek', {}, function (ok, r) { if (ok && r) { jpPot = +r.pot; jpLast = r.last || null; jpShow(); } }); }
@@ -4510,7 +4510,7 @@ window.onerror = function (msg, src, line) {
     });
   }
   HOWTO.slots += '<h4>&#127920; Progressive jackpot</h4><p>With <b>Wild Bens</b> on and signed in, 1 in 10 of every BenCoin you bet goes into one jackpot shared by the whole family. ' +
-    'It grows with every spin, from everyone. <b>3 Bens anywhere</b> (3 Bens on the 3-card machine, 3 or more on the 3x3) wins the whole jackpot, on any bet, on top of the 3-Ben prize. Then it starts again at 1000.</p>';
+    'It grows with every spin, from everyone. <b>3 Bens in a line</b> (all 3 cards on the 3-card machine, or any row, column or diagonal on the 3x3) wins the whole jackpot, on any bet, on top of the 3-Ben prize. Then it starts again at 1000.</p>';
   // Pay table rows for the current machine, biggest first: [key, label, pays per 1 credit bet].
   function slotsRows() {
     var w = game.opt.wild, g9 = game.opt.grid === 9, m = g9 ? (w ? WILD9.set : SLOT_GRID_MULT) : (w ? WILD3.set : SLOT_SET_MULT), rows = [];
@@ -4682,7 +4682,8 @@ window.onerror = function (msg, src, line) {
     var bens = k.filter(function (x) { return !x; }).length;
     if (bens >= 3) {
       var bonus = WILD9.bonus * game.bet; win += bonus; lines.push('Three Bens! Bonus +' + bonus); keys.push('ben3'); jack = true;
-      jpWin(bonus);
+      // Progressive jackpot only when 3 Bens make a line (user 2026-12-19: harder than anywhere)
+      if (SLOT_LINES.some(function (L) { return !k[L[0]] && !k[L[1]] && !k[L[2]]; })) jpWin(bonus);
       k.forEach(function (x, i) { if (!x) hit[i] = 1; });
     }
     SLOT_LINES.forEach(function (L, li) {
