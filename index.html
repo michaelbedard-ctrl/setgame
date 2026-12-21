@@ -1620,6 +1620,16 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .toast.over-bar { top: 4px; transform: translateX(-50%); font-size: 16px; padding: 6px 16px; max-width: 94vw; }
 /* A message a bit too long for the top bar first tries smaller text there */
 .bar .bar-msg.tight { font-size: 13px; padding: 3px 8px; line-height: 1.1; margin: 0 4px; }
+/* Rouleset auto spin (hold SPIN) and the set-making card on wheel 3 (user 2026-12-21) */
+#rl-spinbtn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; line-height: 1; }
+#rl-spinbtn small { display: block; font-size: 11px; letter-spacing: 0; font-weight: normal; margin-top: 3px; }
+#rl-spinbtn.rl-auto { background: #e8590c; animation: rlauto 1s ease-in-out infinite alternate; }
+@keyframes rlauto { from { box-shadow: 0 0 0 0 rgba(255,146,43,.0); } to { box-shadow: 0 0 0 5px rgba(255,146,43,.55), 0 0 18px rgba(255,146,43,.8); } }
+.rl-tgtp { fill: #ffd43b; stroke: #fff; stroke-width: .9; }
+.rl-zc.rl-tgt { border-radius: 8px; box-shadow: 0 0 0 3px #ffd43b, 0 0 16px 4px rgba(255,212,59,.9); }
+.rl-zc.rl-tgt::after { content: ''; position: absolute; inset: 0; border-radius: 8px; background: rgba(255,196,0,.55); mix-blend-mode: multiply; pointer-events: none; }
+.rl-zc.rl-tgt svg { position: relative; }
+@media (max-width: 600px) { #rl-spinbtn small { font-size: 9px; white-space: nowrap; margin-top: 2px; } }
 
 </style>
 <title>SET Game</title>
@@ -1901,7 +1911,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-20 22:57"; window.SET_BUILD = 136;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-21 13:53"; window.SET_BUILD = 137;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2580,7 +2590,7 @@ window.onerror = function (msg, src, line) {
         '<p><b>Bonus:</b> an extra 1-bet side bet on just your first 3 cards. It is paid even if you take bets back, and it can\'t be taken back.</p>' + rideTables() +
         '<p>Tip: pulling back bet 1 is usually right unless your 3 cards are already a set or you hold two cards that pair with lots of others. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>' + BENCOIN_HELP;
       HOWTO.roul = '<h3>Rouleset: how to play</h3><p>SET roulette with <b>three wheels</b>, each holding all 81 cards (and a Ben pocket, unless you turn it off). You bet on one board, then all three wheels spin.</p>' +
-        '<p><b>Placing chips:</b> pick a chip (1, 2 or 5) and tap the board. You can put down up to <b>10 chips</b> a spin (the <b>Table limit</b> option makes it 25, or no limit). Tap the middle of a card to bet on that card, the edge between two cards for a <b>split</b> (both cards), or the corner where four cards meet for a <b>corner</b>. Tap a row\'s shape on the left for the whole <b>row</b>, or a column\'s shading swatch at the top for the whole <b>column</b>. The big <b>1 2 3</b> on the left and the <b>colour</b> bars on top cover 27 cards each, and so do the shape and shading buttons under the board. The <b>set bets</b> under that win when the three wheel cards make a set. <b>Pair</b> wins when two (or all three) wheels stop on the same card, and <b>3 of a kind</b> when all three do. The <b>&#10006; chip</b> button takes chips off: with it picked, each tap on a bet removes one chip from it. Undo takes your last chip back; Clear takes them all. Small screen? Tap the <b>&#128269;</b> in the board\'s top corner, then tap where you want to bet: the board zooms in there. Tap it again to zoom out. Tap any <b>wheel</b> between spins to see the spin history.</p>' +
+        '<p><b>Placing chips:</b> pick a chip (1, 2 or 5) and tap the board. You can put down up to <b>10 chips</b> a spin (the <b>Table limit</b> option makes it 25, or no limit). Tap the middle of a card to bet on that card, the edge between two cards for a <b>split</b> (both cards), or the corner where four cards meet for a <b>corner</b>. Tap a row\'s shape on the left for the whole <b>row</b>, or a column\'s shading swatch at the top for the whole <b>column</b>. The big <b>1 2 3</b> on the left and the <b>colour</b> bars on top cover 27 cards each, and so do the shape and shading buttons under the board. The <b>set bets</b> under that win when the three wheel cards make a set. <b>Pair</b> wins when two (or all three) wheels stop on the same card, and <b>3 of a kind</b> when all three do. The <b>&#10006; chip</b> button takes chips off: with it picked, each tap on a bet removes one chip from it. Undo takes your last chip back; Clear takes them all. Small screen? Tap the <b>&#128269;</b> in the board\'s top corner, then tap where you want to bet: the board zooms in there. Tap it again to zoom out. Tap any <b>wheel</b> between spins to see the spin history. <b>Hold SPIN</b> to start auto spin: it spins the same bets again after a short look at each result. Tap <b>STOP</b> to end it.</p>' +
         '<p><b>Three wheels, one bet:</b> every chip plays on all three wheels and is paid for <b>each wheel</b> that lands on one of its cards. A chip on a single card pays 27 per wheel, so if two wheels stop on it you get 54.</p>' +
         '<p>Your chips stay on the board after a spin: tap <b>SPIN</b> again to play the same bets, or change them first.</p>' + rlPayTable() +
         '<p><b>Ben pocket</b> (option, on to start): like the green zero in roulette, each wheel also has a Ben. A wheel on Ben pays only chips on Ben, and that spin can\'t make a set. That small edge is the house\'s. With it off, every bet pays back exactly what it costs over time, so luck decides.</p>' + BENCOIN_HELP;
@@ -5270,7 +5280,10 @@ window.onerror = function (msg, src, line) {
     box.innerHTML = h;
     var n = game.chips.length, stake = rlStake();
     $('rl-count').innerHTML = 'Chips <b>' + n + '</b>' + (rlMax() ? '/' + rlMax() : '') + '<br>Bet <b>' + stake + '</b>';
-    $('rl-spinbtn').disabled = game.spinning || !n || stake > game.credits;
+    var sb = $('rl-spinbtn');
+    sb.disabled = !game.auto && (game.spinning || !n || stake > game.credits);
+    sb.classList.toggle('rl-auto', !!game.auto);
+    sb.innerHTML = game.auto ? 'STOP<small>auto spin</small>' : 'SPIN';
     $('rl-undo').disabled = game.spinning || !n;
     $('rl-clear').disabled = game.spinning || !n;
     $('roul').classList.toggle('rl-busy', !!game.spinning);
@@ -5287,6 +5300,8 @@ window.onerror = function (msg, src, line) {
     setStat('st-cred', game.credits); setStat('st-spins', game.spins);
     $('rl-win').className = 'slot-win';
     $('rl-res').className = 'rl-res';
+    rlTarget(null);
+    if (game.auto) game.autoSpins = (game.autoSpins || 0) + 1;
     var pk = rlPockets(), P = pk.length, seg = 360 / P, res = [];
     for (var w = 0; w < 3; w++) {
       var p = Math.floor(C.rng() * P), k = pk[p];
@@ -5312,9 +5327,44 @@ window.onerror = function (msg, src, line) {
         $('rl-wh' + w).classList.remove('spinning');
         var zr = $('rl-zrow' + w); if (zr) zr.classList.add('stop');
         $('rl-hub' + w).innerHTML = k == null ? '<div class="rl-hubben on">' + C.benDealerSVG() + '</div>' : '<div class="rl-hubcard">' + C.cardSVG(rlCard(k)) + '</div>';
+        if (w === 1 && res[0] != null && res[1] != null && res[0] !== res[1]) rlTarget(rlIdx(C.third(rlCard(res[0]), rlCard(res[1]))));
         if (w === 2) rlTimers.push(setTimeout(function () { rlSettle(res); }, 350));
       }, (2.4 + w * 0.7) * 1000 + 50));
     });
+  }
+  // Once wheels 1 and 2 have stopped on different cards, the one card that makes a set with them is shaded gold on
+  // wheel 3 and in its close-up strip, so you can watch it go by (user 2026-12-21). null clears it.
+  function rlTarget(k) {
+    game.target = k;
+    var old = document.querySelector('#rl-spin2 .rl-tgtp'); if (old) old.parentNode.removeChild(old);
+    rlZoomLast[2] = null;
+    $('rl-wh2').classList.toggle('rl-hunt', k != null);
+    if (k == null) return;
+    var pk = rlPockets(), P = pk.length, seg = 360 / P, p = pk.indexOf(k), svg = document.querySelector('#rl-spin2 svg');
+    if (p < 0 || !svg) return;
+    function pt(rad, a) { a = (a - 90) * Math.PI / 180; return (rad * Math.cos(a)).toFixed(2) + ',' + (rad * Math.sin(a)).toFixed(2); }
+    var a0 = p * seg - seg * 0.9, a1 = p * seg + seg * 0.9, R = 49.5, r = 29;
+    svg.insertAdjacentHTML('beforeend', '<path class="rl-tgtp" d="M' + pt(R, a0) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(R, a1) + ' L' + pt(r, a1) + ' A' + r + ' ' + r + ' 0 0 0 ' + pt(r, a0) + 'Z"/>');
+  }
+  // Auto spin (user 2026-12-21): hold SPIN to start it. It spins the same bets again after a short look at the
+  // result, until you tap the button (now STOP) or the bets cost more than you have.
+  var rlHoldT = 0, rlHeld = false;
+  function rlAuto(on) {
+    if (!game || game.mode !== 'roul') return;
+    game.auto = !!on;
+    if (on) toast('roul', 'Auto spin on. Tap STOP to end it.', 'info', 1600);
+    rlRender();
+    if (on && !game.spinning) rlSpin();
+  }
+  function rlAutoNext(win, stake) {
+    if (!game.auto) return;
+    if (!game.chips.length || rlStake() > game.credits) { game.auto = false; rlRender(); toast('roul', 'Auto spin stopped: not enough credits for these bets', 'bad', 2000); return; }
+    var wait = win >= 100 ? 4500 : win ? 2600 : 1800;
+    rlTimers.push(setTimeout(function () {
+      if (!game || game.mode !== 'roul' || game.over || !game.auto || game.spinning) return;
+      if ($('howto').classList.contains('show')) { rlAutoNext(win, stake); return; }   // wait while the history or Pays is open
+      rlSpin();
+    }, wait));
   }
   // Close-up while the wheels spin (user 2026-12-19): over the board, one strip per wheel shows the card under the
   // pointer with two on each side, following the real wheel as it slows down. It goes away a moment after the last stop.
@@ -5347,7 +5397,7 @@ window.onerror = function (msg, src, line) {
         var h = '';
         for (var j = 0; j < 7; j++) {
           var k = rlZoomPk[((base + j - 3) % P + P) % P];
-          h += '<div class="rl-zc" style="left:' + Math.round(j * rlZoomStep) + 'px">' + (k < 0 ? C.cardBackSVG() : C.cardSVG(rlCard(k))) + '</div>';
+          h += '<div class="rl-zc' + (w === 2 && k === game.target && k >= 0 ? ' rl-tgt' : '') + '" style="left:' + Math.round(j * rlZoomStep) + 'px">' + (k < 0 ? C.cardBackSVG() : C.cardSVG(rlCard(k))) + '</div>';
         }
         inn.innerHTML = h;
       }
@@ -5463,7 +5513,8 @@ window.onerror = function (msg, src, line) {
     rlSay((isSet || pair ? '&#127881; <b>' + msg + '</b>' : msg) + (rs.offsetWidth ? '' : win ? '. You won <b>' + win + '</b>' : '. No win') + (stake <= game.credits ? '. Same bets? Tap <b>SPIN</b>.' : '.'));
     var setWin = (isSet && ((game.bets['s:set'] || 0) + (game.bets['s:d' + d] || 0)) > 0) || (pair && game.bets['s:pair']) || (trip && game.bets['s:trip']);
     if (setWin && win >= 100) slotsJackpot(win, 'rl-jackpot', trip ? '3 OF A KIND!' : pair && game.bets['s:pair'] && !(isSet && (game.bets['s:set'] || game.bets['s:d' + d])) ? 'PAIR WIN!' : 'SET WIN!');
-    if (game.credits < 1) { setTimeout(casinoBroke, 1300); return; }
+    if (game.credits < 1) { game.auto = false; rlRender(); setTimeout(casinoBroke, 1300); return; }
+    rlAutoNext(win, stake);
   }
   // Spin history (user 2026-12-19): tap any wheel between spins to see every spin so far, newest first.
   function rlHistory() {
@@ -5528,7 +5579,21 @@ window.onerror = function (msg, src, line) {
     area.style.setProperty('--rlW', w + 'px');
     setTimeout(rlRender, 0);
   }
-  $('rl-spinbtn').onclick = rlSpin;
+  (function () {
+    var b = $('rl-spinbtn');
+    b.addEventListener('pointerdown', function () {
+      rlHeld = false; clearTimeout(rlHoldT);
+      if (!game || game.mode !== 'roul' || game.auto || game.spinning) return;
+      rlHoldT = setTimeout(function () { rlHeld = true; rlAuto(true); }, 650);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(rlHoldT); }); });
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    b.onclick = function () {
+      if (rlHeld) { rlHeld = false; return; }
+      if (game && game.mode === 'roul' && game.auto) { rlAuto(false); toast('roul', 'Auto spin off', 'info', 1200); return; }
+      rlSpin();
+    };
+  })();
   $('rl-undo').onclick = function () { if (game && game.mode === 'roul') rlUndo(); };
   $('rl-clear').onclick = function () { if (game && game.mode === 'roul') rlClear(); };
   [].forEach.call(document.querySelectorAll('.rl-chipv'), function (b) { b.onclick = function () { if (game && game.mode === 'roul') rlChipV(+b.getAttribute('data-v')); }; });
@@ -7226,7 +7291,7 @@ window.onerror = function (msg, src, line) {
     roul: { cols: [['Best winnings', 'best', '+'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Total won / lost', 'totNet', '+'],
         ['Spins', 'totSpins'], ['Sets on the wheels', 'totSets'], ['Set bets won', 'totSetWins']],
       extra: function () { var n = game.credits - game.bought; return { peak: game.peak, bestWin: game.bestWin, bestNet: n, totNet: n, totSpins: game.spins,
-        totSets: game.setsOnWheels, totSetWins: game.setBetsWon, chips: game.chipsBet, staked: game.staked, paid: game.won, bens: game.bensOnWheels, pairs: game.pairs || 0, trips: game.trips || 0, byType: game.byType, carry4: game.carry4 }; } },
+        totSets: game.setsOnWheels, totSetWins: game.setBetsWon, chips: game.chipsBet, staked: game.staked, paid: game.won, bens: game.bensOnWheels, pairs: game.pairs || 0, trips: game.trips || 0, autoSpins: game.autoSpins || 0, byType: game.byType, carry4: game.carry4 }; } },
     slots: { cols: [['Best winnings', 'best', '+'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Total won / lost', 'totNet', '+'],
         ['Spins', 'totSpins'], ['Sets', 'totSets'], ['Near misses', 'totNears']],
       extra: function () { var n = game.credits - game.bought; return { peak: game.peak, bestWin: game.bestWin, setsHit: game.setsHit, bestNet: n, totNet: n,
