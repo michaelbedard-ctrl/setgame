@@ -1894,7 +1894,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-20 16:56"; window.SET_BUILD = 134;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-20 19:55"; window.SET_BUILD = 135;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2478,6 +2478,21 @@ window.onerror = function (msg, src, line) {
     '<li>When you\'re <b>signed in</b>, Set Slots and Set It Ride bet your real BenCoins. You sit down with a <b>buy-in</b> (an option, like 100): that\'s your <b>Credits</b> for the session, and the top bar shows the BenCoins you have left off the table. Cash out and your credits go back on your balance. Run out and tap <b>+ Buy in</b> for another round, as long as your balance covers it.</li><li>Every bet and every win is saved to your balance as it happens, so quitting in the middle of a hand doesn\'t undo a loss, and closing the game never loses your credits.</li>' +
     '<li>Run out? Wait for midnight: you\'ll get 100 more.</li><li>Not signed in? You play with free practice credits that don\'t count, and can buy in as often as you like.</li>' +
     '<li>Your balance is on your name button on the main menu. <b>Leaderboards</b> shows who has the most, and each player\'s <b>Stats</b> page shows their balance plus their total won or lost.</li></ul>';
+  // Every way to earn BenCoins (user 2026-12-20). Keep in step with the SQL that pays coins (update5, 39, 40, 42, 44, 45, 50, 52, 54).
+  var COIN_EARN = '<h3>&#128161; How to earn BenCoins</h3><table class="howto-table cl-earn">' +
+    '<tr><td><b>Starting coins</b></td><td>1,000 when you join.</td></tr>' +
+    '<tr><td><b>Every day</b></td><td>100 at midnight (Halifax time). Miss a few days and they all arrive the next time you open the game.</td></tr>' +
+    '<tr><td><b>&ldquo;Chips please&rdquo;</b></td><td>Send a <b>Feedback</b> note with the words &ldquo;chips please&rdquo; in it: 1,000, once a day.</td></tr>' +
+    '<tr><td><b>Your 100th game</b></td><td>5,000, once.</td></tr>' +
+    '<tr><td><b>All 1,080 sets</b></td><td>25,000, once, when you have found every possible set. Sets from any game count.</td></tr>' +
+    '<tr><td><b>Perfect Classic</b></td><td>20,000 every time you finish a Classic game with the best possible score for the deal (plain scoring: all 27 sets, no penalties, no help).</td></tr>' +
+    '<tr><td><b>Most Wanted bounties</b></td><td>250, 500, 1,000 or 2,000 (1 to 4 features different) for being the first to catch a wanted set. A set nobody has ever found pays double if you catch it outside Setris, Set Slots and Set It Ride. Tap <b>Most Wanted</b> on the menu to see the posters.</td></tr>' +
+    '<tr><td><b>Site milestones</b></td><td>Play the site&#39;s 100th, 200th, 300th&hellip; game ever: 1,000. Every 500th: 5,000. Every 1,000th: 10,000.</td></tr>' +
+    '<tr><td><b>Busy days</b></td><td>The 50th game played on the site in a day pays 500, the 100th pays 1,000, the 150th 1,500, and so on.</td></tr>' +
+    '<tr><td><b>New daily record</b></td><td>When the family beats its record for most games in one day, 20,000 is shared by everyone who played that day (more games, bigger share), plus 5,000 to whoever plays the record-breaking game.</td></tr>' +
+    '<tr><td><b>Progressive jackpot</b></td><td>3 Bens in a line on a Wild Bens Set Slots machine wins the whole family pot (shown above the pay table).</td></tr>' +
+    '<tr><td><b>Casino games</b></td><td>Win them (or lose them) in Set Slots, Set It Ride and Rouleset.</td></tr></table>' +
+    '<p class="small">You need to be signed in to earn coins. A milestone game played as a guest is yours if you sign in on the results screen; if not, the next signed-in player&#39;s game takes it.</p>';
   var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<p><b>Ben cards</b> (option, on to start): from level 2, now and then a Ben card comes along instead of a real card. It falls face down, can't be flipped, and clears like any face-down card (+5) when it touches a set. They come a bit more often at higher levels. <b>Speed up every level</b> can be turned off to keep the starting speed.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>Three Bens is the <b>JACKPOT</b>. A set with all 4 features different on a 5 bet is a <b>BIG WIN</b>. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><p><b>Speed bonus</b> (an option): a right answer within 3 seconds earns up to 1 more point, the faster the more, counted to the hundredth of a second. <b>Wrong guess penalty</b> (an option): a wrong answer costs 1 point.</p><h4>Keyboard</h4><p>&#9654; Right arrow = SET, &#9664; Left arrow = NOT (same sides as the buttons and swipes).</p>"};
   // Fills in the how-to texts that are built at run time (safe to call more than once).
   function howtoFill() {
@@ -7496,6 +7511,7 @@ window.onerror = function (msg, src, line) {
         var msg = list.map(function (m) {
           return m.kind === 'hundred' ? '100 games played! +' + m.coins + ' BenCoins'
             : m.kind === 'allsets' ? 'All 1080 sets found! +' + m.coins + ' BenCoins'
+            : m.kind === 'record' ? 'New daily record: ' + m.n + ' games in one day (old record ' + m.prev + ')! ' + (m.coins ? 'Your ' + m.games + ' game' + (m.games === 1 ? '' : 's') + ' earned +' + m.coins + ' BenCoins' : '') + (m.bonus ? (m.coins ? ', plus +' : 'You played the record-breaking game: +') + m.bonus + (m.coins ? ' for playing the record-breaking game' : ' BenCoins') : '')
             : m.kind === 'perfect' ? 'Perfect Classic game (' + m.score + ' of ' + m.best + ')! +' + m.coins + ' BenCoins'
             : 'Game #' + m.n + (m.kind === 'day' ? ' of the day' : ' on the site') + (m.how === 'next' ? ' was a guest\'s, so it passed to your game' : m.how === 'back' ? ' (paid back)' : '') + ': +' + m.coins + ' BenCoins';
         }).join(' \u2022 ');
@@ -8868,9 +8884,10 @@ window.onerror = function (msg, src, line) {
     coinLogBack = back || openOnline;
     $('players-title').textContent = 'BenCoin history';
     showScreen('players');
-    $('players-body').innerHTML = '<p class="coin-line" id="cl-coins">&#128176; &hellip; BenCoins</p><div id="cl-box"><p class="small">Loading&hellip;</p></div>' +
+    $('players-body').innerHTML = '<p class="coin-line" id="cl-coins">&#128176; &hellip; BenCoins</p><p><button id="cl-earn" class="link-btn">&#128161; How to earn BenCoins</button></p><div id="cl-box"><p class="small">Loading&hellip;</p></div>' +
       '<div class="learn-end"><button id="cl-back" class="primary">Back</button></div>';
     $('cl-back').onclick = function () { var b = coinLogBack; coinLogBack = null; b(); };
+    $('cl-earn').onclick = function () { $('howto-body').innerHTML = COIN_EARN; $('howto').classList.add('show'); };
     var rows = [];
     var load = function () {
       rpc('coin_history', { p_name: me.name, p_pin: me.pin, p_offset: rows.length }, function (ok, r) {
