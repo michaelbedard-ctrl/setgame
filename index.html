@@ -1911,7 +1911,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-21 13:53"; window.SET_BUILD = 137;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-21 16:24"; window.SET_BUILD = 138;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5288,6 +5288,16 @@ window.onerror = function (msg, src, line) {
     $('rl-clear').disabled = game.spinning || !n;
     $('roul').classList.toggle('rl-busy', !!game.spinning);
   }
+  // Wheel 3 waits until wheels 1 and 2 have stopped, so you can watch for the set card longer (user 2026-12-21, on trial:
+  // set RL_WAIT3 to false to go back to all three starting together).
+  var RL_WAIT3 = true;
+  function RL_T(w) { return (2.4 + w * 0.7) * 1000 + 50; }   // ms from a wheel's start to its stop
+  function rlTurn(w) {
+    var sp = $('rl-spin' + w); if (!sp) return;
+    sp.style.transition = 'transform ' + (2.4 + w * 0.7).toFixed(1) + 's cubic-bezier(.12,.62,.18,1)';
+    sp.style.transform = 'rotate(' + game.rot[w].toFixed(2) + 'deg)';
+    $('rl-wh' + w).classList.add('spinning');
+  }
   function rlSpin() {
     if (!game || game.mode !== 'roul' || game.over || game.spinning) return;
     var stake = rlStake();
@@ -5311,25 +5321,24 @@ window.onerror = function (msg, src, line) {
       var dir = (game.spins % 2 ? 1 : -1) * (w === 1 ? -1 : 1);
       var d = ((target - cur) % 360 + 360) % 360;
       game.rot[w] = dir > 0 ? cur + 360 * (4 + w) + d : cur - 360 * (4 + w) + (d - 360);
-      var sp = $('rl-spin' + w);
-      sp.style.transition = 'transform ' + (2.4 + w * 0.7).toFixed(1) + 's cubic-bezier(.12,.62,.18,1)';
-      sp.style.transform = 'rotate(' + game.rot[w].toFixed(2) + 'deg)';
       $('rl-hub' + w).innerHTML = '<div class="rl-hubben">' + C.benDealerSVG() + '</div>';
-      $('rl-wh' + w).classList.add('spinning');
+      if (w < 2 || !RL_WAIT3) rlTurn(w);
     }
     rlSay('No more bets!');
     rlZoomStart();
     rlRender();
     rlTimers.forEach(clearTimeout); rlTimers = [];
+    var stopAt = [0, 1, 2].map(function (w) { return (w === 2 && RL_WAIT3 ? RL_T(1) : 0) + RL_T(w); });
     res.forEach(function (k, w) {
       rlTimers.push(setTimeout(function () {
         if (!game || game.mode !== 'roul' || game.over) return;
+        if (w === 1 && RL_WAIT3) rlTurn(2);
         $('rl-wh' + w).classList.remove('spinning');
         var zr = $('rl-zrow' + w); if (zr) zr.classList.add('stop');
         $('rl-hub' + w).innerHTML = k == null ? '<div class="rl-hubben on">' + C.benDealerSVG() + '</div>' : '<div class="rl-hubcard">' + C.cardSVG(rlCard(k)) + '</div>';
         if (w === 1 && res[0] != null && res[1] != null && res[0] !== res[1]) rlTarget(rlIdx(C.third(rlCard(res[0]), rlCard(res[1]))));
         if (w === 2) rlTimers.push(setTimeout(function () { rlSettle(res); }, 350));
-      }, (2.4 + w * 0.7) * 1000 + 50));
+      }, stopAt[w]));
     });
   }
   // Once wheels 1 and 2 have stopped on different cards, the one card that makes a set with them is shaded gold on
