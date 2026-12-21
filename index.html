@@ -1911,7 +1911,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-21 16:24"; window.SET_BUILD = 138;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-21 16:29"; window.SET_BUILD = 139;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5289,11 +5289,17 @@ window.onerror = function (msg, src, line) {
     $('roul').classList.toggle('rl-busy', !!game.spinning);
   }
   // Wheel 3 waits until wheels 1 and 2 have stopped, so you can watch for the set card longer (user 2026-12-21, on trial:
-  // set RL_WAIT3 to false to go back to all three starting together).
+  // set RL_WAIT3 to false to go back to all three starting together). It keeps turning while it waits (user 2026-12-21).
   var RL_WAIT3 = true;
   function RL_T(w) { return (2.4 + w * 0.7) * 1000 + 50; }   // ms from a wheel's start to its stop
-  function rlTurn(w) {
+  function rlTurn(w, wait) {
     var sp = $('rl-spin' + w); if (!sp) return;
+    if (wait) {   // wheel 3's waiting part: speeds up, then holds the speed its slow-down starts with
+      sp.style.transition = 'transform ' + (RL_T(1) / 1000).toFixed(2) + 's cubic-bezier(.3,0,.7,.55)';
+      sp.style.transform = 'rotate(' + game.rl3mid.toFixed(2) + 'deg)';
+      $('rl-wh' + w).classList.add('spinning');
+      return;
+    }
     sp.style.transition = 'transform ' + (2.4 + w * 0.7).toFixed(1) + 's cubic-bezier(.12,.62,.18,1)';
     sp.style.transform = 'rotate(' + game.rot[w].toFixed(2) + 'deg)';
     $('rl-wh' + w).classList.add('spinning');
@@ -5321,8 +5327,15 @@ window.onerror = function (msg, src, line) {
       var dir = (game.spins % 2 ? 1 : -1) * (w === 1 ? -1 : 1);
       var d = ((target - cur) % 360 + 360) % 360;
       game.rot[w] = dir > 0 ? cur + 360 * (4 + w) + d : cur - 360 * (4 + w) + (d - 360);
+      if (w === 2 && RL_WAIT3) {
+        // Wheel 3 keeps turning while it waits, at the speed its slow-down starts with, then slows to its stop.
+        var a2 = 1620, v = 5.17 * a2 / 3.8, mid = cur + dir * v * (RL_T(1) / 1000) / 1.5;
+        var d2 = ((dir * (target - mid)) % 360 + 360) % 360;
+        game.rl3mid = mid; game.rot[w] = mid + dir * (1440 + d2);
+      }
       $('rl-hub' + w).innerHTML = '<div class="rl-hubben">' + C.benDealerSVG() + '</div>';
       if (w < 2 || !RL_WAIT3) rlTurn(w);
+      else rlTurn(2, true);
     }
     rlSay('No more bets!');
     rlZoomStart();
