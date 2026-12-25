@@ -1911,7 +1911,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-21 21:33"; window.SET_BUILD = 140;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-24 19:42"; window.SET_BUILD = 141;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2541,6 +2541,7 @@ window.onerror = function (msg, src, line) {
     '<tr><td><b>All 1,080 sets</b></td><td>25,000, once, when you have found every possible set. Sets from any game count.</td></tr>' +
     '<tr><td><b>Perfect Classic</b></td><td>20,000 every time you finish a Classic game with the best possible score for the deal (plain scoring: all 27 sets, no penalties, no help).</td></tr>' +
     '<tr><td><b>Most Wanted bounties</b></td><td>250, 500, 1,000 or 2,000 (1 to 4 features different) for being the first to catch a wanted set. A set nobody has ever found pays double if you catch it outside Setris, Set Slots and Set It Ride. Tap <b>Most Wanted</b> on the menu to see the posters.</td></tr>' +
+    '<tr><td><b>The last wanted set</b></td><td>10,000 on top of its bounty, once, for bringing in the very last Most Wanted set. Setris, Set Slots and Set It Ride can\'t bring in the last one.</td></tr>' +
     '<tr><td><b>Site milestones</b></td><td>Play the site&#39;s 100th, 200th, 300th&hellip; game ever: 1,000. Every 500th: 5,000. Every 1,000th: 10,000.</td></tr>' +
     '<tr><td><b>Busy days</b></td><td>The 50th game played on the site in a day pays 500, the 100th pays 1,000, the 150th 1,500, and so on.</td></tr>' +
     '<tr><td><b>New daily record</b></td><td>When everyone together beats the record for most games in one day, 20,000 is shared by everyone who played that day (more games, bigger share), plus 5,000 to whoever plays the record-breaking game.</td></tr>' +
@@ -8166,12 +8167,15 @@ window.onerror = function (msg, src, line) {
   function bountyLine(b) {
     return (b.kind === 'never2x' ? 'Never caught before, and not in a luck game: double!' : b.kind === 'never-luck' ? 'First catch ever (luck game, so it goes on the luck list)' : 'First catch outside Setris, Slots and Ride');
   }
+  // Coins from one game's bounties; the one that empties the wall carries last = 10000 on top (user 2026-12-24, update57.sql).
+  function bountySum(list) { return list.reduce(function (a, b) { return a + +b.coins + (+b.last || 0); }, 0); }
   function bountySplash(list) {
-    var el = $('hs-splash'), sum = list.reduce(function (a, b) { return a + +b.coins; }, 0);
+    var el = $('hs-splash'), sum = bountySum(list), last = list.reduce(function (a, b) { return a + (+b.last || 0); }, 0);
     el.innerHTML = '<div class="hs-box bounty-box">' + sheriffBen('bounty-ben') + '<b>BOUNTY COLLECTED!</b><div class="hs-score">+' + sum + '</div><span>BenCoins from Sheriff Ben</span>' +
-      list.map(function (b) { return '<div class="bounty-row"><div class="trip">' + setCardsOf(b.set).map(function (k) { return C.cardSVG(k); }).join('') + '</div><i>' + bountyLine(b) + ' &middot; +' + b.coins + '</i></div>'; }).join('') + '</div>';
+      list.map(function (b) { return '<div class="bounty-row"><div class="trip">' + setCardsOf(b.set).map(function (k) { return C.cardSVG(k); }).join('') + '</div><i>' + bountyLine(b) + ' &middot; +' + b.coins + '</i></div>'; }).join('') +
+      (last ? '<div class="bounty-row"><b>THE LAST WANTED SET!</b><i>Every outlaw is behind bars &middot; +' + last.toLocaleString() + '</i></div>' : '') + '</div>';
     el.className = 'hs-splash show';
-    clearTimeout(hsSplash.t); hsSplash.t = setTimeout(function () { el.className = 'hs-splash'; }, 9000);
+    clearTimeout(hsSplash.t); hsSplash.t = setTimeout(function () { el.className = 'hs-splash'; }, last ? 14000 : 9000);
     el.onclick = function () { el.className = 'hs-splash'; };
   }
   function bountyLater(r) {
@@ -8189,7 +8193,9 @@ window.onerror = function (msg, src, line) {
       (b.wanted || []).forEach(function (w) { W[w.pts].push(w); if (w.status === 'never') never++; else luck++; });
       var h = '<div class="wanted-page"><div class="wanted-head">' + sheriffBen('wanted-sheriff') + '<div><h3>&#9733; MOST WANTED &#9733;</h3><p>Sheriff Ben is lookin\' for <b>' + never + '</b> set' + (never === 1 ? '' : 's') +
         ' nobody has ever caught, and <b>' + luck + '</b> only ever caught by luck (in Setris, Set Slots or Set It Ride). Catch one in any game to collect the bounty. First one there gets paid.</p>' +
-        '<p class="small">Never caught: double bounty in any game but Setris, Slots and Ride, or the plain bounty there (then it joins the luck list). Luck list: plain bounty in any other game.</p></div></div><div class="wanted-wall">';
+        '<p class="small">Never caught: double bounty in any game but Setris, Slots and Ride, or the plain bounty there (then it joins the luck list). Luck list: plain bounty in any other game.</p>' +
+        (!b.last ? '' : b.last.at ? '<p><b>' + (b.last.name ? nameLink(b.last.name) : 'Somebody') + '</b> brought in the last wanted set and collected the ' + (+b.last.coins).toLocaleString() + ' BenCoin bonus!</p>' :
+          '<p><b>Last one standing:</b> whoever brings in the very last wanted set gets ' + (+b.last.coins).toLocaleString() + ' BenCoins on top of its bounty.</p>') + '</div></div><div class="wanted-wall">';
       [1, 2, 3, 4].forEach(function (d) {
         var list = W[d], nv = list.filter(function (w) { return w.status === 'never'; }).length, eg = list.length ? setCardsOf(list[0].set) : null;
         if (!eg) { var e = []; for (var i = 0; i < 3; i++) e.push({ n: d > 0 ? i : 0, s: d > 1 ? i : 0, c: d > 2 ? i : 0, f: d > 3 ? i : 0 }); eg = e; }
@@ -8719,7 +8725,7 @@ window.onerror = function (msg, src, line) {
       if (r.have != null && (game.collected || []).length) tbl.insertAdjacentHTML('beforeend', '<tr class="rec"><td>' + MODES[game.mode].title + ' set collection</td><td class="v">' + r.have + ' of 1080' +
         (r.added ? ' <span class="rec-new">+' + r.added + ' new</span>' : '') + '</td></tr>');
       if (r.bounty && r.bounty.length) {
-        var bsum = r.bounty.reduce(function (a, b) { return a + +b.coins; }, 0);
+        var bsum = bountySum(r.bounty);
         tbl.insertAdjacentHTML('beforeend', '<tr class="rec"><td>&#129312; Most Wanted bount' + (r.bounty.length > 1 ? 'ies' : 'y') + '</td><td class="v"><span class="rec-new">+' + bsum + ' BenCoins</span> <button id="on-wanted" class="link-btn">See posters</button></td></tr>');
         $('on-wanted').onclick = function () { openWanted(function () { showScreen('results'); }); };
         var hsUp = $('hs-splash').className.indexOf('show') >= 0;
