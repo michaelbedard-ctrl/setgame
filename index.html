@@ -1955,7 +1955,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-25 13:13"; window.SET_BUILD = 144;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-25 18:54"; window.SET_BUILD = 145;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -9348,12 +9348,17 @@ window.onerror = function (msg, src, line) {
   // players, 2nd one less, and so on (ties share the higher place, a game not played = 0). Most points wins.
   function chalIsAth(c) { return c && (c.scoring === 'places' || (c.ath && (c.legs || []).length > 1)); }
   // Points per player for a Setathlon: {name: points}, and each game's placings.
+  // Same score in Set Split or Set Square: the faster total solve time is ahead (user 2026-12-25). secs comes from the
+  // database (update61.sql), only for those games; without a time on both sides a tie stays a tie. < 0 = a is ahead.
+  function chalCmp(sa, ta, sb, tb) { return sb - sa || (ta === tb ? 0 : ta == null ? 1 : tb == null ? -1 : ta - tb); }
+  function chalSecs(t) { return t < 60 ? (Math.floor(t * 100) / 100) + ' s' : Math.floor(t / 60) + ':' + ('0' + (Math.floor(t * 100) / 100 % 60).toFixed(2)).slice(-5); }
   function chalAthPts(c) {
     var np = (c.players || []).length, pts = {}, legs = (c.legs || []).map(function () { return []; });
-    (c.players || []).forEach(function (p) { (p.entries || []).forEach(function (e) { if (e.score != null && legs[e.leg]) legs[e.leg].push({ name: p.name, score: +e.score }); }); });
+    (c.players || []).forEach(function (p) { (p.entries || []).forEach(function (e) { if (e.score != null && legs[e.leg]) legs[e.leg].push({ name: p.name, score: +e.score, secs: e.secs != null ? +e.secs : null }); }); });
     legs.forEach(function (L) {
-      L.sort(function (a, b) { return b.score - a.score || (a.name < b.name ? -1 : 1); });
-      L.forEach(function (r) { r.place = 1 + L.filter(function (o) { return o.score > r.score; }).length; r.pts = np - r.place + 1; pts[r.name] = (pts[r.name] || 0) + r.pts; });
+      L.sort(function (a, b) { return chalCmp(a.score, a.secs, b.score, b.secs) || (a.name < b.name ? -1 : 1); });
+      L.forEach(function (r) { r.tied = r.secs != null && L.some(function (o) { return o !== r && o.score === r.score && o.secs !== r.secs; });
+        r.place = 1 + L.filter(function (o) { return chalCmp(o.score, o.secs, r.score, r.secs) < 0; }).length; r.pts = np - r.place + 1; pts[r.name] = (pts[r.name] || 0) + r.pts; });
     });
     return { pts: pts, legs: legs, np: np };
   }
@@ -9450,7 +9455,8 @@ window.onerror = function (msg, src, line) {
     return (c.players || []).map(function (p) {
       var done = (p.entries || []).filter(function (e) { return e.score != null; });
       var started = (p.entries || []).some(function (e) { return e.score == null && e.tries > 0; });
-      return { name: p.name, won: p.won, pts: !!ath, total: ath ? (done.length ? ath.pts[p.name] || 0 : null) : done.length === n ? done.reduce(function (a, e) { return a + +e.score; }, 0) : null,
+      var secs = !ath && done.length === n && done.every(function (e) { return e.secs != null; }) ? done.reduce(function (a, e) { return a + +e.secs; }, 0) : null;
+      return { name: p.name, won: p.won, pts: !!ath, secs: secs, total: ath ? (done.length ? ath.pts[p.name] || 0 : null) : done.length === n ? done.reduce(function (a, e) { return a + +e.score; }, 0) : null,
         done: done.length, tries: (p.entries || []).reduce(function (a, e) { return Math.max(a, e.tries || 0); }, 0), started: started, entries: p.entries || [],
         doneFlag: !!p.done, plays: (p.entries || []).reduce(function (a, e) { return a + (e.score != null ? (e.plays || 1) : 0); }, 0) };
     });
@@ -9486,11 +9492,13 @@ window.onerror = function (msg, src, line) {
   function chalCard(c) {
     var open = c.status === 'open', mine = chalMine(c), n = (c.legs || []).length, rows = chalTotals(c);
     var myTurn = open && mine && mine.done < n, bo = chalBestOf(c);
-    rows.sort(function (a, b) { return (b.total == null ? -1e9 : b.total) - (a.total == null ? -1e9 : a.total) || (a.name < b.name ? -1 : 1); });
+    rows.sort(function (a, b) { return chalCmp(a.total == null ? -1e9 : a.total, a.secs, b.total == null ? -1e9 : b.total, b.secs) || (a.name < b.name ? -1 : 1); });
     var place = 0, last = null, shown = 0;
     var tr = rows.map(function (p) {
       var score;
-      if (p.total != null) { shown++; if (p.total !== last) place = shown; last = p.total; score = '<b>' + p.total + (p.pts ? (p.total === 1 ? ' pt' : ' pts') : '') + '</b>' + (p.pts && p.done < n ? ' <small class="ch-wait">' + p.done + ' of ' + n + ' played</small>' : ''); }
+      if (p.total != null) { shown++; if (!last || chalCmp(last.total, last.secs, p.total, p.secs)) place = shown; last = p;
+        var tied = p.secs != null && rows.some(function (o) { return o !== p && o.total === p.total && o.secs !== p.secs; });
+        score = (tied ? '<small class="ch-set" title="Same score: the faster time is ahead">in ' + chalSecs(p.secs) + '</small> ' : '') + '<b>' + p.total + (p.pts ? (p.total === 1 ? ' pt' : ' pts') : '') + '</b>' + (p.pts && p.done < n ? ' <small class="ch-wait">' + p.done + ' of ' + n + ' played</small>' : ''); }
       else if (p.done) score = p.done + ' of ' + n + ' played';
       else score = open ? (p.started ? '<span class="ch-wait">' + (me && p.name === me.name && chalPausedRow(c.id, 0) ? 'paused, finish it later' : 'started, not finished') + '</span>' : '<span class="ch-wait">not played yet</span>') : '<span class="ch-wait">didn\'t play</span>';
       var med = p.total != null ? (p.won ? '&#127942;' : medal(place - 1)) : '';
@@ -9511,7 +9519,7 @@ window.onerror = function (msg, src, line) {
     var ath = chalIsAth(c) ? chalAthPts(c) : null;
     var legs = (c.legs || []).map(function (l, i) {
       var pl = ath && ath.legs[i].length ? '<div class="ch-legres">' + ath.legs[i].map(function (r) {
-        return (r.place <= 3 ? medal(r.place - 1) : ordinal(r.place)) + ' ' + esc(r.name) + ' ' + r.score + ' <small>(' + r.pts + ' pt' + (r.pts === 1 ? '' : 's') + ')</small>'; }).join(' &nbsp; ') + '</div>' : '';
+        return (r.place <= 3 ? medal(r.place - 1) : ordinal(r.place)) + ' ' + esc(r.name) + ' ' + r.score + (r.tied ? ' <small>in ' + chalSecs(r.secs) + '</small>' : '') + ' <small>(' + r.pts + ' pt' + (r.pts === 1 ? '' : 's') + ')</small>'; }).join(' &nbsp; ') + '</div>' : '';
       var canPlay = chalCanPlay(c, mine, i), pz = canPlay && chalPausedRow(c.id, i), me_e = canPlay && chalEntry(mine, i), again = me_e && me_e.score != null;
       return '<div class="ch-leg"><span class="ch-legname">' + (n > 1 ? 'Game ' + (i + 1) + ': ' : '') + '<b>' + esc(l.title) + '</b> <small class="ch-set">' + chalOptsShort(l) + '</small> ' + '<button class="link-btn ch-how ch-how-q" data-mode="' + l.mode + '" title="How to play &amp; scoring">&#10067;</button>' + '</span>' +
         (pz ? ' <button class="primary ch-resume" data-pz="' + pz.id + '">&#9654; Resume</button> <small class="ch-set">paused at score ' + (+pz.score || 0) + ', ' + fmtTime(+pz.elapsed_ms || 0) + ' played</small>'
@@ -9582,7 +9590,7 @@ window.onerror = function (msg, src, line) {
       if (!list.length) h += '<p class="pl-note">No challenges yet. Tap <b>New challenge</b> to pick a game and send the same deal to other players. ' +
         'You can also tap <b>Challenge someone</b> on the results screen after a good game.</p>';
       h += '<p class="pl-note ch-rules">Everyone gets the exact same cards. Your first finished game counts (if you leave a game, starting again shows as another try), unless the challenge says best of 2 or 3: then your best game counts and each try has new cards (the same for everyone). ' +
-        'A challenge ends when everyone has played or the time runs out. Challenge games also count on the normal leaderboards.</p>';
+        'If scores tie in Set Split or Set Square, the faster solve time is ahead. A challenge ends when everyone has played or the time runs out. Challenge games also count on the normal leaderboards.</p>';
       box.innerHTML = h;
       if ($('ch-show-arch')) $('ch-show-arch').onclick = function () { chalArchived(list); };
       [].forEach.call(box.querySelectorAll('.ch-shelf-row'), function (tr) { tr.onclick = function () { chalShelf(openChallenges, tr.getAttribute('data-name')); }; tr.classList.remove('ch-tap'); tr.style.cursor = 'pointer'; });
@@ -9677,7 +9685,7 @@ window.onerror = function (msg, src, line) {
   function chalPlace(c, name) {
     var rows = chalTotals(c).filter(function (p) { return p.total != null; }), mine = rows.filter(function (p) { return p.name === name; })[0];
     if (!mine) return null;
-    return { place: 1 + rows.filter(function (p) { return p.total > mine.total; }).length, of: (c.players || []).length, won: mine.won, total: mine.total };
+    return { place: 1 + rows.filter(function (p) { return chalCmp(p.total, p.secs, mine.total, mine.secs) < 0; }).length, of: (c.players || []).length, won: mine.won, total: mine.total };
   }
   function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   // Trophy shelf: a trophy for each challenge won, a silver or bronze medal for 2nd or 3rd. Tap one to see that challenge.
@@ -9698,7 +9706,7 @@ window.onerror = function (msg, src, line) {
             (i.pl.total != null ? ' &middot; ' + (chalIsAth(c) ? i.pl.total + ' pts' : 'score ' + i.pl.total) : '') + ' &middot; ' + when(c.closed_at || c.closes_at) + '</small></span></button>';
         }).join('') + '</div>'
         : '<p class="pl-note">No trophies yet. ' + (mine ? 'Play a challenge for a &#127895;&#65039; ribbon, win one for a &#127942;, or come 2nd or 3rd for a medal.' : '') + '</p>';
-      h += '<p class="pl-note ch-rules">A trophy for each challenge won (ties share it), a medal for 2nd or 3rd, and a ribbon for taking part in any other. Only finished challenges with at least two players count (or one, if they didn\'t start it), and declining (or not playing in time) earns nothing. Tap one to see that challenge.</p>';
+      h += '<p class="pl-note ch-rules">A trophy for each challenge won (ties share it, except in Set Split and Set Square, where the faster time wins), a medal for 2nd or 3rd, and a ribbon for taking part in any other. Only finished challenges with at least two players count (or one, if they didn\'t start it), and declining (or not playing in time) earns nothing. Tap one to see that challenge.</p>';
       box.innerHTML = h;
       [].forEach.call(box.querySelectorAll('.sh-item'), function (b) {
         b.onclick = function () {
