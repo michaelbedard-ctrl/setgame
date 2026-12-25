@@ -1630,6 +1630,50 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .rl-zc.rl-tgt::after { content: ''; position: absolute; inset: 0; border-radius: 8px; background: rgba(255,196,0,.55); mix-blend-mode: multiply; pointer-events: none; }
 .rl-zc.rl-tgt svg { position: relative; }
 @media (max-width: 600px) { #rl-spinbtn small { font-size: 9px; white-space: nowrap; margin-top: 2px; } }
+/* No-limit bets in Set Slots and Set It Ride (user 2026-12-25): chips add up, Clear empties the bet */
+.slot-bets { display: inline-flex; align-items: center; }
+.nl-chip { background: #c92a2a; color: #fff; font-weight: bold; border: 3px dashed #fff; }
+.nl-chip.v5 { background: #2b8a3e; } .nl-chip.v25 { background: #e8590c; } .nl-chip.v100 { background: #212529; }
+.chip.v0 { background: #333; border-color: #666; color: #888; } .chip.v25 { background: #e8590c; } .chip.v100 { background: #212529; }
+.chip.long { font-size: 12px; }
+.slot-ctrl.nl .slot-betlbl { min-width: 84px; text-align: right; }
+.slot-ctrl.nl .slot-betlbl b, .rp-bet b { color: #ffd43b; font-size: 1.25em; }
+.slot-ctrl.nl .nl-clear { height: 48px; padding: 0 14px; }
+.ride-area.nl .ride-pick { flex-wrap: wrap; justify-content: center; }
+.ride-area.nl .rp-bet { color: #9fb2c6; white-space: nowrap; }
+.ride-area.nl .ride-pick .nl-chip { width: 46px; height: 46px; min-width: 0; padding: 0; border-radius: 50%; font-size: 15px; }
+.ride-area.nl .ride-pick .nl-clear { font-size: 14px; }
+@media (max-height: 500px), (max-width: 600px) {
+  .chip.long { font-size: 9px; }
+  .ride-area.nl .ride-pick { gap: 4px; }
+  .ride-area.nl .rp-bet { font-size: 13px; }
+  .ride-area.nl .ride-pick .nl-chip { width: 34px; height: 34px; font-size: 12px; border-width: 2px; }
+  .ride-area.nl .ride-pick .nl-clear { font-size: 12px; }
+}
+@media (max-width: 600px) {
+  .slot-area.nl { bottom: 134px; }
+  .slot-ctrl.nl { height: 134px; flex-wrap: wrap; align-content: center; gap: 6px 0; }
+  .slot-ctrl.nl .slot-bets { flex: 0 0 auto; }
+  .slot-ctrl.nl .slot-bet { margin-right: 5px; }
+  .slot-ctrl.nl .nl-clear { padding: 0 10px; font-size: 14px; }
+  .slot-ctrl.nl .slot-betlbl { min-width: 62px; font-size: 14px; }
+  .slot-ctrl.nl .slot-bet { width: 42px; height: 42px; font-size: 15px; margin-right: 4px; }
+}
+@media (min-width: 601px) and (max-width: 1000px) {
+  .slot-ctrl.nl .slot-bet { width: 50px; height: 50px; font-size: 18px; margin-right: 4px; }
+  .slot-ctrl.nl .nl-clear { padding: 0 10px; font-size: 14px; }
+  .slot-ctrl.nl #slot-spin { width: 150px; margin-left: 12px; font-size: 24px; }
+  .slot-ctrl.nl #slot-auto { margin-left: 8px; padding: 0 14px; font-size: 16px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .ride-area.nl .ride-hand { gap: 3px; padding: 2px; }
+  .ride-area.nl .ride-res.wait { min-height: 0; line-height: 1; }
+  .ride-area.nl .ride-res { min-height: 0; font-size: 11px; line-height: 1.1; }
+  .ride-area.nl .ride-pick { gap: 3px; max-width: 232px; }
+  .ride-area.nl .ride-pick .nl-chip { width: 30px; height: 30px; }
+  .ride-area.nl .ride-pick .nl-clear, .ride-area.nl .ride-pick .rp-b { height: 25px; padding: 0 8px; }
+  .ride-area.nl .ride-dealer { padding: 0 12px; } .ride-area.nl .ride-say { font-size: 13px; min-height: 0; line-height: 1.1; }
+}
 
 </style>
 <title>SET Game</title>
@@ -1806,8 +1850,8 @@ window.onerror = function (msg, src, line) {
   </div>
   <div class="slot-jackpot" id="slot-jackpot"></div>
   <div class="slot-ctrl">
-    <span class="slot-betlbl">Bet</span>
-    <button class="slot-bet" data-bet="1">1</button><button class="slot-bet" data-bet="2">2</button><button class="slot-bet" data-bet="5">5</button>
+    <span class="slot-betlbl" id="slot-betlbl">Bet</span>
+    <span class="slot-bets" id="slot-bets"></span>
     <button id="slot-spin" class="primary">SPIN</button><button id="slot-auto" class="slot-auto">AUTO</button>
   </div>
 </div>
@@ -1911,7 +1955,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-25 11:58"; window.SET_BUILD = 143;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-25 13:13"; window.SET_BUILD = 144;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2381,7 +2425,9 @@ window.onerror = function (msg, src, line) {
       { key: 'hands', label: 'Hands at once', choices: [[1, '1'], [2, '2'], [3, '3']], def: 0,
         help: 'Each hand gets its own 3 cards and 3 bets; Ben\'s 2 cards are shared by every hand.' },
       { key: 'advice', label: 'Dealer advice', choices: [[false, 'Off'], [true, 'On']], def: 0,
-        help: 'After you see your cards, and again after Ben turns over his first card, Ben works out the exact odds for each hand and tells you whether to take your bet back or let it ride (the play that wins the most over time). Games with advice get their own leaderboard.' }] },
+        help: 'After you see your cards, and again after Ben turns over his first card, Ben works out the exact odds for each hand and tells you whether to take your bet back or let it ride (the play that wins the most over time). Games with advice get their own leaderboard.' },
+      { key: 'limit', label: 'Bet limit', choices: [[5, 'Up to 5'], [0, 'No limit']], def: 0,
+        help: 'Up to 5: each hand bets 1, 2 or 5. No limit: tap the 1, 5, 25 and 100 chips to add up any bet your credits can cover, and Clear to start over. Each choice has its own leaderboard.' }] },
     roul: { title: 'Rouleset', opts: [
       { key: 'credits', label: 'Buy-in', choices: [[50, '50'], [100, '100'], [200, '200']], def: 1, help: 'Credits you sit down with. Run out and you can buy in again. Signed in, each buy-in comes from your BenCoins.' },
       { key: 'ben', label: 'Ben pocket on the wheels', choices: [[true, 'On'], [false, 'Off']], def: 0,
@@ -2389,12 +2435,14 @@ window.onerror = function (msg, src, line) {
       { key: 'limit', label: 'Table limit', choices: [[10, '10 chips'], [25, '25 chips'], [0, 'No limit']], def: 0,
         help: 'The most chips you can put down for one spin. Each choice has its own leaderboard.' }] },
     slots: { title: 'Set Slots', opts: [
-      { key: 'credits', label: 'Buy-in', choices: [[10, '10'], [50, '50'], [100, '100']], def: 1,
+      { key: 'credits', label: 'Buy-in', choices: [[10, '10'], [50, '50'], [100, '100'], [200, '200']], def: 1,
         help: 'Each spin costs your bet (1, 2 or 5). A set pays 12 per feature that differs (12 to 48). 3 of 4 features right pays 3, 2 of 4 gives your bet back. All times your bet. It pays back about what you put in, so luck decides.' },
       { key: 'grid', label: 'Machine', choices: [[3, '3 cards'], [9, '3 x 3 grid']], def: 0,
         help: '3 x 3 grid: nine cards, and every row, column and diagonal (8 lines) that is a set pays 4 per feature that differs, times your bet. About 1 spin in 10 hits a set, and some hit two or more.' },
       { key: 'wild', label: 'Wild Bens', choices: [[false, 'Off'], [true, 'On']], def: 0,
-        help: 'Ben faces show up now and then and count as any card, so a line with a Ben is always a set. Three Bens is the jackpot. Payouts shift a little to keep it fair. Signed in, 1 in 10 of each bet also feeds the shared progressive jackpot, and 3 Bens in a line (any row, column or diagonal on the 3x3) wins it all.' }] }
+        help: 'Ben faces show up now and then and count as any card, so a line with a Ben is always a set. Three Bens is the jackpot. Payouts shift a little to keep it fair. Signed in, 1 in 10 of each bet also feeds the shared progressive jackpot, and 3 Bens in a line (any row, column or diagonal on the 3x3) wins it all.' },
+      { key: 'limit', label: 'Bet limit', choices: [[5, 'Up to 5'], [0, 'No limit']], def: 0,
+        help: 'Up to 5: bet 1, 2 or 5 a spin. No limit: tap the 1, 5, 25 and 100 chips to add up any bet your credits can cover, and Clear to start over. Each choice has its own leaderboard.' }] }
   };
   var chosen = {};   // mode -> {key: choiceIndex}; saved per player on this device (user, 2026-12-10: "default to last setting")
   var chosenWho = null;
@@ -2585,6 +2633,7 @@ window.onerror = function (msg, src, line) {
       if (HOWTO.slots.indexOf('Auto spin') < 0) HOWTO.slots += '<h4>Auto spin</h4><p>Tap <b>AUTO</b> to keep spinning at your bet. It pauses a moment longer after a win. Tap <b>STOP</b> to stop; it also stops when you don\'t have enough credits for the bet.</p>';
       if (HOWTO.slots.indexOf('BenCoins') < 0) HOWTO.slots += BENCOIN_HELP;
       HOWTO.ride = '<h3>Set It Ride: how to play</h3><p>Under each hand, pick its bet size (1, 2 or 5) and turn its Bonus on or off, then press <b>Deal</b>. Every hand puts down <b>3 equal bets</b> and gets 3 cards. Ben the dealer puts 2 cards face down in the middle; they count for every hand.</p>' +
+        '<p><b>No limit</b> (Bet limit option): the chips under each hand (1, 5, 25 and 100) add up. Each tap adds that chip to all 3 of the hand\'s bets, as high as your credits can cover, and <b>Clear</b> takes that hand back to nothing.</p>' +
         '<p><b>1.</b> Look at your 3 cards. Take back your first bet, or let it ride. <b>2.</b> Ben turns over his first card. Take back your second bet, or let it ride. <b>3.</b> Ben turns over his last card and pays. Your third bet always rides.</p>' +
         '<p>Each hand is your 3 cards plus Ben\'s 2: five cards. Any 3 of them that make a set count. Every bet still riding is paid at the table below (you get your bet back too).</p>' +
         '<p><b>Almost-set</b> means 3 cards with 3 of 4 features right. You need at least 3 of them among your five cards.</p>' +
@@ -2596,6 +2645,7 @@ window.onerror = function (msg, src, line) {
         '<p><b>Three wheels, one bet:</b> every chip plays on all three wheels and is paid for <b>each wheel</b> that lands on one of its cards. A chip on a single card pays 27 per wheel, so if two wheels stop on it you get 54.</p>' +
         '<p>Your chips stay on the board after a spin: tap <b>SPIN</b> again to play the same bets, or change them first.</p>' + rlPayTable() +
         '<p><b>Ben pocket</b> (option, on to start): like the green zero in roulette, each wheel also has a Ben. A wheel on Ben pays only chips on Ben, and that spin can\'t make a set. That small edge is the house\'s. With it off, every bet pays back exactly what it costs over time, so luck decides.</p>' + BENCOIN_HELP;
+      if (HOWTO.slots.indexOf('No limit') < 0) HOWTO.slots += '<h4>Bet limit</h4><p>Bets are 1, 2 or 5 to start. Set the <b>Bet limit</b> option to <b>No limit</b> and the chips (1, 5, 25 and 100) add up instead: each tap adds that chip to your bet, as high as your credits can cover. <b>Clear</b> takes the bet back to nothing. Your bet stays for the next spin.</p>';
       ['slots', 'ride', 'roul'].forEach(function (m) { if (HOWTO[m] && HOWTO[m].indexOf('Your score') < 0) HOWTO[m] += '<h4>Your score</h4><p>Your score is what you won: what you cashed out minus everything you bought in (your first buy-in plus any more). Cash out 150 after buying in 100 and you scored 50. A losing session scores below zero.</p>'; });
   }
   function openSetup(mode) {
@@ -4627,7 +4677,7 @@ window.onerror = function (msg, src, line) {
       setStat('st-cred', g.credits);
       slotsJackpot(prize + won, null, 'JACKPOT!', 'PROGRESSIVE JACKPOT +' + won.toLocaleString() + ' BenCoins');
       $('slot-why').insertAdjacentHTML('afterbegin', '<p class="jp-why">&#127920; Progressive jackpot: <b>+' + won.toLocaleString() + '</b> BenCoins</p>');
-      if (!g.spinning) { $('slot-spin').disabled = g.credits < g.bet; }
+      if (!g.spinning) { $('slot-spin').disabled = !g.bet || g.credits < g.bet; }
     });
   }
   HOWTO.slots += '<h4>&#127920; Progressive jackpot</h4><p>With <b>Wild Bens</b> on and signed in, 1 in 10 of every BenCoin you bet goes into one jackpot shared by all players. ' +
@@ -4643,8 +4693,8 @@ window.onerror = function (msg, src, line) {
     return rows.sort(function (a, b) { return b[2] - a[2]; });
   }
   function slotsTable() {
-    var h = '<div class="slot-jp" id="slot-jp"></div><table class="pay-table"><tr><th>' + (game.opt.grid === 9 ? 'Any row, column or diagonal' : 'Pays') + '</th><th>Bet ' + game.bet + '</th></tr>';
-    slotsRows().forEach(function (r) { h += '<tr data-k="' + r[0] + '"><td>' + r[1] + '</td><td>' + r[2] * game.bet + '</td></tr>'; });
+    var bet = game.bet || 1, h = '<div class="slot-jp" id="slot-jp"></div><table class="pay-table"><tr><th>' + (game.opt.grid === 9 ? 'Any row, column or diagonal' : 'Pays') + '</th><th>Bet ' + bet + '</th></tr>';
+    slotsRows().forEach(function (r) { h += '<tr data-k="' + r[0] + '"><td>' + r[1] + '</td><td>' + r[2] * bet + '</td></tr>'; });
     return h + '</table>';
   }
   function slotsMark(keys) {
@@ -4681,6 +4731,35 @@ window.onerror = function (msg, src, line) {
     };
   }
   function reelHTML(k) { return k ? C.cardSVG(k) : C.cardBackSVG(); }
+  // No-limit bets (user 2026-12-25), Slots and Set It Ride: chips add up to any bet the credits can cover, Clear empties it.
+  var NL_CHIPS = [1, 5, 25, 100];
+  function noLimit() { return !!(game && game.opt && game.opt.limit === 0); }
+  function chipCls(u) { return u >= 100 ? 'v100' : u >= 25 ? 'v25' : u >= 5 ? 'v5' : 'v' + u; }
+  function slotsBetButtons() {
+    var nl = noLimit();
+    $('slot-bets').innerHTML = nl ?
+      NL_CHIPS.map(function (v) { return '<button class="slot-bet nl-chip ' + chipCls(v) + '" data-add="' + v + '">' + v + '</button>'; }).join('') + '<button class="nl-clear" id="slot-clear">Clear</button>' :
+      [1, 2, 5].map(function (v) { return '<button class="slot-bet" data-bet="' + v + '">' + v + '</button>'; }).join('');
+    document.querySelector('#slots .slot-area').classList.toggle('nl', nl);
+    document.querySelector('#slots .slot-ctrl').classList.toggle('nl', nl);
+    [].forEach.call($('slot-bets').querySelectorAll('.slot-bet'), function (b) {
+      b.onclick = nl ? function () { slotsAdd(+b.getAttribute('data-add')); } : function () { slotsBet(+b.getAttribute('data-bet')); };
+    });
+    if (nl) $('slot-clear').onclick = function () { slotsBet(0); };
+  }
+  function slotsAdd(v) {
+    if (game.spinning) return;
+    if (game.bet + v > game.credits) { toast('slots', 'Not enough credits to add ' + v, 'bad', 1400); return; }
+    slotsBet(game.bet + v);
+  }
+  // After a spin the credits may not cover the bet. Up to 5: drop to a smaller bet. No limit: leave the bet for the
+  // player to change (never bet their last credits for them); auto spin stops by itself.
+  function slotsBetCheck() {
+    if (noLimit()) {
+      if (game.credits < game.bet) $('slot-why').insertAdjacentHTML('afterbegin', '<p class="slot-hint">Your bet is ' + game.bet + ' but you have ' + game.credits + ' credits. Clear it for a smaller bet, or buy in.</p>');
+    } else if (game.credits < game.bet) slotsBet(game.credits >= 2 ? 2 : 1);
+    $('slot-spin').disabled = !game.bet || game.credits < game.bet;
+  }
   function startSlots(opt) {
     game = { mode: 'slots', opt: opt, start: Date.now(), over: false, points: opt.credits, credits: opt.credits, bought: opt.credits, wallet: opt.wallet, bet: 1,
       spins: 0, setsHit: 0, nears: 0, bestWin: 0, peak: opt.credits, spinning: false, reel: [null, null, null],
@@ -4697,20 +4776,24 @@ window.onerror = function (msg, src, line) {
     $('slot-pay').innerHTML = slotsTable();
     $('slot-why').innerHTML = '<p class="slot-hint">Tap Spin. A set pays big!</p>';
     jpShow(); jpRefresh();
-    slotsBet(1);
+    slotsBetButtons();
+    if (noLimit()) $('slot-why').innerHTML = '<p class="slot-hint">Tap the chips to add up your bet, then Spin.</p>';
+    slotsBet(noLimit() ? 0 : 1);
     showScreen('slots');
   }
   function slotsBet(b) {
     if (game.spinning) return;
     game.bet = b;
     var bs = document.querySelectorAll('.slot-bet');
-    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', +bs[i].getAttribute('data-bet') === b);
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', !noLimit() && +bs[i].getAttribute('data-bet') === b);
+    $('slot-betlbl').innerHTML = noLimit() ? 'Bet <b>' + b.toLocaleString() + '</b>' : 'Bet';
     $('slot-pay').innerHTML = slotsTable(); jpShow();
-    $('slot-spin').disabled = game.credits < b;
+    $('slot-spin').disabled = !b || game.credits < b;
   }
   function slotsSpin() {
     if (!game || game.mode !== 'slots' || game.over || game.spinning) return;
-    if (game.credits < game.bet) { toast('slots', 'Not enough credits for that bet', 'bad', 1400); return; }
+    if (!game.bet) { slotsAuto(false); toast('slots', 'Tap the chips to place a bet first', 'bad', 1400); return; }
+    if (game.credits < game.bet) { if (game.auto) slotsAuto(false); toast('slots', 'Not enough credits for that bet', 'bad', 1400); return; }
     game.spinning = true; game.spins++;
     game.credits -= game.bet; game.points = game.credits;
     setStat('st-cred', game.credits); setStat('st-spins', game.spins);
@@ -4773,7 +4856,7 @@ window.onerror = function (msg, src, line) {
       win = (game.opt.wild ? WILD3.set : SLOT_SET_MULT) * d * game.bet;
       game.setsHit++; collect(k[0], k[1], k[2]);
       msg = 'SET! ' + d + ' feature' + (d > 1 ? 's' : '') + ' different: +' + win;
-      slotsMark(['set' + d]); var jack = d === 4 && game.bet === 5 ? 'big' : false;
+      slotsMark(['set' + d]); var jack = d === 4 && game.bet >= 5 ? 'big' : false;
       for (var i = 0; i < 3; i++) $('reel' + i).classList.add('win');
     } else if (good === 3) {
       win = (game.opt.wild ? WILD3.near3 : SLOT_NEAR3) * game.bet; game.nears++;
@@ -4794,8 +4877,7 @@ window.onerror = function (msg, src, line) {
     $('slot-why').innerHTML = why;
     game.spinning = false;
     if (game.credits < 1) { slotsAuto(false); setTimeout(casinoBroke, 1300); return; }
-    if (game.credits < game.bet) slotsBet(game.credits >= 2 ? 2 : 1);
-    $('slot-spin').disabled = false;
+    slotsBetCheck();
     slotsAutoNext(win, jackpot);
   }
   function slotsGridResult(k) {
@@ -4820,7 +4902,7 @@ window.onerror = function (msg, src, line) {
       var d = C.diffCount(a, b), w = (game.opt.wild ? WILD9.set : SLOT_GRID_MULT) * d * game.bet;
       win += w; game.setsHit++; collect(a, b, c);
       lines.push(SLOT_LINE_NAMES[li] + ': ' + d + ' different, +' + w); keys.push('set' + d); draw.push([li, lines.length - 1]);
-      if (d === 4 && game.bet === 5 && !jack) jack = 'big';
+      if (d === 4 && game.bet >= 5 && !jack) jack = 'big';
       L.forEach(function (i) { hit[i] = 1; });
     });
     Object.keys(hit).forEach(function (i) { $('reel' + i).classList.add('win'); });
@@ -4838,8 +4920,7 @@ window.onerror = function (msg, src, line) {
     slotsDrawLines(draw.map(function (x) { return x[0]; }));
     game.spinning = false;
     if (game.credits < 1) { slotsAuto(false); setTimeout(casinoBroke, 1300); return; }
-    if (game.credits < game.bet) slotsBet(game.credits >= 2 ? 2 : 1);
-    $('slot-spin').disabled = false;
+    slotsBetCheck();
     slotsAutoNext(win, jack);
   }
   // Winning lines drawn over the 3x3 grid, one colour each (matching the dots in the list below).
@@ -4936,14 +5017,23 @@ window.onerror = function (msg, src, line) {
     $('ride-paybtn').onclick = $('btn-rpay').onclick;
     $('ride-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
     rideSideTables(); rideMark('ride-pay-main', []); rideMark('ride-pay-bonus', []);
+    if (noLimit()) game.cfg.forEach(function (c) { c.u = 0; });
+    $('ride-area').classList.toggle('nl', noLimit());
     showScreen('ride');
-    rideSay('Set each hand\'s bet and bonus, then Deal.');
+    rideSay(noLimit() ? 'Tap the chips to add up each hand\'s bet, then Deal.' : 'Set each hand\'s bet and bonus, then Deal.');
     rideRender();
   }
   function rideCost() { var t = 0; for (var h = 0; h < game.opt.hands; h++) t += game.cfg[h].u * (game.cfg[h].b ? 4 : 3); return t; }
+  function rideReady() { for (var h = 0; h < game.opt.hands; h++) if (!game.cfg[h].u) return false; return true; }   // every hand has a bet
+  function rideAdd(h, v) {
+    var c = game.cfg[h];
+    if (rideCost() + v * (c.b ? 4 : 3) > game.credits) { toast('ride', 'Not enough credits to add ' + v + ' to each bet', 'bad', 1600); return; }
+    c.u += v; rideRender();
+  }
   function rideSay(t) { $('ride-say').innerHTML = t; }
   function rideDeal() {
     if (game.stage !== 'bet' && game.stage !== 'done') return;
+    if (!rideReady()) { toast('ride', 'Every hand needs a bet first', 'bad', 1400); return; }
     if (game.credits < rideCost()) { toast('ride', 'Not enough credits for that bet', 'bad', 1400); return; }
     game.credits -= rideCost(); game.points = game.credits; setStat('st-cred', game.credits);
     var deck = C.shuffle(C.makeDeck());
@@ -5019,8 +5109,8 @@ window.onerror = function (msg, src, line) {
       h += '<div class="ride-bets">';
       var cf = game.cfg[n], betting = game.stage === 'bet' || game.stage === 'done';
       var u = betting && !(x && x.res) ? cf.u : x.unit, bon = betting && !(x && x.res) ? cf.b : x.bonus;
-      for (var b = 0; b < 3; b++) h += '<div class="chip' + (x && !x.bets[b] ? ' back' : ' v' + u) + '">' + (x && !x.bets[b] ? 'back' : u) + '<small>' + (b + 1) + '</small></div>';
-      if (bon) h += '<div class="chip bonus">' + u + '<small>bonus</small></div>';
+      for (var b = 0; b < 3; b++) h += '<div class="chip' + (x && !x.bets[b] ? ' back' : ' ' + chipCls(u)) + (u >= 1000 ? ' long' : '') + '">' + (x && !x.bets[b] ? 'back' : u) + '<small>' + (b + 1) + '</small></div>';
+      if (bon) h += '<div class="chip bonus' + (u >= 1000 ? ' long' : '') + '">' + u + '<small>bonus</small></div>';
       h += '</div>';
       if (x && (game.stage === 'd1' || game.stage === 'd2') && x.dec === null)
         h += '<div class="ride-dec"><button class="rd-back' + (x.adv && !x.adv.ride ? ' advised' : '') + '" data-h="' + n + '">Take back</button><button class="rd-ride primary' + (x.adv && x.adv.ride ? ' advised' : '') + '" data-h="' + n + '">Let it ride</button></div>' +
@@ -5031,7 +5121,11 @@ window.onerror = function (msg, src, line) {
       else h += '<div class="ride-res wait">&nbsp;</div>';
       if (betting) {
         h += '<div class="ride-pick">';
-        [1, 2, 5].forEach(function (v) { h += '<button class="rp-u' + (cf.u === v ? ' on' : '') + '" data-h="' + n + '" data-u="' + v + '">' + v + '</button>'; });
+        if (noLimit()) {
+          h += '<span class="rp-bet">Bet <b>' + cf.u.toLocaleString() + '</b></span>';
+          NL_CHIPS.forEach(function (v) { h += '<button class="rp-add nl-chip ' + chipCls(v) + '" data-h="' + n + '" data-u="' + v + '">' + v + '</button>'; });
+          h += '<button class="rp-clr nl-clear" data-h="' + n + '">Clear</button>';
+        } else [1, 2, 5].forEach(function (v) { h += '<button class="rp-u' + (cf.u === v ? ' on' : '') + '" data-h="' + n + '" data-u="' + v + '">' + v + '</button>'; });
         h += '<button class="rp-b' + (cf.b ? ' on' : '') + '" data-h="' + n + '">Bonus ' + (cf.b ? 'ON' : 'off') + '</button></div>';
       }
       h += '</div>';
@@ -5040,17 +5134,20 @@ window.onerror = function (msg, src, line) {
     [].forEach.call($('ride-hands').querySelectorAll('.rd-back'), function (b) { b.onclick = function () { rideDecide(+b.getAttribute('data-h'), false); }; });
     [].forEach.call($('ride-hands').querySelectorAll('.rd-ride'), function (b) { b.onclick = function () { rideDecide(+b.getAttribute('data-h'), true); }; });
     [].forEach.call($('ride-hands').querySelectorAll('.rp-u'), function (b) { b.onclick = function () { game.cfg[+b.getAttribute('data-h')].u = +b.getAttribute('data-u'); rideRender(); }; });
+    [].forEach.call($('ride-hands').querySelectorAll('.rp-add'), function (b) { b.onclick = function () { rideAdd(+b.getAttribute('data-h'), +b.getAttribute('data-u')); }; });
+    [].forEach.call($('ride-hands').querySelectorAll('.rp-clr'), function (b) { b.onclick = function () { game.cfg[+b.getAttribute('data-h')].u = 0; rideRender(); }; });
     [].forEach.call($('ride-hands').querySelectorAll('.rp-b'), function (b) { b.onclick = function () { var c = game.cfg[+b.getAttribute('data-h')]; c.b = !c.b; rideRender(); }; });
     var betting = game.stage === 'bet' || game.stage === 'done';
     $('ride-ctrl').classList.toggle('locked', !betting);
-    $('ride-deal').disabled = !betting || game.credits < rideCost();
-    $('ride-cost').textContent = 'Costs ' + rideCost();
+    $('ride-deal').disabled = !betting || !rideReady() || game.credits < rideCost();
+    $('ride-cost').textContent = !rideReady() ? 'Place your bets' : (betting && game.credits < rideCost() ? 'Not enough: ' : 'Costs ') + rideCost();
     rideSize();
   }
   function rideSize() {
     var n = game.opt.hands, area = $('ride-area');
     var W = area.clientWidth - 30, H = area.clientHeight;
     var small = window.innerHeight <= 500 || window.innerWidth <= 600;
+    if (noLimit()) H -= small ? 34 : 48;       // the no-limit chips can take a second row
     var stack = n > 1 && W < H * 0.9;          // tall phone: hands go one under another
     area.classList.toggle('stack', stack);
     var extra = small ? 95 : 140, w;           // chips + result line under each hand
@@ -5662,7 +5759,6 @@ window.onerror = function (msg, src, line) {
     clearInterval(slotSpinTimer);
     endGame(title);
   }
-  [].forEach.call(document.querySelectorAll('.slot-bet'), function (b) { b.onclick = function () { slotsBet(+b.getAttribute('data-bet')); }; });
   $('slot-spin').onclick = slotsSpin;
   $('slot-auto').onclick = function () { slotsAuto(!game.auto); };
   document.addEventListener('keydown', function (e) {
@@ -7471,8 +7567,9 @@ window.onerror = function (msg, src, line) {
     if (mode === 'attack') parts.push(o.mins + ' min', lv[o.level]);
     if (mode === 'drop') parts.push(o.speed === 'none' ? 'No falling' : { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.ldrops ? 'level drops' : '', o.bens === false ? 'no Ben cards' : '', o.speedup === false ? 'steady speed' : '', o.finder === 'count' ? 'set finder (count)' : o.finder === 'show' ? 'set finder (spots)' : '');
     if (mode === 'slots') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.grid === 9 ? '3x3' : '3 cards');
-    if (mode === 'ride') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.hands + ' hand' + (o.hands > 1 ? 's' : ''), o.advice ? 'dealer advice' : '');
+    if (mode === 'ride') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.hands + ' hand' + (o.hands > 1 ? 's' : ''), o.advice ? 'dealer advice' : '', o.limit === 0 ? 'no bet limit' : '');
     if (mode === 'slots' && o.wild) parts.push('wild Bens');
+    if (mode === 'slots' && o.limit === 0) parts.push('no bet limit');
     if (mode === 'roul') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.ben === false ? 'no Ben pocket' : '', o.limit === 25 ? '25-chip limit' : o.limit === 0 ? 'no chip limit' : '');
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
     if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
@@ -8785,7 +8882,7 @@ window.onerror = function (msg, src, line) {
     if (game.credits > game.peak) game.peak = game.credits;
     setStat('st-cred', game.credits);
     toast(game.mode, 'Bought in for ' + amt + (amt < want ? ' (all you had left)' : '') + '. You have ' + game.credits + ' credits.', 'good', 2200);
-    if (game.mode === 'slots') slotsBet(game.credits >= game.bet ? game.bet : 1); else if (game.mode === 'roul') rlRender(); else rideRender();
+    if (game.mode === 'slots') slotsBet(noLimit() || game.credits >= game.bet ? game.bet : 1); else if (game.mode === 'roul') rlRender(); else rideRender();
   }
   function casinoBroke() {
     if (!game || game.over) return;
