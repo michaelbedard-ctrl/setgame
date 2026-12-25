@@ -1911,7 +1911,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-24 19:42"; window.SET_BUILD = 141;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-24 22:39"; window.SET_BUILD = 142;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5491,7 +5491,8 @@ window.onerror = function (msg, src, line) {
     game.wheelHits += hitsAll; game.bensOnWheels += bens;
     if (pair) game.pairs = (game.pairs || 0) + 1;
     if (trip) game.trips = (game.trips || 0) + 1;
-    if (isSet) { game.setsOnWheels++; game.byType[d]++; if (game.bets['s:set'] || game.bets['s:d' + d]) game.setBetsWon++; }
+    // A set on the wheels joins the player's Sets found under Rouleset, a luck game like Slots and Ride (user 2026-12-24, update58.sql).
+    if (isSet) { collect(cards[0], cards[1], cards[2]); game.setsOnWheels++; game.byType[d]++; if (game.bets['s:set'] || game.bets['s:d' + d]) game.setBetsWon++; }
     setStat('st-cred', game.credits);
     var stake = rlStake();
     game.last = { res: {} };
@@ -8143,7 +8144,7 @@ window.onerror = function (msg, src, line) {
   }
 
   // ---------- Most Wanted: BenCoin bounties for sets nobody has caught (user 2026-12-17, update39.sql) ----------
-  // Bounty = 250 x 2^(features different - 1). Never found: luck game (Setris, Slots, Ride) = 1x and it moves to
+  // Bounty = 250 x 2^(features different - 1). Never found: luck game (Setris, Slots, Ride, Rouleset) = 1x and it moves to
   // the luck list; any other game = 2x. Luck-only sets pay 1x the first time someone finds them in another game.
   var WANTED_GANG = { 1: 'The Lone Strays', 2: 'The Two-Face Gang', 3: 'The Triple Cross Gang', 4: 'The Four-Way Outlaws' };
   function bountyReward(pts) { return 250 * Math.pow(2, pts - 1); }
@@ -8165,7 +8166,7 @@ window.onerror = function (msg, src, line) {
     });
   }
   function bountyLine(b) {
-    return (b.kind === 'never2x' ? 'Never caught before, and not in a luck game: double!' : b.kind === 'never-luck' ? 'First catch ever (luck game, so it goes on the luck list)' : 'First catch outside Setris, Slots and Ride');
+    return (b.kind === 'never2x' ? 'Never caught before, and not in a luck game: double!' : b.kind === 'never-luck' ? 'First catch ever (luck game, so it goes on the luck list)' : 'First catch outside Setris, Slots, Ride and Rouleset');
   }
   // Coins from one game's bounties; the one that empties the wall carries last = 10000 on top (user 2026-12-24, update57.sql).
   function bountySum(list) { return list.reduce(function (a, b) { return a + +b.coins + (+b.last || 0); }, 0); }
@@ -8192,8 +8193,8 @@ window.onerror = function (msg, src, line) {
       var W = { 1: [], 2: [], 3: [], 4: [] }, never = 0, luck = 0;
       (b.wanted || []).forEach(function (w) { W[w.pts].push(w); if (w.status === 'never') never++; else luck++; });
       var h = '<div class="wanted-page"><div class="wanted-head">' + sheriffBen('wanted-sheriff') + '<div><h3>&#9733; MOST WANTED &#9733;</h3><p>Sheriff Ben is lookin\' for <b>' + never + '</b> set' + (never === 1 ? '' : 's') +
-        ' nobody has ever caught, and <b>' + luck + '</b> only ever caught by luck (in Setris, Set Slots or Set It Ride). Catch one in any game to collect the bounty. First one there gets paid.</p>' +
-        '<p class="small">Never caught: double bounty in any game but Setris, Slots and Ride, or the plain bounty there (then it joins the luck list). Luck list: plain bounty in any other game.</p>' +
+        ' nobody has ever caught, and <b>' + luck + '</b> only ever caught by luck (in Setris, Set Slots, Set It Ride or Rouleset). Catch one in any game to collect the bounty. First one there gets paid.</p>' +
+        '<p class="small">Never caught: double bounty in any game but Setris, Slots, Ride and Rouleset, or the plain bounty there (then it joins the luck list). Luck list: plain bounty in any other game.</p>' +
         (!b.last ? '' : b.last.at ? '<p><b>' + (b.last.name ? nameLink(b.last.name) : 'Somebody') + '</b> brought in the last wanted set and collected the ' + (+b.last.coins).toLocaleString() + ' BenCoin bonus!</p>' :
           '<p><b>Last one standing:</b> whoever brings in the very last wanted set gets ' + (+b.last.coins).toLocaleString() + ' BenCoins on top of its bounty.</p>') + '</div></div><div class="wanted-wall">';
       [1, 2, 3, 4].forEach(function (d) {
