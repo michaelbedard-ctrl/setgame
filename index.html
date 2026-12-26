@@ -1303,6 +1303,17 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .rn-card.hint.sel svg, .rn-card.hint.bad svg { animation: none; }
 @keyframes rnhint { from { box-shadow: 0 0 0 2px #a5d8ff, 0 0 6px 1px rgba(165, 216, 255, .5); } to { box-shadow: 0 0 0 5px #d0ebff, 0 0 18px 6px rgba(116, 192, 252, .85); } }
 /* ---------- Set Racer (2026-12-19) ---------- */
+/* Fixed top bar in every game (fixBar in game.js sets the lines and the room for each number) */
+.bar.bar-fix > * { flex-shrink: 0; }
+.bar.bar-fix .stat { height: 30px; line-height: 30px; }
+.bar.bar-fix .stat b { display: inline-block; font-variant-numeric: tabular-nums; }
+.bar.bar-fix .spacer { flex: 1 1 0; }
+.bar.bar-fix .bar-hs { order: var(--hso, 1); max-width: var(--hsw, none); margin-right: 0; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+.bar.bar-fix .bar-hs b { display: inline; }
+.bar.bar-fix .bar-brk { flex: 0 0 calc(100% + 1px); height: 0; }   /* a hair over 100%, or the empty gap after it stays on the same line */
+.bar.bar-fix .bar-strut { flex: 0 0 0px; height: 30px; }
+.bar.bar-fix .end-sure { position: relative; z-index: 2; white-space: nowrap; }
+@media (max-height: 500px), (max-width: 600px) { .bar.bar-fix .stat { height: 22px; line-height: 22px; } .bar.bar-fix .bar-strut { height: 22px; } }
 .rc-barben { width: 46px; height: 46px; margin-right: 12px; flex: none; } .rc-barben svg { width: 100%; height: 100%; display: block; }
 @media (max-height: 500px), (max-width: 600px) { .rc-barben { width: 34px; height: 34px; margin-right: 6px; } }
 .rc-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; }
@@ -1952,7 +1963,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-26 16:51"; window.SET_BUILD = 149;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-26 17:14"; window.SET_BUILD = 150;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2171,7 +2182,7 @@ window.onerror = function (msg, src, line) {
 
 </script>
 <script>
-// SET game: menu, setup, and the three modes. No saved data: stats live only for the current game.
+// SET game: menu, setup, all the games, and the online parts (players, leaderboards, BenCoins, challenges).
 (function () {
   'use strict';
   var C = window.SetCards;
@@ -2181,6 +2192,7 @@ window.onerror = function (msg, src, line) {
   function showScreen(id) {
     var s = document.querySelectorAll('.screen');
     for (var i = 0; i < s.length; i++) s[i].classList.toggle('active', s[i].id === id);
+    if (window.setSyncBar) window.setSyncBar();
     if (id !== 'drop' && window.setMusicStop) window.setMusicStop();
     recMaybe(id);
     if (id !== 'replay') rpStop();
@@ -2328,7 +2340,7 @@ window.onerror = function (msg, src, line) {
       { key: 'firstTo', label: 'Winning (21 cards only)', choices: [[0, 'Play till done'], [1, 'First to 1'], [2, '2'], [3, '3'], [5, '5'], [7, '7'], [10, '10']], def: 0,
         help: 'A 21-card game always gives at least 21 sets, so the target is capped to stay winnable even if everyone ties one short: 2 players up to 11, 3 players up to 7, 4 players up to 6.' },
       { key: 'peek', label: 'Peek at the start', choices: [[0, 'No peek'], [3, '3 seconds'], [5, '5 seconds'], [10, '10 seconds']], def: 2,
-        help: 'All cards show face up for a moment at the start, and when new cards are dealt.' },
+        help: 'All cards show face up for a moment at the start. New cards dealt later arrive face down.' },
       { key: 'flipSecs', label: 'How long a miss stays face up', choices: [[2, '2 seconds'], [4, '4 seconds'], [6, '6 seconds']], def: 1 },
       FILL, PENALTY, TIMER, SCORING] },
     attack: { title: 'Time Attack', opts: [
@@ -2420,7 +2432,7 @@ window.onerror = function (msg, src, line) {
       FILL, TIMER_ON] },
     square: { title: 'Set Square', opts: [
       { key: 'kind', label: 'Puzzle', choices: [['fill', 'Fill the grid'], ['swap', 'Unscramble']], def: 0,
-        help: 'Fill the grid: some cards are placed (none on Insane), pick the rest from the spare cards. Unscramble: swap cards until every line is a set.' },
+        help: 'Fill the grid: some cards are placed (none on Hard and Insane), pick the rest from the spare cards. Unscramble: swap cards until every line is a set.' },
       { key: 'level', label: 'Difficulty', choices: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['insane', 'Insane']], def: 0,
         help: 'Fill: Easy places 5 cards (2 spares below), Medium 4 (3 spares), Hard none (3 spares), Insane none (6 spares). With none placed, you build the whole square yourself. Unscramble: Easy mixes 4 cards, Medium 6, Hard 8, Insane all 9.' },
       { key: 'puzzles', label: 'Puzzles', choices: [[1, '1'], [3, '3'], [5, '5']], def: 0 },
@@ -2581,9 +2593,9 @@ window.onerror = function (msg, src, line) {
 
   var HOWTO_MORE = {"classic": "<h3>Classic: how to play</h3><p>Play through the whole deck, like the card game. Find 3 cards that make a set: for each feature (number, shape, colour, shading) the three cards are either all the same or all different. Tap the 3 cards to take the set. New cards fill the spaces.</p><p><b>How many cards are out:</b> the game starts with 12 cards, and after each set it deals 3 new ones to keep 12 on the table. When there is no set and 3 extra cards are dealt (15, or more), the next sets you find are <b>not replaced</b>: their spots turn into Ben cards until you are back down to 12, and then new cards are dealt again after each set.</p><p><b>No set on the table?</b> Either the game deals 3 more cards for you, or (with \"I call No set\") you press <b>No set</b> yourself and the results show how accurate your calls were.</p><p>The game ends when the deck is used up and no sets are left.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point. With <b>Wrong \"No set\" call</b> set to lose a point, calling No set while a set is on the table costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set per tap.</p>", "build": "<h3>Build the Third Card: how to play</h3><p>You see two cards. Build the card that completes the set by choosing its number, shape, colour and shading, then check your answer.</p><p>Rule: for each feature, if the two cards match, the third is the same; if they differ, the third is the one that's left. (Red + green = purple, 1 + 2 = 3, and so on.)</p><p><b>Difficulty</b> is how many features differ between the two cards: Easy 1, Medium 2, Hard 3, Extreme 4.</p><h4>Scoring</h4><p>Each right answer is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a right answer is worth 1 point for every feature that differs: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong answer costs 1 point.</p><p><b>Speed bonus</b> (an option): a right answer within 10 seconds earns up to its points again, less the slower you are (an instant answer doubles them, 5 seconds adds half), counted to the hundredth of a second.</p>", "sheet": "<h3>Find All Sets: how to play</h3><p>A sheet of cards is laid out. Find <b>every</b> set on it, then tap <b>New sheet</b> to move on. You can show how many sets are on the sheet, and how many of each type (1, 2, 3 or 4 features different) you've found.</p><p>A set can share cards with another set, so keep looking after you find one. With \"Allow sheets with no sets\" on, a sheet might have none: tap New sheet if you think so.</p><p>The results show how many of all the sets you found.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set you haven't found yet.</p>", "levels": "<h3>Beat the Clock: how to play</h3><p>Find a set before the clock runs out. Each level is 10 sets, then the next level gets harder:</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><p>After Insane, the clock gets 5 seconds shorter every level, down to 10 seconds.</p><p>A wrong pick or running out of time uses up a mistake; when they're gone, the game ends. <b>Skip</b> deals new cards but the clock keeps running.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "memory": "<h3>Set Memory: how to play</h3><p>All the cards are face down (you get a quick peek at the start, if that option is on). Flip 3 cards. If they make a set, you keep it and go again. If not, they stay face up for a moment and then turn back over, so try to remember them.</p><p><b>9, 12 or 15 cards:</b> one deal; play until no sets are left. <b>21 cards:</b> each set you find is replaced from the deck until the deck runs out.</p><p><b>Pass and play:</b> with 2 to 4 players, finding a set means you go again, and a miss passes the tablet to the next player. Most points wins, or first to the target with 21 cards.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "attack": "<h3>Time Attack: how to play</h3><p>Find as many sets as you can before the time runs out. New cards are dealt after every set. <b>Skip</b> deals new cards for free.</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>"};
   var HOWTO_WHACK = "<h3>Whack-a-Set: how to play</h3><p>The board is full of cards that keep flipping over. A card turns to Ben for a moment, then comes back as a <b>different</b> card. The old card is shuffled back into the deck.</p><p>Tap three cards that make a set before any of them flips away. Tap a picked card again to un-pick it.</p><h4>Scoring</h4><p>Each set scores 1 point for every feature that is different (1 to 4 points). A wrong pick scores nothing and breaks your streak.</p><h4>Options</h4><p><b>Always a set on the board:</b> the game makes sure there's at least one set showing. <b>Cards you have picked:</b> \"Stay put\" keeps them still while you look for the rest; \"Flip after 2s\" flips any card you've held for 2 seconds, so you can't just sit on it. You can also show how many sets are on the board, and how many of each type.</p>";
-  var BENCOIN_HELP = '<h4>&#128176; BenCoins</h4><p><b>BenCoins</b> are the betting money for Set Slots and Set It Ride.</p>' +
+  var BENCOIN_HELP = '<h4>&#128176; BenCoins</h4><p><b>BenCoins</b> are the betting money for Set Slots, Set It Ride and Rouleset.</p>' +
     '<ul><li>Everyone starts with <b>1000 BenCoins</b>.</li><li><b>100 more arrive every day at midnight</b> (Halifax time). If you skip a few days, they all arrive the next time you open the game.</li>' +
-    '<li>When you\'re <b>signed in</b>, Set Slots and Set It Ride bet your real BenCoins. You sit down with a <b>buy-in</b> (an option, like 100): that\'s your <b>Credits</b> for the session, and the top bar shows the BenCoins you have left off the table. Cash out and your credits go back on your balance. Run out and tap <b>+ Buy in</b> for another round, as long as your balance covers it.</li><li>Every bet and every win is saved to your balance as it happens, so quitting in the middle of a hand doesn\'t undo a loss, and closing the game never loses your credits.</li>' +
+    '<li>When you\'re <b>signed in</b>, Set Slots, Set It Ride and Rouleset bet your real BenCoins. You sit down with a <b>buy-in</b> (an option, like 100): that\'s your <b>Credits</b> for the session, and the top bar shows the BenCoins you have left off the table. Cash out and your credits go back on your balance. Run out and tap <b>+ Buy in</b> for another round, as long as your balance covers it.</li><li>Every bet and every win is saved to your balance as it happens, so quitting in the middle of a hand doesn\'t undo a loss, and closing the game never loses your credits.</li>' +
     '<li>Run out? Wait for midnight: you\'ll get 100 more.</li><li>Not signed in? You play with free practice credits that don\'t count, and can buy in as often as you like.</li>' +
     '<li>Your balance is on your name button on the main menu. <b>Leaderboards</b> shows who has the most, and each player\'s <b>Stats</b> page shows their balance plus their total won or lost.</li></ul>';
   // Every way to earn BenCoins (user 2026-12-20). Keep in step with the SQL that pays coins (update5, 39, 40, 42, 44, 45, 50, 52, 54, 55, 59).
@@ -2593,9 +2605,9 @@ window.onerror = function (msg, src, line) {
     '<tr><td><b>&ldquo;Chips please&rdquo;</b></td><td>Send a <b>Feedback</b> note with the words &ldquo;chips please&rdquo; in it: 1,000, once a day.</td></tr>' +
     '<tr><td><b>Every 100 games</b></td><td>5,000 for your 100th game, again for your 200th, 300th, and so on.</td></tr>' +
     '<tr><td><b>All 1,080 sets</b></td><td>25,000, once, when you have found every possible set. Sets from any game count.</td></tr>' +
-    '<tr><td><b>Perfect Classic</b></td><td>20,000 every time you finish a Classic game with the best possible score for the deal (plain scoring: all 27 sets, no penalties, no help).</td></tr>' +
-    '<tr><td><b>Most Wanted bounties</b></td><td>250, 500, 1,000 or 2,000 (1 to 4 features different) for being the first to catch a wanted set. A set nobody has ever found pays double if you catch it outside Setris, Set Slots and Set It Ride. Tap <b>Most Wanted</b> on the menu to see the posters.</td></tr>' +
-    '<tr><td><b>The last wanted set</b></td><td>10,000 on top of its bounty, once, for bringing in the very last Most Wanted set. Setris, Set Slots and Set It Ride can\'t bring in the last one.</td></tr>' +
+    '<tr><td><b>Perfect Classic</b></td><td>20,000 every time you finish a Classic game with the best possible score for the deal (with plain scoring that means all 27 sets; Weighted scoring counts too. No penalties, no help).</td></tr>' +
+    '<tr><td><b>Most Wanted bounties</b></td><td>250, 500, 1,000 or 2,000 (1 to 4 features different) for being the first to catch a wanted set. A set nobody has ever found pays double if you catch it outside Setris, Set Slots, Set It Ride and Rouleset. Tap <b>Most Wanted</b> on the menu to see the posters.</td></tr>' +
+    '<tr><td><b>The last wanted set</b></td><td>10,000 on top of its bounty, once, for bringing in the very last Most Wanted set. Setris, Set Slots, Set It Ride and Rouleset can\'t bring in the last one.</td></tr>' +
     '<tr><td><b>Site milestones</b></td><td>Play the site&#39;s 100th, 200th, 300th&hellip; game ever: 1,000. Every 500th: 5,000. Every 1,000th: 10,000.</td></tr>' +
     '<tr><td><b>Busy days</b></td><td>The 50th game played on the site in a day pays 500, the 100th pays 1,000, the 150th 1,500, and so on.</td></tr>' +
     '<tr><td><b>New daily record</b></td><td>When everyone together beats the record for most games in one day, 20,000 is shared by everyone who played that day (more games, bigger share), plus 5,000 to whoever plays the record-breaking game.</td></tr>' +
@@ -2747,14 +2759,89 @@ window.onerror = function (msg, src, line) {
   }
   function setStat(id, v) {
     if (id === 'st-cred' && game && game.opt && game.opt.coins === true) { coinSync(); var w = $('st-wallet'); if (w && game.wallet != null) w.textContent = game.wallet - game.credits; }
-    var el = $(id); if (el) el.textContent = v; el = $(id + '-big'); if (el) el.textContent = v; }
+    var el = $(id); if (el) { el.textContent = v; if (el.fixLen && String(v).length > el.fixLen) { var fb = document.querySelector('.screen.active .bar'); if (fb) fb.fixKey = ''; syncBar(); } } el = $(id + '-big'); if (el) el.textContent = v; }
 
   // ---------- Board layout (fits any number of cards to the space) ----------
   // Beat the Clock / Time Attack always use a 21-spot table so cards stay the same size at every level.
   function fixedSlots() { return game && game.mode !== 'build' ? 21 : 0; }
   function barHeight() { var b = document.querySelector('.screen.active .bar'); return b ? b.offsetHeight : 58; }
   // Board, side panel and time bar sit just under the top bar, whose height changes on small screens.
-  function syncBar() { document.documentElement.style.setProperty('--barH', barHeight() + 'px'); }
+  // Fixed top bar (user 2026-12-26: nothing in it may jump to another line in the middle of a game). Every number gets room for
+  // the longest value it can reach, and every item is put on a set line: all on one line if it fits, else name + buttons first
+  // and the numbers below. Worked out again only when the screen, or what the bar holds, changes.
+  function barRoom(id, now) {
+    var m = game.mode, o = game.opt, long = m === 'drop' || m === 'racer' || m === 'rain';
+    var n = function (x) { return String(x).replace(/[0-9]/g, '8'); };
+    var most = function (list) { return list.reduce(function (a, b) { return b.length > a.length ? b : a; }); };
+    var t = { 'st-sets': m === 'split' ? '8 / 8' : long ? '888' : '88', 'st-streak': '88', 'st-lives': o.lives ? '88' : now, 'st-miss': '88', 'st-hits': '888', 'st-spins': '888', 'st-hands': '888',
+      'st-pts': m === 'drop' ? '88888' : m === 'racer' || m === 'rain' ? '8888' : m === 'split' || m === 'square' ? '888.88' : (m === 'son' || m === 'build') && o.bonus ? '888.88' : '888',
+      'st-right': m === 'son' ? '888' : '88', 'st-q': n(o.count + ' / ' + o.count), 'st-sheet': n(o.sheets + ' / ' + o.sheets), 'st-found': o.showCount ? '88 / 88' : '88',
+      'st-puz': n(o.puzzles + ' / ' + o.puzzles), 'st-ways': '888+', 'st-inlevel': '88 / 88', 'st-time': m === 'attack' ? '8:88' : '88s', 'clock': '88:88', 'st-dtime': '88:88', 'st-rtime': '88:88', 'st-ctime': '88:88',
+      'st-level': m === 'levels' ? most(LEVEL_NAMES.concat('Insane 88')) + ' (88s)' : '88', 'st-deck': m === 'drop' ? '88 (8\u00d7)' : '88', 'st-cred': '88888', 'st-wallet': '888888' }[id];
+    return t === undefined ? now : now.length > t.length ? n(now) : t;
+  }
+  function fixBar() {
+    var bar = document.querySelector('.screen.active .bar');
+    if (!bar || !game || game.over || !bar.clientWidth || !bar.querySelector('.stat') || typeof bar.closest !== 'function') return;
+    var kids = [].filter.call(bar.children, function (e) { return !/bar-brk|bar-hs/.test(e.className); });
+    var key = [game.mode, window.innerWidth, window.innerHeight, bar.clientWidth].concat(kids.map(function (e) {
+      return (e.id || e.className) + (e.offsetWidth || e.className === 'spacer' ? 1 : 0) + (e.className === 'fs-btn' ? e.textContent : '');
+    })).join('|');
+    if (bar.fixGame === game && bar.fixKey === key) return;
+    bar.fixGame = game; bar.fixKey = key;
+    bar.classList.add('bar-fix');
+    [].forEach.call(bar.querySelectorAll('.bar-brk'), function (e) { bar.removeChild(e); });
+    var css = getComputedStyle(bar), room = bar.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - 2, head = [], stats = [], btns = [], spacer = null;
+    kids.forEach(function (e) {
+      if (e.className === 'spacer') { spacer = e; return; }
+      if (!e.offsetWidth) return;
+      var isBtn = e.tagName === 'BUTTON', isStat = /(^| )stat( |$)/.test(e.className), b = isStat && e.querySelector('b[id]');
+      if (b) {
+        b.style.minWidth = '';
+        var html = b.innerHTML;
+        if (b.id === 'st-scores') b.innerHTML = html.replace(/: -?[0-9]+/g, ': 88');
+        else if (!b.firstElementChild) { b.textContent = barRoom(b.id, b.textContent); b.fixLen = b.textContent.length; }
+        b.style.minWidth = Math.ceil(b.getBoundingClientRect().width) + 'px';
+        b.innerHTML = html;
+      } else if (isBtn && !e.getAttribute('data-sure')) {
+        e.style.minWidth = '';
+        var bh = e.innerHTML;
+        if (e.id === 'btn-spflip') e.textContent = 'Show finished sets';
+        if (e.id === 'btn-next') e.textContent = 'New sheet';
+        if (e.id === 'btn-dpause') e.textContent = 'Resume';
+        e.style.minWidth = Math.ceil(e.getBoundingClientRect().width) + 'px';
+        e.innerHTML = bh;
+      }
+      var s = getComputedStyle(e);
+      (isBtn ? btns : isStat ? stats : head).push({ el: e, w: (isBtn || b ? parseFloat(e.getAttribute('data-sure') ? e.style.minWidth : 0) || e.getBoundingClientRect().width : e.getBoundingClientRect().width) + parseFloat(s.marginLeft) + parseFloat(s.marginRight) });
+    });
+    // The high score arrives a moment later: its place is kept free, and a long name is cut short.
+    var hs = onlineOn && stats.length && !(game.players && game.players.length > 1) ? { hs: 1, w: window.innerWidth <= 600 || window.innerHeight <= 500 ? 64 : 120 } : null;
+    var nums = hs ? stats.concat(hs) : stats;
+    function pack(items, lines) {
+      items.forEach(function (it) {
+        var l = lines[lines.length - 1];
+        if (!l || l.w + it.w > room) lines.push(l = { w: 0, items: [] });
+        l.w += it.w; l.items.push(it);
+      });
+      return lines;
+    }
+    var flow = pack(head.concat(nums, btns), []), split = pack(head.concat(btns), []).concat(pack(nums, []));
+    var lines = flow.length < split.length || flow.length === 1 ? flow : split;
+    lines.forEach(function (l, i) {
+      var ord = String(i * 2 + 1), first = null;
+      l.items.forEach(function (it) {
+        if (it.hs) { var st = document.createElement('div'); st.className = 'bar-brk bar-strut'; st.style.order = ord; bar.appendChild(st); bar.style.setProperty('--hso', ord); bar.style.setProperty('--hsw', Math.floor(room - l.w + it.w) + 'px'); return; }
+        it.el.style.order = ord;
+        if (it.el.tagName === 'BUTTON' && !first) first = it.el;
+      });
+      // Buttons sit at the right: the stretchy gap (where messages show) goes before the first one, on the first line that has any.
+      if (first && spacer) { spacer.style.order = ord; spacer = null; } else if (first) first.style.marginLeft = 'auto';
+      if (i < lines.length - 1) { var k = document.createElement('div'); k.className = 'bar-brk'; k.style.order = String(i * 2 + 2); bar.appendChild(k); }
+    });
+  }
+  window.setSyncBar = syncBar;
+  function syncBar() { fixBar(); document.documentElement.style.setProperty('--barH', barHeight() + 'px'); }
   function layout(n, sideW) {
     if (sideW) sideW = sideWidth() || sideW;
     syncBar();
@@ -5419,8 +5506,8 @@ window.onerror = function (msg, src, line) {
     $('rl-clear').disabled = game.spinning || !n;
     $('roul').classList.toggle('rl-busy', !!game.spinning);
   }
-  // Wheel 3 waits until wheels 1 and 2 have stopped, so you can watch for the set card longer (user 2026-12-21, on trial:
-  // set RL_WAIT3 to false to go back to all three starting together). It keeps turning while it waits (user 2026-12-21).
+  // Wheel 3 waits until wheels 1 and 2 have stopped, so you can watch for the set card longer (user 2026-12-21, permanent since 2026-12-26;
+  // RL_WAIT3 = false would start all three together). It keeps turning while it waits (user 2026-12-21).
   var RL_WAIT3 = true;
   function RL_T(w) { return (2.4 + w * 0.7) * 1000 + 50; }   // ms from a wheel's start to its stop
   function rlTurn(w, wait) {
@@ -5966,8 +6053,8 @@ window.onerror = function (msg, src, line) {
   window.addEventListener('resize', function () { if (game && game.mode === 'whack' && !game.over) whLayout(); });
 
   // ---------- Set It Snow (user 2026-12-19, first called Set It Rain; mode key stays 'rain'): cards snow down; tap three that make a set before they land ----------
-  // Pace follows Setris: a card falls one row (one card height) every 1000/700/450 ms (slow/normal/fast), 12% faster
-  // each level (10 sets). The sky is RN_ROWS card heights tall. No card is left without a way out: when a falling card
+  // A card falls one row (one card height) every 1960/1400/1000/700 ms (slow/normal/fast/very
+  // fast), 8% faster each level (10 sets). The sky is RN_ROWS card heights tall. No card is left without a way out: when a falling card
   // makes no set with the others, the next card dealt is the one that completes a set with it (and with another lonely
   // card when there is one). If a lonely card gets low before the next card is due, that card comes early.
   var RN_COLS = 4;   // lanes: what an upright phone shows, the same on every screen (user 2026-12-26)
@@ -7182,7 +7269,7 @@ window.onerror = function (msg, src, line) {
     var sol = sqMake(), o = game.opt, L = SQ_LEVEL[o.level] || SQ_LEVEL.easy;
     game.sol = sol; game.sel = []; game.pStart = Date.now(); game.pMiss = 0; game.pick = null; game.flash = null;
     if (o.kind === 'fill') {
-      // Placed cards: any 3 cards not in a line pin down the whole square. Insane places none, so the spare cards
+      // Placed cards: any 3 cards not in a line pin down the whole square. Hard and Insane place none, so the spare cards
       // are checked to make sure only one square hides among them (any layout of it that works counts).
       var shown;
       do { shown = C.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, L.shown); }
@@ -8007,12 +8094,12 @@ window.onerror = function (msg, src, line) {
     $('players-title').textContent = me ? 'Hi, ' + me.name + '!' : 'Who are you?';
     showScreen('players');
     var h = '';
-    if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="coin-line pts-line" id="on-points">&#11088; &hellip; points</p><p class="pl-note">Your games are saved to the leaderboard. This device remembers you. Set Slots and Set It Ride bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
+    if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="coin-line pts-line" id="on-points">&#11088; &hellip; points</p><p class="pl-note">Your games are saved to the leaderboard. This device remembers you. Set Slots, Set It Ride and Rouleset bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
       '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-shelf">&#127942; Trophy shelf</button> <button id="on-coinlog">&#129534; BenCoin history</button> <button id="on-paused">&#10074;&#10074; Paused games' + (pausedList.length ? ' (' + pausedList.length + ')' : '') + '</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-news">&#128227; What&#39;s new</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
       '<label class="pl-note rem-line"><input type="checkbox" id="on-remember"> Remember my game settings (off: games start at the default settings)</label>' +
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
     else h += (guestWaiting() ? '<p class="coin-line guest-note">&#128190; Sign in, or tap <b>New player</b>, and your ' + esc(guestWaiting().p_mode) + ' game (' + guestWaiting().p_score + ') will be saved to the leaderboard.</p>' : '') +
-      '<p class="pl-note">Pick your name, then type your 4-digit PIN. You only do this once on each device.</p><div class="pl-list" id="on-names"><p class="small">Loading names…</p></div>' +
+      '<p class="pl-note">Pick your name, then type your PIN (4 to 8 digits). You only do this once on each device.</p><div class="pl-list" id="on-names"><p class="small">Loading names…</p></div>' +
       '<div class="learn-end"><button id="on-new" class="primary">&#10133; New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button> <button id="on-news">&#128227; What&#39;s new</button></div>' +
       '<label class="pl-note rem-line"><input type="checkbox" id="on-remember"> Remember my game settings (off: games start at the default settings)</label>' +
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
@@ -9184,9 +9271,13 @@ window.onerror = function (msg, src, line) {
   function endConfirm(b) {
     if (endOk || b.getAttribute('data-sure') === '1') { endOk = false; return true; }
     var txt = b.innerHTML;
+    var w0 = b.getBoundingClientRect(), ml = b.style.marginLeft;
     b.setAttribute('data-sure', '1'); b.innerHTML = 'Sure? Tap again'; b.classList.add('end-sure');
+    // Wider than End: it grows to the left over the button beside it, so the top bar keeps its lines.
+    var grow = b.getBoundingClientRect().width - w0.width;
+    if (grow > 0 && w0.left - grow > 0) b.style.marginLeft = ((parseFloat(getComputedStyle(b).marginLeft) || 0) - grow) + 'px';
     clearTimeout(b.sureT);
-    b.sureT = setTimeout(function () { b.removeAttribute('data-sure'); b.innerHTML = txt; b.classList.remove('end-sure'); }, 3000);
+    b.sureT = setTimeout(function () { b.removeAttribute('data-sure'); b.innerHTML = txt; b.classList.remove('end-sure'); b.style.marginLeft = ml; }, 3000);
     return false;
   }
   document.addEventListener('click', function (e) {
@@ -9426,7 +9517,7 @@ window.onerror = function (msg, src, line) {
   }
   function pausedPageDraw() {
     var h = pausedList.length ? '<div class="paused-box pz-page">' + pausedList.map(function (r) { return pauseRowHTML(r, true); }).join('') + '</div>'
-      : '<p class="pl-note">No paused games right now. In any game (except Set Slots and Set It Ride), tap <b>Pause</b>, then <b>Save and finish later</b>.</p>';
+      : '<p class="pl-note">No paused games right now. In any game (except Set Slots, Set It Ride and Rouleset), tap <b>Pause</b>, then <b>Save and finish later</b>.</p>';
     h += '<p class="pl-note">Paused games are kept for 7 days. For now you can keep one for each game.</p>';
     $('players-body').innerHTML = h + '<div class="learn-end"><button id="pz-back" class="primary">Back</button></div>';
     $('pz-back').onclick = function () { var b = pausedPage; pausedPage = null; b(); };
