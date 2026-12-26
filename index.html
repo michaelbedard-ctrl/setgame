@@ -1251,8 +1251,6 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 /* ---------- Set It Rain (2026-12-19) ---------- */
 .mode-btn.beta-only { display: none; }
 body.beta-on .mode-btn.beta-only { display: block; }
-/* BETA tag: same look as the one Split and Square had in v49 */
-.mode-btn small.beta { font-size: 11px; font-weight: 800; color: #1b2530; background: #ffd43b; border-radius: 6px; padding: 1px 6px; vertical-align: 3px; letter-spacing: 1px; }
 .rn-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; padding-top: 4px; }
 .rn-wrap { position: relative; border-radius: 10px 10px 4px 4px; overflow: hidden;
   background: linear-gradient(#16233a 0%, #2a4466 60%, #4c6f93 100%); box-shadow: inset 0 0 0 2px #5d7da0; touch-action: none; }
@@ -1714,10 +1712,10 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="whack"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle"><g transform="rotate(45 20 20)"><path d="M20 -6c5 0 7 3 6.6 8L24 31h-8L13.4 2C13 -3 15 -6 20 -6z" fill="#d9a066" stroke="#7a4b20" stroke-width="1.4"/><path d="M22.5 -2.5c1.3.8 1.9 2.2 1.7 4.2L22.4 24" stroke="#f6d8a8" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="17.2" y="31" width="5.6" height="9" rx="1.2" fill="#3b2a1a"/><ellipse cx="20" cy="41.5" rx="5" ry="2.2" fill="#7a4b20"/></g></svg></i><b>Whack-a-Set</b><span>Grab a set before the cards flip away.</span></button>
   <button class="mode-btn" data-mode="slots"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
   <button class="mode-btn" data-mode="ride"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
-  <button class="mode-btn" data-mode="roul"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle" aria-hidden="true"><circle cx="20" cy="20" r="19.5" fill="#6b4320" stroke="#3b2410" stroke-width="1"/><path d="M20.00 2.00 A18 18 0 0 1 26.16 3.09 L23.93 9.19 A11.5 11.5 0 0 0 20.00 8.50Z" fill="#e03131"/><path d="M26.16 3.09 A18 18 0 0 1 31.57 6.21 L27.39 11.19 A11.5 11.5 0 0 0 23.93 9.19Z" fill="#2f9e44"/><path d="M31.57 6.21 A18 18 0 0 1 35.59 11.00 L29.96 14.25 A11.5 11.5 0 0 0 27.39 11.19Z" fill="#5f3dc4"/><path d="M35.59 11.00 A18 18 0 0 1 37.73 16.87 L31.33 18.00 A11.5 11.5 0 0 0 29.96 14.25Z" fill="#e03131"/><path d="M37.73 16.87 A18 18 0 0 1 37.73 23.13 L31.33 22.00 A11.5 11.5 0 0 0 31.33 18.00Z" fill="#2f9e44"/><path d="M37.73 23.13 A18 18 0 0 1 35.59 29.00 L29.96 25.75 A11.5 11.5 0 0 0 31.33 22.00Z" fill="#5f3dc4"/><path d="M35.59 29.00 A18 18 0 0 1 31.57 33.79 L27.39 28.81 A11.5 11.5 0 0 0 29.96 25.75Z" fill="#e03131"/><path d="M31.57 33.79 A18 18 0 0 1 26.16 36.91 L23.93 30.81 A11.5 11.5 0 0 0 27.39 28.81Z" fill="#2f9e44"/><path d="M26.16 36.91 A18 18 0 0 1 20.00 38.00 L20.00 31.50 A11.5 11.5 0 0 0 23.93 30.81Z" fill="#5f3dc4"/><path d="M20.00 38.00 A18 18 0 0 1 13.84 36.91 L16.07 30.81 A11.5 11.5 0 0 0 20.00 31.50Z" fill="#e03131"/><path d="M13.84 36.91 A18 18 0 0 1 8.43 33.79 L12.61 28.81 A11.5 11.5 0 0 0 16.07 30.81Z" fill="#2f9e44"/><path d="M8.43 33.79 A18 18 0 0 1 4.41 29.00 L10.04 25.75 A11.5 11.5 0 0 0 12.61 28.81Z" fill="#5f3dc4"/><path d="M4.41 29.00 A18 18 0 0 1 2.27 23.13 L8.67 22.00 A11.5 11.5 0 0 0 10.04 25.75Z" fill="#e03131"/><path d="M2.27 23.13 A18 18 0 0 1 2.27 16.87 L8.67 18.00 A11.5 11.5 0 0 0 8.67 22.00Z" fill="#2f9e44"/><path d="M2.27 16.87 A18 18 0 0 1 4.41 11.00 L10.04 14.25 A11.5 11.5 0 0 0 8.67 18.00Z" fill="#5f3dc4"/><path d="M4.41 11.00 A18 18 0 0 1 8.43 6.21 L12.61 11.19 A11.5 11.5 0 0 0 10.04 14.25Z" fill="#e03131"/><path d="M8.43 6.21 A18 18 0 0 1 13.84 3.09 L16.07 9.19 A11.5 11.5 0 0 0 12.61 11.19Z" fill="#2f9e44"/><path d="M13.84 3.09 A18 18 0 0 1 20.00 2.00 L20.00 8.50 A11.5 11.5 0 0 0 16.07 9.19Z" fill="#5f3dc4"/><circle cx="20" cy="20" r="18" fill="none" stroke="#c9a227" stroke-width=".8"/><circle cx="20" cy="20" r="11.5" fill="#0b5d34" stroke="#c9a227" stroke-width=".8"/><path d="M20 20L25.66 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L25.66 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#e0a526" stroke="#7a5a10" stroke-width=".6"/><circle cx="27.6" cy="9.2" r="2.3" fill="#fff" stroke="#888" stroke-width=".4"/></svg></i><b>Rouleset <small class="beta">BETA</small></b><span>Spin three wheels. Bet on cards and sets.</span></button>
+  <button class="mode-btn" data-mode="roul"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle" aria-hidden="true"><circle cx="20" cy="20" r="19.5" fill="#6b4320" stroke="#3b2410" stroke-width="1"/><path d="M20.00 2.00 A18 18 0 0 1 26.16 3.09 L23.93 9.19 A11.5 11.5 0 0 0 20.00 8.50Z" fill="#e03131"/><path d="M26.16 3.09 A18 18 0 0 1 31.57 6.21 L27.39 11.19 A11.5 11.5 0 0 0 23.93 9.19Z" fill="#2f9e44"/><path d="M31.57 6.21 A18 18 0 0 1 35.59 11.00 L29.96 14.25 A11.5 11.5 0 0 0 27.39 11.19Z" fill="#5f3dc4"/><path d="M35.59 11.00 A18 18 0 0 1 37.73 16.87 L31.33 18.00 A11.5 11.5 0 0 0 29.96 14.25Z" fill="#e03131"/><path d="M37.73 16.87 A18 18 0 0 1 37.73 23.13 L31.33 22.00 A11.5 11.5 0 0 0 31.33 18.00Z" fill="#2f9e44"/><path d="M37.73 23.13 A18 18 0 0 1 35.59 29.00 L29.96 25.75 A11.5 11.5 0 0 0 31.33 22.00Z" fill="#5f3dc4"/><path d="M35.59 29.00 A18 18 0 0 1 31.57 33.79 L27.39 28.81 A11.5 11.5 0 0 0 29.96 25.75Z" fill="#e03131"/><path d="M31.57 33.79 A18 18 0 0 1 26.16 36.91 L23.93 30.81 A11.5 11.5 0 0 0 27.39 28.81Z" fill="#2f9e44"/><path d="M26.16 36.91 A18 18 0 0 1 20.00 38.00 L20.00 31.50 A11.5 11.5 0 0 0 23.93 30.81Z" fill="#5f3dc4"/><path d="M20.00 38.00 A18 18 0 0 1 13.84 36.91 L16.07 30.81 A11.5 11.5 0 0 0 20.00 31.50Z" fill="#e03131"/><path d="M13.84 36.91 A18 18 0 0 1 8.43 33.79 L12.61 28.81 A11.5 11.5 0 0 0 16.07 30.81Z" fill="#2f9e44"/><path d="M8.43 33.79 A18 18 0 0 1 4.41 29.00 L10.04 25.75 A11.5 11.5 0 0 0 12.61 28.81Z" fill="#5f3dc4"/><path d="M4.41 29.00 A18 18 0 0 1 2.27 23.13 L8.67 22.00 A11.5 11.5 0 0 0 10.04 25.75Z" fill="#e03131"/><path d="M2.27 23.13 A18 18 0 0 1 2.27 16.87 L8.67 18.00 A11.5 11.5 0 0 0 8.67 22.00Z" fill="#2f9e44"/><path d="M2.27 16.87 A18 18 0 0 1 4.41 11.00 L10.04 14.25 A11.5 11.5 0 0 0 8.67 18.00Z" fill="#5f3dc4"/><path d="M4.41 11.00 A18 18 0 0 1 8.43 6.21 L12.61 11.19 A11.5 11.5 0 0 0 10.04 14.25Z" fill="#e03131"/><path d="M8.43 6.21 A18 18 0 0 1 13.84 3.09 L16.07 9.19 A11.5 11.5 0 0 0 12.61 11.19Z" fill="#2f9e44"/><path d="M13.84 3.09 A18 18 0 0 1 20.00 2.00 L20.00 8.50 A11.5 11.5 0 0 0 16.07 9.19Z" fill="#5f3dc4"/><circle cx="20" cy="20" r="18" fill="none" stroke="#c9a227" stroke-width=".8"/><circle cx="20" cy="20" r="11.5" fill="#0b5d34" stroke="#c9a227" stroke-width=".8"/><path d="M20 20L25.66 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L25.66 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#e0a526" stroke="#7a5a10" stroke-width=".6"/><circle cx="27.6" cy="9.2" r="2.3" fill="#fff" stroke="#888" stroke-width=".4"/></svg></i><b>Rouleset</b><span>Spin three wheels. Bet on cards and sets.</span></button>
   <button class="mode-btn" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
-  <button class="mode-btn" data-mode="racer"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#127950;&#65039;</i><b>Set Racer <small class="beta">BETA</small></b><span>Your car is a card. Drive through the sets.</span></button>
-  <button class="mode-btn" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#10052;&#65039;</i><b>Set It Snow <small class="beta">BETA</small></b><span>Cards snow down. Catch the sets before they land.</span></button>
+  <button class="mode-btn" data-mode="racer"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#127950;&#65039;</i><b>Set Racer</b><span>Your car is a card. Drive through the sets.</span></button>
+  <button class="mode-btn" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#10052;&#65039;</i><b>Set It Snow</b><span>Cards snow down. Catch the sets before they land.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
@@ -1955,7 +1953,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-26 10:21"; window.SET_BUILD = 147;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-26 16:40"; window.SET_BUILD = 148;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2093,6 +2091,14 @@ window.onerror = function (msg, src, line) {
   }
   function seedRng(seed) { rs = seed | 0; }
   function rngState() { return rs; }
+  // A number made from a seed, a name and a count, always the same for the same three (used to give each part of a
+  // game its own random numbers, see fairDeal in game.js).
+  function hashSeed(seed, tag, n) {
+    var t = String(tag) + ':' + (n || 0), h = (seed | 0) ^ 0x9E3779B9;
+    for (var i = 0; i < t.length; i++) { h = Math.imul(h ^ t.charCodeAt(i), 0x5BD1E995); h ^= h >>> 15; }
+    h = Math.imul(h ^ (h >>> 13), 0x5BD1E995);
+    return (h ^ (h >>> 16)) | 0;
+  }
   function newSeed() { return 1 + Math.floor(Math.random() * 2147483646); }
 
   function shuffle(a, r) {
@@ -2157,7 +2163,7 @@ window.onerror = function (msg, src, line) {
   window.SetCards = {
     COLORS: COLORS, COLOR_NAMES: COLOR_NAMES, SHAPE_NAMES: SHAPE_NAMES, FILL_NAMES: FILL_NAMES,
     ATTRS: ATTRS, ensureDefs: ensureDefs, cardSVG: cardSVG, cardBackSVG: cardBackSVG, benDealerSVG: benDealerSVG, cardSVGWide: cardSVGWide, cardBackSVGWide: cardBackSVGWide, shapePath: shapePath,
-    makeDeck: makeDeck, shuffle: shuffle, rng: rng, seedRng: seedRng, rngState: rngState, newSeed: newSeed, isSet: isSet, third: third, sameCard: sameCard,
+    makeDeck: makeDeck, shuffle: shuffle, rng: rng, seedRng: seedRng, rngState: rngState, newSeed: newSeed, hashSeed: hashSeed, isSet: isSet, third: third, sameCard: sameCard,
     diffCount: diffCount, setPoints: setPoints, findSets: findSets, describe: describe,
     // The publish build swaps this file name for the picture itself (a data: URL).
     BEN: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQzMSAyNSAxNTAgMTUwIiB4bWxuczpjMnBhPSJodHRwOi8vYzJwYS5vcmcvbWFuaWZlc3QiPjxwYXRoIGQ9Ik01MDAuMDAgMjgwLjAwIEw1MTguMDAgMzQwLjAwIiBzdHJva2U9IiNlMmIzOGEiIHN0cm9rZS13aWR0aD0iNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUxOC4wMCAzNDAuMDAgTDUyNC4wMCA0MDAuMDAiIHN0cm9rZT0iI2UyYjM4YSIgc3Ryb2tlLXdpZHRoPSI3LjAwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iNTI4LjUwIiBjeT0iMzk4LjUwIiByeD0iMjIuMDAiIHJ5PSIxMC4wMCIgZmlsbD0iI2U5NDczYiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48cGF0aCBkPSJNNTAwLjAwIDI4MC4wMCBMNDgyLjAwIDM0MC4wMCIgc3Ryb2tlPSIjZTJiMzhhIiBzdHJva2Utd2lkdGg9IjcuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODIuMDAgMzQwLjAwIEw0NzYuMDAgNDAwLjAwIiBzdHJva2U9IiNlMmIzOGEiIHN0cm9rZS13aWR0aD0iNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQ4MC41MCIgY3k9IjM5OC41MCIgcng9IjIyLjAwIiByeT0iMTAuMDAiIGZpbGw9IiNlOTQ3M2IiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjAwIi8+PHBhdGggZD0iTTQ2MS4wMCAyNjIuMDAgTDUzOS4wMCAyNjIuMDAgTDUxNS4wMCAzMTYuMDAgTDQ4NS4wMCAzMTYuMDAgWiIgZmlsbD0iIzFkMjQzMyIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSI0NTUuNTAiIHk9IjE2Ni41MCIgd2lkdGg9Ijg5LjAwIiBoZWlnaHQ9IjEwNy4wMCIgZmlsbD0iI2Y0ZjdmYiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48cmVjdCB4PSI0NTUuMDAiIHk9IjE2Ny4wMCIgd2lkdGg9IjE4LjAwIiBoZWlnaHQ9IjEwNi4wMCIgZmlsbD0iIzc4YjRlNiIvPjxyZWN0IHg9IjQ5MS4wMCIgeT0iMTY3LjAwIiB3aWR0aD0iMTguMDAiIGhlaWdodD0iMTA2LjAwIiBmaWxsPSIjNzhiNGU2Ii8+PHJlY3QgeD0iNTI3LjAwIiB5PSIxNjcuMDAiIHdpZHRoPSIxOC4wMCIgaGVpZ2h0PSIxMDYuMDAiIGZpbGw9IiM3OGI0ZTYiLz48cmVjdCB4PSI0NTUuNTAiIHk9IjE2Ni41MCIgd2lkdGg9Ijg5LjAwIiBoZWlnaHQ9IjEwNy4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMDAiLz48dGV4dCB4PSI1MDAuMCIgeT0iMjM4LjMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxMTExMTEiIHN0eWxlPSJmb250LWZhbWlseTonVUlGJywgJ0RlamFWdSBTYW5zJywgJ05vdG8gQ29sb3IgRW1vamknO2ZvbnQtc2l6ZTo0NHB4O2ZvbnQtd2VpZ2h0OjcwMDtmb250LXN0eWxlOm5vcm1hbDs7d2hpdGUtc3BhY2U6cHJlIj4xMDwvdGV4dD48cGF0aCBkPSJNNTAwLjAwIDE3OC4wMCBMNDkxLjAwIDIyNi4wMCIgc3Ryb2tlPSIjNzhiNGU2IiBzdHJva2Utd2lkdGg9IjcuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00OTEuMDAgMjI2LjAwIEw0NTguMDAgMjUwLjAwIiBzdHJva2U9IiNmNmNmYTkiIHN0cm9rZS13aWR0aD0iNi4wMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQ1OC4wMCIgY3k9IjI1MC4wMCIgcng9IjExLjUwIiByeT0iMTEuNTAiIGZpbGw9IiNmNmNmYTkiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjAwIi8+PHBhdGggZD0iTTUwMC4wMCAxNzguMDAgTDUzNi4wMCAyMjMuMDAiIHN0cm9rZT0iIzc4YjRlNiIgc3Ryb2tlLXdpZHRoPSI3LjAwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTM2LjAwIDIyMy4wMCBMNTQ4LjAwIDI0NC4wMCIgc3Ryb2tlPSIjZjZjZmE5IiBzdHJva2Utd2lkdGg9IjYuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI1NDguMDAiIGN5PSIyNDQuMDAiIHJ4PSIxMS41MCIgcnk9IjExLjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxlbGxpcHNlIGN4PSI0NTUuMDAiIGN5PSIxMTIuMDAiIHJ4PSIxMS41MCIgcnk9IjExLjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxlbGxpcHNlIGN4PSI1MDYuMDAiIGN5PSIxMDYuMDAiIHJ4PSI1Ni41MCIgcnk9IjU2LjUwIiBmaWxsPSIjZjZjZmE5IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4wMCIvPjxwYXRoIGQ9Ik00NDMuMDAgMTE4LjAwIEw0NDAuMDAgODIuMDAgTDQ1NS4wMCA1NS4wMCBMNDg4LjAwIDM0LjAwIEw1MzAuMDAgMzcuMDAgTDU2Ni4wMCA2NC4wMCBMNTcyLjAwIDg4LjAwIEw1NjYuMDAgOTEuMDAgTDQ2Ny4wMCA4NS4wMCBMNDYxLjAwIDEyNC4wMCBaIiBmaWxsPSIjZDQ1NjFjIiBzdHJva2U9IiNhODQwMGYiIHN0cm9rZS13aWR0aD0iMS4wMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODIuMDAgNTUuMDAgTDQ4Mi4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MDAuMDAgNTUuMDAgTDUwMC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MTguMDAgNTUuMDAgTDUxOC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MzYuMDAgNTUuMDAgTDUzNi4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01NTQuMDAgNTUuMDAgTDU1NC4wMCA4OC4wMCIgc3Ryb2tlPSIjYTg0MDBmIiBzdHJva2Utd2lkdGg9IjEuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI1MjEuMDAiIGN5PSIxMDkuMDAiIHJ4PSI2LjYwIiByeT0iNi42MCIgZmlsbD0iIzFhMWExYSIvPjxlbGxpcHNlIGN4PSI1NTEuMDAiIGN5PSIxMDkuMDAiIHJ4PSI2LjYwIiByeT0iNi42MCIgZmlsbD0iIzFhMWExYSIvPjxlbGxpcHNlIGN4PSI0OTcuMDAiIGN5PSIxMjcuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MDkuMDAiIGN5PSIxMzMuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MDMuMDAiIGN5PSIxMjEuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1MzkuMDAiIGN5PSIxMjcuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1NDguMDAiIGN5PSIxMzMuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxlbGxpcHNlIGN4PSI1NDIuMDAiIGN5PSIxMjEuMDAiIHJ4PSIzLjMwIiByeT0iMy4zMCIgZmlsbD0iI2MyNmEzYSIvPjxwYXRoIGQ9Ik01MTYuMDkgMTQyLjEyIEExOC4wMCAxMy41MCAwIDAgMCA1NDkuOTEgMTQyLjEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS41MCIvPjxtZXRhZGF0YT48YzJwYTptYW5pZmVzdD5BQUFXZ21wMWJXSUFBQUFlYW5WdFpHTXljR0VBRVFBUWdBQUFxZ0E0bTNFRFl6SndZUUFBQUJaY2FuVnRZZ0FBQUVkcWRXMWtZekp0WVFBUkFCQ0FBQUNxQURpYmNRTjFjbTQ2WXpKd1lUb3daVFF5TjJFME15MDBOV1ppTFRRd01qRXRZV1F3TXkwNU9HVTNaakE1TVRnellXUUFBQUFEbDJwMWJXSUFBQUFwYW5WdFpHTXlZWE1BRVFBUWdBQUFxZ0E0bTNFRFl6SndZUzVoYzNObGNuUnBiMjV6QUFBQUFMeHFkVzFpQUFBQVJHcDFiV1JqWW05eUFCRUFFSUFBQUtvQU9KdHhFMk15Y0dFdWFXNW5jbVZrYVdWdWRDNTJNd0FBQUFBWVl6SnphQnlOeXgwb1pqSTYyNW9oZDlhZ3hIOEFBQUJ3WTJKdmNxTnBaR002Wm05eWJXRjBiV2x0WVdkbEwzTjJaeXQ0Yld4cWFXNXpkR0Z1WTJWSlJIZ3NlRzF3T21scFpEbzFORGd6TjJWaU9TMDNPR1kzTFRRMVlXTXRPV1JqTkMwd05qazJZV1ppWWpRNE9HRnNjbVZzWVhScGIyNXphR2x3YUhCaGNtVnVkRTltQUFBQjRtcDFiV0lBQUFCQmFuVnRaR05pYjNJQUVRQVFnQUFBcWdBNG0zRVRZekp3WVM1aFkzUnBiMjV6TG5ZeUFBQUFBQmhqTW5Ob2NGTmQvV0FIWklURzFrckpYRkZaR3dBQUFabGpZbTl5b21kaFkzUnBiMjV6Z3FKbVlXTjBhVzl1YTJNeWNHRXViM0JsYm1Wa2FuQmhjbUZ0WlhSbGNuT2hhMmx1WjNKbFpHbGxiblJ6Z2FKamRYSnNlQzF6Wld4bUkycDFiV0ptUFdNeWNHRXVZWE56WlhKMGFXOXVjeTlqTW5CaExtbHVaM0psWkdsbGJuUXVkak5rYUdGemFGZ2c2bEJZTWtJSXhOQktwb2VEZ1Z3UVhBdUg5OGltbUFiNHhLQitCSE9rSnFpa1ptRmpkR2x2Ym5nZFkyOXRMbUZ1ZEdoeWIzQnBZeTVqYkdGMVpHVXVjSEp2ZG1sa1pXUnFjR0Z5WVcxbGRHVnljNkY0SDJOdmJTNWhiblJvY205d2FXTXViM0pwWjJsdUxXTnZibVpwWkdWdVkyVm5kVzVyYm05M2JtdGtaWE5qY21sd2RHbHZibmhtUTJ4aGRXUmxJSEJ5YjNacFpHVmtJSFJvYVhNZ1ptbHNaU0JoZENCMGFHVWdjbVZ4ZFdWemRDQnZaaUJoSUhWelpYSWdZVzVrSUcxaGVTQm9ZWFpsSUdOeVpXRjBaV1FnYjNJZ2JXOWthV1pwWldRZ2RHaGxJR1pwYkdVZ1kyOXVkR1Z1ZEhNdWJYTnZablIzWVhKbFFXZGxiblNoWkc1aGJXVm1RMnhoZFdSbGNtRnNiRUZqZEdsdmJuTkpibU5zZFdSbFpQVUFBQURJYW5WdFlnQUFBRUJxZFcxa1kySnZjZ0FSQUJDQUFBQ3FBRGliY1JOak1uQmhMbWhoYzJndVpHRjBZUUFBQUFBWVl6SnphTVlVSHJHNElLd2M1Y1dlU0FPOTlPSUFBQUNBWTJKdmNxVmpZV3huWm5Ob1lUSTFObU53WVdSTUFBQUFBQUFBQUFBQUFBQUFaR2hoYzJoWUlBbTZCTkJzNlpjVWhZVUZGcG13MEcxQlFzV1VYWE5Bc0FieXUvUEE0ai9CWkc1aGJXVnVhblZ0WW1ZZ2JXRnVhV1psYzNScVpYaGpiSFZ6YVc5dWM0R2laWE4wWVhKMEdSQ0NabXhsYm1kMGFCa2VCQUFBQWo1cWRXMWlBQUFBSjJwMWJXUmpNbU5zQUJFQUVJQUFBS29BT0p0eEEyTXljR0V1WTJ4aGFXMHVkaklBQUFBQ0QyTmliM0tsWTJGc1oyWnphR0V5TlRacGMybG5ibUYwZFhKbGVFMXpaV3htSTJwMWJXSm1QUzlqTW5CaEwzVnlianBqTW5CaE9qQmxOREkzWVRRekxUUTFabUl0TkRBeU1TMWhaREF6TFRrNFpUZG1NRGt4T0ROaFpDOWpNbkJoTG5OcFoyNWhkSFZ5WldwcGJuTjBZVzVqWlVsRWVDeDRiWEE2YVdsa09qUXdaak00WXpNMkxUZ3dOREF0TkRVNE5pMWlZemRsTFRNNFpEQTBNR1V4WVRnd1pYSmpjbVZoZEdWa1gyRnpjMlZ5ZEdsdmJuT0RvbU4xY214NExYTmxiR1lqYW5WdFltWTlZekp3WVM1aGMzTmxjblJwYjI1ekwyTXljR0V1YVc1bmNtVmthV1Z1ZEM1Mk0yUm9ZWE5vV0NEcVVGZ3lRZ2pFMEVxbWg0T0JYQkJjQzRmM3lLYVlCdmpFb0g0RWM2UW1xS0pqZFhKc2VDcHpaV3htSTJwMWJXSm1QV015Y0dFdVlYTnpaWEowYVc5dWN5OWpNbkJoTG1GamRHbHZibk11ZGpKa2FHRnphRmdnQ1NkeFVtVWtRa0FFUWtyZjNac25IV3RQeWd0ZGhJVllwdkNjbDFVM2c5YWlZM1Z5YkhncGMyVnNaaU5xZFcxaVpqMWpNbkJoTG1GemMyVnlkR2x2Ym5Ndll6SndZUzVvWVhOb0xtUmhkR0ZrYUdGemFGZ2c3dndyZ2NuTmgvaWVQSWUycVFobU9VaG5MSjhJSG9TYW5TeFVPblRKZFIxMFkyeGhhVzFmWjJWdVpYSmhkRzl5WDJsdVptK2paRzVoYldWdlFXNTBhSEp2Y0dsaklFWnBiR1Z6WjNabGNuTnBiMjVsTVM0d0xqQnJjM0JsWTFabGNuTnBiMjVsTWk0MExqQUFBQkE0YW5WdFlnQUFBQ2hxZFcxa1l6Smpjd0FSQUJDQUFBQ3FBRGliY1FOak1uQmhMbk5wWjI1aGRIVnlaUUFBQUJBSVkySnZjdEtFV1FJU29nRW1HQ0ZaQWdvd2dnSUdNSUlCamFBREFnRUNBaFJBNWFBSzdzSTUwTDY0Zy9vR1FnVTlaMVVUQURBS0JnZ3Foa2pPUFFRREF6QkpNUmN3RlFZRFZRUUtFdzVCYm5Sb2NtOXdhV01zSUZCQ1F6RXVNQ3dHQTFVRUF4TWxRVzUwYUhKdmNHbGpJRU52Ym5SbGJuUWdRM0psWkdWdWRHbGhiSE1nVW05dmRDQkRRVEFlRncweU5qQTRNRGN4T0RRek5UWmFGdzB5T0RBNE1EWXhPVFF6TlRaYU1FUXhGekFWQmdOVkJBb1REa0Z1ZEdoeWIzQnBZeXdnVUVKRE1Ta3dKd1lEVlFRREV5QkJiblJvY205d2FXTWdRMnhoZFdSbElFTnZiblJsYm5RZ1UybG5ibWx1WnpCWk1CTUdCeXFHU000OUFnRUdDQ3FHU000OUF3RUhBMElBQkpoNkNtdkxVQmdGRk5VMHZVS2xPVnRFNmRqZDE3TDVTdXdYMExlbUZpc0JNM2RrZC8zY3lqeEZBM1FvNVM0NmZYMC9paFkwVlo3bWZiOUtGNzAzdDVPaldEQldNQTRHQTFVZER3RUIvd1FFQXdJSGdEQVZCZ05WSFNVRURqQU1CZ29yQmdFRUFZUG9YZ0lCTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVemxIaUJJRk9aRnNqK09QRXo1bytuTUhYWE1Jd0NnWUlLb1pJemowRUF3TURad0F3WkFJd01YTWRGSjRCZXRMTFZZN09SdUU5bm9xYmJBWk9abi9hQXJYeVR3RkFaZktyUHp4RjJ2UG9KTmYxK1VDZGcxWEdBakJ3WDF6ZDlXR3FZa3FtTDVTRnF3MVF5U2pyMXpKZnBKTTkrMXJkRHdTUExNT1BPakt1aVhqb1UvcFVVZUc5UndtaFkzQmhaRmtObmdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFQWllRRnhsT096WUwvSU54QWNLbkZGcENXNWdVbHYxWDZCZHpub0xWRHBzS3ZqODk2aEYyRUpNa2dlRU1lVnJsQ2ZlWlczVFBhZnA0YllwR3JnU2pxM085N3M9PC9jMnBhOm1hbmlmZXN0PjwvbWV0YWRhdGE+PC9zdmc+'
@@ -3405,7 +3411,7 @@ window.onerror = function (msg, src, line) {
     if (game.answered || !pickComplete()) return;
     game.answered = true;
     var ans = game.cur.ans, pts = game.opt.weighted ? game.opt.diff : 1;
-    game.maxPoints += pts;
+    game.maxPoints += game.opt.bonus ? 2 * pts : pts;   // the most a question can give: the speed bonus can double it
     game.log.push({ kind: 'build', a: game.cur.a, b: game.cur.b, ans: ans,
       pick: { n: game.pick.n, s: game.pick.s, c: game.pick.c, f: game.pick.f }, ok: C.sameCard(game.pick, ans), pts: pts });
     if (C.sameCard(game.pick, ans)) {
@@ -4145,12 +4151,37 @@ window.onerror = function (msg, src, line) {
   // Every game is dealt from a seed (saved with the result), so any game's deck can be dealt again.
   // A challenge sets nextDeal = { seed, chal } just before starting.
   var nextDeal = null;
+  // Same game for everyone (user 2026-12-26). In Setris, Whack-a-Set, Set It Snow and Set Racer what you do used to shift
+  // the random numbers for everything after it. Now each part of these games (the 5th card to fall, the 2nd reshuffle,
+  // road row 12...) has its own random numbers made from the deal's seed, so they come out the same for everyone.
+  // game.fair is saved with a game and sent with a challenge: paused games and challenges from before this keep the old way.
+  var FAIR = { drop: 1, whack: 1, rain: 1, racer: 1 }, dealSeed = 0, dealFair = 0, dealCond = null;
+  var RN_CHAL_COLS = 5;   // lanes in a new Set It Snow challenge, a width that fits phones and tablets
+  function fairDeal(tag, n, fn) {
+    if (!game.fair) return fn();
+    var keep = C.rngState(); C.seedRng(C.hashSeed(game.seed, tag, n));
+    try { return fn(); } finally { C.seedRng(keep); }
+  }
+  // Shuffles so that any two cards come out in the same order for everyone, whatever other cards are in the pile.
+  function fairShuffle(cards, tag, n) {
+    var key = {};
+    cards.forEach(function (k) { key[cardId(k)] = C.hashSeed(game.seed, tag + cardId(k), n); });
+    return cards.sort(function (a, b) { return key[cardId(a)] - key[cardId(b)] || cardId(a) - cardId(b); });
+  }
+  // The card whose turn it is: number n (from 0) of an order that goes through all 81 cards again and again, the same
+  // for everyone. Taken out of game.deck, or null when that card is out on the board right now.
+  function fairCard(tag, n) {
+    var want = cardId(fairShuffle(C.makeDeck(), tag, Math.floor(n / 81))[n % 81]);
+    for (var i = 0; i < game.deck.length; i++) if (cardId(game.deck[i]) === want) return game.deck.splice(i, 1)[0];
+    return null;
+  }
   function startModeWith(mode, opt) {
     var nd = nextDeal; nextDeal = null;
     var seed = nd && nd.seed ? nd.seed : C.newSeed();
     C.seedRng(seed);
+    dealSeed = seed; dealFair = FAIR[mode] && !(nd && nd.fair === 0) ? 1 : 0; dealCond = nd && nd.cond || null;
     startModeRun(mode, opt);
-    if (game) { game.seed = seed; game.chal = nd && nd.chal ? nd.chal : null; }
+    if (game) { game.seed = seed; game.chal = nd && nd.chal ? nd.chal : null; if (!game.uid) game.uid = newUid(); }
     chalPlayTag();
     showHighScore();
   }
@@ -4200,7 +4231,7 @@ window.onerror = function (msg, src, line) {
   function dropCell(r, c) { return game.grid[r] && game.grid[r][c]; }
   function startDrop(opt) {
     var deck = C.shuffle(C.makeDeck());
-    game = { mode: 'drop', opt: opt, start: Date.now(), over: false, points: 0, sets: 0, backsCleared: 0, moves: 0,
+    game = { mode: 'drop', opt: opt, seed: dealSeed, fair: dealFair, start: Date.now(), over: false, points: 0, sets: 0, backsCleared: 0, moves: 0,
       bestMove: 0, bestCombo: 0, level: 0, deck: deck, grid: [], cur: null, next: [], busy: false, paused: false,
       helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [], pausedMs: 0, pauseAt: 0 };
     for (var r = 0; r < DROP_ROWS; r++) { game.grid.push([]); for (var c = 0; c < DROP_COLS; c++) game.grid[r].push(null); }
@@ -4242,14 +4273,15 @@ window.onerror = function (msg, src, line) {
     if (game.deck.length) return game.deck.pop();
     return { pending: true };
   }
+  function dropMix(cards) { return game.fair ? fairShuffle(cards, 'mix', game.reshuffles || 0) : C.shuffle(cards, Math.random); }
   function dropReshuffle() {
-    game.deck = game.deck.concat(C.shuffle(game.discard, Math.random)); game.discard = [];   // any flipped cards stay at the bottom
+    game.deck = game.deck.concat(dropMix(game.discard)); game.discard = [];   // any flipped cards stay at the bottom
     if (!game.deck.length) {   // nothing discarded yet (only flips): use any card not in play
       var used = {};
       game.grid.forEach(function (row) { row.forEach(function (x) { if (x && x.card) used[cardId(x.card)] = 1; }); });
       if (game.cur && game.cur.card) used[cardId(game.cur.card)] = 1;
       game.next.forEach(function (k) { if (!k.pending && !k.ben) used[cardId(k)] = 1; });
-      game.deck = C.shuffle(C.makeDeck().filter(function (k) { return !used[cardId(k)]; }), Math.random);
+      game.deck = dropMix(C.makeDeck().filter(function (k) { return !used[cardId(k)]; }));
     }
     game.reshuffles = (game.reshuffles || 0) + 1;
     toast('drop', 'Discard pile shuffled in: new deck of ' + game.deck.length, 'info', 1600);
@@ -4462,7 +4494,8 @@ window.onerror = function (msg, src, line) {
       if (r > best) { best = r; cols = [c]; } else if (r === best) cols.push(c);
     }
     if (best < 0) { dropGameOver('No room for the Ben cards!'); return; }
-    var col = cols[Math.floor(Math.random() * cols.length)], start = Math.floor((DROP_COLS - 1) / 2);
+    var pickBen = function () { return Math.floor((game.fair ? C.rng() : Math.random()) * cols.length); };
+    var col = cols[fairDeal('ben' + game.level, n, pickBen)], start = Math.floor((DROP_COLS - 1) / 2);
     var el = document.createElement('div');
     el.className = 'dcard back ben-drop';
     el.setAttribute('style', dropPos(0, start));
@@ -5769,13 +5802,13 @@ window.onerror = function (msg, src, line) {
 
   // ---------- Set or Not (home only for now): three cards flash up, call it as fast as you can ----------
   // ---------- Whack-a-Set: cards keep flipping to Ben and back as different cards; grab a set while it's there ----------
-  var whTick = null, whClock = null, WH_SPEED = { xslow: 2800, slow: 1800, normal: 1250, fast: 600 }, WH_DOWN = 420;
+  var whTick = null, whClock = null, WH_SPEED = { xslow: 3780, slow: 2430, normal: 1688, fast: 810 }, WH_DOWN = 420;
   function whUp(i) { var x = game.wb[i]; return x && !x.down ? x.card : null; }
   function whUpCards() { return game.wb.map(function (x, i) { return whUp(i); }); }
   function whSets() { return C.findSets(whUpCards()); }
   function startWhack(opt) {
     var deck = C.shuffle(C.makeDeck());
-    game = { mode: 'whack', opt: opt, start: Date.now(), over: false, points: 0, sets: 0, misses: 0, flips: 0, deck: deck,
+    game = { mode: 'whack', opt: opt, seed: dealSeed, fair: dealFair, start: Date.now(), over: false, points: 0, sets: 0, misses: 0, flips: 0, deck: deck,
       wb: [], sel: [], byType: { 1: 0, 2: 0, 3: 0, 4: 0 }, helps: 0, penalty: 0, maxPoints: 0, log: [], endAt: Date.now() + opt.mins * 60000 };
     do {
       game.deck = C.shuffle(C.makeDeck());
@@ -5789,8 +5822,7 @@ window.onerror = function (msg, src, line) {
     whRender();
     markStart();
     clearInterval(whTick); clearInterval(whClock);
-    var phone = window.innerHeight <= 500 || window.innerWidth <= 600;   // small cards are harder to read, so phones flip a bit slower
-    whTick = setInterval(whFlipOne, Math.round(WH_SPEED[opt.speed] * (phone ? 1.35 : 1)));
+    whTick = setInterval(whFlipOne, WH_SPEED[opt.speed]);   // the same on every screen: what used to be the phone pace (user 2026-12-26)
     whClock = setInterval(function () {
       if (game.mode !== 'whack' || game.over || game.paused) return;
       var left = game.endAt - Date.now(), f = Math.max(0, left / (game.opt.mins * 60000)), tb = $('wh-time');
@@ -5805,7 +5837,9 @@ window.onerror = function (msg, src, line) {
     }, 200);
   }
   // Next card from the deck. With "always a set", a card that completes a set is chosen when the board has none.
-  function whDraw(slot) {
+  // Timed flips and the cards you flip away yourself each have their own card order, so catching a set doesn't change
+  // what the timed flips bring up for you.
+  function whDraw(slot, tag, no) {
     if (game.opt.always && !whSets().length) {
       var up = [];
       game.wb.forEach(function (x, i) { if (i !== slot && whUp(i)) up.push(x.card); });
@@ -5817,20 +5851,23 @@ window.onerror = function (msg, src, line) {
         for (var d = 0; d < game.deck.length; d++) if (C.sameCard(game.deck[d], t)) return game.deck.splice(d, 1)[0];
       }
     }
-    return game.deck.pop();
+    return game.fair && fairCard(tag, no) || game.deck.pop();
   }
   // Turn one spot over to Ben; its card is shuffled back into the deck and a different card comes up.
-  function whFlip(i) {
+  function whFlip(i, timed) {
     var x = game.wb[i];
     if (!x || x.down) return;
+    var tag = timed ? 'flip' : 'tap', no = timed || (game.tapFlips = (game.tapFlips || 0) + 1);
     x.down = true; game.flips++;
     var j = game.sel.indexOf(i); if (j >= 0) game.sel.splice(j, 1);
     var old = x.card;
     whRender();
     setTimeout(function () {
       if (game.mode !== 'whack' || game.over) return;
-      x.card = whDraw(i);
-      game.deck.splice(Math.floor(C.rng() * (game.deck.length + 1)), 0, old);
+      fairDeal(tag, no, function () {
+        x.card = whDraw(i, tag, no);
+        game.deck.splice(Math.floor(C.rng() * (game.deck.length + 1)), 0, old);
+      });
       x.down = false;
       whRender(i);
     }, WH_DOWN);
@@ -5845,7 +5882,11 @@ window.onerror = function (msg, src, line) {
       can.push(i);
     });
     if (!can.length) return;
-    C.shuffle(can);
+    var no = game.autoFlips = (game.autoFlips || 0) + 1;
+    if (game.fair) {   // the spots' order for this flip is the same for everyone; picked cards are just skipped
+      var key = {}; can.forEach(function (i) { key[i] = C.hashSeed(game.seed, 'spot' + i, no); });
+      can.sort(function (a, b) { return key[a] - key[b] || a - b; });
+    } else C.shuffle(can);
     var pick = can[0];
     if (game.opt.always) {   // don't take away the last set if another card can go instead
       for (var c = 0; c < can.length; c++) {
@@ -5853,7 +5894,7 @@ window.onerror = function (msg, src, line) {
         if (C.findSets(keep).length) { pick = can[c]; break; }
       }
     }
-    whFlip(pick);
+    whFlip(pick, no);
   }
   function whTap(i) {
     if (!game || game.mode !== 'whack' || game.over || game.revealing || !whUp(i)) return;
@@ -5937,7 +5978,8 @@ window.onerror = function (msg, src, line) {
   // the fall speeds up, so the sky gets busier (about 12 cards by level 8).
   function rnRowMs() { return Math.max(250, Math.round(RN_SPEEDS[game.opt.speed] * Math.pow(0.92, game.level))); }
   function rnGap() { return Math.max(300, RN_GAPS[game.opt.speed] * Math.pow(0.88, game.level)); }
-  function rnWeather(lv) {   // lv counts from 0 (level 1)
+  function rnWeather(lv) { return fairDeal('weather', lv, function () { return rnWeatherOf(lv); }); }
+  function rnWeatherOf(lv) {   // lv counts from 0 (level 1)
     var w = { clouds: 0, wind: 0, spin: 0 };
     if (game.opt.weather === false) return w;
     if (lv === 2) w.clouds = 1;
@@ -5962,7 +6004,7 @@ window.onerror = function (msg, src, line) {
     return (w.clouds ? '&#9729;&#65039;' : '') + (w.wind ? '<span class="rn-wind">&#128168;' + (w.wind > 0 ? '&rarr;' : '&larr;') + '</span>' : '') + (w.spin ? '&#127744;&#10052;&#65039;' : '');
   }
   function startRain(opt) {
-    game = { mode: 'rain', opt: opt, start: Date.now(), over: false, points: 0, sets: 0, misses: 0, splashes: 0, extraEarned: 0, fell: 0, early: 0,
+    game = { mode: 'rain', opt: opt, seed: dealSeed, fair: dealFair, start: Date.now(), over: false, points: 0, sets: 0, misses: 0, splashes: 0, extraEarned: 0, fell: 0, early: 0,
       lives: opt.lives, level: 0, deck: C.shuffle(C.makeDeck()), drops: [], sel: [], clouds: [], byType: { 1: 0, 2: 0, 3: 0, 4: 0 },
       helps: 0, penalty: 0, maxPoints: 0, log: [], nextId: 1, spawnIn: 200, el: 0, cols: 0 };
     game.weather = rnWeather(0);
@@ -5987,7 +6029,13 @@ window.onerror = function (msg, src, line) {
     if (!game || game.mode !== 'rain' || game.over) return;
     var dt = rnLast ? Math.min(100, ts - rnLast) : 16;
     rnLast = ts;
-    if (!game.paused && !game.ending) rnStep(dt);
+    if (!game.paused && !game.ending) {
+      if (game.fair) {   // always the same small steps, so a slow or fast screen can't change what falls
+        game.stepLeft = (game.stepLeft || 0) + dt;
+        while (game.stepLeft >= 16 && !game.over && !game.ending) { game.stepLeft -= 16; rnStep(16); }
+        if (!game.over) rnRender();
+      } else rnStep(dt);
+    }
     rnRaf = requestAnimationFrame(rnFrame);
   }
   function rnDrop(id) { for (var i = 0; i < game.drops.length; i++) if (game.drops[i].id === id) return game.drops[i]; return null; }
@@ -6046,7 +6094,10 @@ window.onerror = function (msg, src, line) {
     for (var i = 0; i < game.deck.length; i++) if (cardId(game.deck[i]) === id) return game.deck.splice(i, 1)[0];
     return null;
   }
-  function rnBack(card) { game.deck.splice(Math.floor(C.rng() * (game.deck.length + 1)), 0, card); }
+  function rnBack(card) {
+    game.backs = (game.backs || 0) + 1;
+    fairDeal('back', game.backs, function () { game.deck.splice(Math.floor(C.rng() * (game.deck.length + 1)), 0, card); });
+  }
   function rnLonelies() {
     return game.drops.filter(rnLonely).sort(function (a, b) { return rnDepth(b) - rnDepth(a); });   // lowest first
   }
@@ -6066,9 +6117,11 @@ window.onerror = function (msg, src, line) {
         if (t) { t.fix = 1; return t; }
       }
     }
-    return game.deck.pop();
+    return game.fair && fairCard('snow', game.fell) || game.deck.pop();
   }
-  function rnSpawn() {
+  function rnSpawn() { return fairDeal('fall', game.fell, rnSpawnOne); }
+  function rnGapNext() { return fairDeal('gap', game.fell, function () { return rnGap() * (0.8 + C.rng() * 0.4); }); }
+  function rnSpawnOne() {
     var card = rnNextCard(), w = game.weather, cols = game.cols, vx = 0, amp = 0, ph = 0;
     if (!card) return;
     if (w.wind) vx = w.wind;
@@ -6085,7 +6138,8 @@ window.onerror = function (msg, src, line) {
     }
     if (!spots.length) for (x = lo; x <= hi + 0.001; x += 0.5) if (game.drops.every(function (e) { return e.y > 1.1 || Math.abs(rnX(e) - x) >= 1; })) spots.push(x);
     if (!spots.length) { delete card.fix; game.spawnIn = 120; game.deck.push(card); return false; }   // no room yet: try again in a moment
-    x = spots[Math.floor(C.rng() * spots.length)];
+    if (game.fair) spots.sort(function (a, b) { return C.hashSeed(game.seed, 'spot' + Math.round(a * 2), game.fell) - C.hashSeed(game.seed, 'spot' + Math.round(b * 2), game.fell); });
+    x = game.fair ? spots[0] : spots[Math.floor(C.rng() * spots.length)];   // the first free spot in an order that is the same for everyone
     game.lastX = x;
     if (card.fix) { delete card.fix; game.fixes = (game.fixes || 0) + 1; }
     game.drops.push({ id: game.nextId++, card: card, x0: x, vx: +vx.toFixed(3), amp: +amp.toFixed(3), ph: +ph.toFixed(2), y: -1 });
@@ -6101,13 +6155,13 @@ window.onerror = function (msg, src, line) {
     rnClouds(dt);
     game.spawnIn -= dt;
     if (game.spawnIn <= 0) {
-      if (rnSpawn() !== false) game.spawnIn = rnGap() * (0.8 + C.rng() * 0.4);
+      if (rnSpawn() !== false) game.spawnIn = rnGapNext();
     } else if (game.spawnIn > rowMs * 0.6 && game.drops.length >= 2) {
       // A lonely card is getting low and the next card isn't due in time: deal it now.
       var lone = rnLonelies()[0], need = lone ? RN_ROWS - 2 - rnDepth(lone) : 99;
-      if (lone && need < 3 && game.spawnIn > need * rowMs * 0.6 && game.el - (game.lastEarly || -1e9) > rowMs * 1.5) { if (rnSpawn() !== false) { game.early++; game.lastEarly = game.el; game.spawnIn = rnGap() * (0.8 + C.rng() * 0.4); } }
+      if (lone && need < 3 && game.spawnIn > need * rowMs * 0.6 && game.el - (game.lastEarly || -1e9) > rowMs * 1.5) { if (rnSpawn() !== false) { game.early++; game.lastEarly = game.el; game.spawnIn = rnGapNext(); } }
     }
-    rnRender();
+    if (!game.fair) rnRender();
     if (game.el - rnClockAt >= 250) { rnClockAt = game.el; setStat('st-rtime', fmtTime(game.el)); }
   }
   // ---------- clouds ----------
@@ -6125,7 +6179,8 @@ window.onerror = function (msg, src, line) {
     game.clouds = game.clouds.filter(function (c) { return !c.gone; });
   }
   function rnCloudNew() { var c = { id: game.nextId++ }; rnCloudReset(c); game.clouds.push(c); }
-  function rnCloudReset(c) {
+  function rnCloudReset(c) { game.cloudNo = (game.cloudNo || 0) + 1; fairDeal('cloud', game.cloudNo, function () { rnCloudSet(c); }); }
+  function rnCloudSet(c) {
     c.w = +(2.2 + C.rng() * 1.2).toFixed(2);
     c.h = +(2 + C.rng() * 0.8).toFixed(2);
     c.v = +((C.rng() < 0.5 ? -1 : 1) * (0.35 + C.rng() * 0.3)).toFixed(2);
@@ -6141,6 +6196,8 @@ window.onerror = function (msg, src, line) {
     var area = $('rn-area'); if (!area || !game) return;
     var W = area.clientWidth - 16, H = area.clientHeight - 30;   // room for the ground strip
     var ch = H / RN_ROWS, cw = ch * 1.5;
+    // A challenge fixes the number of lanes, so everyone has the same sky whatever their screen.
+    if (!game.cols && game.fair && dealCond && dealCond.cols) game.cols = Math.max(4, Math.min(8, dealCond.cols));
     if (!game.cols) game.cols = Math.max(4, Math.min(8, Math.floor(W / (cw * 1.2))));
     if (cw * 1.2 * game.cols > W) { cw = W / game.cols / 1.2; ch = cw / 1.5; }
     rnLay = { cw: cw, ch: ch, lane: cw * 1.2 };
@@ -6306,10 +6363,10 @@ window.onerror = function (msg, src, line) {
   function rcSpeed() { return RC_SPEEDS[game.opt.speed] * Math.min(2.2, Math.pow(1.06, game.level)); }
   function rcGapW() { return Math.max(1.55, 2.1 - 0.06 * game.level); }
   function startRacer(opt) {
-    game = { mode: 'racer', opt: opt, start: Date.now(), over: false, points: 0, sets: 0, misses: 0, crashes: 0, aroundSets: 0, aroundFakes: 0,
+    game = { mode: 'racer', opt: opt, seed: dealSeed, fair: dealFair, start: Date.now(), over: false, points: 0, sets: 0, misses: 0, crashes: 0, aroundSets: 0, aroundFakes: 0,
       gates: 0, walls: 0, bridges: 0, garages: 0, swaps: 0, extraEarned: 0, benHits: 0, lives: opt.lives, level: 0, byType: { 1: 0, 2: 0, 3: 0, 4: 0 },
       d: 0, x: (RC_W - RC_CW) / 2, objs: [], gatesL: [], swapsL: [], nextY: 9, rows: 0, nextId: 1, el: 0, count: 2400, inv: 0, slow: 0,
-      card: C.makeDeck()[Math.floor(C.rng() * 81)], cards: [], helps: 0, penalty: 0, maxPoints: 0, log: [], noSwapUntil: 0 };
+      card: C.makeDeck()[Math.floor(C.rng() * 81)], cards: [], helps: 0, penalty: 0, maxPoints: 0, log: [], noSwapUntil: 0, rowYs: [] };
     game.future = game.card; game.cards.push(cardId(game.card));
     bar('racer', [['Score', 'st-pts', 0], ['Sets', 'st-sets', 0], ['Level', 'st-level', 1], ['&#128663; Left', 'st-lives', opt.lives], ['&#9201;', 'st-ctime', '0:00']], [['btn-rcend', 'End']]);
     $('btn-rcend').onclick = function () { endGame('Race over'); };
@@ -6344,7 +6401,8 @@ window.onerror = function (msg, src, line) {
   function rcRandCard() { return { n: Math.floor(C.rng() * 3), s: Math.floor(C.rng() * 3), c: Math.floor(C.rng() * 3), f: Math.floor(C.rng() * 3) }; }
   function rcSame(a, b) { return cardId(a) === cardId(b); }
   // A fake gate: Easy = any two cards that don't make a set with yours; Tricky = one feature away from a set.
-  function rcPair(K, isSet) {
+  function rcPair(K, isSet) { game.pairs = (game.pairs || 0) + 1; return fairDeal('pair', game.pairs, function () { return rcPairOf(K, isSet); }); }
+  function rcPairOf(K, isSet) {
     var a, b, t;
     do { a = rcRandCard(); } while (rcSame(a, K));
     t = C.third(K, a);
@@ -6450,6 +6508,7 @@ window.onerror = function (msg, src, line) {
       game.waitGarage = true; game.noSwapUntil = rowNo; len = gh + 1.6;
     }
     rcTrees(y, len + spacing);
+    if (game.fair) C.seedRng(C.hashSeed(game.seed, 'bens', rowNo));   // trees depend on the screen: they must not move the Bens
     // Ben crossing the road (user 2026-12-19): a face-down Ben card walks across between rows, at its own speed.
     // It's timed to be somewhere on the road when the car gets there. More of them, and faster, at higher levels.
     if (spacing > 3 && kind !== 'garage' && C.rng() < Math.min(0.45, 0.2 + 0.04 * lv)) {
@@ -6473,7 +6532,23 @@ window.onerror = function (msg, src, line) {
     }
     game.nextY = y + len + spacing;
   }
-  function rcFill() { var ahead = rcLay ? rcLay.ahead + 3 : 14; while (game.nextY < game.d + ahead) rcRow(); }
+  // Same road for everyone: each row is built when the car is RC_AHEAD away from it, whatever the screen shows, and from
+  // what is true at that exact spot (level, garage passed or not), not at whichever frame happens to build it.
+  var RC_AHEAD = 18;
+  function rcFill() {
+    if (!game.fair) { var ahead = rcLay ? rcLay.ahead + 3 : 14; while (game.nextY < game.d + ahead) rcRow(); return; }
+    while (game.nextY < game.d + RC_AHEAD) {
+      var d = game.d, lv = game.level, at = Math.max(0, game.nextY - RC_AHEAD), mid = at - RC_CH / 2;
+      game.d = at;
+      game.level = Math.floor(game.rowYs.filter(function (y) { return y <= mid; }).length / 10);
+      if (game.garageY != null) { game.waitGarage = mid < game.garageY; if (!game.waitGarage) game.garageY = null; }
+      var gates = game.gatesL.length, swaps = game.swapsL.length;
+      C.seedRng(C.hashSeed(game.seed, 'row', game.rows + 1));
+      try { rcRow(); } finally { game.d = d; game.level = lv; }
+      if (game.gatesL.length > gates) game.rowYs.push(game.gatesL[gates].y);
+      if (game.swapsL.length > swaps && game.swapsL[swaps].kind === 'garage') game.garageY = game.swapsL[swaps].y;
+    }
+  }
   // ---------- each frame ----------
   function rcStep(dt) {
     game.el += dt;
@@ -6921,8 +6996,9 @@ window.onerror = function (msg, src, line) {
       decoys: best.decoys, ways: best.ways };
   }
   function startSplit(opt) {
+    // Best possible: 10 a set, plus the whole speed bonus (3 a second for 15 seconds a set).
     game = { mode: 'split', opt: opt, start: Date.now(), sel: [], busy: false, over: false, points: 0, misses: 0, solved: 0, gaveUp: 0, undos: 0,
-      puzzle: 0, maxPoints: opt.sets * 25 * opt.puzzles, log: [], helps: 0, penalty: 0, setsMade: 0 };
+      puzzle: 0, maxPoints: opt.sets * 55 * opt.puzzles, log: [], helps: 0, penalty: 0, setsMade: 0 };
     bar('play', [['Puzzle', 'st-puz', '1 / ' + opt.puzzles], ['Sets', 'st-sets', '0 / ' + opt.sets], ['Points', 'st-pts', 0]].concat(opt.showWays ? [['Ways to split', 'st-ways', '-']] : []),
       [['btn-spflip', 'Flip finished sets'], ['btn-spgive', 'Show answer'], ['btn-spend', 'End']]);
     game.hide = false;
@@ -7712,14 +7788,16 @@ window.onerror = function (msg, src, line) {
   var onlineOn = !!(ONLINE.url && ONLINE.key);   // home PC and website both use the online players now
   var me = null;
   try { me = JSON.parse(localStorage.getItem('setOnlineMe') || 'null'); } catch (e) { me = null; }
-  function rpc(fn, body, cb) {
+  // cb(ok, reply, info): info = { status (0 = never reached the server), json (the reply made sense) }.
+  function rpc(fn, body, cb, ms) {
     var x = new XMLHttpRequest();
     x.open('POST', ONLINE.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn);
     x.setRequestHeader('Content-Type', 'application/json');
     x.setRequestHeader('apikey', ONLINE.key);
     if (/^eyJ/.test(ONLINE.key)) x.setRequestHeader('Authorization', 'Bearer ' + ONLINE.key);   // older JWT-style anon keys
-    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) { /* ignore */ } cb(x.status >= 200 && x.status < 300, r); };
-    x.onerror = function () { cb(false, null); };
+    if (ms) x.timeout = ms;
+    x.onload = function () { var r = null, j = true; try { r = JSON.parse(x.responseText); } catch (e) { j = false; } cb(x.status >= 200 && x.status < 300, r, { status: x.status, json: j }); };
+    x.onerror = x.ontimeout = function () { cb(false, null, { status: 0, json: false }); };
     x.send(JSON.stringify(body || {}));
   }
   var myCoins = null, myPoints = null, coinToast = 0;
@@ -7906,7 +7984,7 @@ window.onerror = function (msg, src, line) {
   // Beta games (menu tile class beta-only) show only for the hidden test account until the user opens them up.
   function betaOn() { return !!(typeof me !== 'undefined' && me && /^set-up$/i.test(me.name)); }
   function betaHidden(m) { var b = document.querySelector('#menu .mode-btn[data-mode="' + m + '"]'); return !!(b && b.classList.contains('beta-only') && !betaOn()); }
-  function setMe(m) { me = m; myCoins = null; myPoints = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(remindCheck, 600); if (m) setTimeout(saveGuestGame, 0); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
+  function setMe(m) { me = m; myCoins = null; myPoints = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(remindCheck, 600); if (m) setTimeout(saveGuestGame, 0); if (m) setTimeout(outAuto, 50); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
   // Personal link: opens the game signed in as you on any device. Shown in a popup to select and copy.
   function myLink() {
@@ -8722,7 +8800,7 @@ window.onerror = function (msg, src, line) {
       var d = { v: window.SET_BUILD || null, ms: game.mode === 'drop' ? dropElapsed() : Date.now() - game.start, opt: compact(game.opt, 0), stats: {} };
       for (var k in game) {
         var v = game[k];
-        if (k === 'start' || k === 'pauseAt' || k === 'born') continue;
+        if (k === 'start' || k === 'pauseAt' || k === 'born' || k === 'uid') continue;
         if (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length < 40)) d.stats[k] = v;
       }
       ['byType', 'attrMiss'].forEach(function (k) { if (game[k] && typeof game[k] === 'object') d[k] = compact(game[k], 0); });
@@ -8741,6 +8819,7 @@ window.onerror = function (msg, src, line) {
     return { p_mode: MODES[game.mode].title + (game.mode === 'drop' && game.opt.finder && game.opt.finder !== 'off' ? ' (set finder)' : ''), p_key: gameKey(game.mode, game.opt), p_score: pts,
       p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: sp, more: gameDetail(), end: game.over ? (game.quitEarly ? 'quit' : 'done') : 'left',
         paused: game.pauses || 0, resumed: game.resumes || 0, pausedMs: game.pauseTotal || 0,
+        uid: game.uid || (game.uid = newUid()), at: Date.now(),   // one id per game, so the database never counts it twice (update63.sql)
         seed: game.seed || null, challenge: game.chal ? { id: game.chal.id, leg: game.chal.leg, play: game.chal.play || 1, best_of: game.chal.bo != null ? game.chal.bo : 1 } : null },
       p_sets: game.collected || [] };
   }
@@ -8751,23 +8830,95 @@ window.onerror = function (msg, src, line) {
     if (game.mode === 'memory' && game.players && game.players.length > 1) return;
     if (game.mode === 'build' || game.mode === 'sheet' || game.mode === 'classic') { if (!game.points && !(game.collected || []).length) return; }
     else if (!game.points && !game.spins && !(game.collected || []).length) return;
-    try { var p = resultPayload(); p.p_name = me.name; p.p_pin = me.pin; p.at = Date.now(); localStorage.setItem('setPending', JSON.stringify(p)); } catch (e) { /* ignore */ }
+    try { var p = resultPayload(); p.p_name = me.name; p.p_pin = me.pin; p.at = Date.now(); p.p_extra.uid += '-left'; localStorage.setItem('setPending', JSON.stringify(p)); } catch (e) { /* ignore */ }
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) snapGame(); else if (game && !game.over) localStorage.removeItem('setPending');   // still here: keep playing
   });
   window.addEventListener('pagehide', snapGame);
   function savePending() {
-    var raw = localStorage.getItem('setPending'); if (!raw) return;
-    localStorage.removeItem('setPending');
-    var p; try { p = JSON.parse(raw); } catch (e) { return; }
-    if (!p || !p.p_name || Date.now() - (p.at || 0) > 7 * 864e5) return;
-    var title = p.p_mode, score = p.p_score; delete p.at;
-    rpc('submit_result', p, function (ok, r) {
-      if (ok) { toast('menu', 'Saved your unfinished ' + title + ' game (score ' + score + ')', 'good', 3500); bountyLater(r); }
-      else localStorage.setItem('setPending', raw);   // try again next time
-    });
+    var raw = localStorage.getItem('setPending'), p = null;
+    try { p = JSON.parse(raw); } catch (e) { p = null; }
+    if (p && p.p_name && Date.now() - (p.at || 0) <= 7 * 864e5) {
+      var at = p.at; delete p.at;
+      p.p_extra = p.p_extra || {}; if (!p.p_extra.uid) p.p_extra.uid = newUid();
+      if (!outAdd({ key: 'result:' + p.p_extra.uid, kind: 'result', at: at, left: 1, body: p })) return;   // no room: it stays where it is
+    }
+    if (raw) localStorage.removeItem('setPending');
+    outFlush();
   }
+  // ---------- Outbox (user 2026-12-26): a finished game goes in here before it is sent, and comes out once the database
+  // has it. Without internet it waits on this device and goes later: when the internet is back, a player signs in or the
+  // game is opened again. Each game has its own id, so sending it again never counts it twice (update63.sql).
+  // An item = { key, kind: result | chal | guest, at, body (what the database function gets), left: 1 for an unfinished game }.
+  var OUT_FN = { result: 'submit_result', chal: 'challenge_submit', guest: 'submit_guest' }, outBusy = {}, outWait = {}, outRunning = null;
+  function newUid() { return Date.now().toString(36) + '-' + (Math.random().toString(36) + '00000000').slice(2, 10) + (Math.random().toString(36) + '0000').slice(2, 6); }
+  function outLoad() { try { var l = JSON.parse(localStorage.getItem('setOutbox') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function outStore(l) { try { if (l.length) localStorage.setItem('setOutbox', JSON.stringify(l)); else localStorage.removeItem('setOutbox'); return true; } catch (e) { return false; } }
+  function outAdd(it) { return outStore(outLoad().filter(function (x) { return x.key !== it.key; }).concat([it])); }
+  function outHas(key) { return outLoad().some(function (x) { return x.key === key; }); }
+  function outDrop(key) { outStore(outLoad().filter(function (x) { return x.key !== key; })); }
+  function outChal(id, leg) { return outLoad().some(function (x) { return x.kind === 'chal' && (id == null || x.body.p_id === id && x.body.p_leg === leg); }); }
+  // Sends one item. The results screen that made it hears back through outWait while it is still up, else a short message says it went.
+  // done(ok, reply, kept, online): kept = still waiting on this device, online = the database could be reached.
+  function outSend(it, done) {
+    if (outBusy[it.key]) { if (done) done(false, null, true, true); return; }
+    outBusy[it.key] = 1;
+    if (me && it.kind !== 'guest' && it.body.p_name === me.name) it.body.p_pin = me.pin;   // the PIN may have changed since
+    var pin = it.body.p_pin;
+    rpc(OUT_FN[it.kind], it.body, function (ok, r, info) {
+      delete outBusy[it.key];
+      ok = ok && info.json && (it.kind === 'guest' || !!r);
+      var badPin = !ok && r && /PIN/.test(r.message || ''), refused = !ok && info.status === 400 && !badPin;
+      if (refused && it.kind === 'chal') { ok = true; r = { closed: true }; }   // the challenge ended (or was left) before this got there
+      if (ok || refused) outDrop(it.key);
+      else if (badPin) { var l = outLoad(); l.forEach(function (x) { if (x.key === it.key) x.badPin = pin; }); outStore(l); }   // waits for this player to sign in again
+      var kept = !ok && outHas(it.key), w = outWait[it.key];
+      if (!kept) delete outWait[it.key];
+      if (ok && it.kind === 'guest') outGuestId(it, r);
+      if (w && document.body.contains(w.el)) w.fn(ok, r, kept); else if (ok) outTell(it, r);
+      if (done) done(ok, r, kept, info.status > 0);
+      else if (ok) setTimeout(outAuto, 500);   // the internet works: send anything older too
+    }, 30000);
+  }
+  function outGuestId(it, id) {   // so signing in later takes over the Guest copy
+    try { var g = JSON.parse(localStorage.getItem('setGuestGame')); if (id && g && g.p_extra && g.p_extra.uid === it.body.p_extra.uid) { g.guestId = id; localStorage.setItem('setGuestGame', JSON.stringify(g)); } } catch (e) { /* ignore */ }
+  }
+  function outTell(it, r) {
+    if (it.kind === 'guest') return;
+    if (it.kind === 'chal') {
+      toast('menu', r.closed && !r.ok ? 'Your ' + it.title + ' challenge game arrived after the challenge ended' : 'Your ' + it.title + ' challenge game was sent (score ' + it.body.p_score + ')', r.closed && !r.ok ? 'info' : 'good', 3500);
+      chalRefresh(); return;
+    }
+    toast('menu', (it.left ? 'Saved your unfinished ' : 'Sent your ') + it.body.p_mode + ' game (score ' + it.body.p_score + ')', 'good', 3500);
+    bountyLater(r);
+  }
+  // Sends everything that is waiting, oldest first; stops at the first sign that there is still no internet.
+  function outFlush(done) {
+    if (typeof done !== 'function') done = null;
+    if (!onlineOn) { if (done) done(); return; }
+    if (outRunning) { if (done) outRunning.push(done); return; }
+    outRunning = done ? [done] : [];
+    var all = outLoad(), list = all.filter(function (x) { return x && OUT_FN[x.kind] && x.body && Date.now() - (x.at || 0) < 60 * 864e5; });
+    if (list.length !== all.length) outStore(list);
+    var end = function () { var q = outRunning; outRunning = null; q.forEach(function (f) { f(); }); };
+    (function next() {
+      var it = list.shift();
+      if (!it) { end(); return; }
+      if (outBusy[it.key] || !outHas(it.key) || it.badPin && !(me && me.name === it.body.p_name && me.pin !== it.badPin)) { next(); return; }
+      outSend(it, function (ok, r, kept, online) { if (online) next(); else end(); });
+    })();
+  }
+  // On its own: not in the middle of a game, where a message or a bounty splash would get in the way.
+  function outAuto() {
+    var scr = document.querySelector('.screen.active');
+    if (!onlineOn || document.hidden || game && !game.over && scr && REC_SCREENS[scr.id] || !outLoad().length) return;
+    outFlush();
+  }
+  window.addEventListener('online', function () { setTimeout(outAuto, 1500); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(outAuto, 1000); });
+  setInterval(outAuto, 60000);
+  var OUT_KEPT = 'No internet right now. This game is kept on this device and sends itself when you\'re back online.';
   // Guests: the last game is kept on this device. The results show a quiet line (gold when it beats the
   // overall high score) offering to save it; signing in or joining as a new player then saves it under that name.
   function guestOffer() {
@@ -8779,7 +8930,11 @@ window.onerror = function (msg, src, line) {
     try { localStorage.setItem('setGuestGame', JSON.stringify(pay)); } catch (e) { return; }
     // Every guest game is recorded and shows on the leaderboards as "Guest" (update15); grouped by a random id kept on this device.
     var dev = guestDevice(), at = pay.at;
-    if (dev) rpc('submit_guest', { p_device: dev, p_mode: pay.p_mode, p_key: pay.p_key, p_score: pay.p_score, p_extra: pay.p_extra }, function (ok, id) {
+    var git = { key: 'guest:' + pay.p_extra.uid, kind: 'guest', at: at, body: { p_device: dev, p_mode: pay.p_mode, p_key: pay.p_key, p_score: pay.p_score, p_extra: pay.p_extra } };
+    if (dev) outAdd(git);
+    if (dev) setTimeout(function () { outWait[git.key] = { el: $('gs-save') || document.body, fn: function (ok, id, kept) {
+      if (kept && !$('gs-kept') && $('gs-save')) $('gs-save').insertAdjacentHTML('beforebegin', '<span id="gs-kept">(' + OUT_KEPT + ')<br></span>');
+      else if (ok && $('gs-kept')) $('gs-kept').parentNode.removeChild($('gs-kept'));
       if (!ok || !id) return;
       // Site milestone (update44.sql): a guest who just played game #100, #500... can sign in now to claim it.
       rpc('guest_milestone', { p_id: id }, function (ok3, m) {
@@ -8789,8 +8944,7 @@ window.onerror = function (msg, src, line) {
         if (m.day_n) parts.push('game #' + m.day_n + ' of the day (' + m.day_coins + ' BenCoins)');
         if (parts.length) b.closest('tr').insertAdjacentHTML('beforebegin', '<tr class="rec-head guest-beat"><td colspan="2">\uD83C\uDF89 That was ' + parts.join(' and ') + '! Sign in or join now to claim it. If a signed-in player finishes a game first, it goes to them.</td></tr>');
       });
-      try { var g = JSON.parse(localStorage.getItem('setGuestGame')); if (g && g.at === at) { g.guestId = id; localStorage.setItem('setGuestGame', JSON.stringify(g)); } } catch (e) { /* ignore */ }
-    });
+    } }; outSend(git); }, 0);
     var top = game.familyTop, beat = pay.p_score > 0 && (top == null || pay.p_score > top);
     var msg = beat ? (top == null ? '&#127942; Nobody has a score on this board yet: this would be the first!' : '&#127942; ' + pay.p_score + ' beats the high score of ' + top + '!') : '';
     $('res-table').insertAdjacentHTML('beforeend', '<tr class="rec-head' + (beat ? ' guest-beat' : '') + '"><td colspan="2">' + (msg ? msg + '<br>' : '') +
@@ -8840,12 +8994,20 @@ window.onerror = function (msg, src, line) {
     localStorage.removeItem('setGuestGame');
     var gid = g.guestId, at = g.at;
     delete g.want; delete g.at; delete g.guestId; g.p_name = me.name; g.p_pin = me.pin;
+    // The Guest copy: not sent yet = it never needs to go; sent = this player takes it over (submit_result does that too, by the game's id).
+    g.p_extra = g.p_extra || {}; if (!g.p_extra.uid) g.p_extra.uid = newUid();
+    outDrop('guest:' + g.p_extra.uid);
     if (gid) rpc('claim_guest', { p_name: me.name, p_pin: me.pin, p_id: gid }, function () {});
-    rpc('submit_result', g, function (ok, r) {
-      if (ok && r) { toast('menu', 'Saved your ' + g.p_mode + ' game (' + g.p_score + ') as ' + me.name + (r.place === 1 && r.players > 1 ? ': top of the leaderboard!' : ''), 'good', 4000); bountyLater(r); }
+    var it = { key: 'result:' + g.p_extra.uid, kind: 'result', at: at, body: g };
+    outAdd(it);
+    outWait[it.key] = { el: document.body, fn: function (ok, r, kept) {
+      if (ok) delete outWait[it.key];
+      if (kept) toast('menu', OUT_KEPT, 'info', 4000);
+      else if (ok && r) { toast('menu', 'Saved your ' + g.p_mode + ' game (' + g.p_score + ') as ' + me.name + (r.place === 1 && r.players > 1 ? ': top of the leaderboard!' : ''), 'good', 4000); bountyLater(r); }
       else toast('menu', 'Couldn\'t save your ' + (at && game && game.pinRetry === at ? '' : 'guest ') + 'game (no internet?)', 'bad', 3000);
       if (ok && r && at && game && game.pinRetry === at && game.replay && !game.replayId) saveReplayNow(true);   // after "Sign in again": its replay too
-    });
+    } };
+    outSend(it);
   }
   function onlineRecord() {
     if (!onlineOn || !me || !game) return;
@@ -8854,9 +9016,11 @@ window.onerror = function (msg, src, line) {
     var tbl = $('res-table'), key = gameKey(game.mode, game.opt), who = me.name;
     tbl.insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2" id="on-res">Saving to the leaderboard as ' + esc(who) + '…</td></tr>');
     localStorage.removeItem('setPending');
-    var pay = resultPayload(); pay.p_name = who; pay.p_pin = me.pin;
-    rpc('submit_result', pay, function (ok, r) {
-      var td = $('on-res'); if (!td) return;
+    var pay = resultPayload(), g0 = game, td = $('on-res'); pay.p_name = who; pay.p_pin = me.pin;
+    var it = { key: 'result:' + pay.p_extra.uid, kind: 'result', at: Date.now(), body: pay };
+    outAdd(it);
+    outWait[it.key] = { el: td, fn: function (ok, r, kept) {
+      if (game !== g0) { if (ok) outTell(it, r); return; }
       // The first score on a board is a record too (user 2026-12-19: a new game's first top score kept no replay), so its replay saves itself.
       if (ok && r && r.first) saveReplayNow(true);
       if (ok && r && r.newBest && !r.first || ok && r && r.first && r.players > 1 && r.place === 1) {
@@ -8865,7 +9029,8 @@ window.onerror = function (msg, src, line) {
         else if (!r.first) hsSplash('personal', +r.best, 'Number ' + r.place + ' of ' + r.players + ' players');
       }
       if (!ok || !r) {
-        if (!(r && /PIN/.test(r.message || ''))) { td.textContent = 'Couldn\'t save to the leaderboard (no internet?)'; return; }
+        if (!(r && /PIN/.test(r.message || ''))) { td.textContent = kept ? OUT_KEPT : 'Couldn\'t save to the leaderboard'; return; }
+        outDrop(it.key);   // it goes with the sign-in below instead
         // This device's saved PIN no longer works (changed on another device?): sign in again, then this game
         // (and its replay) are saved under the name, the same way a guest game is.
         var g = game; pay.at = Date.now(); pay.want = true; delete pay.p_name; delete pay.p_pin; g.pinRetry = pay.at;
@@ -8895,7 +9060,8 @@ window.onerror = function (msg, src, line) {
         setTimeout(function () { bountySplash(r.bounty); }, hsUp ? 5200 : 300);
         refreshCoins(); wantedCount();
       }
-    });
+    } };
+    outSend(it);
   }
   // Slots / Set It Ride buy-ins. Credits = this session's stack; signed in, the top bar also shows the whole
   // BenCoin balance. Every win and loss is saved to the balance as it happens, so the balance always
@@ -9399,9 +9565,13 @@ window.onerror = function (msg, src, line) {
     return { pts: pts, legs: legs, np: np };
   }
   function chalOk(mode, opt) { return !!MODES[mode] && !CHAL_NO[mode] && !betaHidden(mode) && !(mode === 'memory' && opt && opt.players > 1); }
-  function chalLegOf(mode, opt, seed) {
+  // from: the finished game this challenge is made of, if any; everyone then gets what that game had.
+  function chalLegOf(mode, opt, seed, from) {
     var o = {}; for (var k in opt) o[k] = opt[k];
-    return { mode: mode, title: MODES[mode].title, key: gameKey(mode, o), opt: o, seed: seed };
+    var l = { mode: mode, title: MODES[mode].title, key: gameKey(mode, o), opt: o, seed: seed };
+    if (FAIR[mode]) l.fair = from ? from.fair || 0 : 1;
+    if (mode === 'rain') l.cond = { cols: from ? from.cols : RN_CHAL_COLS };
+    return l;
   }
   // The challenge's settings, as the setup page words them. Look-only options each player sets for
   // themselves are left out. full: every option (changed ones in bold); otherwise only the changed ones.
@@ -9597,7 +9767,8 @@ window.onerror = function (msg, src, line) {
       if (ok && Array.isArray(rows) && me && me.name === who) pausedList = rows;
       if (++got === 2) draw(lr[0], lr[1]);
     });
-    rpc('challenge_list', { p_name: me.name, p_pin: me.pin }, function (ok, r) { lr = [ok, r]; if (++got === 2) draw(ok, r); });
+    var load = function () { if (me) rpc('challenge_list', { p_name: me.name, p_pin: me.pin }, function (ok, r) { lr = [ok, r]; if (++got === 2) draw(ok, r); }); };
+    if (outChal()) outFlush(load); else load();   // a score still waiting goes first
     function draw(ok, r) {
       var box = $('ch-list'); if (!box || !me || me.name !== who) return;
       if (!ok || !r) { box.innerHTML = '<p class="pl-note">Can\'t reach the challenges right now. Check the internet connection.</p>'; return; }
@@ -9773,6 +9944,7 @@ window.onerror = function (msg, src, line) {
       '<div class="learn-end"><button id="ch-go" class="primary">Start</button> <button id="ch-back">Back</button></div>');
     $('ch-back').onclick = openChallenges;
     $('ch-go').onclick = function () {
+      if (outChal(c.id, leg)) { toast('players', 'You finished this game already. Its score is still waiting to be sent.', 'info', 3000); outFlush(); return; }
       var btn = this; btn.disabled = true;
       rpc('challenge_start', { p_name: me.name, p_pin: me.pin, p_id: c.id, p_leg: leg }, function (ok, r) {
         btn.disabled = false;
@@ -9792,7 +9964,7 @@ window.onerror = function (msg, src, line) {
     CHAL_OWN.forEach(function (k) { if (k in mineOpt) o[k] = mineOpt[k]; });
     currentMode = mode;
     play = play || 1;
-    nextDeal = { seed: chalTrySeed(l.seed, play), chal: { id: c.id, leg: leg, title: l.title, from: c.creator, n: (c.legs || []).length, bo: chalBestOf(c), play: play } };
+    nextDeal = { seed: chalTrySeed(l.seed, play), fair: l.fair || 0, cond: l.cond, chal: { id: c.id, leg: leg, title: l.title, from: c.creator, n: (c.legs || []).length, bo: chalBestOf(c), play: play } };
     startModeWith(mode, o);
   }
   // At the end of a challenge game: save the score to the challenge and say where it stands.
@@ -9801,10 +9973,16 @@ window.onerror = function (msg, src, line) {
     var tbl = $('res-table');
     if (!onlineOn || !me) { tbl.insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2">Sign in to count this challenge game.</td></tr>'); return; }
     tbl.insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2" id="ch-res">&#9876;&#65039; Saving to the challenge&hellip;</td></tr>');
-    var pay = resultPayload();
-    rpc('challenge_submit', { p_name: me.name, p_pin: me.pin, p_id: g.chal.id, p_leg: g.chal.leg, p_score: pay.p_score, p_extra: pay.p_extra }, function (ok, r) {
-      var td = $('ch-res'); if (!td) return;
-      if (!ok || !r) { td.textContent = 'Couldn\'t save to the challenge (no internet?)'; return; }
+    var pay = resultPayload(), td = $('ch-res');
+    var it = { key: 'chal:' + pay.p_extra.uid, kind: 'chal', at: Date.now(), title: g.chal.title || MODES[g.mode].title,
+      body: { p_name: me.name, p_pin: me.pin, p_id: g.chal.id, p_leg: g.chal.leg, p_score: pay.p_score, p_extra: pay.p_extra } };
+    outAdd(it);
+    outWait[it.key] = { el: td, fn: function (ok, r, kept) {
+      if (!ok || !r) {
+        td.textContent = r && /PIN/.test(r.message || '') ? 'Your challenge score is kept on this device. It is sent when you sign in again as ' + it.body.p_name + '.' :
+          kept ? '\u2694\uFE0F No internet right now. Your challenge score is kept on this device and sends itself when you\'re back online.' : 'Couldn\'t save to the challenge';
+        return;
+      }
       var bo = r.best_of != null ? +r.best_of : 1, multi = r.ok && bo !== 1;
       var tryTxt = multi ? 'Try ' + r.plays + (bo ? ' of ' + bo : '') + (r.better ? ', new best! ' : r.plays > 1 && +pay.p_score < +r.best ? ', your best is still ' + r.best + '. ' : '. ') : '';
       var msg = r.closed && !r.ok ? 'This challenge had already ended.' : r.already ? (bo === 1 ? 'You already had a score in this challenge (' + r.score + ').' : 'No tries left in this challenge (your best: ' + r.score + ').') :
@@ -9827,7 +10005,8 @@ window.onerror = function (msg, src, line) {
         });
       };
       chalRefresh();
-    });
+    } };
+    outSend(it);
   }
   // Results screen: send this exact deal to other players, with this game as your score.
   function chalOffer() {
@@ -9839,7 +10018,7 @@ window.onerror = function (msg, src, line) {
     b.style.display = can ? '' : 'none';
     b.onclick = function () {
       var pay = resultPayload();
-      chalPickPlayers({ legs: [chalLegOf(g.mode, g.opt, g.seed)], entry: { score: pay.p_score, extra: pay.p_extra }, origin: 'after',
+      chalPickPlayers({ legs: [chalLegOf(g.mode, g.opt, g.seed, g)], entry: { score: pay.p_score, extra: pay.p_extra }, origin: 'after',
         back: function () { showScreen('results'); } });
     };
   }
@@ -10278,7 +10457,7 @@ window.onerror = function (msg, src, line) {
   wireFullscreen();
 
   // Test hook: lets an automated check drive the game.
-  window.SetGame = { openReplay: function (id) { openReplay(id, function () { showScreen('menu'); }); }, dealWith: function (mode, seed, opt) { nextDeal = seed ? { seed: seed } : null; currentMode = mode; startModeWith(mode, opt || defaultOpts(mode)); return game; }, rideDeal: function () { rideDeal(); }, rideDecide: function (h, r) { rideDecide(h, r); }, whTap: function (i) { whTap(i); }, getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
+  window.SetGame = { openReplay: function (id) { openReplay(id, function () { showScreen('menu'); }); }, dealWith: function (mode, seed, opt, cond) { nextDeal = seed ? { seed: seed, cond: cond, fair: cond && cond.old ? 0 : 1 } : null; currentMode = mode; startModeWith(mode, opt || defaultOpts(mode)); return game; }, rideDeal: function () { rideDeal(); }, rideDecide: function (h, r) { rideDecide(h, r); }, whTap: function (i) { whTap(i); }, getGame: function () { return game; }, startMode: startMode, openSetup: openSetup, tapCard: tapCard,
     openWanted: function () { openWanted(); }, bountySplash: function (l) { bountySplash(l); },
     buildChoose: buildChoose, buildCheck: buildCheck, endGame: endGame, openLearn: openLearn, dropStep: function () { dropStep(); }, dropMove: function (d) { dropMove(d); }, dropHard: function () { dropHard(); }, dropFlip: function () { dropFlip(); }, slotsSpin: function () { slotsSpin(); }, sonAnswer: function (x) { sonAnswer(x); }, openPlayers: openPlayers, setPlayer: function (n) { player = n; playerLabel(); } };
 })();
