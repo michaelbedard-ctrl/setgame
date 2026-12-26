@@ -1061,8 +1061,8 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .rem-line { display: block; text-align: center; margin-top: 10px; cursor: pointer; }
 .rem-line input { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; }
 /* Card colours choice on the name page */
-.pal-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; color: #b9c8d8; }
-.pal-pick { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 16px; }
+.pal-line { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; color: #b9c8d8; }
+.pal-pick { display: flex; align-items: center; gap: 4px; width: 250px; padding: 6px 12px; font-size: 16px; }
 .pal-pick .card-svg { width: 24px; height: 36px; }
 .pal-pick span { margin-left: 5px; }
 .pal-pick.on { background: #1c7ed6; border-color: #74c0fc; }
@@ -1969,7 +1969,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-26 17:33"; window.SET_BUILD = 152;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-26 17:37"; window.SET_BUILD = 153;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2525,7 +2525,7 @@ window.onerror = function (msg, src, line) {
     $('wh-grid').innerHTML = '';   // Whack-a-Set keeps its cards between games and only redraws the ones that change
   }
   function palettePicker() {
-    return '<div class="pal-line">Card colours: ' + Object.keys(C.PALETTES).map(function (id) {
+    return '<div class="pal-line"><div>Card colours</div>' + Object.keys(C.PALETTES).map(function (id) {
       var p = C.PALETTES[id];
       return '<button class="pal-pick" data-pal="' + id + '" title="' + p.names.join(', ') + '">' + p.colors.map(function (col, i) {
         return '<svg class="card-svg" viewBox="0 0 100 150"><rect x="1.5" y="1.5" width="97" height="147" rx="10" fill="#fff"/>' +
