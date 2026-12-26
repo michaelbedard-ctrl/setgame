@@ -1955,7 +1955,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-25 18:54"; window.SET_BUILD = 145;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-25 19:29"; window.SET_BUILD = 146;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2379,7 +2379,8 @@ window.onerror = function (msg, src, line) {
       { key: 'mins', label: 'Game length', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min']], def: 1 },
       { key: 'size', label: 'Cards on the board', choices: [[9, '9'], [12, '12'], [16, '16'], [20, '20'], [21, '21']], def: 1,
         help: 'The table always has 21 spots, like Set Memory. Spots without a card show a greyed-out Ben.' },
-      { key: 'speed', label: 'Flip speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
+      { key: 'speed', label: 'Flip speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['xslow', 'Extra slow']], def: 1,
+        order: [3, 0, 1, 2],   // shown slowest first; new choices go last in the list because remembered settings are saved as positions
         help: 'How often a card flips over to a Ben and comes back as a different card.' },
       { key: 'always', label: 'Always a set on the board', choices: [[true, 'Yes'], [false, 'No']], def: 0 },
       { key: 'hold', label: 'Cards you have picked', choices: [['stay', 'Stay put'], ['flip', 'Flip after 2s']], def: 1,
@@ -2676,8 +2677,8 @@ window.onerror = function (msg, src, line) {
       var div = document.createElement('div'); div.className = 'opt';
       div.innerHTML = '<div class="label">' + o.label + '</div><div class="seg"></div>' + (o.help ? '<div class="help">' + o.help + '</div>' : '');
       var seg = div.querySelector('.seg');
-      o.choices.forEach(function (ch, idx) {
-        var b = document.createElement('button');
+      (o.order || o.choices.map(function (c, n) { return n; })).forEach(function (idx) {
+        var ch = o.choices[idx], b = document.createElement('button');
         b.textContent = ch[1];
         var cur = chosen[mode][o.key] === undefined ? o.def : chosen[mode][o.key];
         if (idx === cur) b.className = 'on';
@@ -2685,7 +2686,7 @@ window.onerror = function (msg, src, line) {
           chosen[mode][o.key] = idx; saveChosen();
           if (mode === 'drop' && o.key === 'music') Music.save(chosen.drop);
           var all = seg.querySelectorAll('button');
-          for (var j = 0; j < all.length; j++) all[j].className = j === idx ? 'on' : '';
+          for (var j = 0; j < all.length; j++) all[j].className = all[j] === b ? 'on' : '';
         };
         seg.appendChild(b);
       });
@@ -5768,7 +5769,7 @@ window.onerror = function (msg, src, line) {
 
   // ---------- Set or Not (home only for now): three cards flash up, call it as fast as you can ----------
   // ---------- Whack-a-Set: cards keep flipping to Ben and back as different cards; grab a set while it's there ----------
-  var whTick = null, whClock = null, WH_SPEED = { slow: 1800, normal: 1250, fast: 600 }, WH_DOWN = 420;
+  var whTick = null, whClock = null, WH_SPEED = { xslow: 2800, slow: 1800, normal: 1250, fast: 600 }, WH_DOWN = 420;
   function whUp(i) { var x = game.wb[i]; return x && !x.down ? x.card : null; }
   function whUpCards() { return game.wb.map(function (x, i) { return whUp(i); }); }
   function whSets() { return C.findSets(whUpCards()); }
@@ -7574,7 +7575,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
     if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
     if (mode === 'racer') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' crashes', o.wrong === 'crash' ? 'wrong gate = crash' : o.wrong ? 'wrong gate -' + o.wrong : 'wrong gate 0', { easy: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes', o.extra === false ? 'no extra cars' : '', o.hint === 'on' ? 'help: set gates' : '');
-    if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
+    if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { xslow: 'Extra slow', slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
     if (mode === 'split') parts.push(o.sets * 3 + ' cards', { easy: 'Easy', medium: 'Medium', hard: 'Hard' }[o.level], o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''), o.hint ? 'head start' : '');
     if (mode === 'square') parts.push({ fill: 'Fill the grid', swap: 'Unscramble', spot: 'Spot the square' }[o.kind], { easy: 'Easy', medium: 'Medium', hard: 'Hard', insane: 'Insane' }[o.level] || 'Easy', o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''));
     if (mode === 'classic' && o.noset === 'call') parts.push(o.callMode === 'deal' ? 'I call no set (deal anyway)' : 'I call no set');
