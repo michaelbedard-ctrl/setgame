@@ -1294,9 +1294,9 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .rn-banner { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%) scale(.9); z-index: 8; opacity: 0; pointer-events: none;
   background: rgba(20, 30, 42, .88); border: 2px solid #74c0fc; border-radius: 14px; padding: 12px 26px; text-align: center; transition: opacity .3s, transform .3s; max-width: 90%; }
 .rn-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.rn-banner b { display: block; font-size: 30px; color: #ffd43b; }
-.rn-banner span { display: block; font-size: 16px; color: #d0ebff; margin-top: 4px; }
-@media (max-height: 500px), (max-width: 600px) { .rn-banner b { font-size: 22px; } .rn-banner span { font-size: 13px; } .rn-wx { font-size: 17px; } }
+.rn-banner b { display: block; font-size: 1.4em; color: #ffd43b; }
+.rn-banner span { display: block; font-size: .85em; color: #d0ebff; margin-top: 4px; }
+@media (max-height: 500px), (max-width: 600px) { .rn-wx { font-size: 17px; } }
 
 .rn-card.melt svg { filter: saturate(.6) brightness(1.08); }
 .rn-card.hint svg { animation: rnhint .9s ease-in-out infinite alternate; }
@@ -1305,9 +1305,9 @@ body.beta-on .mode-btn.beta-only { display: block; }
 /* ---------- Set Racer (2026-12-19) ---------- */
 .rc-barben { width: 46px; height: 46px; margin-right: 12px; flex: none; } .rc-barben svg { width: 100%; height: 100%; display: block; }
 @media (max-height: 500px), (max-width: 600px) { .rc-barben { width: 34px; height: 34px; margin-right: 6px; } }
-.rc-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; overflow: hidden; }
+.rc-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; }
 #racer.rc-port .rc-area { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
-.rc-road { position: absolute; left: 0; right: 0; top: 0; bottom: 0; touch-action: none; --rcu: 50px; --rco: 0px;
+.rc-road { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; --rcu: 50px; --rco: 0px;
   background-image: repeating-linear-gradient(180deg, #4f9d46 0, #4f9d46 calc(var(--rcu) * 1.5), #5aab4f calc(var(--rcu) * 1.5), #5aab4f calc(var(--rcu) * 3));
   background-position: 0 var(--rco); }
 .rc-strip { position: absolute; top: 0; bottom: 0; background: #50555c; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
@@ -1367,9 +1367,8 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .rc-banner { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%) scale(.9); z-index: 8; opacity: 0; pointer-events: none; text-align: center;
   background: rgba(20, 28, 38, .82); border-radius: 14px; padding: 12px 26px; transition: opacity .25s, transform .25s; max-width: 90%; }
 .rc-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.rc-banner b { display: block; font-size: 34px; color: #ffd43b; }
-.rc-banner span { display: block; font-size: 16px; color: #e9ecef; margin-top: 4px; }
-@media (max-height: 500px), (max-width: 600px) { .rc-banner b { font-size: 24px; } .rc-banner span { font-size: 13px; } }
+.rc-banner b { display: block; font-size: calc(var(--rcu) * .6); color: #ffd43b; }
+.rc-banner span { display: block; font-size: max(10px, calc(var(--rcu) * .32)); color: #e9ecef; margin-top: 4px; }
 /* Buttons: Left, Right, Pause. Both hands = arrows in the bottom corners; left or right hand = all three on that side. */
 .rcb { position: absolute; z-index: 9; width: 110px; height: 96px; font-size: 34px; font-weight: bold; border-radius: 18px; touch-action: none; user-select: none; -webkit-user-select: none;
   background: rgba(43, 125, 233, .85); border: 2px solid #5aa0ff; color: #fff; padding: 0; }
@@ -1953,7 +1952,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-26 16:40"; window.SET_BUILD = 148;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-26 16:51"; window.SET_BUILD = 149;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4156,7 +4155,6 @@ window.onerror = function (msg, src, line) {
   // road row 12...) has its own random numbers made from the deal's seed, so they come out the same for everyone.
   // game.fair is saved with a game and sent with a challenge: paused games and challenges from before this keep the old way.
   var FAIR = { drop: 1, whack: 1, rain: 1, racer: 1 }, dealSeed = 0, dealFair = 0, dealCond = null;
-  var RN_CHAL_COLS = 5;   // lanes in a new Set It Snow challenge, a width that fits phones and tablets
   function fairDeal(tag, n, fn) {
     if (!game.fair) return fn();
     var keep = C.rngState(); C.seedRng(C.hashSeed(game.seed, tag, n));
@@ -5972,6 +5970,7 @@ window.onerror = function (msg, src, line) {
   // each level (10 sets). The sky is RN_ROWS card heights tall. No card is left without a way out: when a falling card
   // makes no set with the others, the next card dealt is the one that completes a set with it (and with another lonely
   // card when there is one). If a lonely card gets low before the next card is due, that card comes early.
+  var RN_COLS = 4;   // lanes: what an upright phone shows, the same on every screen (user 2026-12-26)
   var RN_ROWS = 11, RN_MELT = 3, RN_SPEEDS = { slow: 1960, normal: 1400, fast: 1000, vfast: 700 }, RN_GAPS = { slow: 2800, normal: 2000, fast: 1400, vfast: 1000 }, rnRaf = 0, rnLast = 0, rnEls = {}, rnLay = null, rnClockAt = 0;
   // User 2026-12-19 after playing v100: more cards in the sky at once, so the set has to be spotted. Cards fall slower than
   // Setris and come every 2.0 s (normal; user 2026-12-19 shifted speeds: old Slow = Normal, old Normal = Fast, old Fast = Very fast), so about 8-9 are falling at level 1. Each level the gap shrinks a bit more than
@@ -6196,9 +6195,9 @@ window.onerror = function (msg, src, line) {
     var area = $('rn-area'); if (!area || !game) return;
     var W = area.clientWidth - 16, H = area.clientHeight - 30;   // room for the ground strip
     var ch = H / RN_ROWS, cw = ch * 1.5;
-    // A challenge fixes the number of lanes, so everyone has the same sky whatever their screen.
-    if (!game.cols && game.fair && dealCond && dealCond.cols) game.cols = Math.max(4, Math.min(8, dealCond.cols));
-    if (!game.cols) game.cols = Math.max(4, Math.min(8, Math.floor(W / (cw * 1.2))));
+    // Everyone gets the same sky; bigger or wider screens only show it larger. Challenges sent with another number of lanes and
+    // paused games keep theirs.
+    if (!game.cols) game.cols = game.fair && dealCond && dealCond.cols ? Math.max(4, Math.min(8, dealCond.cols)) : RN_COLS;
     if (cw * 1.2 * game.cols > W) { cw = W / game.cols / 1.2; ch = cw / 1.5; }
     rnLay = { cw: cw, ch: ch, lane: cw * 1.2 };
     var sky = $('rn-wrap');
@@ -6206,6 +6205,7 @@ window.onerror = function (msg, src, line) {
     sky.style.height = Math.round(ch * RN_ROWS + 22) + 'px';
     sky.style.setProperty('--rnch', Math.round(ch * RN_ROWS) + 'px');
     sky.style.setProperty('--rncw', Math.round(cw) + 'px');
+    $('rn-banner').style.fontSize = Math.max(10, rnLay.lane * game.cols / 4 * 0.17).toFixed(1) + 'px';
     for (var id in rnEls) rnEls[id].style.width = Math.round(cw) + 'px';
     rnRender();
   }
@@ -6425,14 +6425,6 @@ window.onerror = function (msg, src, line) {
     return [a, b];
   }
   function rcLine(x, y, g) { rcObj({ k: 'gline', x: x, y: y + RC_PH / 2 - 0.16, w: g, h: 0.32, solid: false }); }   // chequered line across a gate's gap
-  function rcTrees(y, h) {
-    if (!rcLay || rcLay.side < 0.6) return;
-    var n = Math.floor(rcRand(0, 3));
-    for (var i = 0; i < n; i++) {
-      var left = C.rng() < 0.5, x = left ? -rcRand(0.6, Math.min(rcLay.side, 3)) : RC_W + rcRand(0.6, Math.min(rcLay.side, 3));
-      rcObj({ k: 'tree', x: x - 0.45, y: y + rcRand(0, h), w: 0.9, h: 0.9, solid: false, t: Math.floor(C.rng() * 3) });
-    }
-  }
   // Builds the next stretch of road. Rows: gate, two gates, wall (two gaps), junk, bridge (new card), garage (pick a card).
   function rcRow() {
     var lv = game.level, y = game.nextY, g = rcGapW(), rowNo = ++game.rows, kind, r = C.rng(), len = RC_PH;
@@ -6507,8 +6499,7 @@ window.onerror = function (msg, src, line) {
       game.swapsL.push({ y: gy + gh / 2, kind: 'garage', bays: bays });
       game.waitGarage = true; game.noSwapUntil = rowNo; len = gh + 1.6;
     }
-    rcTrees(y, len + spacing);
-    if (game.fair) C.seedRng(C.hashSeed(game.seed, 'bens', rowNo));   // trees depend on the screen: they must not move the Bens
+    if (game.fair) C.seedRng(C.hashSeed(game.seed, 'bens', rowNo));   // each row's Bens have their own numbers
     // Ben crossing the road (user 2026-12-19): a face-down Ben card walks across between rows, at its own speed.
     // It's timed to be somewhere on the road when the car gets there. More of them, and faster, at higher levels.
     if (spacing > 3 && kind !== 'garage' && C.rng() < Math.min(0.45, 0.2 + 0.04 * lv)) {
@@ -6715,19 +6706,23 @@ window.onerror = function (msg, src, line) {
     rcStats();
   }
   // ---------- drawing ----------
+  var RC_VIEW_W = 9.6, RC_VIEW_H = 13;   // the part of the road on screen, in card widths
   function rcLayout() {
     var area = $('rc-area'), s = $('racer'); if (!area || !game) return;
     var W = area.clientWidth, H = area.clientHeight, port = W < H * 1.05;
     s.classList.toggle('rc-port', port);
     W = area.clientWidth; H = area.clientHeight;   // the control strip changes the area in portrait
-    var side = port ? 12 : (game.opt.hands === 'both' || !game.opt.hands ? 140 : 250);
-    var roadPx = Math.max(200, Math.min(W - 2 * side, H * 0.95));
-    var u = roadPx / RC_W, left = (W - roadPx) / 2;
-    rcLay = { u: u, left: left, W: W, H: H, carTop: H - 0.35 * u - (RC_CH + 0.75) * u, side: left / u };
+    // Everyone sees the same stretch of road, about what an upright phone shows; other screens only show it larger or smaller,
+    // with empty space around it (user 2026-12-26).
+    var side = port ? 0 : (game.opt.hands === 'both' || !game.opt.hands ? 140 : 250);
+    var u = Math.min((W - 2 * side) / RC_VIEW_W, H / RC_VIEW_H), vw = Math.round(u * RC_VIEW_W), vh = Math.round(u * RC_VIEW_H), left = (vw - u * RC_W) / 2;
+    rcLay = { u: u, left: left, W: vw, H: vh, carTop: vh - 0.35 * u - (RC_CH + 0.75) * u };
     rcLay.ahead = rcLay.carTop / u + 1;
-    var road = $('rc-strip');
-    road.style.left = Math.round(left) + 'px'; road.style.width = Math.round(roadPx) + 'px';
-    $('rc-road').style.setProperty('--rcu', u.toFixed(1) + 'px');
+    var view = $('rc-road'), road = $('rc-strip');
+    view.style.width = vw + 'px'; view.style.height = vh + 'px';
+    view.style.left = Math.round((W - vw) / 2) + 'px'; view.style.top = Math.round((H - vh) / 2) + 'px';
+    road.style.left = Math.round(left) + 'px'; road.style.width = Math.round(u * RC_W) + 'px';
+    view.style.setProperty('--rcu', u.toFixed(1) + 'px');
     var car = $('rc-car');
     car.style.width = Math.round(RC_CW * u) + 'px'; car.style.height = Math.round(RC_CH * u) + 'px';
     for (var id in rcEls) delete rcEls[id];
@@ -6735,7 +6730,6 @@ window.onerror = function (msg, src, line) {
     if (game.objs) rcRender();
   }
   function rcPos(el, x, y) { el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; }
-  var RC_TREES = ['#2f9e44', '#37b24d', '#2b8a3e'];
   function rcRender() {
     if (!rcLay || !game || game.mode !== 'racer') return;
     var L = rcLay, u = L.u, box = $('rc-objs'), seen = {}, hint = game.opt.hint === 'on', top = L.carTop + 0.25 * u;
@@ -6791,19 +6785,19 @@ window.onerror = function (msg, src, line) {
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
   });
   $('rc-pause').onclick = function () { if (rcLive()) pauseGame(); };
-  $('rc-road').addEventListener('pointerdown', function (e) {
+  $('rc-area').addEventListener('pointerdown', function (e) {
     if (!rcLive() || !rcLay) return;
     e.preventDefault();
     var r = $('rc-road').getBoundingClientRect();
     rcPtr = { id: e.pointerId, tx: (e.clientX - r.left - rcLay.left) / rcLay.u };
-    try { $('rc-road').setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ }
+    try { $('rc-area').setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ }
   });
-  $('rc-road').addEventListener('pointermove', function (e) {
+  $('rc-area').addEventListener('pointermove', function (e) {
     if (!rcPtr || rcPtr.id !== e.pointerId || !rcLay) return;
     var r = $('rc-road').getBoundingClientRect();
     rcPtr.tx = (e.clientX - r.left - rcLay.left) / rcLay.u;
   });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { $('rc-road').addEventListener(ev, function (e) { if (rcPtr && rcPtr.id === e.pointerId) rcPtr = null; }); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { $('rc-area').addEventListener(ev, function (e) { if (rcPtr && rcPtr.id === e.pointerId) rcPtr = null; }); });
   document.addEventListener('keydown', function (e) {
     if (!rcLive()) return;
     var k = e.key;
@@ -9570,7 +9564,7 @@ window.onerror = function (msg, src, line) {
     var o = {}; for (var k in opt) o[k] = opt[k];
     var l = { mode: mode, title: MODES[mode].title, key: gameKey(mode, o), opt: o, seed: seed };
     if (FAIR[mode]) l.fair = from ? from.fair || 0 : 1;
-    if (mode === 'rain') l.cond = { cols: from ? from.cols : RN_CHAL_COLS };
+    if (mode === 'rain') l.cond = { cols: from ? from.cols : RN_COLS };
     return l;
   }
   // The challenge's settings, as the setup page words them. Look-only options each player sets for
