@@ -1955,7 +1955,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-25 19:29"; window.SET_BUILD = 146;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-26 10:21"; window.SET_BUILD = 147;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -7868,10 +7868,45 @@ window.onerror = function (msg, src, line) {
       else newsLocal('setNewsHide', cb.checked ? 0 : 1);
     };
   }
+  // ---------- Private reminders (user, 2026-12-26, update62.sql) ----------
+  // A reminder set for one player pops up each time they open the game. The words come from the server, with their PIN.
+  // "Open" = the page loads, or comes back after 5+ minutes in the background. It waits for the menu, never mid-game.
+  var remSeen = '', remWait = 0, remHidden = 0;
+  function remindCheck() {
+    if (!me || !onlineOn || remSeen === me.name) return;
+    var who = me;
+    rpc('my_reminders', { p_name: who.name, p_pin: who.pin }, function (ok, list) {
+      if (!ok || !list || !list.length || !me || me.name !== who.name) return;
+      clearInterval(remWait);
+      var show = function () {
+        if (!me || me.name !== who.name || remSeen === who.name) { clearInterval(remWait); return; }
+        if (document.hidden || !$('menu').classList.contains('active')) return;
+        clearInterval(remWait);
+        remSeen = who.name;
+        showReminders(list);
+      };
+      remWait = setInterval(show, 1000);
+      show();
+    });
+  }
+  function showReminders(list) {
+    var el = $('reminder');
+    if (!el) { el = document.createElement('div'); el.id = 'reminder'; el.className = 'howto'; document.body.appendChild(el); }
+    el.innerHTML = '<div class="howto-box"><h3>&#9200; Reminder</h3>' + list.map(function (r) {
+      var d = +r.days, when = d > 1 ? 'in ' + d + ' days' : d === 1 ? 'tomorrow' : d === 0 ? 'today' : d === -1 ? 'yesterday' : -d + ' days ago';
+      return '<p>' + esc(r.body) + '</p><p><b>' + (d < 0 ? 'Was due ' : 'Due ') + esc(r.due) + ' (' + when + ')</b></p>';
+    }).join('') + '<button id="reminder-close" class="primary">Got it</button></div>';
+    el.classList.add('show');
+    $('reminder-close').onclick = function () { el.classList.remove('show'); };
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { remHidden = Date.now(); return; }
+    if (remHidden && Date.now() - remHidden >= 300000) { remSeen = ''; remindCheck(); }
+  });
   // Beta games (menu tile class beta-only) show only for the hidden test account until the user opens them up.
   function betaOn() { return !!(typeof me !== 'undefined' && me && /^set-up$/i.test(me.name)); }
   function betaHidden(m) { var b = document.querySelector('#menu .mode-btn[data-mode="' + m + '"]'); return !!(b && b.classList.contains('beta-only') && !betaOn()); }
-  function setMe(m) { me = m; myCoins = null; myPoints = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(saveGuestGame, 0); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
+  function setMe(m) { me = m; myCoins = null; myPoints = null; if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(remindCheck, 600); if (m) setTimeout(saveGuestGame, 0); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
   // Personal link: opens the game signed in as you on any device. Shown in a popup to select and copy.
   function myLink() {
@@ -10237,7 +10272,7 @@ window.onerror = function (msg, src, line) {
   if (onlineOn) { $('btn-feedback').style.display = ''; $('btn-feedback').onclick = openFeedback;
     $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); };
     $('btn-wanted').style.display = ''; $('btn-wanted').querySelector('.mi').innerHTML = sheriffBen('mi-ben'); $('btn-wanted').onclick = function () { openWanted(); }; setTimeout(wantedCount, 1000);
-    $('btn-chal').style.display = ''; $('btn-chal').onclick = openChallenges; setTimeout(chalRefresh, 1200); player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); setTimeout(newsCheck, 800); }
+    $('btn-chal').style.display = ''; $('btn-chal').onclick = openChallenges; setTimeout(chalRefresh, 1200); player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); setTimeout(newsCheck, 800); setTimeout(remindCheck, 1000); }
   else if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); $('btn-player').onclick = openPlayers; }
   $('players-back').onclick = function () { showScreen('menu'); };
   wireFullscreen();
