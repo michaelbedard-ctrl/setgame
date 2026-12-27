@@ -681,7 +681,7 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .ride-dec { display: flex; gap: 8px; }
 .ride-dec button { font-size: 17px; padding: 10px 14px; }
 .ride-dec button.advised { box-shadow: 0 0 0 3px #ffd43b, 0 0 14px #ffd43b; }
-.ride-adv { font-size: 13px; color: #ccc; text-align: center; max-width: calc(var(--rcw) * 3.4); line-height: 1.3; }
+.ride-adv { font-size: 13px; color: #ccc; text-align: center; max-width: max(202px, calc(var(--rcw) * 3.4)); line-height: 1.3; }
 .ride-adv b { color: #ffd43b; font-size: 15px; }
 .ride-area.small .ride-adv { font-size: 11px; max-width: calc(var(--rcw) * 3 + 90px); }
 .ride-area.small .ride-adv b { font-size: 13px; }
@@ -707,6 +707,22 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .ride-area.stack .ride-hand { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 4px; gap: 4px 8px; }
 .ride-area.stack .ride-res { min-height: 0; width: 100%; }
 .ride-bonus { white-space: nowrap; }
+/* Cards stay put during a hand: live content and invisible copies share one grid cell, so its size never changes */
+.ride-say, .ride-hold { display: grid; justify-items: center; }
+.ride-say > *, .ride-hold > * { grid-area: 1 / 1; }
+.ride-live, .ride-hold > .ride-ghost { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ride-live > .ride-pick { margin-top: auto; }
+.ride-ghost, .ride-nobonus { visibility: hidden; pointer-events: none; }
+.ride-area.stack .ride-hands, .ride-area.stack .ride-hold, .ride-area.stack .ride-hold > * { width: 100%; }
+.ride-area.stack .ride-live, .ride-area.stack .ride-hold > .ride-ghost { gap: 4px; }
+.ride-area.tight { padding-top: 6px; padding-bottom: 2px; }
+.ride-area.tight .ride-sign, .ride-area.nobet .ride-gbet { display: none; }
+.ride-area.tight .ride-hands { gap: 0 calc(var(--rcw) * .5); }
+.ride-area.tight .ride-hand { padding: 1px 4px; row-gap: 2px; }
+.ride-area.tight .ride-hold > * { gap: 2px; }
+.ride-area.tight .ride-dealer { padding-top: 2px; padding-bottom: 2px; }
+.ride-area.tight .ride-res { line-height: 1.1; min-height: 0; }
+.ride-area.tight .ride-adv { line-height: 1.15; }
 .ride-side { display: none; position: absolute; top: 14px; width: 250px; z-index: 2; }
 .ride-area.sides .ride-side { display: block; }
 .ride-side.left { left: 16px; } .ride-side.right { right: 16px; }
@@ -1969,7 +1985,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 00:02"; window.SET_BUILD = 154;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 00:26"; window.SET_BUILD = 155;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -5227,7 +5243,30 @@ window.onerror = function (msg, src, line) {
     if (rideCost() + v * (c.b ? 4 : 3) > game.credits) { toast('ride', 'Not enough credits to add ' + v + ' to each bet', 'bad', 1600); return; }
     c.u += v; rideRender();
   }
-  function rideSay(t) { $('ride-say').innerHTML = t; }
+  // The cards never move during a hand (user 2026-12-27): everything that comes and goes sits in a .ride-hold,
+  // together with invisible copies (.ride-ghost) of the biggest things that can show there, so its size never changes.
+  function rideGhost(html, cls) { return '<div class="ride-ghost' + (cls || '') + '" aria-hidden="true">' + html + '</div>'; }
+  var RIDE_SAY2 = 'Ben turns over his first card. Take back your second bet, or let it ride?';   // the longest message
+  function rideSay(t) { $('ride-say').innerHTML = '<div>' + t + '</div>' + rideGhost(RIDE_SAY2); }
+  function rideAdvHTML(a) {
+    return '<div class="ride-adv"><b>Ben says: ' + (a.ride ? 'let it ride!' : 'take it back.') + '</b> <br>' + ridePct(a.win) + ' to win &middot; ' + ridePct(a.set) + ' for a set &middot; a riding bet pays back ' + Math.round(a.ret * 100) + '% on average</div>';
+  }
+  function ridePickHTML(n, u, bon) {
+    var h = '<div class="ride-pick">';
+    if (noLimit()) {
+      h += '<span class="rp-bet">Bet <b>' + u.toLocaleString() + '</b></span>';
+      NL_CHIPS.forEach(function (v) { h += '<button class="rp-add nl-chip ' + chipCls(v) + '" data-h="' + n + '" data-u="' + v + '">' + v + '</button>'; });
+      h += '<button class="rp-clr nl-clear" data-h="' + n + '">Clear</button>';
+    } else [1, 2, 5].forEach(function (v) { h += '<button class="rp-u' + (u === v ? ' on' : '') + '" data-h="' + n + '" data-u="' + v + '">' + v + '</button>'; });
+    return h + '<button class="rp-b' + (bon ? ' on' : '') + '" data-h="' + n + '">Bonus ' + (bon ? 'ON' : 'off') + '</button></div>';
+  }
+  function rideGhosts(n) {
+    var nl = noLimit();
+    return rideGhost('<div class="ride-dec"><button tabindex="-1">Take back</button><button tabindex="-1">Let it ride</button></div>' +
+        (game.opt.advice ? rideAdvHTML({ ride: false, win: 0.88, set: 0.88, ret: 8.88 }) : '')) +
+      rideGhost('<div class="ride-res">Set, 4 different &middot; <b>+' + (nl ? '8888' : '88') + '</b><br><small>Bonus: Set in your hand, 4 different &middot; <b>+' + (nl ? '8888' : '505') + '</b></small></div>' +
+        ridePickHTML(n, nl ? 8888 : 0, false), ' ride-gbet');
+  }
   function rideDeal() {
     if (game.stage !== 'bet' && game.stage !== 'done') return;
     if (!rideReady()) { toast('ride', 'Every hand needs a bet first', 'bad', 1400); return; }
@@ -5254,7 +5293,7 @@ window.onerror = function (msg, src, line) {
       game.hands.forEach(function (y) { y.dec = null; });
       if (game.stage === 'd1') {
         game.stage = 'flip1'; rideRender();
-        setTimeout(function () { game.shown = 1; game.stage = 'd2'; rideAdvise(); rideSay('Ben turns over his first card. Take back your second bet, or let it ride?'); rideRender(true); }, 500);
+        setTimeout(function () { game.shown = 1; game.stage = 'd2'; rideAdvise(); rideSay(RIDE_SAY2); rideRender(true); }, 500);
       } else {
         game.stage = 'flip2'; rideRender();
         setTimeout(function () { game.shown = 2; rideSettle(); }, 500);
@@ -5308,24 +5347,17 @@ window.onerror = function (msg, src, line) {
       var u = betting && !(x && x.res) ? cf.u : x.unit, bon = betting && !(x && x.res) ? cf.b : x.bonus;
       for (var b = 0; b < 3; b++) h += '<div class="chip' + (x && !x.bets[b] ? ' back' : ' ' + chipCls(u)) + (u >= 1000 ? ' long' : '') + '">' + (x && !x.bets[b] ? 'back' : u) + '<small>' + (b + 1) + '</small></div>';
       if (bon) h += '<div class="chip bonus' + (u >= 1000 ? ' long' : '') + '">' + u + '<small>bonus</small></div>';
-      h += '</div>';
+      else h += '<div class="chip ride-nobonus"></div>';       // keeps the bonus chip's place
+      h += '</div><div class="ride-hold"><div class="ride-live">';
       if (x && (game.stage === 'd1' || game.stage === 'd2') && x.dec === null)
         h += '<div class="ride-dec"><button class="rd-back' + (x.adv && !x.adv.ride ? ' advised' : '') + '" data-h="' + n + '">Take back</button><button class="rd-ride primary' + (x.adv && x.adv.ride ? ' advised' : '') + '" data-h="' + n + '">Let it ride</button></div>' +
-          (x.adv ? '<div class="ride-adv"><b>Ben says: ' + (x.adv.ride ? 'let it ride!' : 'take it back.') + '</b> <br>' + ridePct(x.adv.win) + ' to win &middot; ' + ridePct(x.adv.set) + ' for a set &middot; a riding bet pays back ' + Math.round(x.adv.ret * 100) + '% on average</div>' : '');
+          (x.adv ? rideAdvHTML(x.adv) : '');
       else if (x && x.res) h += '<div class="ride-res">' + x.res.name + (x.win ? ' &middot; <b>+' + x.win + '</b>' : '') +
         (x.bres ? '<br><small>Bonus: ' + x.bres.name + (x.bwin ? ' &middot; <b>+' + x.bwin + '</b>' : '') + '</small>' : '') + '</div>';
       else if (x) h += '<div class="ride-res wait">' + (x.dec ? 'Riding' : 'Bet taken back') + '</div>';
       else h += '<div class="ride-res wait">&nbsp;</div>';
-      if (betting) {
-        h += '<div class="ride-pick">';
-        if (noLimit()) {
-          h += '<span class="rp-bet">Bet <b>' + cf.u.toLocaleString() + '</b></span>';
-          NL_CHIPS.forEach(function (v) { h += '<button class="rp-add nl-chip ' + chipCls(v) + '" data-h="' + n + '" data-u="' + v + '">' + v + '</button>'; });
-          h += '<button class="rp-clr nl-clear" data-h="' + n + '">Clear</button>';
-        } else [1, 2, 5].forEach(function (v) { h += '<button class="rp-u' + (cf.u === v ? ' on' : '') + '" data-h="' + n + '" data-u="' + v + '">' + v + '</button>'; });
-        h += '<button class="rp-b' + (cf.b ? ' on' : '') + '" data-h="' + n + '">Bonus ' + (cf.b ? 'ON' : 'off') + '</button></div>';
-      }
-      h += '</div>';
+      if (betting) h += ridePickHTML(n, cf.u, cf.b);
+      h += '</div>' + rideGhosts(n) + '</div></div>';
     });
     $('ride-hands').innerHTML = h;
     [].forEach.call($('ride-hands').querySelectorAll('.rd-back'), function (b) { b.onclick = function () { rideDecide(+b.getAttribute('data-h'), false); }; });
@@ -5352,8 +5384,16 @@ window.onerror = function (msg, src, line) {
     if (stack) w = Math.min(W / 3.6, (H - 70 - ((small ? 80 : 120) + adv) * n) / (n + 1) / 1.5, 140);
     else w = Math.min(W / (n * 3 + (n - 1) * 0.6) - 8, (H - (small ? 185 : 315) - adv) / 2 / 1.5, 140);
     area.classList.toggle('small', small);
-    area.style.setProperty('--rcw', Math.max(30, Math.floor(w)) + 'px');
     area.classList.toggle('sides', area.clientWidth >= 940 && H >= 520);
+    area.classList.remove('tight', 'nobet');
+    w = Math.max(30, Math.floor(w));
+    area.style.setProperty('--rcw', w + 'px');
+    var cs = getComputedStyle(area), room = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var parts = [area.querySelector('.ride-sign'), $('ride-dealer'), $('ride-say'), $('ride-hands')];
+    var tall = function () { return parts.reduce(function (t, e) { return t + e.offsetHeight; }, 0) > room; };
+    while (w > 30 && tall()) { w = Math.max(30, w - 2); area.style.setProperty('--rcw', w + 'px'); }   // smaller cards if the held space doesn't fit
+    area.classList.toggle('tight', tall());                  // still too tall: trim the spacing
+    area.classList.toggle('nobet', tall());                  // tiny screens: hold the space only from the deal to the last choice
   }
   $('ride-deal').onclick = rideDeal;
   window.addEventListener('resize', function () { if (game && game.mode === 'ride' && !game.over) rideSize(); });
