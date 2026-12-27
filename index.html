@@ -2093,6 +2093,41 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .cs-txt { flex: 1 1 170px; font-size: 17px; text-align: left; } .cs-txt > small:last-child { display: block; font-size: 13px; color: #9fb2c6; margin-top: 2px; }
 .cs-note button { margin-left: 12px; padding: 4px 14px; font-size: 16px; } .cs-small .cs-note button { padding: 1px 10px; font-size: 13px; }
 
+/* ---------- Quarset ---------- */
+.qs-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.qs-grid { position: absolute; border-radius: 10px; }
+#qs-board { background: linear-gradient(#2a6b57, #1d4c3e); box-shadow: 0 3px 12px rgba(0,0,0,.45); }
+#qs-deck { background: rgba(255,255,255,.05); }
+.qs-spot { position: absolute; border-radius: 5px; background: rgba(0,0,0,.28); }
+#qs-deck .qs-spot:not(.full) { background: rgba(255,255,255,.035); }
+.qs-spot svg, .qs-hand svg { width: 100%; height: 100%; display: block; }
+.qs-spot.full { background: none; }
+.qs-give #qs-deck, .qs-put #qs-board { box-shadow: 0 0 0 3px #ffd43b; cursor: pointer; }
+.qs-side .qs-grid { transition: opacity .2s; }
+.qs-spot.open { background: rgba(255,255,255,.17); }
+.qs-spot.ghost { box-shadow: 0 0 0 3px #ffd43b; z-index: 2; } .qs-spot.ghost svg { opacity: .75; }
+.qs-spot.good { box-shadow: inset 0 0 0 3px #51cf66, 0 0 7px #51cf66; } .qs-spot.good.ghost { box-shadow: 0 0 0 3px #51cf66, 0 0 9px #51cf66; }
+.qs-spot.on { box-shadow: 0 0 0 3px #ffd43b, 0 3px 9px rgba(0,0,0,.6); z-index: 2; transform: scale(1.12); }
+.qs-spot.risky svg { opacity: .45; } .qs-spot.risky { box-shadow: inset 0 0 0 2px #ff6b6b; background: #5c1a22; } .qs-spot.risky.on { box-shadow: 0 0 0 3px #ff6b6b; }
+.qs-spot.last { box-shadow: 0 0 0 2px #ffd43b; }
+.qs-spot.dim svg { opacity: .4; }
+.qs-spot.glow { z-index: 2; box-shadow: 0 0 0 3px #ffd43b; animation: qsglow .45s ease-in-out 7 alternate; }
+@keyframes qsglow { to { transform: scale(1.1); } }
+.qs-mid { position: absolute; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; }
+.qs-say { position: relative; flex: 1 1 0; min-width: 0; align-self: stretch; }
+.qs-note { height: 100%; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; text-align: center; font-size: 18px; line-height: 1.25; color: #dee2e6; } .qs-note b { margin-right: 5px; }
+.qs-hand { flex: none; margin: 0 8px; border-radius: 9px; }
+.qs-hand.none { box-shadow: inset 0 0 0 2px rgba(255,255,255,.14); }
+.qs-hand.p0:not(.none) { box-shadow: 0 0 0 3px #74c0fc; } .qs-hand.p1:not(.none) { box-shadow: 0 0 0 3px #ff922b; }
+.qs-act { flex: 1 1 0; min-width: 0; text-align: center; }
+#qs-go { min-height: 48px; max-width: 100%; margin: 0; padding: 8px 14px; font-size: 18px; }
+.qs-side .qs-mid { flex-direction: column; justify-content: center; } .qs-side .qs-say { flex: none; align-self: auto; width: 100%; height: 108px; } .qs-side .qs-act { flex: none; margin-top: 18px; } .qs-side .qs-hand { margin: 8px 0; }
+.qs-small .qs-note { font-size: 14px; } .qs-small #qs-go { font-size: 15px; padding: 6px 9px; min-height: 44px; } .qs-side.qs-small .qs-say { height: 74px; } .qs-side.qs-small .qs-act { margin-top: 8px; }
+#quarset-toast { position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: auto; max-width: none; transform: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; font-size: 17px; line-height: 1.2; padding: 4px 6px; z-index: 3; }
+.qs-small #quarset-toast { font-size: 13px; }
+.mode-btn .qs-mi svg { width: 1.3em; height: 1.3em; vertical-align: middle; }
+.opt-long .seg button { min-width: 44%; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -2146,6 +2181,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn beta-only" data-group="setcade" data-mode="invaders"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi iv-mi"><svg viewBox="0 0 126 150" aria-hidden="true"><g fill="none" stroke="#69db7c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M45 24 L36 9 M81 24 L90 9 M18 70 L5 54 M108 70 L121 54 M42 128 L42 143 L30 143 M84 128 L84 143 L96 143"/></g><circle cx="36" cy="9" r="7" fill="#d8f5a2"/><circle cx="90" cy="9" r="7" fill="#d8f5a2"/><rect x="20" y="22" width="86" height="108" rx="13" fill="#fff" stroke="#343a40" stroke-width="3"/><circle cx="46" cy="58" r="13" fill="#111"/><circle cx="80" cy="58" r="13" fill="#111"/><circle cx="50" cy="54" r="4.500" fill="#fff"/><circle cx="84" cy="54" r="4.500" fill="#fff"/><path d="M38 90 L51 101 L63 90 L75 101 L88 90" fill="none" stroke="#e03131" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Set Invaders <small class="beta">BETA</small></b><span>Cards march down. Shoot the sets before they land.</span></button>
   <button class="mode-btn beta-only" data-group="setcade" data-mode="connect"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi cs-mi"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="24" width="94" height="72" rx="9" fill="#2b62c4" stroke="#12305f" stroke-width="3"/><rect x="9" y="29" width="26" height="18" rx="3" fill="#14233a"/><rect x="37" y="29" width="26" height="18" rx="3" fill="#14233a"/><rect x="9" y="51" width="26" height="18" rx="3" fill="#14233a"/><rect x="65" y="29" width="26" height="18" rx="3" fill="#fff"/><path d="M78 33l6 5-6 5-6-5z" fill="#7b2d8e"/><rect x="37" y="51" width="26" height="18" rx="3" fill="#fff"/><path d="M50 55l6 5-6 5-6-5z" fill="#2f9e44"/><rect x="65" y="51" width="26" height="18" rx="3" fill="#fff"/><path d="M78 55l6 5-6 5-6-5z" fill="#e03131"/><rect x="9" y="73" width="26" height="18" rx="3" fill="#fff"/><path d="M22 77l6 5-6 5-6-5z" fill="#e03131"/><rect x="37" y="73" width="26" height="18" rx="3" fill="#fff"/><path d="M50 77l6 5-6 5-6-5z" fill="#7b2d8e"/><rect x="65" y="73" width="26" height="18" rx="3" fill="#fff"/><path d="M78 77l6 5-6 5-6-5z" fill="#2f9e44"/><path d="M22 82 78 38" stroke="#ffd43b" stroke-width="5" stroke-linecap="round" opacity=".85"/><rect x="65" y="1" width="26" height="18" rx="3" fill="#fff"/><path d="M78 5l6 5-6 5-6-5z" fill="#e03131"/></svg></i><b>Connect Set <small class="beta">BETA</small></b><span>Drop cards against Ben. Three in a row make a set.</span></button>
   <button class="mode-btn beta-only" data-group="setcade" data-mode="bubble"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi bb-mi"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="#fff" stroke="#8fb4d6" stroke-width="3"><circle cx="27" cy="26" r="22"/><circle cx="73" cy="26" r="22"/><circle cx="50" cy="66" r="22"/></g><rect x="14" y="20" width="26" height="12" rx="6" fill="#e03131"/><path d="M58 26 L73 18 L88 26 L73 34 Z" fill="#2f9e44"/><path d="M36 69 Q43 58 50 66 T64 63" fill="none" stroke="#5f3dc4" stroke-width="9" stroke-linecap="round"/><path d="M44 99 L50 91 L56 99" fill="none" stroke="#ffd43b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Bubble Set <small class="beta">BETA</small></b><span>Shoot bubbles at the pile. Hit two that make a set.</span></button>
+  <button class="mode-btn beta-only" data-group="setcade" data-mode="quarset"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi qs-mi"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="10" fill="#2a6b57" stroke="#123a2e" stroke-width="3"/><rect x="30" y="10" width="19" height="19" rx="3" fill="#163c31"/><rect x="71" y="10" width="19" height="19" rx="3" fill="#163c31"/><rect x="10" y="30" width="19" height="19" rx="3" fill="#163c31"/><rect x="50" y="30" width="19" height="19" rx="3" fill="#163c31"/><rect x="71" y="30" width="19" height="19" rx="3" fill="#163c31"/><rect x="30" y="50" width="19" height="19" rx="3" fill="#163c31"/><rect x="71" y="50" width="19" height="19" rx="3" fill="#163c31"/><rect x="10" y="71" width="19" height="19" rx="3" fill="#163c31"/><rect x="30" y="71" width="19" height="19" rx="3" fill="#163c31"/><rect x="50" y="71" width="19" height="19" rx="3" fill="#163c31"/><rect x="10" y="10" width="19" height="19" rx="3" fill="#fff"/><circle cx="19.5" cy="19.5" r="5.5" fill="#e03131"/><rect x="30" y="30" width="19" height="19" rx="3" fill="#fff"/><circle cx="39.9" cy="39.9" r="5.5" fill="#e03131"/><rect x="50" y="50" width="19" height="19" rx="3" fill="#fff"/><circle cx="60.3" cy="60.3" r="5.5" fill="#e03131"/><rect x="71" y="71" width="19" height="19" rx="3" fill="#fff"/><circle cx="80.7" cy="80.7" r="5.5" fill="#e03131"/><rect x="50" y="10" width="19" height="19" rx="3" fill="#fff"/><circle cx="59.5" cy="19.5" r="5.5" fill="#2f9e44"/><rect x="10" y="50" width="19" height="19" rx="3" fill="#fff"/><circle cx="19.5" cy="59.5" r="5.5" fill="#7b2d8e"/><path d="M19 19 81 81" stroke="#ffd43b" stroke-width="5" stroke-linecap="round" opacity=".85"/></svg></i><b>Quarset <small class="beta">BETA</small></b><span>You place the card Ben picks for you. Don't hand him the winner!</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
@@ -2272,6 +2308,15 @@ window.onerror = function (msg, src, line) {
   <button id="iv-right" class="rcb">&#9654;</button>
   <button id="iv-fire" class="rcb">FIRE</button>
   <div class="bm-tilt" id="iv-tilt"><div><p id="iv-tilt-msg"></p><button id="iv-tilt-go" class="primary">Ready</button><button id="iv-tilt-no">Play without tilt</button></div></div>
+</div>
+
+<div id="quarset" class="screen">
+  <div class="bar" id="quarset-bar"></div>
+  <div class="qs-area" id="qs-area">
+    <div class="qs-grid" id="qs-board"></div>
+    <div class="qs-mid" id="qs-mid"><div class="qs-say"><div class="qs-note" id="qs-note"></div><div class="toast" id="quarset-toast"></div></div><div class="qs-hand none" id="qs-hand"></div><div class="qs-act"><button id="qs-go" class="primary">Place it</button></div></div>
+    <div class="qs-grid" id="qs-deck"></div>
+  </div>
 </div>
 
 <div id="connect" class="screen">
@@ -2467,7 +2512,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 18:12"; window.SET_BUILD = 174;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 18:29"; window.SET_BUILD = 175;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2906,7 +2951,7 @@ window.onerror = function (msg, src, line) {
   // To give another game sounds: add SOUND to its options and its key to SFX_MODES (with the sound the
   // volume slider tries out), add its sounds to LIB, call Sfx.play. Steady sounds (engine, wind) go through Sfx.loop.
   var SOUND = { key: 'sound', label: 'Sound effects', choices: [[false, 'Off'], [true, 'On']], def: 0, help: 'Sound effects for this game. You can change this on the Pause screen too.' };
-  var SFX_MODES = { bubble: 'bbpop', connect: 'found', snake: 'set2', setman: 'set2', bomber: 'splash', invaders: 'set2', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
+  var SFX_MODES = { quarset: 'place', bubble: 'bbpop', connect: 'found', snake: 'set2', setman: 'set2', bomber: 'splash', invaders: 'set2', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
     classic: 'found', sheet: 'found', build: 'found', levels: 'found', attack: 'found', memory: 'found', son: 'found', whack: 'found', split: 'found', square: 'solved' };
   var SND_BTN = { 'slot-sound': 'slot-snd', 'roul-sound': 'btn-rlsnd', 'ride-sound': 'btn-rdsnd' };   // games without a Pause: the speaker button that opens each sound box
   var SFX_ALL = true;   // everyone gets sound (user 2026-12-27); false = only the trial players (BETA_WHO)
@@ -3289,6 +3334,14 @@ window.onerror = function (msg, src, line) {
       { key: 'hands', label: 'Arrow pad', choices: [['right', 'Right side'], ['left', 'Left side'], ['off', 'Hide it']], def: 0,
         help: 'Swiping anywhere and the arrow keys always work too.' },
       SOUND] },
+    quarset: { title: 'Quarset', opts: [
+      { key: 'win', label: 'What wins', long: 1, choices: [['four', 'Line of 4 or a square'], ['line', 'Line of 4 only'], ['hex2', 'Honeycomb: line of 3 or a triangle'], ['hex1', 'Quick honeycomb'], ['set', 'Three touching cards that make a set']], def: 0,
+        help: 'Line of 4 or a square: four cards that all share at least one feature. Honeycomb: every second row is shifted, and three cards must share at least two features. Quick honeycomb: one shared feature is enough, so games are over in about 10 cards. The set game: every card must touch another one, and three touching cards in a line or a bend win if they make a set. Careful players can make that one last.' },
+      { key: 'vs', label: 'Play against', choices: [['easy', 'Easy Ben'], ['medium', 'Medium Ben'], ['hard', 'Hard Ben'], ['extreme', 'Extreme Ben'], ['two', 'A friend']], def: 1,
+        help: 'Easy Ben misses winning spots and often hands you a card you can win with. Hard Ben never does either, and Extreme Ben also thinks a few turns ahead. A friend: pass and play, two people taking turns on this device.' },
+      { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['mine', 'Show winning spots'], ['both', 'Show risky cards too']], def: 0,
+        help: 'Winning spots glow green when the card you were given can win. Risky cards are the ones the other side could win with: they are faded in the deck. Games with help on get their own leaderboard.' },
+      SOUND] },
     connect: { title: 'Connect Set', opts: [
       { key: 'vs', label: 'Play against', choices: [['easy', 'Easy Ben'], ['medium', 'Medium Ben'], ['hard', 'Hard Ben'], ['extreme', 'Extreme Ben'], ['two', 'A friend']], def: 1,
         help: 'Easy Ben misses a lot and never looks at your cards. Extreme Ben sees every set and thinks a few moves ahead. A friend: pass and play, two people taking turns on this device.' },
@@ -3616,6 +3669,16 @@ window.onerror = function (msg, src, line) {
       '<h4>Scoring</h4><p>Each set scores 1 point for every feature that is different: 1 to 4 points.</p>' +
       '<h4>Levels</h4><p>Five sets finish a level. Each level you get a little faster and one green piece longer, and there are more look-alike cards. The first gardener shows up on level 2, and more come later.</p>' +
       '<h4>Moving</h4><p>Swipe anywhere, use the arrow pad, or use the arrow keys. You never stop, but you slow down for a moment each time you need a new card. You can choose two turns ahead. Space pauses.</p>';
+      HOWTO.quarset = '<h3>Quarset: how to play</h3><p>One deck, one board, two players. <b>You don\'t choose the card you place: the other player does.</b></p>' +
+      '<ul><li><b>Place</b> the card you were given on any empty spot.</li><li><b>Then pick</b> any card left in the deck for the other player to place.</li></ul>' +
+      '<p>Whoever places the card that finishes a winning pattern wins. It doesn\'t matter who placed the other cards. So never hand over a card that fits!</p>' +
+      '<h4>What wins</h4><ul><li><b>Line of 4 or a square:</b> four cards in a row (across, down or on a slant) or in a 2 by 2 square, that all share at least one feature: all red, all striped, all ovals, all with two shapes...</li>' +
+      '<li><b>Line of 4 only:</b> the same without the squares.</li><li><b>Honeycomb:</b> the rows are staggered. Three in a line or a triangle, sharing at least <b>two</b> features, such as all red and all solid.</li>' +
+      '<li><b>Quick honeycomb:</b> one shared feature is enough.</li><li><b>A set:</b> three touching cards, in a line or a bend, that make a set. Each card must go next to another one.</li></ul>' +
+      '<h4>Playing well</h4><ul><li>Before you place a card, think about what you will have left to hand over.</li><li>Three red cards in a line mean no more red cards for the other player. Three lines waiting for red, green and purple mean that whoever has to hand over a card loses.</li><li>You can block a line by putting a card in it that doesn\'t fit.</li></ul>' +
+      '<h4>The deck</h4><p>Every card has its own place: one colour after the other going across, one shape after the other going down. Tap a card (or slide to it) to see it big, then tap it again or press the button. Placing works the same way.</p>' +
+      '<h4>Scoring</h4><p>Beating Ben is worth 20 points, plus 1 for every 2 spots still empty. A tie is worth 10 and a lost game 5.</p>' +
+      '<p>On a keyboard: arrows move, Enter confirms, Space pauses. <b>A friend:</b> Blue and Orange take turns on the same device. Those games don\'t go on the leaderboards.</p>';
       HOWTO.connect = '<h3>Connect Set: how to play</h3><p>Take turns dropping a card into a column. It lands on top of the cards already there. Get <b>three in a row that make a set</b>, across, up and down, or on a slant, and you score it.</p>' +
       '<p><b>It doesn\'t matter who dropped the other two cards.</b> Whoever drops the card that finishes the set gets the points. One card can finish more than one set.</p>' +
       '<p><b>Your hand:</b> you hold four cards, and so does Ben. All the cards are face up. After every drop you get a new card, and it often fits a line on the board.</p>' +
@@ -3738,7 +3801,7 @@ window.onerror = function (msg, src, line) {
     MODES[mode].opts.forEach(function (o) {
       if (o === SOUND && !sfxOk(mode)) return;
       if (o.trial && !betaOn()) return;   // options still on trial show only for the trial players (BETA_WHO)
-      var div = document.createElement('div'); div.className = 'opt';
+      var div = document.createElement('div'); div.className = 'opt' + (o.long ? ' opt-long' : '');
       div.innerHTML = '<div class="label">' + o.label + '</div><div class="seg"></div>' + (o.help ? '<div class="help">' + o.help + '</div>' : '');
       if (o === SOUND && (mode === 'slots' || mode === 'roul' || mode === 'ride')) div.querySelector('.help').textContent = 'Sound effects for this game. You can change this with the speaker button while you play too.';
       var seg = div.querySelector('.seg');
@@ -4965,6 +5028,14 @@ window.onerror = function (msg, src, line) {
       if (game.crash) rows.push(['What stopped you', { ben: 'Ben the gardener', wall: 'A wall', tail: 'Your own tail' }[game.crash]]);
       rows.push(['Time', fmtTime(game.play)]);
       if (game.sets) rows.push(['Average per set', (game.play / game.sets / 1000).toFixed(1) + 's']);
+    } else if (game.mode === 'quarset') {
+      rows.push(['Cards on the board', game.moves + ' of 81']);
+      [0, 1].forEach(function (p) {
+        var n = !qsTwo() ? (p ? 'Ben' : 'you') : '<span class="pl-badge" style="background:' + game.players[p].color + '">' + qsName(p) + '</span>';
+        rows.push(['Winning spots ' + n + ' missed', game.missed[p]]);
+        rows.push(['Winning cards ' + n + ' handed over', game.gave[p] + (game.noSafe[p] ? ' (+' + game.noSafe[p] + ' with no safe card left)' : '')]);
+      });
+      rows.push(['Time', fmtTime(ms)]);
     } else if (game.mode === 'connect') {
       [0, 1].forEach(function (p) { rows.push([csTwo() ? '<span class="pl-badge" style="background:' + game.players[p].color + '">' + csName(p) + '</span>' : csName(p), game.sc[p] + ' points from ' + game.setsBy[p] + (game.setsBy[p] === 1 ? ' set' : ' sets')]); });
       if (!csTwo()) {
@@ -5110,7 +5181,7 @@ window.onerror = function (msg, src, line) {
     if (game.helps) rows.splice(rows.length - 1, 0, ['Help used', game.helps + (game.opt.help === 'cost' ? ' (-' + 2 * game.helps + ' points)' : '')]);
     if (game.opt.penalty) rows.splice(rows.length - 1, 0, ['Points lost to wrong guesses', game.penalty - (game.opt.help === 'cost' ? 2 * game.helps : 0)]);
     if (game.opt.bonus && (game.mode === 'build' || game.mode === 'son')) rows.splice(rows.length - 1, 0, ['Speed bonus points', game.bonus || 0]);
-    if (!SPECIAL[game.mode] && game.mode !== 'connect') {
+    if (!SPECIAL[game.mode] && game.mode !== 'connect' && game.mode !== 'quarset') {
       rows.unshift([game.mode === 'son' ? 'Fastest answer' : game.mode === 'split' || game.mode === 'square' ? 'Fastest puzzle' : 'Fastest find', game.fastest === null ? '-' : (game.fastest / 1000).toFixed(1) + 's']);
       rows.unshift([game.mode === 'split' || game.mode === 'square' ? 'Puzzles in a row with no mistakes' : game.mode === 'bubble' ? 'Most sets in a row' : 'Longest streak (no mistakes)', game.bestStreak || 0]);
       if (game.mode === 'classic') classicHindsight();
@@ -5132,7 +5203,7 @@ window.onerror = function (msg, src, line) {
       rows.unshift([net >= 0 ? 'You won' : 'You lost', Math.abs(net) + (game.opt.coins === true ? ' BenCoins' : ' credits')]);
       if (game.opt.coins === true && game.wallet != null) rows.push(['&#128176; BenCoin balance now', game.wallet]);
       if (game.opt.coins === true && me && game.coinSess && !game.coinInfoSent) { game.coinInfoSent = true; rpc('coin_game_info', { p_name: me.name, p_pin: me.pin, p_sess: game.coinSess, p_info: { bought: game.bought, credits: game.credits, jp: game.jpWon || 0 } }, function () {}); }
-    } else if (game.mode !== 'connect' || !csTwo()) rows.unshift(['Your score', game.points]);
+    } else if (game.mode === 'connect' ? !csTwo() : game.mode !== 'quarset' || !qsTwo()) rows.unshift(['Your score', game.points]);
     $('res-title').textContent = title;
     buildReview();
     game.resRows = rows.map(function (r) { return [plain(r[0]), plain(r[1])]; });
@@ -5161,6 +5232,8 @@ window.onerror = function (msg, src, line) {
         html += '<div class="rv-row ' + (e.gaveUp ? 'miss' : 'ok') + '"><div class="rv-n">' + e.no + '</div><div class="rv-col"><div class="rv-lbl">Puzzle ' + e.no + ': ' +
           (e.gaveUp ? 'answer shown' : 'solved in ' + e.secs.toFixed(1) + 's, +' + e.pts) + (e.miss ? ', ' + e.miss + ' wrong' : '') +
           (e.kind === 'split' ? ' &middot; ' + splitFacts(e) : '') + '</div></div></div>';
+      } else if (e.kind === 'quarset') {
+        html += '<div class="rv-row ' + (e.who && !qsTwo() ? 'miss' : 'ok') + '"><div class="rv-n">' + e.no + '</div><div class="rv-col"><div class="rv-lbl">' + qsName(e.who) + ' won: ' + esc(e.say) + '</div>' + mini(e.cards) + '</div></div>';
       } else if (e.kind === 'connect') {
         var foe = e.who && !csTwo();
         html += '<div class="rv-row ' + (foe ? 'miss' : 'ok') + '"><div class="rv-n">' + (i + 1) + '</div><div class="rv-col"><div class="rv-lbl">' + csName(e.who) + ': +' + e.pts + ' (card ' + e.no + ')</div>' + mini(e.cards) + '</div></div>';
@@ -5383,7 +5456,7 @@ window.onerror = function (msg, src, line) {
   // the random numbers for everything after it. Now each part of these games (the 5th card to fall, the 2nd reshuffle,
   // road row 12...) has its own random numbers made from the deal's seed, so they come out the same for everyone.
   // game.fair is saved with a game and sent with a challenge: paused games and challenges from before this keep the old way.
-  var FAIR = { bubble: 1, connect: 1, drop: 1, whack: 1, rain: 1, racer: 1, bomber: 1, invaders: 1, setman: 1, snake: 1 }, dealSeed = 0, dealFair = 0, dealCond = null;
+  var FAIR = { quarset: 1, bubble: 1, connect: 1, drop: 1, whack: 1, rain: 1, racer: 1, bomber: 1, invaders: 1, setman: 1, snake: 1 }, dealSeed = 0, dealFair = 0, dealCond = null;
   function fairDeal(tag, n, fn) {
     if (!game.fair) return fn();
     var keep = C.rngState(); C.seedRng(C.hashSeed(game.seed, tag, n));
@@ -5431,6 +5504,7 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'invaders') startInvaders(opt);
     else if (mode === 'setman') startSetman(opt);
     else if (mode === 'connect') startConnect(opt);
+    else if (mode === 'quarset') startQuarset(opt);
     else if (mode === 'snake') startSnake(opt);
     else if (mode === 'split') startSplit(opt);
     else if (mode === 'square') startSquare(opt);
@@ -10845,6 +10919,330 @@ window.onerror = function (msg, src, line) {
   window.addEventListener('blur', function () { bbKeys.l = bbKeys.r = 0; });
   window.addEventListener('resize', function () { if (bbLive()) setTimeout(function () { if (bbLive()) bbLayout(); }, 50); });
 
+  // ---------- Quarset (user 2026-12-27): Quarto with SET cards; mode key 'quarset' ----------
+  // One deck, one 9x9 board. You place the card you were handed, then pick any card left in the deck for the other side to place.
+  // Whoever places the card that finishes a winning pattern wins. Player 0 = you (blue), player 1 = Ben or the second player (orange).
+  // Win modes (QS_WIN): hex = staggered rows, kind = which groups of spots count, rule = what the cards in a group must have in common
+  // (s1: one feature the same, s2: two features the same, set: they make a set), touch = a card must go next to another one.
+  // In simulated games squares alone, and "no set in a straight line of 3", mostly end in a full board between careful players.
+  // The whole game is its seed plus game.hist (card, spot, card, spot...), so it can be played back or sent to somebody: don't change
+  // the rules or QS_WIN for games under way.
+  var QS_N = 9, QS_WIN = { four: { kind: 'line4 square', rule: 's1' }, line: { kind: 'line4', rule: 's1' }, hex2: { hex: 1, kind: 'line3 tri', rule: 's2' },
+    hex1: { hex: 1, kind: 'line3 tri', rule: 's1' }, set: { kind: 'near', rule: 'set', touch: 1 } };
+  // Ben: see = chance he spots a winning spot, safe = chance he checks the card he hands over, deep = turns he looks ahead, n = positions he looks at.
+  var QS_BEN = { easy: { see: 0.5, safe: 0.6, deep: 0, n: 0 }, medium: { see: 0.9, safe: 0.93, deep: 0, n: 0 }, hard: { see: 1, safe: 1, deep: 1, n: 60 }, extreme: { see: 1, safe: 1, deep: 3, n: 200 } };
+  var QS_WON = 20, QS_TIE = 10, QS_LOST = 5;   // points; a win also gets 1 for every 2 spots still empty
+  var qsE = null, qsBits = null, qsPairs = null, qsTimer = 0, qsAt = -1, qsPick = -1, qsShow = -1, qsPtr = null, qsGlow = null, qsLay = null;
+  function qsTwo() { return game.opt.vs === 'two'; }
+  function qsName(p) { return qsTwo() ? game.players[p].name : p ? 'Ben' : 'You'; }
+  function qsLive() { return game && game.mode === 'quarset' && !game.over && $('quarset').classList.contains('active'); }
+
+  // ---------- the board: groups of spots, and what would finish them ----------
+  // qsE.cnt counts, for every "danger" (a feature, a pair of features, or one exact card), the groups that need just that.
+  // A card is risky to hand over when one of its own dangers has a count above 0.
+  function qsSetup() {
+    var N = QS_N, R = QS_WIN[game.opt.win] || QS_WIN.four, P = [], near = [], by = [], x, d, i, j, seen = {};
+    if (!qsBits) {
+      qsBits = []; qsPairs = [];
+      for (i = 0; i < 81; i++) {
+        var f = [Math.floor(i / 27), 3 + Math.floor(i / 9) % 3, 6 + Math.floor(i / 3) % 3, 9 + i % 3], w = [];
+        for (x = 0; x < 4; x++) for (j = x + 1; j < 4; j++) w.push(f[x] * 12 + f[j]);
+        qsBits.push(f); qsPairs.push(w);
+      }
+    }
+    var id = function (r, c) { return r >= 0 && r < N && c >= 0 && c < N ? r * N + c : -1; };
+    var step = function (s, k) {
+      if (s < 0) return -1;
+      var r = Math.floor(s / N), c = s % N, o = r & 1;
+      if (R.hex) return [id(r, c + 1), id(r + 1, c + o), id(r + 1, c + o - 1), id(r, c - 1), id(r - 1, c + o - 1), id(r - 1, c + o)][k];
+      return [id(r, c + 1), id(r + 1, c + 1), id(r + 1, c), id(r + 1, c - 1), id(r, c - 1), id(r - 1, c - 1), id(r - 1, c), id(r - 1, c + 1)][k];
+    };
+    var add = function (a) { var k = a.slice().sort(function (p, q) { return p - q; }).join(); if (a.indexOf(-1) < 0 && !seen[k]) { seen[k] = 1; P.push(a); } };
+    var dirs = R.hex ? 6 : 8, len = /line4/.test(R.kind) ? 4 : /line3/.test(R.kind) ? 3 : 0;
+    for (x = 0; x < N * N; x++) { near.push([]); by.push([]); for (d = 0; d < dirs; d++) if (step(x, d) >= 0) near[x].push(step(x, d)); }
+    for (x = 0; x < N * N; x++) {
+      if (len) for (d = 0; d < dirs / 2; d++) { var l = [x]; while (l.length < len) l.push(step(l[l.length - 1], d)); add(l); }
+      if (/square/.test(R.kind)) add([x, step(x, 0), step(x, 2), step(x, 1)]);
+      if (/tri/.test(R.kind)) { add([x, step(x, 0), step(x, 1)]); add([x, step(x, 1), step(x, 2)]); }
+      if (/near/.test(R.kind)) for (i = 0; i < near[x].length; i++) for (j = i + 1; j < near[x].length; j++) add([x, near[x][i], near[x][j]]);
+    }
+    P.forEach(function (p, k) { p.forEach(function (s) { by[s].push(k); }); });
+    qsE = { R: R, P: P, by: by, near: near, cnt: [], fill: P.map(function () { return 0; }), b: [], used: [], m: 0 };
+    for (i = 0; i < 144; i++) qsE.cnt.push(0);
+    for (i = 0; i < N * N; i++) qsE.b.push(-1);
+    for (i = 0; i < 81; i++) qsE.used.push(0);
+    game.board.forEach(function (k, s) { if (k >= 0) qsPut(s, k); });
+    if (game.hand >= 0) qsE.used[game.hand] = 1;
+  }
+  function qsHas(k) { return qsE.R.rule === 'set' ? [k] : qsE.R.rule === 's2' ? qsPairs[k] : qsBits[k]; }   // the dangers card k answers to
+  function qsNeed(g) {   // the dangers group g (one spot short) is waiting for
+    var p = qsE.P[g], on = [], i, t;
+    for (i = 0; i < p.length; i++) if (qsE.b[p[i]] >= 0) on.push(qsE.b[p[i]]);
+    if (qsE.R.rule === 'set') return [cardId(C.third(csCard(on[0]), csCard(on[1])))];
+    t = qsHas(on[0]);
+    for (i = 1; i < on.length; i++) t = t.filter(function (x) { return qsHas(on[i]).indexOf(x) >= 0; });
+    return t;
+  }
+  function qsCount(x, by) {
+    qsE.by[x].forEach(function (g) { if (qsE.fill[g] === qsE.P[g].length - 1) qsNeed(g).forEach(function (t) { qsE.cnt[t] += by; }); });
+  }
+  function qsPut(x, k) {
+    var i, l = qsE.by[x];
+    qsCount(x, -1); qsE.b[x] = k; for (i = 0; i < l.length; i++) qsE.fill[l[i]]++; qsCount(x, 1);
+    qsE.used[k] = 1; qsE.m++;
+  }
+  function qsTake(x) {   // undoes qsPut
+    var i, l = qsE.by[x], k = qsE.b[x];
+    qsCount(x, -1); qsE.b[x] = -1; for (i = 0; i < l.length; i++) qsE.fill[l[i]]--; qsCount(x, 1);
+    qsE.used[k] = 0; qsE.m--;
+  }
+  function qsRisky(k) { return qsHas(k).some(function (t) { return qsE.cnt[t] > 0; }); }   // could the next player win with it?
+  function qsDone(x, k) {   // the groups card k would finish on spot x
+    var h = qsHas(k);
+    return qsE.by[x].filter(function (g) { return qsE.fill[g] === qsE.P[g].length - 1 && qsNeed(g).some(function (t) { return h.indexOf(t) >= 0; }); });
+  }
+  function qsOpen(x) { return qsE.b[x] < 0 && (!qsE.R.touch || !qsE.m || qsE.near[x].some(function (y) { return qsE.b[y] >= 0; })); }
+  function qsSpots() { var o = []; for (var x = 0; x < qsE.b.length; x++) if (qsOpen(x)) o.push(x); return o; }
+  function qsLeft(safe) { var o = []; for (var k = 0; k < 81; k++) if (!qsE.used[k] && !(safe && qsRisky(k))) o.push(k); return o; }
+
+  // ---------- Ben ----------
+  function qsAny(a) { return a[Math.floor(C.rng() * a.length)]; }
+  function qsMix(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(C.rng() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // Can the side holding card k win? v = 1 yes, -1 no, 0 can't tell; x and q = where to put it and what to hand over.
+  function qsSolve(k, deep, left) {
+    if (qsRisky(k)) return { v: 1 };
+    if (--left.n < 0) return { v: 0 };
+    var e = qsE, can = [], any = null, res = null, guess = null, open = false, i, j, r;
+    qsMix(qsSpots()).forEach(function (x) { qsPut(x, k); var s = qsLeft(true); if (s.length || e.m === e.b.length) can.push([x, s]); else any = any || [x, -1]; qsTake(x); });
+    e.used[k] = 1;
+    can.sort(function (a, b) { return a[1].length - b[1].length; });
+    for (i = 0; i < can.length && !res; i++) {
+      var x = can[i][0], s = can[i][1];
+      if (deep <= 0 || s.length > 10 || !s.length) { open = true; if (!guess) guess = [x, s.length ? qsAny(s) : -1, 0]; if (deep <= 0) break; continue; }
+      qsPut(x, k);
+      for (j = 0; j < s.length; j++) {
+        r = qsSolve(s[j], deep - 1, left).v;
+        if (r < 0) { res = { v: 1, x: x, q: s[j] }; break; }
+        if (!r) { open = true; if (!guess || !guess[2]) guess = [x, s[j], 1]; }
+      }
+      qsTake(x); e.used[k] = 1;
+      if (left.n < 0) { open = true; break; }
+    }
+    e.used[k] = 0;
+    if (res) return res;
+    if (open) { guess = guess || [can[0][0], can[0][1][0], 0]; return { v: 0, x: guess[0], q: guess[1] }; }
+    if (can.length) { r = can[can.length - 1]; return { v: -1, x: r[0], q: r[1][0] }; }   // lost if the other side sees it: leave the most to go wrong
+    return any ? { v: -1, x: any[0], q: -1 } : { v: 0 };
+  }
+  function qsThinkPlace(L) {   // the spot for the card in hand; game.next = the card he means to hand over after it
+    return fairDeal('ben', game.moves, function () {
+      var k = game.hand, spots = qsSpots(), win = C.rng() < L.see ? spots.filter(function (x) { return qsDone(x, k).length; }) : [], r = null, d;
+      game.next = -1;
+      if (win.length) return qsAny(win);
+      if (L.deep) {
+        // The spots he is sure about: placing there and having a safe card left. He looks one turn deeper each time.
+        for (d = 1; d <= L.deep; d++) { r = qsBare(function () { return qsSolve(k, d, { n: L.n }); }); if (!r || r.v) break; }
+        if (r && r.x >= 0) { game.next = r.q; return r.x; }
+      }
+      qsMix(spots);
+      if (C.rng() < L.safe) for (d = 0; d < spots.length; d++) { qsPut(spots[d], k); r = qsLeft(true).length; qsTake(spots[d]); qsE.used[k] = 1; if (r) return spots[d]; }
+      return spots[0];
+    });
+  }
+  function qsBare(fn) { qsE.used[game.hand] = 0; try { return fn(); } finally { qsE.used[game.hand] = 1; } }
+  function qsThinkGive(L) {
+    return fairDeal('give', game.moves, function () {
+      if (game.next >= 0 && !qsE.used[game.next]) return game.next;
+      var all = qsLeft(false), safe = C.rng() < L.safe ? qsLeft(true) : [];
+      return qsAny(safe.length ? safe : all);
+    });
+  }
+
+  // ---------- turns ----------
+  function startQuarset(opt) {
+    var i, two = opt.vs === 'two';
+    game = { mode: 'quarset', opt: opt, seed: dealSeed, fair: dealFair, start: Date.now(), over: false, noStreak: true, points: 0, sets: 0, misses: 0, board: [], hand: -1, next: -1, phase: 'give', turn: 0,
+      moves: 0, last: -1, hist: [], wonBy: -1, tie: 0, gave: [0, 0], noSafe: [0, 0], missed: [0, 0], penalty: 0, maxPoints: 0, log: [] };
+    if (two) game.players = [0, 1].map(function (p) { return { name: PLAYER_COLORS[p][0], color: PLAYER_COLORS[p][1], sets: 0, points: 0, misses: 0 }; });
+    for (i = 0; i < QS_N * QS_N; i++) game.board.push(-1);
+    game.turn = game.first = fairDeal('first', 0, function () { return C.rng() < 0.5 ? 0 : 1; });
+    qsSetup();
+    bar('quarset', [['Cards left', 'st-left', 81]], [['btn-qsend', 'End']]);
+    $('btn-qsend').onclick = function () { endGame('Game ended'); };
+    var m = $('quarset-msg'); if (m) m.removeAttribute('id');   // messages have their own place between the board and the deck
+    qsClear();
+    showScreen('quarset');
+    qsLayout(); game.busy = true; qsDraw();
+    Sfx.play('deal', 7);
+    qsLater(500, qsNext);
+  }
+  function qsLater(ms, fn) { var g = game; clearTimeout(qsTimer); qsTimer = setTimeout(function go() { if (game !== g || g.over) return; if (g.paused) qsTimer = setTimeout(go, 150); else fn(); }, ms); }
+  function qsClear() {
+    clearTimeout(qsTimer); qsAt = qsPick = qsShow = -1; qsPtr = qsGlow = null;
+    var h = '', i; for (i = 0; i < 81; i++) h += '<div class="qs-spot"></div>';
+    $('qs-board').innerHTML = h; $('qs-deck').innerHTML = h;
+    $('quarset-toast').className = 'toast';
+  }
+  function qsNext() {
+    qsShow = -1;
+    if (game.ending) { qsOver(); return; }
+    if (game.turn === 1 && !game.players) {
+      var L = QS_BEN[game.opt.vs] || QS_BEN.medium;
+      game.busy = true; qsDraw();
+      if (game.phase === 'place') qsLater(900, function () { qsPlace(qsThinkPlace(L)); });
+      else qsLater(700, function () { var k = qsThinkGive(L); qsShow = k; qsDraw(); Sfx.play('tap'); qsLater(750, function () { qsGive(k); }); });
+      return;
+    }
+    game.busy = false; qsDraw(); chalKeep();
+  }
+  // As in Connect Set, the game itself is brought up to date at once and the screen catches up after, so a pause never undoes a move.
+  function qsGive(k) {
+    var p = game.turn;
+    if (qsRisky(k)) { if (qsLeft(true).length) game.gave[p]++; else game.noSafe[p]++; }
+    game.hand = k; game.next = -1; qsE.used[k] = 1; game.hist.push(k); game.phase = 'place'; game.turn = 1 - p;
+    qsPick = qsAt = qsShow = -1; game.busy = true; chalKeep();
+    Sfx.play('flipc'); qsDraw(); qsLater(350, qsNext);
+  }
+  function qsPlace(x) {
+    var p = game.turn, k = game.hand, done = qsDone(x, k), glow = {}, cards = [];
+    if (!done.length && qsRisky(k) && qsSpots().some(function (y) { return qsDone(y, k).length; })) game.missed[p]++;
+    game.board[x] = k; game.hand = -1; game.last = x; game.moves++; game.hist.push(x); qsPut(x, k);
+    game.phase = 'give'; qsAt = qsPick = -1; game.busy = true;
+    if (done.length) {
+      done.forEach(function (g) { qsE.P[g].forEach(function (s) { glow[s] = 1; }); });
+      cards = qsE.P[done[0]].map(function (s) { return csCard(game.board[s]); });
+      game.ending = true; game.wonBy = p; game.won = p === 0; game.glow = glow;
+      game.log.push({ kind: 'quarset', who: p, cards: cards, no: game.moves, say: qsWhy(done[0]) });
+      if (qsE.R.rule === 'set' && p === 0 && !game.players) { game.sets = 1; collect(cards[0], cards[1], cards[2]); }
+    } else if (game.moves >= game.board.length) { game.ending = true; game.tie = 1; }
+    if (game.ending && !game.players) game.points = game.tie ? QS_TIE : game.won ? QS_WON + Math.floor((81 - game.moves) / 2) : QS_LOST;
+    chalKeep();
+    Sfx.play('place'); qsDraw(); qsLater(done.length ? 500 : 450, qsNext);
+  }
+  function qsWhy(g) {   // "all red", "all solid ovals": what the winning cards share
+    if (qsE.R.rule === 'set') return 'a set';
+    var c = qsE.P[g].map(function (s) { return csCard(game.board[s]); }), all = function (a) { return c.every(function (x) { return x[a] === c[0][a]; }); }, w = [];
+    if (all('c')) w.push(C.COLOR_NAMES[c[0].c]);
+    if (all('f')) w.push(C.FILL_NAMES[c[0].f]);
+    if (all('s')) w.push(C.SHAPE_NAMES[c[0].s] + 's');
+    var n = all('n') ? 'with ' + ['one shape', 'two shapes', 'three shapes'][c[0].n] : '';
+    return 'all ' + (w.join(', ') + (w.length && n ? ', ' : '') + n).toLowerCase();
+  }
+  function qsOver() {
+    var w = game.wonBy, t = game.tie ? 'It\'s a tie!' : qsTwo() ? qsName(w) + ' wins!' : w ? 'Ben wins!' : 'You beat Ben!', good = !game.tie && (qsTwo() || !w);
+    qsGlow = game.glow || null; game.busy = true; qsDraw();
+    if (w && !qsTwo()) { Sfx.play('over'); Sfx.play('heehee'); } else Sfx.play(game.tie ? 'yes' : 'solved');
+    toast('quarset', t + (game.tie ? ' The board is full.' : ' ' + game.log[game.log.length - 1].say.replace(/^./, function (c) { return c.toUpperCase(); }) + '.'), game.tie ? 'info' : good ? 'good' : 'bad', 4200);
+    qsLater(3900, function () { endGame(t); });
+  }
+
+  // ---------- drawing ----------
+  function qsFace(el, k) { var id = k < 0 ? '' : (qsLay.tall ? 't' : 'w') + k; if (el.qsk !== id) { el.qsk = id; el.innerHTML = k < 0 ? '' : qsLay.tall ? C.cardSVG(csCard(k)) : C.cardSVGWide(csCard(k)); } }
+  // The deck is laid out like a chart, so a card is always found in the same place: across = colour, then shading; down = shape, then number.
+  function qsDeckCard(i) { var r = Math.floor(i / 9), c = i % 9; return (r % 3) * 27 + Math.floor(r / 3) * 9 + Math.floor(c / 3) * 3 + c % 3; }
+  function qsDraw() {
+    if (!qsLay || !game || game.mode !== 'quarset') return;
+    var mine = !game.busy && !game.ending, place = game.phase === 'place', p = game.turn, hint = game.opt.hint, cells = $('qs-board').children, deck = $('qs-deck').children, i, k, x,
+      two = qsTwo(), foe = two ? qsName(1 - p) : 'Ben', el = $('quarset');
+    for (i = 0; i < 81; i++) {
+      var ghost = mine && place && qsAt === i, open = mine && place && qsOpen(i);
+      qsFace(cells[i], ghost ? game.hand : game.board[i]);
+      cells[i].className = 'qs-spot' + (game.board[i] >= 0 ? ' full' : open && qsE.R.touch ? ' open' : '') + (ghost ? ' ghost' : '') + (open && hint !== 'off' && qsDone(i, game.hand).length ? ' good' : '') +
+        (i === game.last ? ' last' : '') + (qsGlow ? qsGlow[i] ? ' glow' : ' dim' : '');
+      k = qsDeckCard(i); x = qsE.used[k];
+      qsFace(deck[i], x ? -1 : k);
+      deck[i].className = 'qs-spot' + (x ? '' : ' full') + (!x && (mine && !place && qsPick === k || qsShow === k) ? ' on' : '') + (!x && mine && !place && hint === 'both' && qsRisky(k) ? ' risky' : '');
+    }
+    el.classList.toggle('qs-give', mine && !place); el.classList.toggle('qs-put', mine && place);
+    k = game.hand >= 0 ? game.hand : mine && qsPick >= 0 ? qsPick : qsShow;
+    qsFace($('qs-hand'), k); $('qs-hand').className = 'qs-hand' + (k < 0 ? ' none' : '') + ' p' + (game.hand >= 0 ? p : 1 - p);
+    var b = $('qs-go'); b.style.visibility = mine ? '' : 'hidden'; b.disabled = place ? qsAt < 0 : qsPick < 0; b.textContent = place ? 'Place it' : 'Give to ' + foe;
+    setStat('st-left', qsLeft(false).length);
+    var who = two ? '<b style="color:' + game.players[p].color + '">' + esc(qsName(p)) + '</b> ' : '';
+    $('qs-note').innerHTML = game.ending ? '' : !mine ? (p && !two ? (place ? 'Ben is looking for a spot&hellip;' : 'Ben is picking a card for you&hellip;') : '') :
+      place ? who + (two ? 'places this card' : 'Your card. ' + (qsAt < 0 ? 'Tap a spot.' : 'Tap it again to place it.')) :
+      who + (two ? 'picks a card for ' + esc(foe) : 'Pick a card for Ben to place.');
+  }
+  // Two 9x9 grids, the board and the deck: side by side or one above the other, with tall or wide cards, whichever gives the biggest cards.
+  function qsLayout() {
+    var area = $('qs-area'); if (!area || !game || game.mode !== 'quarset') return;
+    var W = area.clientWidth, H = area.clientHeight, best = null, hex = qsE.R.hex ? 0.5 : 0; if (!W || !H) return;
+    [0, 1].forEach(function (side) { [0, 1].forEach(function (tall) {
+      var gap = Math.min(W, H) < 500 ? 2 : 4, pad = gap + 2, mid = side ? Math.max(118, Math.min(230, W * 0.17)) : Math.max(64, Math.min(120, H * 0.11)), a = tall ? 2 / 3 : 1.5;
+      var bw = side ? (W - mid - 12) / 2 : W - 6, bh = side ? H - 8 : (H - mid - 10) / 2;
+      var ch = Math.floor(Math.min((bh - 2 * pad) / 9 - gap, ((bw - 2 * pad) / (9 + hex) - gap) / a)), cw = Math.floor(ch * a);
+      if (!best || cw * ch > best.cw * best.ch) best = { side: side, tall: !!tall, cw: cw, ch: ch, gap: gap, pad: pad, mid: mid };
+    }); });
+    var L = qsLay = best, u = L.cw + L.gap, v = L.ch + L.gap, bw = 9 * u - L.gap + 2 * L.pad, bh = 9 * v - L.gap + 2 * L.pad, bb = bw + hex * u;
+    var box = function (el, x, y, w, h) { el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; el.style.width = Math.round(w) + 'px'; el.style.height = Math.round(h) + 'px'; };
+    L.x = function (i, h) { return L.pad + (i % 9) * u + (h && Math.floor(i / 9) % 2 ? hex * u : 0); }; L.y = function (i) { return L.pad + Math.floor(i / 9) * v; };
+    var B = $('qs-board'), D = $('qs-deck'), M = $('qs-mid'), s, t;
+    if (L.side) { t = Math.max(4, (H - bh) / 2); s = Math.min(270, W - bb - bw - 12); var o = (W - bb - bw - s) / 4; box(B, o, t, bb, bh); box(M, 2 * o + bb, t, s, bh); box(D, W - o - bw, t, bw, bh); }
+    else { s = Math.min(150, H - 2 * bh - 10); t = (H - 2 * bh - s) / 4; box(B, (W - bb) / 2, t, bb, bh); s = Math.min(s + t, H - 2 * bh - 10 - t); box(M, Math.max(4, (W - 620) / 2), t + bh + 4, Math.min(W - 8, 620), s); box(D, (W - bw) / 2, t + bh + s + 8, bw, bh); }
+    $('quarset').classList.toggle('qs-side', !!L.side); $('quarset').classList.toggle('qs-small', L.side ? H < 450 : W < 500);
+    var big = L.side ? Math.min(s - 12, L.tall ? bh * 0.4 / 1.5 : 230) : L.tall ? (s - 8) / 1.5 : Math.min((s - 8) * 1.5, W * 0.3);
+    $('qs-hand').style.width = Math.floor(big) + 'px'; $('qs-hand').style.height = Math.floor(L.tall ? big * 1.5 : big / 1.5) + 'px';
+    [B, D].forEach(function (el, d) { [].forEach.call(el.children, function (c, i) { box(c, L.x(i, !d), L.y(i), L.cw, L.ch); }); });
+  }
+
+  // ---------- controls: tap (or slide to) a spot, then tap it again or press the button; the same for a card in the deck ----------
+  function qsMine() { return qsLive() && !game.busy && !game.paused && !game.ending; }
+  function qsHit(e, el, hex) {   // the grid spot under a finger
+    var r = el.getBoundingClientRect(), v = qsLay.ch + qsLay.gap, u = qsLay.cw + qsLay.gap, row = Math.floor((e.clientY - r.top - qsLay.pad + qsLay.gap / 2) / v);
+    if (row < 0 || row > 8) return -1;
+    var c = Math.floor((e.clientX - r.left - qsLay.pad + qsLay.gap / 2 - (hex && row % 2 ? u / 2 : 0)) / u);
+    return c < 0 || c > 8 ? -1 : row * 9 + c;
+  }
+  function qsGo() {
+    if (!qsMine()) return;
+    if (game.phase === 'place') { if (qsAt >= 0) qsPlace(qsAt); } else if (qsPick >= 0) qsGive(qsPick);
+  }
+  function qsPoint(i, first) {   // a finger on spot i of the grid whose turn it is
+    if (i < 0) return;
+    if (game.phase === 'place') {
+      if (!qsOpen(i)) { if (first) toast('quarset', game.board[i] >= 0 ? 'That spot is taken' : 'It must touch another card', 'info', 1300); return; }
+      if (qsAt !== i) { qsAt = i; Sfx.play('tap'); qsDraw(); }
+    } else { var k = qsDeckCard(i); if (!qsE.used[k] && qsPick !== k) { qsPick = k; Sfx.play('tap'); qsDraw(); } }
+  }
+  ['qs-board', 'qs-deck'].forEach(function (id, deck) {
+    var el = $(id);
+    el.addEventListener('pointerdown', function (e) {
+      if (!qsMine() || !qsLay || qsPtr || e.button) return;
+      e.preventDefault();
+      if ((game.phase === 'give') !== !!deck) { toast('quarset', deck ? 'First place the card you were given' : 'Now pick a card from the deck', 'info', 1500); return; }
+      var i = qsHit(e, el, !deck && qsE.R.hex), was = i >= 0 && (deck ? qsPick >= 0 && qsPick === qsDeckCard(i) : qsAt === i);
+      qsPtr = { id: e.pointerId, i: i, was: was }; qsPoint(i, true);
+      try { el.setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ }
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!qsPtr || qsPtr.id !== e.pointerId || !qsMine()) return;
+      var i = qsHit(e, el, !deck && qsE.R.hex); if (i !== qsPtr.i) { qsPtr.i = i; qsPtr.was = false; qsPoint(i); }
+    });
+    el.addEventListener('pointerup', function (e) { var p = qsPtr; if (!p || p.id !== e.pointerId) return; qsPtr = null; if (p.was) qsGo(); });
+    el.addEventListener('pointercancel', function (e) { if (qsPtr && qsPtr.id === e.pointerId) qsPtr = null; });
+  });
+  $('qs-go').onclick = qsGo;
+  document.addEventListener('keydown', function (e) {
+    if (!qsLive()) return;
+    var k = e.key, d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[k], i;
+    if (k === ' ' || k === 'Spacebar' || k === 'p' || k === 'Escape') { if (!e.repeat && !game.ending) pauseGame(); }
+    else if (!qsMine()) return;
+    else if (k === 'Enter') { if (!e.repeat) qsGo(); }
+    else if (d) {   // to the next spot (or card) that way that can be used
+      var place = game.phase === 'place', at = 40, ok = function (n) { return place ? qsOpen(n) : !qsE.used[qsDeckCard(n)]; };
+      if (place) { if (qsAt >= 0) at = qsAt; } else for (i = 0; i < 81; i++) if (qsDeckCard(i) === qsPick) at = i;
+      var r = Math.floor(at / 9), c = at % 9;
+      for (i = 0; i < 81; i++) {   // past the edge it goes on in the next row or column
+        c += d[1]; r += d[0];
+        if (c > 8) { c = 0; r = (r + 1) % 9; } else if (c < 0) { c = 8; r = (r + 8) % 9; } else if (r > 8) { r = 0; c = (c + 1) % 9; } else if (r < 0) { r = 8; c = (c + 8) % 9; }
+        if (ok(r * 9 + c)) { qsPoint(r * 9 + c); break; }
+      }
+    } else return;
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+  window.addEventListener('resize', function () { setTimeout(function () { if (qsLive()) { qsLayout(); qsDraw(); } }, 50); });
+
   var sonTick = null;
   function sonFake(kind) {
     var deck = C.shuffle(C.makeDeck()), a = deck[0], b = deck[1], t = C.third(a, b);
@@ -11493,6 +11891,8 @@ window.onerror = function (msg, src, line) {
       extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4] }; } },
     snake: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most 4-different sets', 'four']],
       extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4], wrong: game.misses, longest: game.longest }; } },
+    quarset: { cols: [['Wins', 'won'], ['Quickest win (spots left)', 'empty']],
+      extra: function () { return { won: game.won ? 1 : 0, empty: game.won ? 81 - game.moves : 0, cards: game.moves, tie: game.tie, missed: game.missed[0], gave: game.gave[0], sets: game.sets, first: game.first, hist: game.hist }; } },
     connect: { cols: [['Most sets', 'sets'], ['Biggest win', 'lead'], ['Most 4-different sets', 'four']],
       extra: function () { return { sets: game.sets, lead: game.over && !game.quitEarly && game.won ? game.sc[0] - game.sc[1] : 0, four: game.byType[4], won: game.won ? 1 : 0, ben: game.sc[1], blocks: game.blocks, passed: game.passed }; } },
     setman: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most Bens caught', 'bens']],
@@ -11691,6 +12091,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
     if (mode === 'racer') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' crashes', o.wrong === 'crash' ? 'wrong gate = crash' : o.wrong ? 'wrong gate -' + o.wrong : 'wrong gate 0', { easy: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes', o.extra === false ? 'no extra cars' : '', o.hint === 'on' ? 'help: set gates' : '');
     if (mode === 'snake') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.walls === 'solid' ? 'solid walls' : 'open edges', o.hint === 'card' ? 'help: needed card' : '');
+    if (mode === 'quarset') parts.push({ four: 'line of 4 or square', line: 'line of 4', hex2: 'honeycomb', hex1: 'quick honeycomb', set: 'sets' }[o.win], { easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], o.hint === 'mine' ? 'help: winning spots' : o.hint === 'both' ? 'help: all' : '');
     if (mode === 'connect') parts.push({ easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], { small: '5x4', mid: '6x6', large: '7x6' }[o.size], o.hint === 'mine' ? 'help: my sets' : o.hint === 'both' ? 'help: all sets' : '');
     if (mode === 'setman') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed], o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'invaders') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
@@ -13208,7 +13609,7 @@ window.onerror = function (msg, src, line) {
   // ---------- Game recording and replays ----------
   // While a game runs, its screen is snapshotted (card pictures shortened to a code) whenever it changes.
   // Pieces of HTML are stored once in a pool; each frame only keeps what changed since the frame before.
-  var REC_SCREENS = { bubble: 1, connect: 1, roul: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
+  var REC_SCREENS = { quarset: 1, bubble: 1, connect: 1, roul: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
   function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && !game.net && !betaMode(game.mode) && (!Rec || !Rec.on || Rec.game !== game)) recStart(id); }
   var Rec = { on: false }, recObs = window.MutationObserver ? new MutationObserver(function () {
     if (!Rec.on || Rec.wait) return;
@@ -13258,9 +13659,9 @@ window.onerror = function (msg, src, line) {
   // The longer games can be paused (clock stopped, cards hidden). Signed-in players can also save the paused game
   // and pick it up later, on any device, for 7 days. The database allows several paused games per game (update28.sql);
   // the app keeps one per game for now. Finished games carry extra.paused / extra.resumed ("pause used"), boards don't split.
-  var PAUSABLE = { bubble: 1, connect: 1, racer: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, rain: 1, classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
-  var BAR_OF = { bubble: 'bubble', connect: 'connect', racer: 'racer', snake: 'snake', setman: 'setman', bomber: 'bomber', invaders: 'invaders', rain: 'rain', build: 'build', son: 'son', whack: 'whack', square: 'sq' };
-  var END_BTNS = ['btn-bbend', 'btn-csend', 'btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend', 'btn-rnend', 'btn-rcend', 'btn-bmend', 'btn-ivend', 'btn-mzend', 'btn-spkend', 'btn-dend'];
+  var PAUSABLE = { quarset: 1, bubble: 1, connect: 1, racer: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, rain: 1, classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
+  var BAR_OF = { quarset: 'quarset', bubble: 'bubble', connect: 'connect', racer: 'racer', snake: 'snake', setman: 'setman', bomber: 'bomber', invaders: 'invaders', rain: 'rain', build: 'build', son: 'son', whack: 'whack', square: 'sq' };
+  var END_BTNS = ['btn-qsend', 'btn-bbend', 'btn-csend', 'btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend', 'btn-rnend', 'btn-rcend', 'btn-bmend', 'btn-ivend', 'btn-mzend', 'btn-spkend', 'btn-dend'];
   // End asks first (user 2026-12-10): the first tap turns the button into "Sure? Tap again", the second ends the game.
   var endOk = false;
   function endConfirm(b) {
@@ -13295,7 +13696,7 @@ window.onerror = function (msg, src, line) {
     if (game && game.paused && PAUSABLE[game.mode]) { pauseResume(); return; }
     if (!game || game.over || game.revealing || game.net || !PAUSABLE[game.mode]) return;
     if ($('play-overlay').classList.contains('show')) return;
-    if (game.busy && game.mode !== 'connect') { clearTimeout(pauseGame.t); pauseGame.t = setTimeout(pauseGame, 250); return; }   // mid-move: pause as soon as it's done
+    if (game.busy && game.mode !== 'connect' && game.mode !== 'quarset') { clearTimeout(pauseGame.t); pauseGame.t = setTimeout(pauseGame, 250); return; }   // mid-move: pause as soon as it's done
     game.paused = true; game.pauseAt = Date.now(); game.pauses = (game.pauses || 0) + 1;
     clearInterval(tick);
     var ov = $('pause-ov'), scr = document.querySelector('.screen.active');
@@ -13602,6 +14003,8 @@ window.onerror = function (msg, src, line) {
     } else if (mode === 'snake') {
       spClear(); spLayout(); spStats(); spHand(); spLoop();
       setTimeout(function () { if (game.mode === 'snake' && !game.over && !game.paused) { pauseGame(); game.pauses--; } }, 50);   // comes back paused: Resume when ready
+    } else if (mode === 'quarset') {
+      qsSetup(); qsClear(); qsLayout(); game.busy = true; qsDraw(); qsLater(500, qsNext);   // Ben goes on with his turn if it was his
     } else if (mode === 'connect') {
       csSetup(); csClear(); csLayout(); game.busy = true; csDraw(); csLater(500, csNext);   // Ben goes on with his turn if it was his
     } else if (mode === 'setman') {
@@ -13677,7 +14080,7 @@ window.onerror = function (msg, src, line) {
     });
     return { pts: pts, legs: legs, np: np };
   }
-  function chalOk(mode, opt) { return !!MODES[mode] && !CHAL_NO[mode] && !betaMode(mode) && !(opt && (mode === 'memory' && opt.players > 1 || mode === 'connect' && opt.vs === 'two')); }
+  function chalOk(mode, opt) { return !!MODES[mode] && !CHAL_NO[mode] && !betaMode(mode) && !(opt && (mode === 'memory' && opt.players > 1 || (mode === 'connect' || mode === 'quarset') && opt.vs === 'two')); }
   // from: the finished game this challenge is made of, if any; everyone then gets what that game had.
   function chalLegOf(mode, opt, seed, from) {
     var o = {}; for (var k in opt) o[k] = opt[k];
@@ -13739,7 +14142,7 @@ window.onerror = function (msg, src, line) {
     if (!onlineOn || !me || !g || g.over || !g.chal) return false;
     if (g.revealing || g.ending || g.winner || g.opt.lives && g.lives <= 0) return chalDecided(g);
     // Mid-move: the copy from just before it stays, unless what's on show gives something away (an answer, a wrong pick).
-    var answer = g.mode === 'split' || g.mode === 'square' || g.mode === 'son' || g.mode === 'connect';
+    var answer = g.mode === 'split' || g.mode === 'square' || g.mode === 'son' || g.mode === 'connect' || g.mode === 'quarset';
     if (g.busy && !answer && !(g.mode === 'memory' && g.peek) && chalShown !== g) return !!chalKept(g.chal.id, g.chal.leg);
     var write = function (noRec) {
       var st = pauseState(g, noRec);
@@ -14248,7 +14651,7 @@ window.onerror = function (msg, src, line) {
   }
   function chalSetupNext(add) {
     var mode = currentMode, opt = settingsFor(mode);
-    if (!chalOk(mode, opt)) { toast('setup', mode === 'connect' ? 'Challenges are for one player: pick a Ben to play against' : 'Challenges are for one player: set Players to 1', 'bad', 2600); return; }
+    if (!chalOk(mode, opt)) { toast('setup', mode === 'connect' || mode === 'quarset' ? 'Challenges are for one player: pick a Ben to play against' : 'Challenges are for one player: set Players to 1', 'bad', 2600); return; }
     var d = chalDraft;
     if (d && d.ath) {
       var leg = chalLegOf(mode, opt, C.newSeed());
@@ -14532,7 +14935,7 @@ window.onerror = function (msg, src, line) {
     fr.style.width = d.w + 'px'; fr.style.height = d.h + 'px';
     doc.open();
     doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + esc(location.href) + '"><style>' + rpCSS() + ':root { --card-c0: ' + C.COLORS[0] + '; --card-c1: ' + C.COLORS[1] + '; --card-c2: ' + C.COLORS[2] + '; }' +
-      '\nhtml, body { overflow: hidden; } body * { pointer-events: none !important; } .son-last:not(:empty) { display: block !important; } .cs-spot, .cs-spot svg, .cs-plus, .mz-card i, .mz-man svg, .mz-man .leg, .mz-ben i, .sp-card i, .sp-ben i, .sp-head .tongue { animation: none !important; } .mz-man.under i { opacity: 0; }</style></head><body>' + ($('set-defs') ? $('set-defs').outerHTML : '') +
+      '\nhtml, body { overflow: hidden; } body * { pointer-events: none !important; } .son-last:not(:empty) { display: block !important; } .qs-spot, .cs-spot, .cs-spot svg, .cs-plus, .mz-card i, .mz-man svg, .mz-man .leg, .mz-ben i, .sp-card i, .sp-ben i, .sp-head .tongue { animation: none !important; } .mz-man.under i { opacity: 0; }</style></head><body>' + ($('set-defs') ? $('set-defs').outerHTML : '') +
       '<div id="' + d.sid + '" class="screen active"></div></body></html>');
     doc.close();
     $('rp-seek').max = list.length - 1;
