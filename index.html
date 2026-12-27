@@ -2067,7 +2067,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 13:19"; window.SET_BUILD = 156;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 13:29"; window.SET_BUILD = 157;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2535,7 +2535,7 @@ window.onerror = function (msg, src, line) {
       { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['card', 'Show the card you need']], def: 0,
         help: 'Once you hold two cards, the third spot shows the card that makes the set.' },
       { key: 'tilt', label: 'Tilt to steer', choices: [['off', 'Off'], ['low', 'Big tilts'], ['mid', 'Medium'], ['high', 'Small tilts']], def: 0,
-        help: 'Lean your phone or tablet left and right to move the buckets. Pick how far you want to lean. An iPhone asks for motion access the first time, and turning on rotation lock helps. Dragging, the buttons and the arrow keys always work too.' }] },
+        help: 'Lean your phone or tablet left and right to move the buckets. Pick how far you want to lean. A sharp tip forward dumps your cards. An iPhone asks for motion access the first time, and turning on rotation lock helps. Dragging, the buttons and the arrow keys always work too.' }] },
     whack: { title: 'Whack-a-Set', opts: [
       { key: 'mins', label: 'Game length', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min']], def: 1 },
       { key: 'size', label: 'Cards on the board', choices: [[9, '9'], [12, '12'], [16, '16'], [20, '20'], [21, '21']], def: 1,
@@ -2810,7 +2810,7 @@ window.onerror = function (msg, src, line) {
       '<tr><td>Make a set</td><td>-25% (-40% if all 4 features are different)</td></tr></table><p>A full meter blows up a bucket and starts again at zero.</p>' +
       '<h4>Scoring</h4><p>Each set scores 1 point for every feature that is different: 1 to 4 points. After a set everything slows down for a moment, and for longer when all 4 are different.</p>' +
       '<h4>Waves</h4><p>A wave lasts 30 to 45 seconds. From wave 3 Ben zigzags and some wrong cards are only one feature off. From wave 5 he sometimes drops two at once. From wave 7 he fakes his turns.</p>' +
-      '<h4>Moving</h4><p>Drag anywhere on the field, hold <b>&#9664;</b> and <b>&#9654;</b>, or use the arrow keys (down arrow dumps your cards, Space pauses). You can also turn on <b>Tilt to steer</b> in the options.</p>';
+      '<h4>Moving</h4><p>Drag anywhere on the field, hold <b>&#9664;</b> and <b>&#9654;</b>, or use the arrow keys (down arrow dumps your cards, Space pauses). You can also turn on <b>Tilt to steer</b> in the options: lean left and right to move, and tip the top edge sharply away from you to dump your cards.</p>';
       HOWTO.racer = '<h3>Set Racer: how to play</h3><p>Your race car is a SET card, with Ben at the wheel. The road scrolls towards you and you can only steer left and right.</p>' +
       '<p><b>Gates:</b> two cards with a gap between them. Drive through the gap and the two gate cards plus your car\'s card are checked. If the three make a set, you score. If not, you get no points (or lose some, an option). You can drive around a gate if you don\'t like it.</p>' +
       '<p><b>Walls</b> (from level 2): cards across the whole road with only two gaps. One gap makes a set with your car and one doesn\'t. Pick the right one!</p>' +
@@ -7468,21 +7468,33 @@ window.onerror = function (msg, src, line) {
   function bmMood(m) { var b = $('bm-ben'); b.className = 'bm-ben ' + m; clearTimeout(bmMood.t); bmMood.t = setTimeout(function () { b.className = 'bm-ben'; }, 1100); }
   // ---------- tilt (option, off to start) ----------
   // How far the device leans to the right as you look at the screen, in degrees, whichever way round it is held.
+  // fwd = the same for the top edge tipping away from you. Null when the device gives no reading.
   function bmLean(e) {
     if (e.beta === null || e.gamma === null || e.beta === undefined || e.gamma === undefined) return null;
     var b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180, x = Math.cos(b) * Math.sin(g), y = Math.sin(b);
     var a = window.screen && screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : +window.orientation || 0;
     a = (a + 360) % 360;
-    var s = a === 90 ? y : a === 180 ? -x : a === 270 ? -y : x;
-    return Math.asin(Math.max(-1, Math.min(1, s))) * 180 / Math.PI;
+    var deg = function (s) { return Math.asin(Math.max(-1, Math.min(1, s))) * 180 / Math.PI; };
+    return { side: deg(a === 90 ? y : a === 180 ? -x : a === 270 ? -y : x), fwd: deg(a === 90 ? x : a === 180 ? y : a === 270 ? -x : -y) };
   }
   function bmOnTilt(e) {
-    var v = bmLean(e); if (v === null) return;
+    var lean = bmLean(e); if (lean === null) return;
+    var v = lean.side;
     bmTilt.now = v;
     if (!bmTilt.on || !game || game.mode !== 'bomber') return;
+    bmTip(lean);
     var range = { low: 20, mid: 14, high: 9 }[game.opt.tilt] || 14, to = BM_W / 2 + (v - bmTilt.zero) / range * (BM_W / 2);
     to = Math.max(0, Math.min(BM_W, to));
     bmTilt.at = bmTilt.at === null ? to : bmTilt.at + (to - bmTilt.at) * 0.35;   // smooths out shaky hands
+  }
+  // A sharp tip forward dumps your cards (user 2026-12-27). Sharp = that many degrees within a quarter of a second, and more
+  // forward than sideways, so slow leaning and hard steering don't set it off. Then a short rest, so one tip is one dump.
+  function bmTip(lean) {
+    var T = bmTilt, now = Date.now(), need = { low: 20, mid: 15, high: 11 }[game.opt.tilt] || 15;
+    T.past = (T.past || []).filter(function (p) { return now - p.at <= 250; });
+    var hit = now > (T.rest || 0) && T.past.some(function (p) { var f = lean.fwd - p.fwd; return f >= need && f > 1.5 * Math.abs(lean.side - p.side); });
+    T.past.push({ at: now, side: lean.side, fwd: lean.fwd });
+    if (hit) { T.rest = now + 800; T.past = []; bmDump(); }
   }
   function bmTiltStop() { window.removeEventListener('deviceorientation', bmOnTilt); bmTilt = { on: false, wait: false, now: null, zero: 0, at: null }; $('bm-tilt').className = 'bm-tilt'; }
   function bmTiltAsk() {
