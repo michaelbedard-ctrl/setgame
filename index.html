@@ -1705,7 +1705,7 @@ body.beta-on .mode-btn.beta-only { display: block; }
   .ride-area.nl .ride-dealer { padding: 0 12px; } .ride-area.nl .ride-say { font-size: 13px; min-height: 0; line-height: 1.1; }
 }
 
-/* Big Bad Bomber Ben (2026-12-27). --rcu = one unit, 1/8 of the field's width; buttons and banner look like Set Racer's. */
+/* Setonator (2026-12-27). --rcu = one unit, 1/8 of the field's width; buttons and banner look like Set Racer's. */
 .bm-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 #bomber.bm-port .bm-area { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
 .bm-field { position: absolute; overflow: hidden; --rcu: 50px; border-radius: 6px;
@@ -1767,6 +1767,7 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .bm-tilt.show { display: flex; }
 .bm-tilt p { max-width: 420px; margin: 0 auto 18px; font-size: 18px; line-height: 1.4; } .bm-tilt button { margin: 6px; }
 .mode-btn .bm-mi svg { width: 1.15em; height: 1.15em; vertical-align: middle; }
+.pz-sound { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 8px 0; }
 
 </style>
 <title>SET Game</title>
@@ -1811,7 +1812,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
   <button class="mode-btn" data-mode="racer"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#127950;&#65039;</i><b>Set Racer</b><span>Your car is a card. Drive through the sets.</span></button>
   <button class="mode-btn" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#10052;&#65039;</i><b>Set It Snow</b><span>Cards snow down. Catch the sets before they land.</span></button>
-  <button class="mode-btn beta-only" data-mode="bomber"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi bm-mi"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="24" r="14" fill="#212529" stroke="#868e96" stroke-width="1.5"/><path d="M12 18q2-4 6-5" fill="none" stroke="#adb5bd" stroke-width="2.5" stroke-linecap="round"/><path d="M27 13l4-4q3-3 5 0" fill="none" stroke="#d9c7a0" stroke-width="2.5"/><path d="M36 3l1 4 3 2-3 2-1 4-2-3-4 0 2-3-1-4 3 1z" fill="#ff922b"/></svg></i><b>Big Bad Bomber Ben <small class="beta">BETA</small></b><span>Catch the falling card that makes the set.</span></button>
+  <button class="mode-btn beta-only" data-mode="bomber"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi bm-mi"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="24" r="14" fill="#212529" stroke="#868e96" stroke-width="1.5"/><path d="M12 18q2-4 6-5" fill="none" stroke="#adb5bd" stroke-width="2.5" stroke-linecap="round"/><path d="M27 13l4-4q3-3 5 0" fill="none" stroke="#d9c7a0" stroke-width="2.5"/><path d="M36 3l1 4 3 2-3 2-1 4-2-3-4 0 2-3-1-4 3 1z" fill="#ff922b"/></svg></i><b>Setonator <small class="beta">BETA</small></b><span>Big Bad Bomber Ben drops cards. Catch the sets.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
@@ -2067,7 +2068,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 13:29"; window.SET_BUILD = 157;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 13:33"; window.SET_BUILD = 158;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2421,6 +2422,95 @@ window.onerror = function (msg, src, line) {
     return bad.join(' & ') + ': two match, one doesn\'t';
   }
 
+  // ---------- Sound effects (user 2026-12-27) ----------
+  // Made by the browser itself, so there are no sound files. Off until a player turns it on. Every game has its own
+  // switch and volume, remembered for each player on the device (user 2026-12-27: "per game option, and remember it").
+  // To give another game sounds: add SOUND to its options and its key to SFX_MODES, add its sounds to LIB, call Sfx.play.
+  var SOUND = { key: 'sound', label: 'Sound', choices: [[false, 'Off'], [true, 'On']], def: 0, help: 'Sound effects for this game. You can change this on the Pause screen too.' };
+  var SFX_MODES = { bomber: 1 };
+  var Sfx = (function () {
+    var ctx = null, out = null, on = false, vol = 0.6, noiseBuf = null, hissG = null, key = '';
+    function load() { try { return JSON.parse(localStorage.getItem('setSounds')) || {}; } catch (e) { return {}; } }
+    function ensure() {
+      if (ctx) return true;
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ }   // iPhone: like the music, play even with the silent switch on
+      try {
+        ctx = new AC(); out = ctx.createGain(); out.connect(ctx.destination); apply();
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        return true;
+      } catch (e) { ctx = null; return false; }
+    }
+    function apply() { if (out) out.gain.value = on ? vol : 0; }
+    function env(g, v, t, dur) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+    function tone(type, f1, f2, dur, v, at) {
+      var t = ctx.currentTime + (at || 0), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      env(g, v, t, dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+    }
+    function noise(filter, f1, f2, dur, v, at) {
+      var t = ctx.currentTime + (at || 0), s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuf; s.loop = true; f.type = filter; f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      env(g, v, t, dur); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + dur + 0.02);
+    }
+    function tune(notes, step, v) { notes.forEach(function (f, i) { tone('square', f, f, i === notes.length - 1 ? step * 2.5 : step * 1.1, v * 1.5, i * step); }); }
+    var LIB = {
+      splash: function () { noise('bandpass', 2200, 500, 0.2, 0.55); tone('sine', 420, 900, 0.1, 0.22); },
+      set1: function () { tune([523, 659], 0.09, 0.13); },
+      set2: function () { tune([523, 659, 784], 0.09, 0.13); },
+      set3: function () { tune([523, 659, 784, 1047], 0.09, 0.13); },
+      set4: function () { tune([523, 659, 784, 1047, 784, 1047, 1319, 1568], 0.1, 0.15); },
+      thud: function () { noise('lowpass', 700, 120, 0.2, 0.8); },
+      missed: function () { noise('lowpass', 1000, 90, 0.4, 0.9); tone('square', 330, 150, 0.4, 0.1, 0.05); },
+      boom: function () { noise('lowpass', 1600, 60, 0.95, 0.75); tone('sine', 130, 38, 0.7, 0.55); },
+      whoosh: function () { noise('bandpass', 350, 2600, 0.3, 1); },
+      alarm: function () { tone('square', 880, 880, 0.12, 0.15); tone('square', 620, 620, 0.12, 0.15, 0.15); }
+    };
+    return {
+      // Switches to a game's own setting: called when its options page opens and when it starts.
+      use: function (mode) {
+        key = (typeof me !== 'undefined' && me ? me.name : '') + '|' + mode;
+        var st = SFX_MODES[mode] && load()[key] || {}; on = st.on === true; vol = st.vol || 0.6; apply();
+      },
+      // Browsers only let sound start from a tap: call this from one.
+      wake: function () { if (on && !document.hidden && ensure() && ctx.state !== 'running') { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } },
+      play: function (name) { if (on && ctx && ctx.state === 'running' && LIB[name]) LIB[name](); },
+      // The burning fuses: a steady hiss, v from 0 (off) to 1.
+      hiss: function (v) {
+        if (!ctx || !hissG && !v) return;
+        if (!hissG) {
+          var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(); hissG = ctx.createGain(); hissG.gain.value = 0;
+          s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 5200; f.Q.value = 0.8;
+          s.connect(f); f.connect(hissG); hissG.connect(out); s.start();
+        }
+        hissG.gain.setTargetAtTime(v * 0.16, ctx.currentTime, 0.06);
+      },
+      sleep: function () { if (ctx && ctx.state === 'running') ctx.suspend(); },
+      isOn: function () { return on; }, vol: function () { return vol; },
+      set: function (o, v) { on = !!o; if (v) vol = v; apply(); try { var all = load(); all[key] = { on: on, vol: vol }; localStorage.setItem('setSounds', JSON.stringify(all)); } catch (e) { /* ignore */ } if (on) this.wake(); },
+      info: function () { return { on: on, vol: vol, state: ctx ? ctx.state : 'none', gain: out ? out.gain.value : null }; }, lib: LIB
+    };
+  })();
+  document.addEventListener('visibilitychange', function () { if (document.hidden) Sfx.sleep(); else Sfx.wake(); });
+  document.addEventListener('pointerdown', function () { if (game && !game.over && SFX_MODES[game.mode]) Sfx.wake(); }, true);
+  document.addEventListener('keydown', function () { if (game && !game.over && SFX_MODES[game.mode]) Sfx.wake(); }, true);
+  // Volume slider: on the setup page under Sound, and on the Pause screen beside a Sound button.
+  function sfxSlider(box) {
+    box.innerHTML = '<input type="range" min="10" max="100" step="5" aria-label="Sound volume"><b></b>';
+    var r = box.querySelector('input'), n = box.querySelector('b');
+    r.value = Math.round(Sfx.vol() * 100); n.textContent = r.value + '%';
+    r.oninput = function () { Sfx.set(Sfx.isOn(), r.value / 100); n.textContent = r.value + '%'; };
+    r.onchange = function () { Sfx.play('splash'); };   // hear how loud it is
+  }
+  function sfxPauseUI() {
+    var row = $('pz-sound'); if (!row) return;
+    row.innerHTML = '<button id="pz-sound-btn">' + (Sfx.isOn() ? '&#128266; Sound on' : '&#128263; Sound off') + '</button><div class="vol-row"></div>';
+    sfxSlider(row.querySelector('.vol-row'));
+    row.querySelector('.vol-row').style.visibility = Sfx.isOn() ? '' : 'hidden';
+    $('pz-sound-btn').onclick = function () { Sfx.set(!Sfx.isOn()); game.opt.sound = Sfx.isOn(); sfxPauseUI(); };
+  }
+
   // ---------- Options ----------
   var TIMER = { key: 'timer', label: 'Timer', choices: [[false, 'Off'], [true, 'On']], def: 0,
     help: 'Shows a running clock while you play. Your time is in the results either way.' };
@@ -2527,7 +2617,7 @@ window.onerror = function (msg, src, line) {
         help: 'The two cards of every gate that makes a set with your car glow green. Games with help on get their own leaderboard.' },
       { key: 'hands', label: 'Buttons', choices: [['both', 'Both hands'], ['left', 'Left hand'], ['right', 'Right hand']], def: 0,
         help: 'Both hands: Left in the bottom left corner, Right in the bottom right corner. Left hand or Right hand: Left, Right and Pause are all on that side. You can also steer with the arrow keys, or by holding a finger on the road (the car drives towards it). Space pauses.' }] },
-    bomber: { title: 'Big Bad Bomber Ben', opts: [
+    bomber: { title: 'Setonator', opts: [
       { key: 'speed', label: 'Starting speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
         help: 'Ben and his cards get a little faster every wave.' },
       { key: 'wrong', label: 'Catching a wrong third card', choices: [['bucket', 'Lose a bucket'], ['danger', 'Adds a lot of danger']], def: 0,
@@ -2535,7 +2625,8 @@ window.onerror = function (msg, src, line) {
       { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['card', 'Show the card you need']], def: 0,
         help: 'Once you hold two cards, the third spot shows the card that makes the set.' },
       { key: 'tilt', label: 'Tilt to steer', choices: [['off', 'Off'], ['low', 'Big tilts'], ['mid', 'Medium'], ['high', 'Small tilts']], def: 0,
-        help: 'Lean your phone or tablet left and right to move the buckets. Pick how far you want to lean. A sharp tip forward dumps your cards. An iPhone asks for motion access the first time, and turning on rotation lock helps. Dragging, the buttons and the arrow keys always work too.' }] },
+        help: 'Lean your phone or tablet left and right to move the buckets. Pick how far you want to lean. A sharp tip forward dumps your cards. An iPhone asks for motion access the first time, and turning on rotation lock helps. Dragging, the buttons and the arrow keys always work too.' },
+      SOUND] },
     whack: { title: 'Whack-a-Set', opts: [
       { key: 'mins', label: 'Game length', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min']], def: 1 },
       { key: 'size', label: 'Cards on the board', choices: [[9, '9'], [12, '12'], [16, '16'], [20, '20'], [21, '21']], def: 1,
@@ -2803,7 +2894,7 @@ window.onerror = function (msg, src, line) {
       '<p><b>Melting:</b> a card that reaches the ground melts away over a few seconds. Until it is gone you can still use it in a set.</p><p><b>Piling up:</b> a card that falls onto a landed card sits on top of it. Only the bottom card melts; when it goes, the cards above drop down. A third card on a pile is too heavy: the bottom card is crushed and counts as melted.</p><p><b>Help</b> (option): the cards of a set get a pulsing icy blue outline. <b>Every set</b> lights up every card that is part of a set. <b>Lowest card\'s sets</b> lights up only the sets that use the card closest to the ground (a melting card counts as the lowest), so you know which one to save first.</p><p><b>The ground:</b> the game ends when 10 cards have melted away (5, 10 or 20, an option). A set with all 4 features different gives you one extra card back (an option, on to start).</p>' +
       '<h4>Scoring</h4><table class="howto-table"><tr><td>Each set</td><td>1 point for every feature that is different: 1 to 4 points</td></tr><tr><td>Wrong pick</td><td>Nothing lost, unless the Wrong guess penalty option is on (-1)</td></tr></table>' +
       '<h4>Levels and weather</h4><p>Every 10 sets is a new level: the snow falls faster and a few more cards are in the sky. With Weather on: level 3 brings clouds that drift across and hide cards (you can still tap them), level 5 wind blows every card at an angle, level 7 a blizzard sends each card its own way, and later levels mix them.</p>';
-      HOWTO.bomber = '<h3>Big Bad Bomber Ben: how to play</h3><p>Ben runs along the wall dropping SET cards with lit fuses. Slide your buckets under the ones you want.</p>' +
+      HOWTO.bomber = '<h3>Setonator: how to play</h3><p>Big Bad Bomber Ben runs along the wall dropping SET cards with lit fuses. Slide your buckets under the ones you want.</p>' +
       '<p><b>Build a set:</b> catch any two cards. They show at the bottom of the screen. Now only one card finishes the set, and Ben always drops it within a few throws, mixed in with wrong ones. Catch it to score, and dodge the rest.</p>' +
       '<p><b>Buckets</b> are your lives: you start with three. Catching a wrong third card blows one up (or adds a lot of danger, an option). Clearing a wave gives you one back, up to three. The game ends when they are gone.</p>' +
       '<h4>Danger meter</h4><table class="howto-table"><tr><td>The card you needed hits the ground</td><td>+40%</td></tr><tr><td>Any card lands while you hold fewer than two</td><td>+6%</td></tr><tr><td>Dump your cards</td><td>+12%</td></tr><tr><td>A wrong card lands while you hold two</td><td>Free</td></tr>' +
@@ -2875,6 +2966,7 @@ window.onerror = function (msg, src, line) {
         if (o.key === 'music') chosen.drop.music = Music.isOn() ? 0 : 1;
       });
     }
+    if (SFX_MODES[mode]) { Sfx.use(mode); chosen[mode].sound = Sfx.isOn() ? 1 : 0; }
     $('setup-title').innerHTML = (chalSetupOn ? (chalDraft && chalDraft.ath ? '&#127941; Setathlon game ' + (chalEditIdx >= 0 ? chalEditIdx + 1 : chalDraft.legs.length + 1) + ': ' : '&#9876;&#65039; Challenge: ') : '') + esc(MODES[mode].title);
     if (chalSetupOn) $('setup-paused').style.display = 'none'; else pauseSetupOffer(mode);
     var box = $('setup-opts'); box.innerHTML = '';
@@ -2890,12 +2982,17 @@ window.onerror = function (msg, src, line) {
         b.onclick = function () {
           chosen[mode][o.key] = idx; saveChosen();
           if (mode === 'drop' && o.key === 'music') Music.save(chosen.drop);
+          if (o === SOUND) { Sfx.set(!!idx); Sfx.play('splash'); }
           var all = seg.querySelectorAll('button');
           for (var j = 0; j < all.length; j++) all[j].className = all[j] === b ? 'on' : '';
         };
         seg.appendChild(b);
       });
       box.appendChild(div);
+      if (o === SOUND) {
+        var sd = document.createElement('div'); sd.className = 'opt'; sd.innerHTML = '<div class="label">Sound volume</div><div class="vol-row"></div>';
+        box.appendChild(sd); sfxSlider(sd.querySelector('.vol-row'));
+      }
       if (mode === 'drop' && o.key === 'music') {   // volume slider right under Music (same as the Pause screen)
         var vd = document.createElement('div'); vd.className = 'opt';
         vd.innerHTML = '<div class="label">Music volume</div><div class="vol-row"><input id="setup-vol" type="range" min="5" max="100" step="5"><b id="setup-vol-n"></b></div>';
@@ -4012,7 +4109,7 @@ window.onerror = function (msg, src, line) {
     if (rnRaf) { cancelAnimationFrame(rnRaf); rnRaf = 0; }
     if (rcRaf) { cancelAnimationFrame(rcRaf); rcRaf = 0; }
     if (bmRaf) { cancelAnimationFrame(bmRaf); bmRaf = 0; }
-    if (game.mode === 'bomber') bmTiltStop();
+    if (game.mode === 'bomber') { bmTiltStop(); Sfx.hiss(0); }
     $('play-timebar').style.display = $('play-timebar2').style.display = 'none';
     $('play-overlay').classList.remove('show');
     var ms = Date.now() - game.start, rows = [];
@@ -4475,6 +4572,7 @@ window.onerror = function (msg, src, line) {
     showHighScore();
   }
   function startModeRun(mode, opt) {
+    Sfx.use(mode);
     if (mode === 'classic') startClassic(opt);
     else if (mode === 'build') startBuild(opt);
     else if (mode === 'levels' || mode === 'attack') startRush(mode, opt);
@@ -7162,7 +7260,7 @@ window.onerror = function (msg, src, line) {
   window.addEventListener('blur', function () { rcKeys.l = rcKeys.r = 0; rcBtn.l = rcBtn.r = 0; rcPtr = null; });
   window.addEventListener('resize', function () { if (game && game.mode === 'racer' && !game.over) setTimeout(rcLayout, 50); });
 
-  // ---------- Big Bad Bomber Ben (user 2026-12-27), after Atari's Kaboom! ----------
+  // ---------- Setonator (user 2026-12-27), after Atari's Kaboom!, with Big Bad Bomber Ben as the bomber; mode key 'bomber' ----------
   // Ben runs along the wall dropping SET cards with lit fuses; you catch them in a stack of buckets. You hold up to two cards
   // and the third one must make a set. The buckets are your lives. The danger meter fills when the card you needed hits the
   // ground (a lot) or when cards land while you hold fewer than two (a little); with two held, dodging is free.
@@ -7198,7 +7296,7 @@ window.onerror = function (msg, src, line) {
     bar('bomber', [['Score', 'st-pts', 0], ['Sets', 'st-sets', 0], ['Wave', 'st-level', 1], ['Buckets', 'st-lives', BM_BUCKETS]], [['btn-bmend', 'End']]);
     $('btn-bmend').onclick = function () { endGame('Game over', true); };
     var m = $('bomber-msg'); if (m) m.removeAttribute('id');   // messages show on the field, near the cards
-    bmClear();
+    bmClear(); Sfx.wake();
     showScreen('bomber');
     bmLayout(); bmStats(); bmHand();
     bmBanner('Wave 1', 'Catch two cards, then the one that makes a set');
@@ -7207,7 +7305,7 @@ window.onerror = function (msg, src, line) {
     bmLoop();
   }
   function bmClear() {
-    bmDrop(); $('bm-objs').innerHTML = ''; bmKeys.l = bmKeys.r = 0; bmBtn.l = bmBtn.r = 0; bmPtr = null; bmLeft = 0; bmWasPaused = false;
+    bmDrop(); Sfx.hiss(0); $('bm-objs').innerHTML = ''; bmKeys.l = bmKeys.r = 0; bmBtn.l = bmBtn.r = 0; bmPtr = null; bmLeft = 0; bmWasPaused = false;
     var b = $('bm-banner'); b.className = 'rc-banner'; b.innerHTML = '';
     $('bm-ben').className = 'bm-ben'; $('bm-ben').innerHTML = BM_BEN;
     $('bm-buckets').innerHTML = ''; $('bm-buckets').removeAttribute('data-n');
@@ -7228,7 +7326,16 @@ window.onerror = function (msg, src, line) {
       bmMix = bmLeft / BM_STEP;
       if (!game.over) bmRender();
     }
+    bmNoise(dt);
     if (!game.over) bmRaf = requestAnimationFrame(bmFrame);
+  }
+  // Fuses hiss while cards are in the air (louder with more of them), and an alarm beeps when the danger meter is nearly full.
+  var bmAlarm = 0;
+  function bmNoise(dt) {
+    var live = !game.over && !game.paused && !game.ending && !bmTilt.wait;
+    Sfx.hiss(live && game.air.length ? Math.min(1, 0.4 + 0.15 * game.air.length) : 0);
+    if (!live || game.danger < 60 || game.wait > 0) { bmAlarm = 0; return; }
+    bmAlarm -= dt; if (bmAlarm <= 0) { bmAlarm = game.danger >= 80 ? 700 : 1300; Sfx.play('alarm'); }
   }
   // ---------- one step ----------
   function bmTick(dt) {
@@ -7328,7 +7435,7 @@ window.onerror = function (msg, src, line) {
   function bmCatch(o, W) {
     var h = game.held;
     if (h.length < 2) {
-      h.push(o.card); bmFx('splash', game.x, BM_RIM, 350);
+      h.push(o.card); Sfx.play('splash'); bmFx('splash', game.x, BM_RIM, 350);
       if (h.length === 2) {
         var need = bmNeed();
         // It may be on its way down already: if it is too low to reach, missing it is free.
@@ -7348,12 +7455,12 @@ window.onerror = function (msg, src, line) {
       game.log.push({ at: bmAt(), set: bmIds(three), pts: n });
       bmFx('splash', game.x, BM_RIM, 350); bmFx('pts', game.x, BM_RIM - 0.9, 1000, '+' + n);
       toast('bomber', (n === 4 ? 'All 4 different! +' : 'Set! +') + n, 'good', 1100);
-      bmMood('mad');
+      bmMood('mad'); Sfx.play('splash'); Sfx.play('set' + n);
     } else {
       game.misses++; onWrong();
       game.log.push({ at: bmAt(), wrong: bmIds(three) });
       var why = whyNot(three[0], three[1], three[2]);
-      if (game.opt.wrong === 'danger') { bmFx('boom', game.x, BM_RIM, 500); toast('bomber', 'Not a set. ' + why + '.', 'bad', 1800); bmMood('laugh'); bmDanger(BM_WRONG); }
+      if (game.opt.wrong === 'danger') { bmFx('boom', game.x, BM_RIM, 500); Sfx.play('missed'); toast('bomber', 'Not a set. ' + why + '.', 'bad', 1800); bmMood('laugh'); bmDanger(BM_WRONG); }
       else bmLose('Not a set. ' + why + '.');
     }
     bmHand(); bmStats();
@@ -7365,9 +7472,9 @@ window.onerror = function (msg, src, line) {
     bmFx('boom', o.x, BM_GROUND - 0.4, 500);
     if (need) {
       game.needMissed++; game.log.push({ at: bmAt(), missed: bmIds(game.held.concat([o.card])) });
-      toast('bomber', 'That was the one you needed!', 'bad', 1500); bmMood('laugh');
+      toast('bomber', 'That was the one you needed!', 'bad', 1500); bmMood('laugh'); Sfx.play('missed');
       bmSoon(W); bmDanger(BM_MISS);
-    } else { game.landed++; bmDanger(BM_DROP); }
+    } else { game.landed++; Sfx.play('thud'); bmDanger(BM_DROP); }
   }
   function bmDanger(n) {
     game.danger = Math.min(100, game.danger + n);
@@ -7381,7 +7488,7 @@ window.onerror = function (msg, src, line) {
     game.air.forEach(function (o) { bmFx('boom', o.x, o.y + BM_CH / 2, 600); });
     game.air = [];
     bmFx('boom big', game.x, BM_RIM + BM_GAP * (game.lives + 0.5), 700);
-    bmMood('laugh'); bmFlash('bad');
+    bmMood('laugh'); bmFlash('bad'); Sfx.play('boom');
     if (game.held.length === 2) bmSoon(bmWave());
     bmStats();
     if (game.lives <= 0) {
@@ -7402,7 +7509,7 @@ window.onerror = function (msg, src, line) {
   function bmDump() {
     if (!bmLive() || game.paused || game.ending || game.wait > 0 || bmTilt.wait || !game.held.length) return;
     game.log.push({ at: bmAt(), dump: bmIds(game.held) });
-    game.held = []; game.dumps++;
+    game.held = []; game.dumps++; Sfx.play('whoosh');
     bmDanger(BM_DUMP);
     if (game.wait <= 0) toast('bomber', 'Cards dumped', 'info', 800);
   }
@@ -8728,8 +8835,8 @@ window.onerror = function (msg, src, line) {
     if (document.hidden) { remHidden = Date.now(); return; }
     if (remHidden && Date.now() - remHidden >= 300000) { remSeen = ''; remindCheck(); }
   });
-  // Trial games (menu tile class beta-only) show only for these players until the user opens them up (user 2026-12-27: Bomber
-  // Ben for mbedard and gbedard). While on trial a game's scores stay on the device (trialKeep): nothing goes to the database,
+  // Trial games (menu tile class beta-only) show only for these players until the user opens them up (user 2026-12-27:
+  // Setonator for mbedard and gbedard). While on trial a game's scores stay on the device (trialKeep): nothing goes to the database,
   // so no leaderboard, stats page, replay list, bounty or daily record can give it away. Challenges leave it out too.
   var BETA_WHO = /^(mbedard|gbedard)$/i;
   function betaOn() { return !!(typeof me !== 'undefined' && me && BETA_WHO.test(me.name)); }
@@ -8738,8 +8845,10 @@ window.onerror = function (msg, src, line) {
   // Keeps the best score for each option mix and everything about the last 30 games, ready to send if the user wants them later.
   function trialKeep() {
     if (!me || !game.points && !game.sets && !game.misses) return;
-    var pay = resultPayload(), t = trialLoad(), key = pay.p_key, was = (t.best || {})[key], best = was == null || pay.p_score > was, saved = false;
-    pay.at = Date.now(); t.best = t.best || {}; t.games = (t.games || []).concat([pay]).slice(-30);
+    var pay = resultPayload(), t = trialLoad(), was, key = pay.p_key.split(' · ').slice(1).join(' · '), best, saved = false, old = t.best || {};
+    t.best = {}; for (var k in old) { var nk = k.replace(/^Big Bad Bomber Ben · /, ''); t.best[nk] = Math.max(old[k], t.best[nk] == null ? old[k] : t.best[nk]); }   // it was called that at first
+    was = t.best[key]; best = was == null || pay.p_score > was;
+    pay.at = Date.now(); t.games = (t.games || []).concat([pay]).slice(-30);
     if (best) t.best[key] = pay.p_score;
     while (!saved && t.games.length) { try { localStorage.setItem('setTrial:' + me.name, JSON.stringify(t)); saved = true; } catch (e) { t.games.shift(); } }
     $('res-table').insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2">Your best with these options: ' + t.best[key] + (best && was != null ? ' <span class="rec-new">New best!</span>' : '') +
@@ -9993,9 +10102,10 @@ window.onerror = function (msg, src, line) {
     var ov = $('pause-ov'), scr = document.querySelector('.screen.active');
     if (scr && ov.parentNode !== scr) scr.appendChild(ov);
     ov.innerHTML = '<div class="pause-box"><div class="pause-ben">' + C.cardBackSVG() + '</div><b>Paused</b><span class="pause-note">The clock is stopped.' + (game.autoPaused ? ' The game paused itself when you left it.' : '') + '</span>' +
-      '<button id="pz-resume" class="primary">&#9654; Resume</button>' + pauseSaveHTML() + '<button id="pz-end" class="link-btn">End this game now</button></div>';
+      '<button id="pz-resume" class="primary">&#9654; Resume</button>' + (SFX_MODES[game.mode] ? '<div id="pz-sound" class="pz-sound"></div>' : '') + pauseSaveHTML() + '<button id="pz-end" class="link-btn">End this game now</button></div>';
     ov.classList.add('show');
     $('pz-resume').onclick = pauseResume;
+    sfxPauseUI();
     $('pz-end').onclick = function () {
       if (!endConfirm(this)) return;
       var b = null; END_BTNS.forEach(function (id) { b = b || $(id); }); pauseResume(); if (b) { endOk = true; b.click(); endOk = false; }
@@ -10332,7 +10442,7 @@ window.onerror = function (msg, src, line) {
   // challenges for now; the database and this code already handle several (tournament / multi-game later).
   // Tables + functions: online/update29.sql.
   var CHAL_NO = { slots: 1, ride: 1, roul: 1 };                 // betting games can't be challenges
-  var CHAL_OWN = ['music', 'hands', 'drag', 'fill', 'input', 'tint', 'timer', 'tilt'];   // looks only: each player keeps their own
+  var CHAL_OWN = ['music', 'hands', 'drag', 'fill', 'input', 'tint', 'timer', 'tilt', 'sound'];   // looks only: each player keeps their own
   var chalData = null, chalWaiting = 0, chalSetupPending = false, chalSetupOn = false, chalBack = null, chalEditIdx = -1;
   // Setathlon (user 2026-12-11): a challenge of 2+ games; in each game 1st place gets as many points as there are
   // players, 2nd one less, and so on (ties share the higher place, a game not played = 0). Most points wins.
