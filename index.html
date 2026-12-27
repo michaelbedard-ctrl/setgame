@@ -2047,15 +2047,15 @@ body.beta-on .mode-btn.beta-only { display: block; }
 /* Bubble Set (2026-12-27). --rcu = one bubble. */
 .bb-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .bb-field { position: absolute; --rcu: 50px; border-radius: 10px; background: linear-gradient(#0f2a44, #17202b 72%); box-shadow: 0 0 0 2px #35506b; }
-.bb-line { position: absolute; left: 0; right: 0; top: 72.7%; border-top: 2px dashed #56718c; }
+.bb-line { position: absolute; left: 0; right: 0; top: calc(var(--rcu) * 7.27); border-top: 2px dashed #56718c; }
 .bb-field.low .bb-line { border-top-color: #ff6b6b; animation: bblow .7s linear infinite alternate; }
 @keyframes bblow { from { opacity: .35; } to { opacity: 1; } }
-.bb-aim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 1; }
+.bb-aim { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--rcu) * 11); display: block; pointer-events: none; z-index: 1; }
 .bb-aim polyline { fill: none; stroke: #ffd43b; stroke-width: .07; stroke-linecap: round; stroke-dasharray: .01 .26; }
 .bb-aim circle { fill: rgba(255, 212, 59, .14); stroke: #ffd43b; stroke-width: .05; stroke-dasharray: .16 .12; }
-.bb-gun { position: absolute; left: 50%; top: 85%; width: calc(var(--rcu) * .8); height: calc(var(--rcu) * .95); margin-left: calc(var(--rcu) * -.4); margin-top: calc(var(--rcu) * -.95); transform-origin: 50% 100%;
+.bb-gun { position: absolute; left: 50%; top: calc(var(--rcu) * 8.5); width: calc(var(--rcu) * .8); height: calc(var(--rcu) * .95); margin-left: calc(var(--rcu) * -.4); margin-top: calc(var(--rcu) * -.95); transform-origin: 50% 100%;
   border-radius: calc(var(--rcu) * .14) calc(var(--rcu) * .14) 0 0; background: linear-gradient(90deg, #56718c, #a9bfd4 45%, #48617a); pointer-events: none; }
-.bb-base { position: absolute; left: 50%; top: 85%; width: calc(var(--rcu) * 1.4); height: calc(var(--rcu) * 1.4); margin: calc(var(--rcu) * -.7) 0 0 calc(var(--rcu) * -.7); border-radius: 50%; background: #35506b; border: 2px solid #a9bfd4; box-sizing: border-box; pointer-events: none; }
+.bb-base { position: absolute; left: 50%; top: calc(var(--rcu) * 8.5); width: calc(var(--rcu) * 1.4); height: calc(var(--rcu) * 1.4); margin: calc(var(--rcu) * -.7) 0 0 calc(var(--rcu) * -.7); border-radius: 50%; background: #35506b; border: 2px solid #a9bfd4; box-sizing: border-box; pointer-events: none; }
 .bb-objs { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; overflow: hidden; z-index: 2; border-radius: 10px; }
 .bb-b, .bb-fx { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
 .bb-b i, .bb-fx i { position: absolute; display: block; font-style: normal; width: var(--rcu); height: var(--rcu); left: calc(var(--rcu) * -.5); top: calc(var(--rcu) * -.5); border-radius: 50%; }
@@ -2068,11 +2068,17 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .bb-fx.pop i { animation: bbpop .35s ease-out forwards; } @keyframes bbpop { to { transform: scale(1.6); opacity: 0; } }
 .bb-fx.fall i { animation: bbfall .8s ease-in forwards; } @keyframes bbfall { 15% { transform: translateY(-15%); } to { transform: translateY(700%) rotate(80deg); opacity: .5; } }
 .bb-fx.pts i { width: calc(var(--rcu) * 2); left: calc(var(--rcu) * -1); text-align: center; font-size: calc(var(--rcu) * .85); line-height: 1.1; font-weight: 900; color: #ffd43b; text-shadow: 0 2px 4px #000, 0 0 4px #000, 0 0 4px #000; animation: bmpts 1s ease-out forwards; }
-.bb-tag { position: absolute; left: 0; width: calc(var(--rcu) * 2.3); top: 74.2%; text-align: center; font-size: max(10px, calc(var(--rcu) * .24)); font-weight: bold; white-space: nowrap; color: #ced4da; pointer-events: none; }
-.bb-count { position: absolute; right: 0; width: calc(var(--rcu) * 2.3); top: 81%; text-align: center; font-size: max(10px, calc(var(--rcu) * .24)); color: #ced4da; pointer-events: none; }
+.bb-tag { position: absolute; left: 0; width: calc(var(--rcu) * 2.3); top: calc(var(--rcu) * 7.42); text-align: center; font-size: max(10px, calc(var(--rcu) * .24)); font-weight: bold; white-space: nowrap; color: #ced4da; pointer-events: none; }
+.bb-count { position: absolute; right: 0; width: calc(var(--rcu) * 2.3); top: calc(var(--rcu) * 8.1); text-align: center; font-size: max(10px, calc(var(--rcu) * .24)); color: #ced4da; pointer-events: none; }
 .bb-count span { display: block; white-space: nowrap; line-height: 1; } .bb-count b { display: block; white-space: nowrap; margin-bottom: 3px; } .bb-count.soon b { color: #ff8787; }
 .bb-count i, .bb-note i { display: inline-block; width: calc(var(--rcu) * .16); height: calc(var(--rcu) * .16); min-width: 4px; min-height: 4px; border-radius: 50%; background: #3a4a5c; margin: 0 calc(var(--rcu) * .024); } .bb-count i.on { background: #4dabf7; } .bb-count.soon i.on { background: #ff6b6b; } .bb-note i.on { background: #ffd43b; }
-.bb-msgs { position: absolute; left: 0; right: 0; top: 92.6%; bottom: 0; pointer-events: none; z-index: 3; }
+.bb-aim.wait { opacity: .45; }
+#bubble.bb-btn .bb-msgs { top: calc(var(--rcu) * 10.26); }
+#bubble:not(.bb-btn) .bb-fire { display: none; }
+.bb-fire { position: absolute; z-index: 4; left: calc(var(--rcu) * 2.4); width: calc(var(--rcu) * 2.2); top: calc(var(--rcu) * 9.33); height: calc(var(--rcu) * .84); margin: 0; padding: 0; box-sizing: border-box; border-radius: calc(var(--rcu) * .42);
+  background: #e8590c; border: 2px solid #ffa94d; color: #fff; font-size: calc(var(--rcu) * .4); font-weight: 800; line-height: 1; touch-action: none; }
+.bb-fire:active { background: #b8420a; } .bb-fire.wait { opacity: .5; }
+.bb-msgs { position: absolute; left: 0; right: 0; top: calc(var(--rcu) * 9.26); bottom: 0; pointer-events: none; z-index: 3; }
 .bb-note { height: 100%; display: flex; align-items: center; justify-content: center; font-size: max(11px, calc(var(--rcu) * .27)); color: #ced4da; } .bb-note i:first-of-type { margin-left: 7px; }
 #bubble-toast { position: absolute; left: 4px; right: 4px; top: 0; bottom: 4px; width: auto; max-width: none; transform: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 8px; font-size: max(12px, min(18px, calc(var(--rcu) * .3))); line-height: 1.15; white-space: normal; }
 #bubble.bb-done .bb-b { filter: grayscale(1) brightness(.7); }
@@ -2274,10 +2280,11 @@ window.onerror = function (msg, src, line) {
 <div id="bubble" class="screen">
   <div class="bar" id="bubble-bar"></div>
   <div class="bb-area" id="bb-area"><div class="bb-field" id="bb-field">
-    <div class="bb-line"></div><svg class="bb-aim" id="bb-aim" viewBox="0 0 7 10" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="bb-line"></div><svg class="bb-aim" id="bb-aim" viewBox="0 0 7 11" xmlns="http://www.w3.org/2000/svg"></svg>
     <div class="bb-gun" id="bb-gun"></div><div class="bb-base"></div>
     <div class="bb-tag">Tap to swap</div><div class="bb-count" id="bb-count"></div>
     <div class="bb-objs" id="bb-objs"></div>
+    <button class="bb-fire" id="bb-fire">Fire</button>
     <div class="bb-msgs"><div class="bb-note" id="bb-note"></div><div class="toast" id="bubble-toast"></div></div>
     <div class="rc-banner" id="bb-banner"></div>
   </div></div>
@@ -2451,7 +2458,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 17:55"; window.SET_BUILD = 172;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 18:06"; window.SET_BUILD = 173;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3301,6 +3308,8 @@ window.onerror = function (msg, src, line) {
     bubble: { title: 'Bubble Set', opts: [
       { key: 'speed', label: 'New rows come', choices: [['slow', 'Slowly'], ['normal', 'Normal'], ['fast', 'Quickly']], def: 1,
         help: 'How many shots you get before a new row pushes the bubbles down: 10, 8 or 6 at the start, and fewer as the levels go up. There is no clock.' },
+      { key: 'fire', label: 'Fire', choices: [['lift', 'When you let go'], ['button', 'Fire button']], def: 0,
+        help: 'When you let go: drag to aim and lift your finger to fire, or just tap where you want it to go. Fire button: dragging only aims, and the line stays put until you tap Fire. With a keyboard, the arrow keys aim and Space fires either way.' },
       { key: 'aim', label: 'Aiming line', choices: [['full', 'All the way'], ['short', 'Short']], def: 0,
         help: 'All the way: shows the whole path, bounces too, and where your bubble will stick. Short: only the first part.' },
       { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['on', 'Show where it fits']], def: 0,
@@ -3632,7 +3641,8 @@ window.onerror = function (msg, src, line) {
       '<p><b>Ben bubbles:</b> from level 3. Ben can\'t be in a set. Pop a set right beside him, or make him fall, for 1 point.</p>' +
       '<h4>Scoring</h4><table class="howto-table"><tr><td>Each set</td><td>1 point for every feature that is different: 1 to 4 points</td></tr><tr><td>Bubble that falls</td><td>1 point</td></tr><tr><td>Ben bubble</td><td>1 point</td></tr><tr><td>Clearing them all</td><td>10 points</td></tr></table>' +
       '<h4>Levels</h4><p>Every 8 sets is a new level. As you go up, new rows come sooner and fewer of your bubbles fit right away.</p>' +
-      '<h4>Aiming</h4><p>Drag anywhere to aim and let go to fire, or just tap where you want it to go. Bounce off the side walls to get around things. Changed your mind? Slide your finger down below the cannon before you let go. With a mouse: point and click. With keys: left and right aim, Space or up fires, down swaps, P pauses.</p>';
+      '<h4>Aiming</h4><p>Drag anywhere to turn the aiming line, and lift your finger to fire. Or just tap where you want it to go. Bounce off the side walls to get around things.</p>' +
+      '<p><b>Fire button</b> (an option): dragging only aims, and the line stays put until you tap Fire or the bubble in the cannon.</p><p>With a mouse: point and click. With keys: left and right aim, Space or up fires, down swaps, P pauses.</p>';
       HOWTO.bomber = '<h3>Setonator: how to play</h3><p>Big Bad Bomber Ben runs along the wall dropping SET cards with lit fuses. Slide your buckets under the ones you want.</p>' +
       '<p><b>Build a set:</b> catch any two cards. They show at the bottom of the screen. Now only one card finishes the set, and Ben always drops it within a few throws, mixed in with wrong ones. Catch it to score, and dodge the rest.</p>' +
       '<p><b>Buckets</b> are your lives: you start with three. Catching a wrong third card blows one up (or adds a lot of danger, an option). Clearing a wave gives you one back, up to three. The game ends when they are gone.</p>' +
@@ -9397,7 +9407,7 @@ window.onerror = function (msg, src, line) {
       var k = 1 + game.body + i; if (game.cells[k] === undefined) return;   // it shows once you have moved on a cell
       put(make('t' + o.id, 'sp-card sp-mine' + (i >= game.tail.length - 2 ? ' top' : ''), function () { return '<i>' + C.cardSVG(o.card) + '</i>'; }), spBetween(game.from[k], game.cells[k], p));
     });
-    var face = game.wait > 0 && game.turns.length ? game.turns[0] : game.dir;
+    var face = game.turns.length ? game.turns[0] : game.dir;   // the head turns as soon as you choose, the body at the next cell (user 2026-12-27)
     put(make('head', 'sp-head' + (game.wait > 0 && !game.ending ? ' ready' : '') + (game.ending ? ' hurt' : ''), function () { return '<i>' + SP_HEAD + '</i><b>&#9650;</b>'; }), spBetween(game.from[0], game.cells[0], p), face * 90);
     game.fx.forEach(function (f) { put(make(f.id, 'mz-fx sp-fx ' + f.k, function () { return '<i>' + f.txt + '</i>'; }), spXY(f.x)); });
     for (var id in spEls) if (!seen[id]) { if (spEls[id].parentNode) spEls[id].parentNode.removeChild(spEls[id]); delete spEls[id]; }
@@ -10248,12 +10258,12 @@ window.onerror = function (msg, src, line) {
   // Bubbles sit in a honeycomb of rows of 7 and 6. Your bubble sticks where it lands; if two of the bubbles it touches make a
   // set with it, all three pop, and whatever hangs loose falls. A new row pushes the pile down every few shots; the game ends
   // when a bubble stays below the line. No clock: think as long as you like.
-  // Units: u = one bubble. Everyone sees the same 7 x 10 field on every screen, only larger or smaller.
+  // Units: u = one bubble. Everyone sees the same 7 x 10 field (11 with the Fire button) on every screen, only larger or smaller.
   // Every card is out at most once (pile, loaded bubble and next one together), like a real deck.
   // The bubbles you get are picked with the pile in mind (bbDeal): most of them fit somewhere you can reach, some don't.
-  var BB_W = 7, BB_H = 10, BB_ROW = 0.866, BB_TOP = 0.56, BB_DEAD = 8, BB_LINE = 7.27, BB_X = 3.5, BB_Y = 8.5, BB_NX = 1.15, BB_NY = 8.55, BB_FAST = 24, BB_MAXA = 1.31,
+  var BB_W = 7, BB_ROW = 0.866, BB_TOP = 0.56, BB_DEAD = 8, BB_LINE = 7.27, BB_X = 3.5, BB_Y = 8.5, BB_NX = 1.15, BB_NY = 8.55, BB_FAST = 24, BB_MAXA = 1.31,
     BB_GOAL = 8, BB_START = 4, BB_CLEAR = 10, BB_STEP = 16,
-    bbRaf = 0, bbLast = 0, bbLeft = 0, bbEls = {}, bbLay = null, bbKeys = { l: 0, r: 0 }, bbKeyMs = 0, bbPtr = null, bbSeen = null, bbDrawn = '';
+    bbRaf = 0, bbLast = 0, bbLeft = 0, bbEls = {}, bbLay = null, bbKeys = { l: 0, r: 0 }, bbKeyMs = 0, bbPtr = null, bbWant = false, bbShotAt = 0, bbSeen = null, bbDrawn = '';
   function bbLevel() {   // how hard the level is
     var l = game.level, base = { slow: 10, normal: 8, fast: 6 }[game.opt.speed] || 8;
     return { every: Math.max(4, base - Math.floor(l / 2)), fit: Math.max(0.5, 0.8 - 0.04 * l), dry: l < 4 ? 1 : 2, ben: l < 2 ? 0 : Math.min(0.9, 0.35 + 0.1 * (l - 2)) };
@@ -10275,7 +10285,7 @@ window.onerror = function (msg, src, line) {
     bbLoop();
   }
   function bbClear() {
-    bbKeys.l = bbKeys.r = 0; bbPtr = null; bbLeft = 0; bbEls = {}; bbSeen = null; bbDrawn = '';
+    bbKeys.l = bbKeys.r = 0; bbPtr = null; bbWant = false; bbLeft = 0; bbEls = {}; bbSeen = null; bbDrawn = '';
     $('bb-objs').innerHTML = ''; $('bubble').classList.remove('bb-done');
     var b = $('bb-banner'); b.className = 'rc-banner'; b.innerHTML = '';
   }
@@ -10373,6 +10383,7 @@ window.onerror = function (msg, src, line) {
     if (game.ending) return;
     if (game.push > 0) game.push = Math.max(0, game.push - dt);
     var dir = bbKeys.r - bbKeys.l;
+    if (bbWant && !bbPtr && bbReady()) { bbWant = false; bbFire(); }
     if (dir) { bbKeyMs += dt; bbAim(game.aim + dir * (bbKeyMs < 180 ? 0.35 : 1.3) * dt / 1000); } else bbKeyMs = 0;   // a short press is a small nudge
     if (game.pop) { game.pop.ms -= dt; if (game.pop.ms <= 0) bbBurst(); return; }
     if (!game.shot) return;
@@ -10387,7 +10398,7 @@ window.onerror = function (msg, src, line) {
     var t = bbTrace(game.aim, bbMap()), len = 0, bends = [];
     for (var i = 1; i < t.pts.length; i++) { len += Math.sqrt(Math.pow(t.pts[i][0] - t.pts[i - 1][0], 2) + Math.pow(t.pts[i][1] - t.pts[i - 1][1], 2)); if (i < t.pts.length - 2) bends.push(len); }
     game.shot = { id: game.nextId++, card: game.cur, pts: t.pts, cell: t.cell, len: len, bends: bends, at: 0 };
-    game.cur = null; game.shots++; Sfx.play('bbfire');
+    game.cur = null; game.shots++; bbShotAt = Date.now(); Sfx.play('bbfire');
   }
   function bbSwap() {
     if (!bbReady()) return;
@@ -10468,7 +10479,8 @@ window.onerror = function (msg, src, line) {
   }
   function bbLayout() {
     var area = $('bb-area'), v = $('bb-field'); if (!area || !game) return;
-    var W = area.clientWidth, H = area.clientHeight, u = Math.floor(Math.min((W - 4) / BB_W, (H - 4) / BB_H) * 10) / 10;
+    $('bubble').classList.toggle('bb-btn', bbBtn());
+    var BB_H = bbBtn() ? 11 : 10, W = area.clientWidth, H = area.clientHeight, u = Math.floor(Math.min((W - 4) / BB_W, (H - 4) / BB_H) * 10) / 10;
     bbLay = { u: u };
     v.style.width = (u * BB_W).toFixed(1) + 'px'; v.style.height = (u * BB_H).toFixed(1) + 'px';
     v.style.left = ((W - u * BB_W) / 2).toFixed(1) + 'px'; v.style.top = Math.max(0, (H - u * BB_H) / 2).toFixed(1) + 'px';
@@ -10508,15 +10520,16 @@ window.onerror = function (msg, src, line) {
   }
   // The cannon, the aiming line and the ring where your bubble will land.
   function bbLine() {
-    var on = !!game.cur && !game.ending && !game.pop && game.push <= 0 && !(bbPtr && bbPtr.off), k = [game.aim.toFixed(4), on, game.rows, game.cells.length, game.deals].join();
+    var on = !game.ending, still = !!game.cur && !game.pop && game.push <= 0, k = [game.aim.toFixed(4), on, still, game.rows, game.cells.length, game.deals].join();
     if (k === bbDrawn) return; bbDrawn = k;
+    $('bb-fire').classList.toggle('wait', !still || !on); $('bb-aim').setAttribute('class', 'bb-aim' + (still ? '' : ' wait'));
     $('bb-gun').style.transform = 'rotate(' + (game.aim * 180 / Math.PI).toFixed(2) + 'deg)';
     var h = '';
     if (on) {
       var t = bbTrace(game.aim, bbMap()), pts = t.pts.slice(0, -1), short = game.opt.aim === 'short';
       if (short) { pts = [pts[0], [BB_X + Math.sin(game.aim) * 2.4, BB_Y - Math.cos(game.aim) * 2.4]]; if (t.pts.length > 3 && t.pts[1][1] > pts[1][1]) pts[1] = t.pts[1]; }
       h = '<polyline points="' + pts.map(function (q) { return q[0].toFixed(3) + ',' + q[1].toFixed(3); }).join(' ') + '"/>';
-      if (!short) { var c = bbXY(t.cell[0], t.cell[1]); h += '<circle cx="' + c[0].toFixed(3) + '" cy="' + c[1].toFixed(3) + '" r=".45"/>'; }
+      if (!short && still) { var c = bbXY(t.cell[0], t.cell[1]); h += '<circle cx="' + c[0].toFixed(3) + '" cy="' + c[1].toFixed(3) + '" r=".45"/>'; }
     }
     $('bb-aim').innerHTML = h;
   }
@@ -10530,31 +10543,66 @@ window.onerror = function (msg, src, line) {
     $('bb-field').classList.toggle('low', bbLow());
   }
 
-  // ---------- controls: drag or tap to aim, let go to fire; mouse; arrow keys ----------
+  // ---------- controls: drag or tap to aim, let go to fire (or the Fire button, an option); mouse; arrow keys ----------
   function bbLive() { return game && game.mode === 'bubble' && !game.over && $('bubble').classList.contains('active'); }
-  function bbPoint(e) {
-    var r = $('bb-field').getBoundingClientRect(), u = bbLay.u, x = (e.clientX - r.left) / u, y = (e.clientY - r.top) / u;
-    var off = y > BB_Y - 0.55; if (!off) bbAim(Math.atan2(x - BB_X, BB_Y - y));
-    return { x: x, y: y, off: off };
+  function bbSpot(e) {
+    var r = $('bb-field').getBoundingClientRect(), u = bbLay.u;
+    return { x: (e.clientX - r.left) / u, y: (e.clientY - r.top) / u, t: e.timeStamp };
   }
+  function bbNear(q, x, y) { return Math.pow(q.x - x, 2) + Math.pow(q.y - y, 2) < 0.72; }
+  function bbPoint(q) { if (q.y < BB_Y - 0.55) bbAim(Math.atan2(q.x - BB_X, BB_Y - q.y)); }   // aim right at this spot
+  function bbBtn() { return !!game && game.opt.fire === 'button'; }
+  // Fingers (user 2026-12-27: letting go must fire for sure; or, as an option, a Fire button). Letting go fires wherever your
+  // finger is by then, also low down beside the cannon. If the last bubble is still on its way, the shot waits for it (bbWant).
+  // The line turns along with your finger from
+  // wherever you put it down, so it never jumps and your finger needn't cover what you aim at. A tap points the cannon there.
+  // Close to the cannon the line turns more slowly, or it would be too twitchy. A mouse points, and its click fires (with the Fire button it works like a finger).
   $('bb-area').addEventListener('pointerdown', function (e) {
-    if (!bbLive() || game.paused || bbPtr || e.button || e.target.closest && e.target.closest('button')) return;
+    if (!bbLive() || game.paused || e.button || e.target.closest && e.target.closest('button')) return;
     e.preventDefault();
-    var q = bbPoint(e);
-    if (Math.abs(q.x - BB_NX) < 0.95 && q.y > BB_NY - 0.75) { bbSwap(); return; }   // the next bubble: swap
-    bbPtr = { id: e.pointerId, off: q.off };
+    var q = bbSpot(e);
+    if (bbNear(q, BB_NX, BB_NY)) { bbSwap(); return; }   // the next bubble: swap
+    bbWant = false;
+    bbPtr = { id: e.pointerId, at: Date.now(), edge: e.clientY > window.innerHeight - 28, x: q.x, y: q.y, moved: false, was: [], gun: bbNear(q, BB_X, BB_Y), mouse: e.pointerType === 'mouse' && !bbBtn() };
+    if (bbPtr.mouse) bbPoint(q);
     try { this.setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ }
   });
   $('bb-area').addEventListener('pointermove', function (e) {
     if (!bbLive() || game.paused) return;
-    if (bbPtr ? bbPtr.id === e.pointerId : e.pointerType === 'mouse') { var q = bbPoint(e); if (bbPtr) bbPtr.off = q.off; }
+    var p = bbPtr;
+    if (!p) { if (e.pointerType === 'mouse' && !bbBtn()) bbPoint(bbSpot(e)); return; }
+    if (p.id !== e.pointerId) return;
+    var q = bbSpot(e), dx = q.x - p.x, dy = q.y - p.y;
+    if (p.mouse) { p.moved = true; bbPoint(q); return; }
+    if (!p.moved && Math.sqrt(dx * dx + dy * dy) * bbLay.u < 7) return;   // a finger is never quite still
+    if (p.moved) {
+      var up = Math.max(0.6, BB_Y - p.y), rx = up > 0.6 ? p.x - BB_X : 0, d = Math.sqrt(rx * rx + up * up);
+      p.was.push([q.t, game.aim]); if (p.was.length > 40) p.was.shift();
+      bbAim(game.aim + (dx * up + rx * dy) / d / Math.max(3, d));
+    }
+    p.moved = true; p.x = q.x; p.y = q.y;
   });
-  $('bb-area').addEventListener('pointerup', function (e) {
-    if (!bbPtr || bbPtr.id !== e.pointerId) return;
-    if (bbLive() && !game.paused) { bbPtr.off = bbPoint(e).off; if (!bbPtr.off) bbFire(); }   // let go below the cannon: no shot
+  function bbLift(e) {
+    var p = bbPtr; if (!p || p.id !== e.pointerId) return;
     bbPtr = null;
-  });
-  $('bb-area').addEventListener('pointercancel', function (e) { if (bbPtr && bbPtr.id === e.pointerId) bbPtr = null; });
+    if (!bbLive() || game.paused || game.ending) return;
+    var q = bbSpot(e), gone = e.type === 'pointercancel';
+    if (gone && (p.edge || !p.moved)) return;   // the phone took over (a swipe up to leave the game, say)
+    if (p.mouse) { if (q.y < BB_Y - 0.55 || p.gun) bbShoot(p); return; }
+    if (!p.moved) { if (p.gun) { bbShoot(p); return; } if (q.y >= BB_Y - 0.55) return; bbPoint(q); if (!bbBtn()) bbShoot(p); return; }
+    // Lifting a finger that was resting rolls it a little: go back to where the line was just before.
+    var ago = function (ms) { var w = p.was.filter(function (w) { return q.t - w[0] < ms; })[0]; return w ? w[1] : game.aim; }, rest = ago(80);
+    if (Math.abs(rest - game.aim) < 0.035 && Math.abs(ago(220) - rest) < 0.006) bbAim(rest);
+    if (!bbBtn()) bbShoot(p);
+  }
+  function bbShoot(p) {
+    if (bbReady()) bbFire();
+    else if (!bbBtn() && p.at - bbShotAt > 300) bbWant = true;   // the second half of a double tap is not another shot
+  }
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { $('bb-area').addEventListener(ev, bbLift); });
+  // The Fire button works the moment you touch it. Its click only counts when there was no touch (keyboards, screen readers).
+  $('bb-fire').addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); e.stopPropagation(); bbFire.at = Date.now(); bbFire(); });
+  $('bb-fire').addEventListener('click', function () { if (Date.now() - (bbFire.at || 0) > 1000) bbFire(); });
   document.addEventListener('keydown', function (e) {
     if (!bbLive()) return;
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -13387,7 +13435,7 @@ window.onerror = function (msg, src, line) {
   // challenges for now; the database and this code already handle several (tournament / multi-game later).
   // Tables + functions: online/update29.sql.
   var CHAL_NO = { slots: 1, ride: 1, roul: 1 };                 // betting games can't be challenges
-  var CHAL_OWN = ['music', 'hands', 'drag', 'fill', 'input', 'tint', 'timer', 'tilt', 'sound'];   // looks only: each player keeps their own
+  var CHAL_OWN = ['music', 'fire', 'hands', 'drag', 'fill', 'input', 'tint', 'timer', 'tilt', 'sound'];   // looks only: each player keeps their own
   var chalData = null, chalWaiting = 0, chalSetupPending = false, chalSetupOn = false, chalBack = null, chalEditIdx = -1;
   // Setathlon (user 2026-12-11): a challenge of 2+ games; in each game 1st place gets as many points as there are
   // players, 2nd one less, and so on (ties share the higher place, a game not played = 0). Most points wins.
