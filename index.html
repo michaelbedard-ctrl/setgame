@@ -1936,6 +1936,7 @@ window.onerror = function (msg, src, line) {
   <button id="rc-left" class="rcb">&#9664;</button>
   <button id="rc-right" class="rcb">&#9654;</button>
   <button id="rc-pause" class="rcb rcp">&#10074;&#10074; Pause</button>
+  <div class="bm-tilt" id="rc-tilt"><div><p id="rc-tilt-msg"></p><button id="rc-tilt-go" class="primary">Ready</button><button id="rc-tilt-no">Play without tilt</button></div></div>
 </div>
 
 <div id="bomber" class="screen">
@@ -2106,7 +2107,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 14:03"; window.SET_BUILD = 161;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 14:39"; window.SET_BUILD = 162;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2805,6 +2806,8 @@ window.onerror = function (msg, src, line) {
         help: 'The two cards of every gate that makes a set with your car glow green. Games with help on get their own leaderboard.' },
       { key: 'hands', label: 'Buttons', choices: [['both', 'Both hands'], ['left', 'Left hand'], ['right', 'Right hand']], def: 0,
         help: 'Both hands: Left in the bottom left corner, Right in the bottom right corner. Left hand or Right hand: Left, Right and Pause are all on that side. You can also steer with the arrow keys, or by holding a finger on the road (the car drives towards it). Space pauses.' },
+      { key: 'tilt', label: 'Tilt to steer', choices: [['off', 'Off'], ['low', 'Big tilts'], ['mid', 'Medium'], ['high', 'Small tilts']], def: 0,
+        help: 'Lean your phone or tablet left and right to steer. Pick how far you want to lean. An iPhone asks for motion access the first time, and turning on rotation lock helps. The buttons, the arrow keys and your finger on the road always work too.' },
       SOUND] },
     bomber: { title: 'Setonator', opts: [
       { key: 'speed', label: 'Starting speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
@@ -3165,6 +3168,7 @@ window.onerror = function (msg, src, line) {
     var box = $('setup-opts'); box.innerHTML = '';
     MODES[mode].opts.forEach(function (o) {
       if (o === SOUND && !sfxOk(mode)) return;
+      if (o.trial && !betaOn()) return;   // options still on trial show only for the trial players (BETA_WHO)
       var div = document.createElement('div'); div.className = 'opt';
       div.innerHTML = '<div class="label">' + o.label + '</div><div class="seg"></div>' + (o.help ? '<div class="help">' + o.help + '</div>' : '');
       if (o === SOUND && (mode === 'slots' || mode === 'roul' || mode === 'ride')) div.querySelector('.help').textContent = 'Sound effects for this game. You can change this with the speaker button while you play too.';
@@ -4312,6 +4316,7 @@ window.onerror = function (msg, src, line) {
     if (rcRaf) { cancelAnimationFrame(rcRaf); rcRaf = 0; }
     if (bmRaf) { cancelAnimationFrame(bmRaf); bmRaf = 0; }
     if (game.mode === 'bomber') bmTiltStop();
+    if (game.mode === 'racer') rcTiltStop();
     Sfx.quiet();
     $('play-timebar').style.display = $('play-timebar2').style.display = 'none';
     $('play-overlay').classList.remove('show');
@@ -7051,6 +7056,7 @@ window.onerror = function (msg, src, line) {
     showScreen('racer');
     rcLayout(); rcFill(); rcRender(); rcStats();
     markStart();
+    rcTiltAsk();
     rcLoop();
   }
   function rcHands() {
@@ -7068,7 +7074,9 @@ window.onerror = function (msg, src, line) {
     if (!game || game.mode !== 'racer' || game.over) return;
     var dt = rcLast ? Math.min(100, ts - rcLast) : 16;
     rcLast = ts;
-    var run = !game.paused && !game.ending, slowed = game.slow > 0 ? 1 - 0.65 * game.slow / 1500 : 1;   // the engine follows the car's speed
+    if (game.paused) rcWasPaused = true;
+    else if (rcWasPaused) { rcWasPaused = false; rcTiltAsk(); }   // you may be holding it differently now
+    var run = !game.paused && !game.ending && !rcTilt.wait, slowed = game.slow > 0 ? 1 - 0.65 * game.slow / 1500 : 1;   // the engine follows the car's speed
     Sfx.loop('engine', run ? (game.count > 0 ? 0.6 : 1) : 0, game.count > 0 ? 0 : Math.min(1, rcSpeed() * slowed / 14));
     if (run) {
       if (game.fair) {   // always the same small steps, so a slow or fast screen can't change a close call
@@ -7081,6 +7089,48 @@ window.onerror = function (msg, src, line) {
     }
     rcRaf = requestAnimationFrame(rcFrame);
   }
+  // ---------- tilt to steer (user 2026-12-27; option on trial: only the BETA_WHO players see it) ----------
+  // Same as Setonator's: lean left and right, tap Ready to set the middle. No tip-to-dump here.
+  var rcTilt = { on: false, wait: false, now: null, zero: 0, at: null }, rcWasPaused = false;
+  function rcOnTilt(e) {
+    var lean = bmLean(e); if (lean === null) return;
+    rcTilt.now = lean.side;
+    if (!rcTilt.on || !game || game.mode !== 'racer') return;
+    var range = { low: 20, mid: 14, high: 9 }[game.opt.tilt] || 14, to = RC_W / 2 + (lean.side - rcTilt.zero) / range * (RC_W / 2);
+    to = Math.max(RC_CW / 2, Math.min(RC_W - RC_CW / 2, to));
+    rcTilt.at = rcTilt.at === null ? to : rcTilt.at + (to - rcTilt.at) * 0.35;   // smooths out shaky hands
+  }
+  function rcTiltStop() { window.removeEventListener('deviceorientation', rcOnTilt); rcTilt = { on: false, wait: false, now: null, zero: 0, at: null }; $('rc-tilt').className = 'bm-tilt'; }
+  function rcTiltAsk() {
+    rcTiltStop();
+    if (!game || game.mode !== 'racer' || !game.opt.tilt || game.opt.tilt === 'off' || game.noTilt || game.over) return;
+    rcTilt.wait = true;
+    $('rc-tilt').className = 'bm-tilt show';
+    $('rc-tilt-msg').textContent = 'Hold your phone or tablet the way you like to play, then tap Ready. That spot is straight ahead.';
+  }
+  function rcTiltGo() {
+    var g0 = game, T = rcTilt, msg = $('rc-tilt-msg');
+    var listen = function () {
+      if (rcTilt !== T || !T.wait) return;
+      window.addEventListener('deviceorientation', rcOnTilt);
+      var tries = 0;
+      (function look() {   // wait for the first reading
+        if (game !== g0 || rcTilt !== T || !T.wait) return;
+        if (T.now !== null) { T.zero = T.now; T.at = null; T.on = true; T.wait = false; $('rc-tilt').className = 'bm-tilt'; return; }
+        if (++tries < 15) { setTimeout(look, 100); return; }
+        window.removeEventListener('deviceorientation', rcOnTilt);
+        msg.textContent = window.isSecureContext === false ? 'Browsers only allow tilt on the website, not on the home PC link. You can still use the buttons or your finger.'
+          : 'No tilt signal from this device. You can still use the buttons or your finger.';
+      })();
+    };
+    var D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === 'function') {   // iPhone and iPad ask first, and only right after a tap
+      D.requestPermission().then(function (r) { if (r === 'granted') listen(); else msg.textContent = 'Motion access was turned down, so tilt can\'t work. You can still use the buttons or your finger.'; },
+        function () { msg.textContent = 'The motion question didn\'t open. Give Ready one quick tap.'; });
+    } else listen();
+  }
+  $('rc-tilt-go').onclick = rcTiltGo;
+  $('rc-tilt-no').onclick = function () { if (game) game.noTilt = 1; rcTiltStop(); };
   // Screens don't refresh in time with the steps, so the picture is drawn part-way between the last two steps: the road
   // glides instead of jerking. Only the drawing uses this; crashes and gates go by the steps.
   var RC_STEP = 16, rcOld = null;
@@ -7258,6 +7308,7 @@ window.onerror = function (msg, src, line) {
     var dir = (rcKeys.r || rcBtn.r ? 1 : 0) - (rcKeys.l || rcBtn.l ? 1 : 0), steer = (5.2 + 0.25 * game.level) * dt / 1000;
     if (dir) game.x += dir * steer;
     else if (rcPtr && rcPtr.tx != null) { var want = rcPtr.tx - RC_CW / 2, dx = want - game.x; game.x += Math.max(-steer, Math.min(steer, dx)); }
+    else if (rcTilt.on && rcTilt.at !== null) { var tw = rcTilt.at - RC_CW / 2, tdx = tw - game.x; game.x += Math.max(-steer * 1.3, Math.min(steer * 1.3, tdx)); }
     game.x = Math.max(0, Math.min(RC_W - RC_CW, game.x));
     if (game.inv > 0) game.inv = Math.max(0, game.inv - dt);
     game.objs.forEach(function (o) {
@@ -9874,7 +9925,7 @@ window.onerror = function (msg, src, line) {
         if (r.replay) h += '<p><button class="primary rp-mini rp-big" data-rp="' + r.replay + '">&#9654; Watch replay #' + r.replay + '</button></p>';
         var rows = [['Options', '<button class="link-btn" id="on-optbd">' + mixName(r.game_key, m ? MODES[m].title : r.mode) + ' &rsaquo;</button>']];
         if (mo && mo.opt && m) MODES[m].opts.forEach(function (o) {
-          if (!(o.key in mo.opt) || o === SOUND && !sfxOk(m)) return;
+          if (!(o.key in mo.opt) || o === SOUND && !sfxOk(m) || o.trial && !betaOn()) return;
           var c = o.choices.filter(function (x) { return x[0] === mo.opt[o.key]; })[0];
           if (c) rows.push([esc(o.label), esc(String(c[1]))]);
         });
