@@ -1907,6 +1907,42 @@ body.beta-on .mode-btn.beta-only { display: block; }
 /* Tablet: with Challenges showing, "What is a set?" has the top row to itself, so every row below is a full pair. */
 @media (min-width: 700px) { .mode-grid > .learn-btn.wide { grid-column: 1 / -1; } }
 
+/* Setpent (2026-12-27). --rcu = one cell. The cards you hold, the arrow pad and the points use Set-Man's looks (.mz-...). */
+.sp-field { position: absolute; --rcu: 50px; border-radius: 6px; background: #1c3a2a; box-shadow: 0 0 0 4px #4b7f5d; }
+.sp-clip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; border-radius: 6px; pointer-events: none; }
+#snake.sp-solid .sp-field { box-shadow: 0 0 0 5px #b5553c; }
+.sp-lawn, .sp-snake { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.sp-lawn path { fill: #214632; }
+.sp-snake path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sp-snake .edge { stroke: #2b5a0a; stroke-width: 7; } .sp-snake .skin { stroke: #82c91e; stroke-width: 5.8; } .sp-snake .spots { stroke: #ffe066; stroke-width: 1.8; stroke-dasharray: .1 5; }
+.sp-objs { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.sp-card, .sp-ben, .sp-head { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.sp-card i, .sp-ben i, .sp-head i, .sp-head b { position: absolute; display: block; font-style: normal; }
+.sp-card i { width: calc(var(--rcu) * .62); height: calc(var(--rcu) * .93); left: calc(var(--rcu) * -.31); top: calc(var(--rcu) * -.465); animation: mzpop .4s ease-out; }
+.sp-card svg, .sp-ben svg, .sp-head svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.sp-mine { z-index: 2; } .sp-mine i { width: calc(var(--rcu) * .54); height: calc(var(--rcu) * .81); left: calc(var(--rcu) * -.27); top: calc(var(--rcu) * -.405); filter: brightness(.58); animation: none; }
+.sp-mine.top i { filter: none; border-radius: calc(var(--rcu) * .07); box-shadow: 0 0 0 calc(var(--rcu) * .05) #ffd43b; }
+.sp-ben i { width: calc(var(--rcu) * .96); height: calc(var(--rcu) * .96); left: calc(var(--rcu) * -.48); top: calc(var(--rcu) * -.48); animation: mzpop .4s ease-out; }
+.sp-head { z-index: 3; } .sp-head i { width: calc(var(--rcu) * .94); height: calc(var(--rcu) * .94); left: calc(var(--rcu) * -.47); top: calc(var(--rcu) * -.47); }
+.sp-head .tongue { transform-origin: 50px 20px; animation: sptongue 1.6s linear infinite; }
+@keyframes sptongue { 0%, 70% { transform: scaleY(0); } 78%, 92% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+.sp-head b { display: none; width: calc(var(--rcu)); left: calc(var(--rcu) * -.5); top: calc(var(--rcu) * -1.35); text-align: center; line-height: 1; font-size: calc(var(--rcu) * .6); color: #ffd43b; text-shadow: 0 0 4px #000; }
+.sp-head.ready b { display: block; animation: spready .4s ease-in-out infinite alternate; }
+@keyframes spready { from { transform: translateY(12%); } to { transform: translateY(-12%); } }
+.sp-head.hurt i { opacity: .5; }
+.sp-fx { z-index: 5; }
+.sp-fx.poof i { width: calc(var(--rcu) * 1.3); height: calc(var(--rcu) * 1.3); left: calc(var(--rcu) * -.65); top: calc(var(--rcu) * -.65); border-radius: 50%; animation: bmboom .6s ease-out forwards; background-image: radial-gradient(circle, #fff 0, rgba(255,212,59,.85) 45%, rgba(255,212,59,0) 72%); }
+.sp-field.flash-bad::after { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 6; pointer-events: none; background: rgba(224,49,49,.45); animation: rcfl .5s ease-out forwards; }
+#snake:not(.sp-port) .mz-hud { justify-content: flex-start; padding-top: 8px; }
+#snake:not(.sp-port) .mz-note { font-size: 15px; }
+#snake.sp-off .mz-pad { display: none; }
+@media (min-width: 700px) { #snake.sp-port .mz-note, #snake.sp-port #snake-toast { font-size: 17px; } }
+#snake-toast { position: absolute; left: 4px; right: 4px; top: -2px; min-height: 100%; width: auto; max-width: none; transform: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center;
+  white-space: normal; padding: 4px 8px; border-radius: 12px; font-size: 14px; line-height: 1.2; pointer-events: none; }
+#snake.sp-port:not(.sp-off) #snake-toast { font-size: 12.5px; line-height: 1.15; padding: 3px 6px; }
+#sp-sign { width: max-content; max-width: 92%; box-sizing: border-box; top: 30%; padding: 8px 18px; }
+.mode-btn .sp-mi svg { width: 1.3em; height: 1.3em; vertical-align: middle; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1956,6 +1992,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-group="setcade" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#10052;&#65039;</i><b>Set It Snow</b><span>Cards snow down. Catch the sets before they land.</span></button>
   <button class="mode-btn" data-group="setcade" data-mode="bomber"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi bm-mi"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="24" r="14" fill="#212529" stroke="#868e96" stroke-width="1.5"/><path d="M12 18q2-4 6-5" fill="none" stroke="#adb5bd" stroke-width="2.5" stroke-linecap="round"/><path d="M27 13l4-4q3-3 5 0" fill="none" stroke="#d9c7a0" stroke-width="2.5"/><path d="M36 3l1 4 3 2-3 2-1 4-2-3-4 0 2-3-1-4 3 1z" fill="#ff922b"/></svg></i><b>Setonator <small class="beta">BETA</small></b><span>Big Bad Bomber Ben drops cards. Catch the sets.</span></button>
   <button class="mode-btn" data-group="setcade" data-mode="setman"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi mz-mi"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path class="cape" d="M42 24 Q14 34 4 78 Q18 70 24 80 Q32 70 44 76 Z" fill="#e03131" stroke="#5c0f0f" stroke-width="3" stroke-linejoin="round"/><g class="leg a"><path d="M42 74 L40 90 L51 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g class="leg b"><path d="M62 74 L62 90 L73 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="29" y="8" width="50" height="69" rx="10" fill="#ffd43b" stroke="#6b4c00" stroke-width="3.5"/><path d="M29 25 L79 25 L79 41 Q66 46 55 39 Q44 46 29 41 Z" fill="#1c3f94"/><ellipse cx="51" cy="33" rx="6.5" ry="6" fill="#fff"/><ellipse cx="70" cy="33" rx="6" ry="6" fill="#fff"/><circle cx="53.5" cy="33" r="3" fill="#111"/><circle cx="72" cy="33" r="3" fill="#111"/><path d="M50 49 Q61 57 71 48" fill="none" stroke="#6b4c00" stroke-width="3.5" stroke-linecap="round"/><path d="M54 58 L64 66 L54 74 L44 66 Z" fill="#fff" stroke="#e03131" stroke-width="3" stroke-linejoin="round"/></svg></i><b>Set-Man <small class="beta">BETA</small></b><span>Eat sets in the maze. Don't let the Bens catch you.</span></button>
+  <button class="mode-btn beta-only" data-group="setcade" data-mode="snake"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi sp-mi"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M12 88 H66 Q84 88 84 72 Q84 58 66 58 H36 Q20 58 20 44 Q20 30 36 30 H60" fill="none" stroke="#2b5a0a" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 88 H66 Q84 88 84 72 Q84 58 66 58 H36 Q20 58 20 44 Q20 30 36 30 H60" fill="none" stroke="#82c91e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 26 L98 22 M91 23.5 L97 30" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/><ellipse cx="66" cy="28" rx="20" ry="17" fill="#94d82d" stroke="#2b5a0a" stroke-width="4"/><circle cx="66" cy="20" r="6.5" fill="#fff" stroke="#2b5a0a" stroke-width="2"/><circle cx="68" cy="20" r="3" fill="#111"/><g stroke="#8a6d00" stroke-width="2"><rect x="4" y="70" width="19" height="28" rx="3" fill="#fff"/><rect x="29" y="70" width="19" height="28" rx="3" fill="#fff"/></g><path d="M13.5 76 l6 8 -6 8 -6 -8z" fill="#e03131"/><rect x="33" y="79" width="11" height="10" rx="5" fill="#5f3dc4"/></svg></i><b>Setpent <small class="beta">BETA</small></b><span>Eat cards, make sets, and mind your own tail.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
@@ -2047,6 +2084,15 @@ window.onerror = function (msg, src, line) {
   <button id="rc-right" class="rcb">&#9654;</button>
   <button id="rc-pause" class="rcb rcp">&#10074;&#10074; Pause</button>
   <div class="bm-tilt" id="rc-tilt"><div><p id="rc-tilt-msg"></p><button id="rc-tilt-go" class="primary">Ready</button><button id="rc-tilt-no">Play without tilt</button></div></div>
+</div>
+
+<div id="snake" class="screen">
+  <div class="bar" id="snake-bar"></div>
+  <div class="mz-area" id="sp-area">
+    <div class="sp-field" id="sp-field"><div class="sp-clip"><svg class="sp-lawn" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M10 0h10v10h-10zM30 0h10v10h-10zM50 0h10v10h-10zM70 0h10v10h-10zM90 0h10v10h-10zM0 10h10v10h-10zM20 10h10v10h-10zM40 10h10v10h-10zM60 10h10v10h-10zM80 10h10v10h-10zM10 20h10v10h-10zM30 20h10v10h-10zM50 20h10v10h-10zM70 20h10v10h-10zM90 20h10v10h-10zM0 30h10v10h-10zM20 30h10v10h-10zM40 30h10v10h-10zM60 30h10v10h-10zM80 30h10v10h-10zM10 40h10v10h-10zM30 40h10v10h-10zM50 40h10v10h-10zM70 40h10v10h-10zM90 40h10v10h-10zM0 50h10v10h-10zM20 50h10v10h-10zM40 50h10v10h-10zM60 50h10v10h-10zM80 50h10v10h-10zM10 60h10v10h-10zM30 60h10v10h-10zM50 60h10v10h-10zM70 60h10v10h-10zM90 60h10v10h-10zM0 70h10v10h-10zM20 70h10v10h-10zM40 70h10v10h-10zM60 70h10v10h-10zM80 70h10v10h-10zM10 80h10v10h-10zM30 80h10v10h-10zM50 80h10v10h-10zM70 80h10v10h-10zM90 80h10v10h-10zM0 90h10v10h-10zM20 90h10v10h-10zM40 90h10v10h-10zM60 90h10v10h-10zM80 90h10v10h-10z"/></svg><svg id="sp-snake" class="sp-snake" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"></svg><div class="sp-objs" id="sp-objs"></div></div><div class="rc-banner" id="sp-sign"></div></div>
+    <div class="mz-hud" id="sp-hud"><div class="mz-hand" id="sp-hand"></div><div class="mz-msgs"><div class="mz-note" id="sp-note"></div><div class="toast" id="snake-toast"></div></div></div>
+    <div class="mz-pad" id="sp-pad"><span class="p0">&#9650;</span><span class="p1">&#9654;</span><span class="p2">&#9660;</span><span class="p3">&#9664;</span></div>
+  </div>
 </div>
 
 <div id="setman" class="screen">
@@ -2226,7 +2272,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 17:34"; window.SET_BUILD = 168;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 17:48"; window.SET_BUILD = 169;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2661,7 +2707,7 @@ window.onerror = function (msg, src, line) {
   // To give another game sounds: add SOUND to its options and its key to SFX_MODES (with the sound the
   // volume slider tries out), add its sounds to LIB, call Sfx.play. Steady sounds (engine, wind) go through Sfx.loop.
   var SOUND = { key: 'sound', label: 'Sound effects', choices: [[false, 'Off'], [true, 'On']], def: 0, help: 'Sound effects for this game. You can change this on the Pause screen too.' };
-  var SFX_MODES = { setman: 'set2', bomber: 'splash', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
+  var SFX_MODES = { snake: 'set2', setman: 'set2', bomber: 'splash', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
     classic: 'found', sheet: 'found', build: 'found', levels: 'found', attack: 'found', memory: 'found', son: 'found', whack: 'found', split: 'found', square: 'solved' };
   var SND_BTN = { 'slot-sound': 'slot-snd', 'roul-sound': 'btn-rlsnd', 'ride-sound': 'btn-rdsnd' };   // games without a Pause: the speaker button that opens each sound box
   var SFX_ALL = true;   // everyone gets sound (user 2026-12-27); false = only the trial players (BETA_WHO)
@@ -3016,6 +3062,16 @@ window.onerror = function (msg, src, line) {
       { key: 'tilt', label: 'Tilt to steer', choices: [['off', 'Off'], ['low', 'Big tilts'], ['mid', 'Medium'], ['high', 'Small tilts']], def: 0,
         help: 'Lean your phone or tablet left and right to steer. Pick how far you want to lean. An iPhone asks for motion access the first time, and turning on rotation lock helps. The buttons, the arrow keys and your finger on the road always work too.' },
       SOUND] },
+    snake: { title: 'Setpent', opts: [
+      { key: 'speed', label: 'Starting speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
+        help: 'You get a little faster every level.' },
+      { key: 'walls', label: 'Edges', choices: [['open', 'Come out the other side'], ['solid', 'Solid walls']], def: 0,
+        help: 'With solid walls, running into an edge ends the game.' },
+      { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['card', 'Show the card you need']], def: 0,
+        help: 'Once you have two cards in your tail, the third spot shows the card that makes the set.' },
+      { key: 'hands', label: 'Arrow pad', choices: [['right', 'Right side'], ['left', 'Left side'], ['off', 'Hide it']], def: 0,
+        help: 'Swiping anywhere and the arrow keys always work too.' },
+      SOUND] },
     setman: { title: 'Set-Man', opts: [
       { key: 'speed', label: 'Speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
         help: 'How fast you and the Bens move. The Bens catch up with you a little more every level.' },
@@ -3306,6 +3362,14 @@ window.onerror = function (msg, src, line) {
       '<p><b>Melting:</b> a card that reaches the ground melts away over a few seconds. Until it is gone you can still use it in a set.</p><p><b>Piling up:</b> a card that falls onto a landed card sits on top of it. Only the bottom card melts; when it goes, the cards above drop down. A third card on a pile is too heavy: the bottom card is crushed and counts as melted.</p><p><b>Help</b> (option): the cards of a set get a pulsing icy blue outline. <b>Every set</b> lights up every card that is part of a set. <b>Lowest card\'s sets</b> lights up only the sets that use the card closest to the ground (a melting card counts as the lowest), so you know which one to save first.</p><p><b>The ground:</b> the game ends when 10 cards have melted away (5, 10 or 20, an option). A set with all 4 features different gives you one extra card back (an option, on to start).</p>' +
       '<h4>Scoring</h4><table class="howto-table"><tr><td>Each set</td><td>1 point for every feature that is different: 1 to 4 points</td></tr><tr><td>Wrong pick</td><td>Nothing lost, unless the Wrong guess penalty option is on (-1)</td></tr></table>' +
       '<h4>Levels and weather</h4><p>Every 10 sets is a new level: the snow falls faster and a few more cards are in the sky. With Weather on: level 3 brings clouds that drift across and hide cards (you can still tap them), level 5 wind blows every card at an angle, level 7 a blizzard sends each card its own way, and later levels mix them.</p>';
+      HOWTO.snake = '<h3>Setpent: how to play</h3><p>You are a snake in Ben\'s garden. Eat SET cards, and don\'t run into yourself.</p>' +
+      '<p><b>Your tail:</b> every card you eat joins the end of your tail. When the last three cards make a set, they vanish and you shrink again.</p>' +
+      '<p><b>Which card next?</b> Your first two cards can be any two. After that, only one card finishes the set with the <b>last two</b> in your tail (the ones with gold edges, also shown beside the board). It is always somewhere on the board.</p>' +
+      '<p><b>Wrong card:</b> it stays on your tail, and the last two are now different, so you need a different card. After a set, any older cards you still carry come up again. Make sets with them to get rid of them.</p>' +
+      '<p><b>Game over:</b> running into your own tail, or into Ben the gardener. The edges of the board are open: go out one side and you come in on the other (or make them solid walls, an option).</p>' +
+      '<h4>Scoring</h4><p>Each set scores 1 point for every feature that is different: 1 to 4 points.</p>' +
+      '<h4>Levels</h4><p>Five sets finish a level. Each level you get a little faster and one green piece longer, and there are more look-alike cards. The first gardener shows up on level 2, and more come later.</p>' +
+      '<h4>Moving</h4><p>Swipe anywhere, use the arrow pad, or use the arrow keys. You never stop, but you slow down for a moment each time you need a new card. You can choose two turns ahead. Space pauses.</p>';
       HOWTO.setman = '<h3>Set-Man: how to play</h3><p>Run through the maze and eat SET cards, while four Bens try to catch you.</p>' +
       '<p><b>Eat a set:</b> your first two cards can be any two. After that, only one card finishes the set. It is always somewhere in the maze, and there is always a way to it that doesn\'t touch another card. Find it, and steer around the wrong ones. Then start fresh with two new cards.</p>' +
       '<p><b>Wrong third card:</b> you lose the two cards you had, and the Bens speed up for a few seconds (or it costs a life, an option).</p>' +
@@ -3483,11 +3547,11 @@ window.onerror = function (msg, src, line) {
   // the longest value it can reach, and every item is put on a set line: all on one line if it fits, else name + buttons first
   // and the numbers below. Worked out again only when the screen, or what the bar holds, changes.
   function barRoom(id, now) {
-    var m = game.mode, o = game.opt, long = m === 'drop' || m === 'racer' || m === 'rain' || m === 'bomber' || m === 'setman';
+    var m = game.mode, o = game.opt, long = m === 'drop' || m === 'racer' || m === 'rain' || m === 'bomber' || m === 'setman' || m === 'snake';
     var n = function (x) { return String(x).replace(/[0-9]/g, '8'); };
     var most = function (list) { return list.reduce(function (a, b) { return b.length > a.length ? b : a; }); };
-    var t = { 'st-sets': m === 'split' ? '8 / 8' : long ? '888' : '88', 'st-streak': '88', 'st-lives': o.lives ? '88' : now, 'st-miss': '88', 'st-hits': '888', 'st-spins': '888', 'st-hands': '888',
-      'st-pts': m === 'drop' ? '88888' : m === 'racer' || m === 'rain' || m === 'bomber' || m === 'setman' ? '8888' : m === 'split' || m === 'square' ? '888.88' : (m === 'son' || m === 'build') && o.bonus ? '888.88' : '888',
+    var t = { 'st-sets': m === 'split' ? '8 / 8' : long ? '888' : '88', 'st-streak': '88', 'st-tail': '88', 'st-lives': o.lives ? '88' : now, 'st-miss': '88', 'st-hits': '888', 'st-spins': '888', 'st-hands': '888',
+      'st-pts': m === 'drop' ? '88888' : m === 'racer' || m === 'rain' || m === 'bomber' || m === 'setman' || m === 'snake' ? '8888' : m === 'split' || m === 'square' ? '888.88' : (m === 'son' || m === 'build') && o.bonus ? '888.88' : '888',
       'st-right': m === 'son' ? '888' : '88', 'st-q': n(o.count + ' / ' + o.count), 'st-sheet': n(o.sheets + ' / ' + o.sheets), 'st-found': o.showCount ? '88 / 88' : '88',
       'st-puz': n(o.puzzles + ' / ' + o.puzzles), 'st-ways': '888+', 'st-inlevel': '88 / 88', 'st-time': m === 'attack' ? '8:88' : '88s', 'clock': '88:88', 'st-dtime': '88:88', 'st-rtime': '88:88', 'st-ctime': '88:88',
       'st-level': m === 'levels' ? most(LEVEL_NAMES.concat('Insane 88')) + ' (88s)' : '88', 'st-deck': m === 'drop' ? '88 (8\u00d7)' : '88', 'st-cred': '88888', 'st-wallet': '888888' }[id];
@@ -4545,6 +4609,7 @@ window.onerror = function (msg, src, line) {
     if (rcRaf) { cancelAnimationFrame(rcRaf); rcRaf = 0; }
     if (bmRaf) { cancelAnimationFrame(bmRaf); bmRaf = 0; }
     if (mzRaf) { cancelAnimationFrame(mzRaf); mzRaf = 0; }
+    if (spRaf) { cancelAnimationFrame(spRaf); spRaf = 0; }
     if (game.mode === 'bomber') bmTiltStop();
     if (game.mode === 'racer') rcTiltStop();
     Sfx.quiet();
@@ -4611,6 +4676,16 @@ window.onerror = function (msg, src, line) {
       rows.push(['Cards that fell', game.fell]);
       rows.push(['Time', fmtTime(ms)]);
       if (game.sets) rows.push(['Average per set', (ms / game.sets / 1000).toFixed(1) + 's']);
+    } else if (game.mode === 'snake') {
+      rows.push(['Sets eaten', game.sets]);
+      rows.push(['Level reached', game.level + 1]);
+      rows.push(['Sets by features different', [1, 2, 3, 4].map(function (d) { return d + ': ' + game.byType[d]; }).join(', ')]);
+      rows.push(['Wrong cards', game.misses]);
+      rows.push(['Most cards in your tail', game.longest]);
+      rows.push(['Cards eaten', game.eaten]);
+      if (game.crash) rows.push(['What stopped you', { ben: 'Ben the gardener', wall: 'A wall', tail: 'Your own tail' }[game.crash]]);
+      rows.push(['Time', fmtTime(game.play)]);
+      if (game.sets) rows.push(['Average per set', (game.play / game.sets / 1000).toFixed(1) + 's']);
     } else if (game.mode === 'setman') {
       rows.push(['Sets eaten', game.sets]);
       rows.push(['Level reached', game.level + 1]);
@@ -4734,7 +4809,7 @@ window.onerror = function (msg, src, line) {
         // Perfect game (user, 2026-12-20): matched the deal's exact best, finished, no help. update52.sql pays 20000.
         if (game.dealExact && game.over && !game.quitEarly && !game.helps && game.points >= game.dealBest)
           rows.unshift(['&#127942; Perfect game!', me ? '+20,000 BenCoins' : 'Worth 20,000 BenCoins once saved under your name']);
-      } else if (game.mode !== 'son' && game.mode !== 'whack' && game.mode !== 'rain' && game.mode !== 'racer' && game.mode !== 'bomber' && game.mode !== 'setman') rows.unshift(['Best possible score', game.maxPoints]);
+      } else if (game.mode !== 'son' && game.mode !== 'whack' && game.mode !== 'rain' && game.mode !== 'racer' && game.mode !== 'bomber' && game.mode !== 'setman' && game.mode !== 'snake') rows.unshift(['Best possible score', game.maxPoints]);
     }
     if (game.pauses || game.resumes) rows.push(['Paused', (game.pauses || 0) + ' time' + (game.pauses === 1 ? '' : 's') +
       (game.resumes ? ' (saved and picked up later ' + (game.resumes === 1 ? 'once' : game.resumes + ' times') + ')' : '')]);
@@ -4993,7 +5068,7 @@ window.onerror = function (msg, src, line) {
   // the random numbers for everything after it. Now each part of these games (the 5th card to fall, the 2nd reshuffle,
   // road row 12...) has its own random numbers made from the deal's seed, so they come out the same for everyone.
   // game.fair is saved with a game and sent with a challenge: paused games and challenges from before this keep the old way.
-  var FAIR = { drop: 1, whack: 1, rain: 1, racer: 1, bomber: 1, setman: 1 }, dealSeed = 0, dealFair = 0, dealCond = null;
+  var FAIR = { drop: 1, whack: 1, rain: 1, racer: 1, bomber: 1, setman: 1, snake: 1 }, dealSeed = 0, dealFair = 0, dealCond = null;
   function fairDeal(tag, n, fn) {
     if (!game.fair) return fn();
     var keep = C.rngState(); C.seedRng(C.hashSeed(game.seed, tag, n));
@@ -5038,6 +5113,7 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'racer') startRacer(opt);
     else if (mode === 'bomber') startBomber(opt);
     else if (mode === 'setman') startSetman(opt);
+    else if (mode === 'snake') startSnake(opt);
     else if (mode === 'split') startSplit(opt);
     else if (mode === 'square') startSquare(opt);
     else startSheet(opt);
@@ -8748,6 +8824,348 @@ window.onerror = function (msg, src, line) {
   });
   window.addEventListener('resize', function () { if (mzLive()) setTimeout(function () { if (mzLive()) mzLayout(); }, 50); });
 
+  // ---------- Setpent (user 2026-12-27; the name may still change): a snake game with SET cards; mode key 'snake' ----------
+  // Every card you eat joins the end of your tail. When the last three make a set they vanish and you shrink. A wrong card just stays
+  // on, so the last two cards (gold edges) always say which card you need next. That card is always on the board, with a clean way to
+  // it (spFits). Running into yourself or a gardener Ben ends the game; the edges too, with that option on.
+  // The board is 10 x 10 cells on every screen, numbered 0 to 99 row by row.
+  // game.cells = where you are, head first: the head, game.body green pieces, then the tail cards. You move one cell at a time:
+  // game.from = where each piece came from, game.p = how far along it is (0 to 1).
+  var SP_N = 10, SP_STEP = 16, SP_GOAL = 5, SP_GRACE = 320, SP_SLOW = 1600, SP_BODY = 2, SP_DX = [0, 1, 0, -1], SP_DY = [-1, 0, 1, 0],
+    spRaf = 0, spLast = 0, spLeft = 0, spMix = 0, spEls = {}, spLay = null, spPtr = null, spWasPaused = false;
+  var SP_HEAD = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path class="tongue" d="M50 16 V0 M50 2 L42 -9 M50 2 L58 -9" fill="none" stroke="#ff4d6d" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M50 10 C74 10 88 34 86 60 C84 82 72 96 50 96 C28 96 16 82 14 60 C12 34 26 10 50 10 Z" fill="#94d82d" stroke="#2b5a0a" stroke-width="4"/><path d="M50 52 L62 70 L50 88 L38 70 Z" fill="#ffd43b" stroke="#2b5a0a" stroke-width="2.5"/>' +
+    '<circle cx="31" cy="42" r="12" fill="#fff" stroke="#2b5a0a" stroke-width="3"/><circle cx="69" cy="42" r="12" fill="#fff" stroke="#2b5a0a" stroke-width="3"/><circle cx="32" cy="38" r="5.5" fill="#111"/><circle cx="68" cy="38" r="5.5" fill="#111"/><path d="M43 20 v3 M57 20 v3" stroke="#2b5a0a" stroke-width="4" stroke-linecap="round"/></svg>';
+  var SP_DEFS = '<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><symbol id="sp-ben" viewBox="0 0 100 100"><image href="' + RC_BEN + '" xlink:href="' + RC_BEN + '" width="100" height="100"/></symbol></defs></svg>';
+  // A gardener Ben: straw hat, standing in a bush.
+  var SP_BEN = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><circle cx="50" cy="52" r="46" fill="#7a4a21" stroke="#2f1a08" stroke-width="3"/><use href="#sp-ben" xlink:href="#sp-ben" x="14" y="18" width="72" height="72"/>' +
+    '<ellipse cx="50" cy="27" rx="46" ry="10" fill="#e9b949" stroke="#7a5200" stroke-width="3"/><path d="M27 26 Q28 2 50 2 Q72 2 73 26 Q50 33 27 26 Z" fill="#f3cf6b" stroke="#7a5200" stroke-width="3"/><path d="M27 22 Q50 30 73 22" fill="none" stroke="#c92a2a" stroke-width="6"/>' +
+    '<path d="M4 84 Q8 72 20 77 Q26 68 38 77 Q50 68 62 77 Q74 68 80 77 Q92 72 96 84 Q92 99 50 99 Q8 99 4 84 Z" fill="#2f9e44" stroke="#0f3d1a" stroke-width="3"/></svg>';
+
+  function spNext(x, d) {   // the cell on that side, or -1 for a solid edge
+    var c = x % SP_N + SP_DX[d], r = Math.floor(x / SP_N) + SP_DY[d];
+    if (game.opt.walls === 'solid' && (c < 0 || r < 0 || c >= SP_N || r >= SP_N)) return -1;
+    return (r + SP_N) % SP_N * SP_N + (c + SP_N) % SP_N;
+  }
+  function spFar(a, b) {
+    var x = Math.abs(a % SP_N - b % SP_N), y = Math.abs(Math.floor(a / SP_N) - Math.floor(b / SP_N));
+    if (game.opt.walls !== 'solid') { x = Math.min(x, SP_N - x); y = Math.min(y, SP_N - y); }
+    return x + y;
+  }
+  function spLen() { return 1 + game.body + game.tail.length; }
+  function spLevel() {   // how hard the level is
+    var l = game.level, k = { slow: 0.72, normal: 1, fast: 1.35 }[game.opt.speed] || 1;
+    return { speed: 3 * k * Math.min(2, 1 + 0.08 * l), cards: Math.min(12, 8 + Math.floor(l / 2)), near: Math.min(0.75, 0.2 + 0.08 * l), bens: Math.min(5, Math.floor((l + 1) / 2)) };
+  }
+  function startSnake(opt) {
+    var mid = SP_N * 6 + 4;
+    game = { mode: 'snake', opt: opt, seed: dealSeed, fair: dealFair, start: Date.now(), over: false, noStreak: true, points: 0, sets: 0, misses: 0, level: 0, inLevel: 0,
+      cells: [mid, mid + SP_N, mid + 2 * SP_N], from: [mid, mid + SP_N, mid + 2 * SP_N], p: 1, at: 1, dir: 0, turns: [], stuck: 0, body: SP_BODY, grow: 0, tail: [], cards: [], bens: [], fx: [],
+      deals: 0, nextId: 1, play: 0, wait: 2600, slow: 0, eaten: 0, longest: 0, byType: { 1: 0, 2: 0, 3: 0, 4: 0 }, penalty: 0, maxPoints: 0, log: [] };
+    bar('snake', [['Score', 'st-pts', 0], ['Sets', 'st-sets', 0], ['Level', 'st-level', 1], ['Tail', 'st-tail', 0]], [['btn-spkend', 'End']]);
+    $('btn-spkend').onclick = function () { endGame('Game over', true); };
+    var m = $('snake-msg'); if (m) m.removeAttribute('id');   // messages show under the cards you hold, never over the board or the arrows
+    spClear();
+    showScreen('snake');
+    spDeal(); spLayout(); spStats(); spHand(); markStart();
+    spBanner('Level 1', 'Eat two cards, then the one that makes a set');
+    spLoop();
+  }
+  function spClear() {
+    spEls = {}; spPtr = null; spLeft = 0; spMix = 0; spWasPaused = false;
+    $('sp-objs').innerHTML = SP_DEFS; $('sp-snake').innerHTML = '';
+    var b = $('sp-sign'); b.className = 'rc-banner'; b.innerHTML = '';
+    var h = game.opt.hands || 'right', s = $('snake');
+    s.classList.toggle('sp-off', h === 'off'); s.classList.toggle('sp-solid', game.opt.walls === 'solid');
+  }
+
+  // ---------- cards ----------
+  function spNeed() { var t = game.tail, n = t.length; return n > 1 ? C.third(t[n - 2].card, t[n - 1].card) : null; }
+  function spOut(card) { return game.cards.some(function (o) { return C.sameCard(o.card, card); }); }
+  function spHeld(card) { return game.tail.some(function (o) { return C.sameCard(o.card, card); }); }
+  function spCell(x) { for (var i = 0; i < game.cards.length; i++) if (game.cards[i].x === x) return game.cards[i]; return null; }
+  // With something new at cell x (a card or a Ben), is every other cell still in one piece, and can you get in and out of every card?
+  // Your own tail doesn't count, because it moves.
+  function spFits(x) {
+    var full = {}, seen = {}, q = [], i, d, y, n = 1, ways;
+    game.cards.forEach(function (o) { full[o.x] = 1; n++; }); game.bens.forEach(function (b) { full[b] = 2; n++; }); full[x] = 1;
+    for (i = 0; i < SP_N * SP_N && !q.length; i++) if (!full[i]) { q.push(i); seen[i] = 1; }
+    for (i = 0; i < q.length; i++) for (d = 0; d < 4; d++) { y = spNext(q[i], d); if (y >= 0 && !seen[y] && !full[y]) { seen[y] = 1; q.push(y); } }
+    if (q.length !== SP_N * SP_N - n) return false;
+    for (var k in full) { for (d = ways = 0; d < 4; d++) { y = spNext(+k, d); if (y >= 0 && seen[y]) ways++; } if (ways < 2) return false; }
+    return true;
+  }
+  // An empty cell for a card (must = the card you need: it always gets a place) or a Ben.
+  function spSpot(away, must) {
+    var cells = [], head = game.cells[0], x, i, d, y;
+    for (x = 0; x < SP_N * SP_N; x++) if (game.cells.indexOf(x) < 0 && game.bens.indexOf(x) < 0 && !spCell(x)) cells.push(x);
+    var ahead = []; for (y = head, i = 0; i < 4 && y >= 0; i++) { y = spNext(y, game.dir); ahead.push(y); }   // never right in front of you
+    C.shuffle(cells);
+    for (; away > 1; away--) for (i = 0; i < cells.length; i++) {
+      x = cells[i];
+      if (spFar(x, head) < away || ahead.indexOf(x) >= 0) continue;
+      for (d = 0; d < 4; d++) { y = spNext(x, d); if (y >= 0 && (spCell(y) || game.bens.indexOf(y) >= 0)) break; }
+      if (d === 4 && spFits(x)) return x;
+    }
+    if (must) for (away = 2; away >= 0; away--) for (i = 0; i < cells.length; i++) if (spFar(cells[i], head) > away && (!away || spFits(cells[i]))) return cells[i];
+    return -1;
+  }
+  // A card that is not out yet. like = make it a look-alike of that card (one feature different).
+  function spCard(like, more) {
+    for (var i = 0; i < 400; i++) {
+      var c = { n: Math.floor(C.rng() * 3), s: Math.floor(C.rng() * 3), c: Math.floor(C.rng() * 3), f: Math.floor(C.rng() * 3) };
+      if (like && i < 12) { c = { n: like.n, s: like.s, c: like.c, f: like.f }; var k = C.ATTRS[Math.floor(C.rng() * 4)]; c[k] = (c[k] + 1 + Math.floor(C.rng() * 2)) % 3; }
+      if (!spOut(c) && !spHeld(c) && !(like && C.sameCard(c, like)) && !more.some(function (m) { return C.sameCard(m, c); })) return c;
+    }
+    return null;
+  }
+  // Fills the board up again. While you need one certain card, three new cards come in and the oldest ones go, whether or not the card
+  // you need was out already: that way a new card says nothing by itself.
+  function spDeal() {
+    game.deals++;
+    fairDeal('snake', game.deals, function () {
+      var L = spLevel(), need = spNeed(), more = [], c, gone, is = function (o) { return need && C.sameCard(o.card, need); };
+      game.cards = game.cards.filter(function (o) { return is(o) || !spHeld(o.card); });   // the card you need can be a second copy of one in your tail
+      if (need) {
+        if (!spOut(need)) more.push(need);
+        while (more.length < 3) { c = spCard(C.rng() < L.near ? need : null, more); if (!c) break; if (!C.sameCard(c, need)) more.push(c); }
+        C.shuffle(more);
+      } else while (game.cards.length + more.length < L.cards) { c = spCard(null, more); if (!c) break; more.push(c); }
+      gone = game.cards.length + more.length - L.cards;
+      game.cards = game.cards.filter(function (o) { return is(o) || gone-- <= 0; });
+      more.sort(function (a, b) { return need ? (C.sameCard(b, need) ? 1 : 0) - (C.sameCard(a, need) ? 1 : 0) : 0; });   // the needed one picks its place first
+      more.forEach(function (m) {
+        var must = !!need && C.sameCard(m, need), x = spSpot(3, must);
+        while (x < 0 && must && game.cards.length) { game.cards.shift(); x = spSpot(3, true); }
+        if (x >= 0) game.cards.push({ id: game.nextId++, card: m, x: x });
+      });
+    });
+  }
+  function spMs() { return Math.round(game.play / 100) / 10; }
+  function spEat(o) {
+    var t = game.tail, need = spNeed(), n = t.length, last = [n > 1 ? t[n - 2].card : null, n ? t[n - 1].card : null, o.card];
+    game.cards.splice(game.cards.indexOf(o), 1); game.eaten++;
+    if (need && C.sameCard(o.card, need)) {
+      var pts = C.diffCount(last[0], last[1]), at = spLen() - 1;
+      [at, at - 1].forEach(function (i) { if (game.cells[i] !== undefined) spFx('poof', game.cells[i], 600); });
+      t.length = n - 2; if (game.cells.length > spLen()) { game.cells.length = game.from.length = spLen(); }
+      game.sets++; game.inLevel++; game.points += pts; game.byType[pts]++;
+      collect(last[0], last[1], last[2]); onRight();
+      game.log.push({ at: spMs(), set: last.map(cardId), pts: pts });
+      game.show = { cards: last, ok: true, ms: 1400 };
+      spFx('pts', game.cells[0], 1100, '+' + pts); Sfx.play('munch', 2); Sfx.play('set' + pts);
+      toast('snake', (pts === 4 ? 'All 4 different! +' : 'Set! +') + pts, 'good', 1300);
+      if (game.inLevel >= SP_GOAL) spLevelUp();
+    } else {
+      t.push({ id: game.nextId++, card: o.card }); game.longest = Math.max(game.longest, t.length);
+      if (need) {
+        game.misses++; onWrong(); Sfx.play('wrong');
+        game.log.push({ at: spMs(), wrong: last.map(cardId) });
+        toast('snake', 'Not a set: ' + whyNot(last[0], last[1], last[2]).split(':')[0].toLowerCase() + '. Your tail grows!', 'bad', 2200);
+      } else Sfx.play('munch', t.length);
+    }
+    if (spNeed()) game.slow = SP_SLOW;   // a moment to look for the next card
+    spDeal(); spStats(); spHand(); markStart();
+  }
+  function spLevelUp() {
+    game.level++; game.inLevel = 0; game.grow++; game.wait = 2400;
+    var more = spLevel().bens - game.bens.length;
+    fairDeal('snakeben', game.level, function () { for (var x; more > 0; more--) { x = spSpot(4, false); if (x >= 0) game.bens.push(x); } });
+    Sfx.play('level');
+    spBanner('Level ' + (game.level + 1), game.level === 1 ? 'Mind the gardener! And you grew a bit.' : 'A little faster, a little longer');
+  }
+
+  // ---------- one step ----------
+  function spLoop() { if (!spRaf) { spLast = 0; spRaf = requestAnimationFrame(spFrame); } }
+  function spFrame(ts) {
+    spRaf = 0;
+    if (!game || game.mode !== 'snake' || game.over) return;
+    var dt = spLast ? Math.min(100, ts - spLast) : 16;
+    spLast = ts;
+    if (game.paused) spWasPaused = true;
+    else {
+      if (spWasPaused) { spWasPaused = false; if (!game.ending) game.wait = Math.max(game.wait, 1200); }   // a moment to find your place again
+      spLeft += dt;
+      while (spLeft >= SP_STEP && !game.over) { spLeft -= SP_STEP; spTick(SP_STEP); }
+      spMix = spLeft;
+      if (!game.over) spRender();
+    }
+    if (!game.over) spRaf = requestAnimationFrame(spFrame);
+  }
+  function spPace() { return spLevel().speed * (game.slow > 0 ? 0.6 : 1) / 1000; }   // cells per ms
+  function spTick(dt) {
+    game.play += dt;
+    game.fx.forEach(function (f) { f.ms -= dt; }); game.fx = game.fx.filter(function (f) { return f.ms > 0; });
+    if (game.show) { game.show.ms -= dt; if (game.show.ms <= 0) { game.show = null; spHand(); } }
+    if (game.ending) return;
+    if (game.wait > 0) { game.wait -= dt; return; }
+    if (game.slow > 0) game.slow -= dt;
+    game.p += spPace() * dt;
+    if (game.p < 1) return;
+    if (!game.at) {
+      game.at = 1; var o = spCell(game.cells[0]);
+      if (o) { spEat(o); if (game.wait > 0) { game.p = 1; return; } }
+    }
+    var d = game.turns.length ? game.turns[0] : game.dir, why = spBlocked(d);
+    if (why) {   // a split second to turn away
+      game.p = 1; game.stuck += dt;
+      if (game.stuck >= SP_GRACE) spCrash(why);
+      return;
+    }
+    game.turns.shift(); game.stuck = 0; spStep(d);
+  }
+  function spBlocked(d) {
+    var x = spNext(game.cells[0], d), i = game.cells.indexOf(x);
+    if (x < 0) return 'wall';
+    if (game.bens.indexOf(x) >= 0) return 'ben';
+    return i >= 0 && !(i === game.cells.length - 1 && !game.grow && game.cells.length >= spLen()) ? 'tail' : '';   // the last piece moves out of the way in time
+  }
+  function spStep(d) {
+    var old = game.cells, i, from = [], grew = game.grow > 0, was = game.body;
+    if (grew) { game.grow--; game.body++; }
+    game.cells = [spNext(old[0], d)].concat(old); if (game.cells.length > spLen()) game.cells.length = spLen();
+    for (i = 0; i < game.cells.length; i++) from.push(old[i] === undefined || grew && i > was ? game.cells[i] : old[i]);   // a new green piece: the cards wait one step
+    game.from = from; game.dir = d; game.p = Math.min(0.9, game.p - 1); game.at = 0;
+  }
+  function spGo(d) {
+    if (!spLive() || game.paused || game.ending) return;
+    var q = game.turns, back = function (a, b) { return (a + 2) % 4 === b; };
+    if (game.stuck > 0 || game.wait > 0) { if (!back(d, game.dir)) game.turns = [d]; return; }
+    var last = q.length ? q[q.length - 1] : game.dir;
+    if (d === last) return;
+    if (back(d, last)) { if (q.length) { q.pop(); if (d !== (q.length ? q[q.length - 1] : game.dir)) q.push(d); } return; }   // changed your mind
+    if (q.length < 2) q.push(d); else q[1] = d;
+  }
+  function spCrash(why) {
+    game.ending = true; game.crash = why;
+    spFx('ouch', game.cells[0], 900); spFlash(); Sfx.play('caught'); if (why === 'ben') Sfx.play('heehee');
+    spBanner(why === 'ben' ? 'Caught!' : 'Crash!', { ben: 'Ben the gardener got you', wall: 'You hit the wall', tail: 'You ran into your own tail' }[why]);
+    var g0 = game;
+    setTimeout(function () { if (game === g0 && !game.over) { game.ending = false; endGame(why === 'ben' ? 'Caught!' : 'Crash!'); } }, 2000);
+  }
+
+  // ---------- drawing ----------
+  function spFx(k, x, ms, txt) { game.fx.push({ id: 'f' + game.nextId++, k: k, x: x, ms: ms, txt: txt || '' }); }
+  function spLayout() {
+    var area = $('sp-area'), s = $('snake'); if (!area || !game) return;
+    var W = area.clientWidth, H = area.clientHeight, port = W < H * 1.15;
+    s.classList.toggle('sp-port', port);
+    var hud = port ? Math.max(146, Math.min(300, H - W + 6)) : 0, side = port ? 0 : Math.max(140, Math.min(320, W * 0.22));
+    var u = Math.floor(Math.min((W - 12 - 2 * side) / SP_N, (H - 12 - hud) / SP_N)), f = u * SP_N, x = Math.round((W - f) / 2), y = port ? 6 : Math.round((H - f) / 2);
+    spLay = { u: u };
+    var v = $('sp-field'); v.style.width = v.style.height = f + 'px'; v.style.left = x + 'px'; v.style.top = y + 'px';
+    v.style.setProperty('--rcu', u + 'px');
+    // The cards you need to match sit on one side (or under the board), the arrows on the other.
+    var box = port ? { w: W / 2, h: Math.min(260, H - f - 14) } : { w: x - 10, h: Math.min(320, H - 12) }, off = (game.opt.hands || 'right') === 'off', left = game.opt.hands === 'left';
+    var pad = $('sp-pad'), hand = $('sp-hud'), size = Math.floor(Math.min(box.w - 8, box.h - 8, 250)), hw = off && port ? W : box.w;
+    var put = function (el, w, h, onLeft) { el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = (port ? onLeft ? 0 : W - w : onLeft ? 4 : W - w - 4) + 'px'; };
+    put(pad, size, size, left); pad.style.top = (port ? f + 12 + (box.h - size) / 2 : H - size - Math.min(24, (H - size) / 2)) + 'px';
+    if (port) pad.style.left = (left ? (W / 2 - size) / 2 : W / 2 + (W / 2 - size) / 2) + 'px';
+    pad.style.setProperty('--pad', size + 'px');
+    put(hand, hw, port ? box.h : Math.min(H, 330), !left || off); hand.style.top = (port ? f + 12 : Math.max(0, (H - 330) / 5)) + 'px';
+    hand.style.setProperty('--slot', Math.floor(Math.min((hw - 22) / 3.3, (port ? box.h - 74 : 230) / 1.5, 92)) + 'px');
+    spEls = {}; $('sp-objs').innerHTML = SP_DEFS; spRender();
+  }
+  function spXY(x) { return [x % SP_N, Math.floor(x / SP_N)]; }
+  // On the way from cell a to cell b. Through an edge, it goes out on one side and comes in on the other halfway.
+  function spBetween(a, b, p) {
+    var u = spXY(a), v = spXY(b), out = [];
+    for (var i = 0; i < 2; i++) { var d = v[i] - u[i]; if (Math.abs(d) > 1) d = d > 0 ? -1 : 1; var z = u[i] + d * p; out.push(z < -0.5 ? z + SP_N : z > SP_N - 0.5 ? z - SP_N : z); }
+    return out;
+  }
+  // The green body: one line through the middle of all your cells, from the moving head to the moving end.
+  function spLine(p) {
+    var cs = game.cells, n = cs.length, pts = [spBetween(game.from[0], cs[0], p)], d = '', i, k, at = function (v) { return (v * 10 + 5).toFixed(1); };
+    for (i = 1; i < n; i++) pts.push(spXY(cs[i]));
+    if (n > 1) pts.push(spBetween(game.from[n - 1], cs[n - 1], p));
+    for (i = 0; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i];
+      if (!a) { d = 'M' + at(b[0]) + ' ' + at(b[1]); continue; }
+      k = Math.abs(a[0] - b[0]) > 2 ? 0 : Math.abs(a[1] - b[1]) > 2 ? 1 : -1;
+      if (k >= 0) {   // through an edge: draw it off both sides
+        var s = a[k] < b[k] ? -SP_N : SP_N, b2 = b.slice(), a2 = a.slice(); b2[k] += s; a2[k] -= s;
+        d += 'L' + at(b2[0]) + ' ' + at(b2[1]) + 'M' + at(a2[0]) + ' ' + at(a2[1]);
+      }
+      d += 'L' + at(b[0]) + ' ' + at(b[1]);
+    }
+    return d;
+  }
+  function spRender() {
+    if (!spLay || !game || game.mode !== 'snake') return;
+    var u = spLay.u, box = $('sp-objs'), seen = {}, still = game.wait > 0 || game.ending || game.stuck > 0, p = Math.max(0, Math.min(1, game.p + (still ? 0 : spMix * spPace())));
+    var make = function (id, cls, html) { var el = spEls[id]; seen[id] = 1; if (!el) { el = spEls[id] = document.createElement('div'); el.innerHTML = html(); box.appendChild(el); } if (el.className !== cls) el.className = cls; return el; };
+    var put = function (el, at, turn) { var t = 'translate(' + ((at[0] + 0.5) * u).toFixed(1) + 'px,' + ((at[1] + 0.5) * u).toFixed(1) + 'px)' + (turn === undefined ? '' : ' rotate(' + turn + 'deg)'); if (el.spT !== t) { el.spT = t; el.style.transform = t; } };
+    var d = spLine(p), snake = $('sp-snake');
+    if (snake.children.length !== 3) snake.innerHTML = '<path class="edge"/><path class="skin"/><path class="spots"/>';
+    if (snake.spD !== d || !snake.children[0].getAttribute('d')) { snake.spD = d; for (var i = 0; i < 3; i++) snake.children[i].setAttribute('d', d); }
+    game.cards.forEach(function (o) { put(make('c' + o.id, 'sp-card', function () { return '<i>' + C.cardSVG(o.card) + '</i>'; }), spXY(o.x)); });
+    game.bens.forEach(function (b) { put(make('b' + b, 'sp-ben', function () { return '<i>' + SP_BEN + '</i>'; }), spXY(b)); });
+    game.tail.forEach(function (o, i) {
+      var k = 1 + game.body + i; if (game.cells[k] === undefined) return;   // it shows once you have moved on a cell
+      put(make('t' + o.id, 'sp-card sp-mine' + (i >= game.tail.length - 2 ? ' top' : ''), function () { return '<i>' + C.cardSVG(o.card) + '</i>'; }), spBetween(game.from[k], game.cells[k], p));
+    });
+    var face = game.wait > 0 && game.turns.length ? game.turns[0] : game.dir;
+    put(make('head', 'sp-head' + (game.wait > 0 && !game.ending ? ' ready' : '') + (game.ending ? ' hurt' : ''), function () { return '<i>' + SP_HEAD + '</i><b>&#9650;</b>'; }), spBetween(game.from[0], game.cells[0], p), face * 90);
+    game.fx.forEach(function (f) { put(make(f.id, 'mz-fx sp-fx ' + f.k, function () { return '<i>' + f.txt + '</i>'; }), spXY(f.x)); });
+    for (var id in spEls) if (!seen[id]) { if (spEls[id].parentNode) spEls[id].parentNode.removeChild(spEls[id]); delete spEls[id]; }
+  }
+  function spHand() {
+    var t = game.tail, n = t.length, cs = game.show ? game.show.cards : t.slice(-2).map(function (o) { return o.card; }), need = spNeed(), h = '', i;
+    for (i = 0; i < 3; i++) {
+      var tip = i === 2 && !cs[2] && need && game.opt.hint === 'card';
+      h += '<div class="mz-slot' + (cs[i] ? ' full' : '') + (tip ? ' tip' : '') + '">' + (cs[i] ? C.cardSVG(cs[i]) : tip ? C.cardSVG(need) : i === 2 && need ? '?' : '') + '</div>';
+    }
+    $('sp-hand').className = 'mz-hand' + (game.show ? ' ok' : '');
+    $('sp-hand').innerHTML = h;
+    for (h = '', i = 0; i < SP_GOAL; i++) h += '<i' + (i < game.inLevel ? ' class="on"' : '') + '></i>';
+    $('sp-note').innerHTML = '<b>' + (need ? 'Find the card that makes the set' : n ? 'Eat any second card' : 'Eat any card') + '</b><span>Next level ' + h + '</span>';
+  }
+  function spStats() { setStat('st-pts', game.points); setStat('st-sets', game.sets); setStat('st-level', game.level + 1); setStat('st-tail', game.tail.length); }
+  function spBanner(big, small) {
+    var b = $('sp-sign');
+    b.innerHTML = '<b>' + big + '</b><span>' + small + '</span>'; b.className = 'rc-banner show';
+    clearTimeout(spBanner.t); spBanner.t = setTimeout(function () { b.className = 'rc-banner'; }, 1500);
+  }
+  function spFlash() {
+    var f = $('sp-field'); f.classList.remove('flash-bad'); void f.offsetWidth; f.classList.add('flash-bad');
+    clearTimeout(spFlash.t); spFlash.t = setTimeout(function () { f.classList.remove('flash-bad'); }, 500);
+  }
+
+  // ---------- controls: swipe, the arrow pad, arrow keys ----------
+  function spLive() { return game && game.mode === 'snake' && !game.over && $('snake').classList.contains('active'); }
+  function spPad(e) {   // the whole pad is one button, so your thumb can slide from arrow to arrow
+    var r = $('sp-pad').getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < r.width * 0.1) return;
+    var d = mzWay(dx, dy); if (d === spPad.d) return;
+    spPad.d = d; $('sp-pad').className = 'mz-pad d' + d; spGo(d);
+  }
+  $('sp-pad').addEventListener('pointerdown', function (e) { if (!spLive()) return; e.preventDefault(); e.stopPropagation(); spPad.d = -1; spPad.id = e.pointerId; try { this.setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ } spPad(e); });
+  $('sp-pad').addEventListener('pointermove', function (e) { if (spPad.id === e.pointerId && spLive()) spPad(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { $('sp-pad').addEventListener(ev, function (e) { if (spPad.id === e.pointerId) { spPad.id = null; this.className = 'mz-pad'; } }); });
+  // Swipe anywhere else. You can keep your finger down and swipe again and again.
+  $('sp-area').addEventListener('pointerdown', function (e) {
+    if (!spLive() || e.target.closest && e.target.closest('button')) return;
+    e.preventDefault(); spPtr = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { this.setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ }
+  });
+  $('sp-area').addEventListener('pointermove', function (e) {
+    if (!spPtr || spPtr.id !== e.pointerId) return;
+    var dx = e.clientX - spPtr.x, dy = e.clientY - spPtr.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    spPtr.x = e.clientX; spPtr.y = e.clientY; spGo(mzWay(dx, dy));
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { $('sp-area').addEventListener(ev, function (e) { if (spPtr && spPtr.id === e.pointerId) spPtr = null; }); });
+  document.addEventListener('keydown', function (e) {
+    if (!spLive()) return;
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key, d = { ArrowUp: 0, w: 0, ArrowRight: 1, d: 1, ArrowDown: 2, s: 2, ArrowLeft: 3, a: 3 }[k];
+    if (d !== undefined) { if (!e.repeat) spGo(d); }
+    else if (k === ' ' || k === 'Spacebar' || k === 'p' || k === 'Escape') { if (!e.repeat && !game.ending) pauseGame(); }
+    else return;
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+  window.addEventListener('resize', function () { if (spLive()) setTimeout(function () { if (spLive()) spLayout(); }, 50); });
+
   var sonTick = null;
   function sonFake(kind) {
     var deck = C.shuffle(C.makeDeck()), a = deck[0], b = deck[1], t = C.third(a, b);
@@ -9394,6 +9812,8 @@ window.onerror = function (msg, src, line) {
       extra: function () { return { sets: game.sets, lowMiss: game.sets ? game.misses : null, lowAvg: secsPer(game.sets) }; } },
     rain: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most 4-different sets', 'four']],
       extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4] }; } },
+    snake: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most 4-different sets', 'four']],
+      extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4], wrong: game.misses, longest: game.longest }; } },
     setman: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most Bens caught', 'bens']],
       extra: function () { return { level: game.level + 1, sets: game.sets, bens: game.bensEaten, four: game.byType[4], wrong: game.misses, caught: game.caught }; } },
     bomber: { cols: [['Highest wave', 'level'], ['Most sets', 'sets'], ['Most 4-different sets', 'four']],
@@ -9585,6 +10005,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
     if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
     if (mode === 'racer') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' crashes', o.wrong === 'crash' ? 'wrong gate = crash' : o.wrong ? 'wrong gate -' + o.wrong : 'wrong gate 0', { easy: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes', o.extra === false ? 'no extra cars' : '', o.hint === 'on' ? 'help: set gates' : '');
+    if (mode === 'snake') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.walls === 'solid' ? 'solid walls' : 'open edges', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'setman') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed], o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'bomber') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.wrong === 'danger' ? 'wrong card = danger' : '', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { xslow: 'Extra slow', slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
@@ -11099,7 +11520,7 @@ window.onerror = function (msg, src, line) {
   // ---------- Game recording and replays ----------
   // While a game runs, its screen is snapshotted (card pictures shortened to a code) whenever it changes.
   // Pieces of HTML are stored once in a pool; each frame only keeps what changed since the frame before.
-  var REC_SCREENS = { roul: 1, setman: 1, bomber: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
+  var REC_SCREENS = { roul: 1, snake: 1, setman: 1, bomber: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
   function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && !betaMode(game.mode) && (!Rec || !Rec.on || Rec.game !== game)) recStart(id); }
   var Rec = { on: false }, recObs = window.MutationObserver ? new MutationObserver(function () {
     if (!Rec.on || Rec.wait) return;
@@ -11149,9 +11570,9 @@ window.onerror = function (msg, src, line) {
   // The longer games can be paused (clock stopped, cards hidden). Signed-in players can also save the paused game
   // and pick it up later, on any device, for 7 days. The database allows several paused games per game (update28.sql);
   // the app keeps one per game for now. Finished games carry extra.paused / extra.resumed ("pause used"), boards don't split.
-  var PAUSABLE = { racer: 1, setman: 1, bomber: 1, rain: 1, classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
-  var BAR_OF = { racer: 'racer', setman: 'setman', bomber: 'bomber', rain: 'rain', build: 'build', son: 'son', whack: 'whack', square: 'sq' };
-  var END_BTNS = ['btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend', 'btn-rnend', 'btn-rcend', 'btn-bmend', 'btn-mzend', 'btn-dend'];
+  var PAUSABLE = { racer: 1, snake: 1, setman: 1, bomber: 1, rain: 1, classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
+  var BAR_OF = { racer: 'racer', snake: 'snake', setman: 'setman', bomber: 'bomber', rain: 'rain', build: 'build', son: 'son', whack: 'whack', square: 'sq' };
+  var END_BTNS = ['btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend', 'btn-rnend', 'btn-rcend', 'btn-bmend', 'btn-mzend', 'btn-spkend', 'btn-dend'];
   // End asks first (user 2026-12-10): the first tap turns the button into "Sure? Tap again", the second ends the game.
   var endOk = false;
   function endConfirm(b) {
@@ -11490,6 +11911,9 @@ window.onerror = function (msg, src, line) {
     } else if (mode === 'racer') {
       rcClear(); rcHands(); rcLayout(); rcStats(); rcLoop();
       setTimeout(function () { if (game.mode === 'racer' && !game.over && !game.paused) { pauseGame(); game.pauses--; } }, 50);   // comes back paused: Resume when ready
+    } else if (mode === 'snake') {
+      spClear(); spLayout(); spStats(); spHand(); spLoop();
+      setTimeout(function () { if (game.mode === 'snake' && !game.over && !game.paused) { pauseGame(); game.pauses--; } }, 50);   // comes back paused: Resume when ready
     } else if (mode === 'setman') {
       mzClear(); mzLayout(); mzStats(); mzHand(); mzLoop();
       setTimeout(function () { if (game.mode === 'setman' && !game.over && !game.paused) { pauseGame(); game.pauses--; } }, 50);   // comes back paused: Resume when ready
@@ -12411,7 +12835,7 @@ window.onerror = function (msg, src, line) {
     fr.style.width = d.w + 'px'; fr.style.height = d.h + 'px';
     doc.open();
     doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + esc(location.href) + '"><style>' + rpCSS() + ':root { --card-c0: ' + C.COLORS[0] + '; --card-c1: ' + C.COLORS[1] + '; --card-c2: ' + C.COLORS[2] + '; }' +
-      '\nhtml, body { overflow: hidden; } body * { pointer-events: none !important; } .son-last:not(:empty) { display: block !important; } .mz-card i, .mz-man svg, .mz-man .leg, .mz-ben i { animation: none !important; } .mz-man.under i { opacity: 0; }</style></head><body>' + ($('set-defs') ? $('set-defs').outerHTML : '') +
+      '\nhtml, body { overflow: hidden; } body * { pointer-events: none !important; } .son-last:not(:empty) { display: block !important; } .mz-card i, .mz-man svg, .mz-man .leg, .mz-ben i, .sp-card i, .sp-ben i, .sp-head .tongue { animation: none !important; } .mz-man.under i { opacity: 0; }</style></head><body>' + ($('set-defs') ? $('set-defs').outerHTML : '') +
       '<div id="' + d.sid + '" class="screen active"></div></body></html>');
     doc.close();
     $('rp-seek').max = list.length - 1;
