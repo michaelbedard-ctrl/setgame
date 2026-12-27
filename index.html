@@ -1815,6 +1815,7 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .mz-walls.w4 .edge { stroke: #574000; } .mz-walls.w4 .hedge { stroke: #e0b020; }
 .mz-walls .den { fill: #0c1118; } .mz-walls .door { stroke: #ffd43b; stroke-width: .8; stroke-dasharray: 1.2 1.6; }
 .mz-walls .pass { stroke: #ffd43b; stroke-width: .9; }
+.mz-walls .rim { fill: #0b1117; stroke: #22b8cf; stroke-width: .7; } .mz-walls .pit { fill: #000; }
 .mz-objs { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; -webkit-clip-path: inset(-60px 0); clip-path: inset(-60px 0); }
 .mz-card, .mz-man, .mz-ben, .mz-fx { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
 .mz-card i, .mz-man i, .mz-ben i, .mz-fx i { position: absolute; display: block; font-style: normal; }
@@ -1826,6 +1827,9 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .mz-man.flip i { transform: scaleX(-1); } .mz-man.gone i { opacity: .25; }
 .mz-man .leg { transform-origin: 50px 74px; } .mz-man.walk .leg.a { animation: mzleg .16s linear infinite alternate; } .mz-man.walk .leg.b { animation: mzleg .16s linear infinite alternate-reverse; }
 @keyframes mzleg { from { transform: translate(-5px, -5px); } to { transform: translate(5px, 1px); } }
+.mz-man.under svg { animation: mzfall .35s ease-in forwards; } .mz-man.popup svg { animation: mzup .4s ease-out; }
+@keyframes mzfall { to { transform: scale(0) rotate(300deg); } }
+@keyframes mzup { from { transform: translateY(30%) scale(.1); } 60% { transform: translateY(-35%) scale(1.15); } to { transform: none; } }
 .mz-ben .cloak path { fill: #e8590c; }
 .mz-ben.hot .cloak path { fill: #c92a2a; } .mz-ben.sly .cloak path { fill: #0c8599; } .mz-ben.guard .cloak path { fill: #e8890c; } .mz-ben.dizzy .cloak path { fill: #d6539a; }
 .mz-ben .sweat { display: none; }
@@ -1910,7 +1914,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="racer"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#127950;&#65039;</i><b>Set Racer</b><span>Your car is a card. Drive through the sets.</span></button>
   <button class="mode-btn" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#10052;&#65039;</i><b>Set It Snow</b><span>Cards snow down. Catch the sets before they land.</span></button>
   <button class="mode-btn" data-mode="bomber"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi bm-mi"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="24" r="14" fill="#212529" stroke="#868e96" stroke-width="1.5"/><path d="M12 18q2-4 6-5" fill="none" stroke="#adb5bd" stroke-width="2.5" stroke-linecap="round"/><path d="M27 13l4-4q3-3 5 0" fill="none" stroke="#d9c7a0" stroke-width="2.5"/><path d="M36 3l1 4 3 2-3 2-1 4-2-3-4 0 2-3-1-4 3 1z" fill="#ff922b"/></svg></i><b>Setonator <small class="beta">BETA</small></b><span>Big Bad Bomber Ben drops cards. Catch the sets.</span></button>
-  <button class="mode-btn beta-only" data-mode="setman"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi mz-mi"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path class="cape" d="M42 24 Q14 34 4 78 Q18 70 24 80 Q32 70 44 76 Z" fill="#e03131" stroke="#5c0f0f" stroke-width="3" stroke-linejoin="round"/><g class="leg a"><path d="M42 74 L40 90 L51 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g class="leg b"><path d="M62 74 L62 90 L73 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="29" y="8" width="50" height="69" rx="10" fill="#ffd43b" stroke="#6b4c00" stroke-width="3.5"/><path d="M29 25 L79 25 L79 41 Q66 46 55 39 Q44 46 29 41 Z" fill="#1c3f94"/><ellipse cx="51" cy="33" rx="6.5" ry="6" fill="#fff"/><ellipse cx="70" cy="33" rx="6" ry="6" fill="#fff"/><circle cx="53.5" cy="33" r="3" fill="#111"/><circle cx="72" cy="33" r="3" fill="#111"/><path d="M50 49 Q61 57 71 48" fill="none" stroke="#6b4c00" stroke-width="3.5" stroke-linecap="round"/><path d="M54 58 L64 66 L54 74 L44 66 Z" fill="#fff" stroke="#e03131" stroke-width="3" stroke-linejoin="round"/></svg></i><b>Set-Man <small class="beta">BETA</small></b><span>Eat sets in the maze. Don't let the Bens catch you.</span></button>
+  <button class="mode-btn" data-mode="setman"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi mz-mi"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path class="cape" d="M42 24 Q14 34 4 78 Q18 70 24 80 Q32 70 44 76 Z" fill="#e03131" stroke="#5c0f0f" stroke-width="3" stroke-linejoin="round"/><g class="leg a"><path d="M42 74 L40 90 L51 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g class="leg b"><path d="M62 74 L62 90 L73 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="29" y="8" width="50" height="69" rx="10" fill="#ffd43b" stroke="#6b4c00" stroke-width="3.5"/><path d="M29 25 L79 25 L79 41 Q66 46 55 39 Q44 46 29 41 Z" fill="#1c3f94"/><ellipse cx="51" cy="33" rx="6.5" ry="6" fill="#fff"/><ellipse cx="70" cy="33" rx="6" ry="6" fill="#fff"/><circle cx="53.5" cy="33" r="3" fill="#111"/><circle cx="72" cy="33" r="3" fill="#111"/><path d="M50 49 Q61 57 71 48" fill="none" stroke="#6b4c00" stroke-width="3.5" stroke-linecap="round"/><path d="M54 58 L64 66 L54 74 L44 66 Z" fill="#fff" stroke="#e03131" stroke-width="3" stroke-linejoin="round"/></svg></i><b>Set-Man <small class="beta">BETA</small></b><span>Eat sets in the maze. Don't let the Bens catch you.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
@@ -2180,7 +2184,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 16:19"; window.SET_BUILD = 166;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 16:27"; window.SET_BUILD = 167;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2651,6 +2655,8 @@ window.onerror = function (msg, src, line) {
       gotben: function (n) { tone('square', 260 + 90 * (n || 1), 900 + 180 * (n || 1), 0.16, 0.14); tone('triangle', 1319, 1319, 0.12, 0.25, 0.16); },
       caught: function () { [494, 440, 370, 294, 220].forEach(function (f, i) { tone('square', f, f * 0.9, 0.1, 0.14, i * 0.09); }); noise('lowpass', 900, 100, 0.3, 0.6, 0.45); },
       zoom: function () { tone('sawtooth', 180, 720, 0.35, 0.1, 0.4); tone('sawtooth', 180, 720, 0.35, 0.1, 0.78); },
+      fall: function () { tone('sine', 1100, 170, 0.42, 0.28); noise('lowpass', 500, 120, 0.12, 0.5, 0.4); },
+      popup: function () { tone('sine', 190, 950, 0.17, 0.3); tone('triangle', 1175, 1175, 0.09, 0.22, 0.17); },
       beat: function () { tone('sine', 78, 48, 0.1, 0.6); tone('sine', 70, 42, 0.11, 0.45, 0.13); },
       // The card table games: quiet, so they stay in the background while you think
       deal: function (n) { for (var i = 0; i < Math.min(n || 3, 7); i++) noise('bandpass', 1500 + 170 * (i % 3), 2500, 0.05, 0.28, i * 0.065); },
@@ -3193,6 +3199,7 @@ window.onerror = function (msg, src, line) {
       '<h4>Scoring</h4><p>Each set scores 1 point for every feature that is different: 1 to 4 points. Each scared Ben you catch is 1 point, and the fourth one in a row is 3.</p>' +
       '<h4>Levels</h4><p>Five sets finish a level. Each new maze has faster Bens, more cards in the way and more look-alikes.</p>' +
       '<p><b>Pass-throughs:</b> from level 2 there is a gap in the side walls, marked with small yellow arrows. Run out one side and you come in the other. The Bens can follow, but they are slow going through. From level 5 there are two.</p>' +
+      '<p><b>Holes in the floor:</b> from level 4, walk into a hole and you pop up from another one. From level 7 there are three, and you can\'t tell which one you\'ll come out of. The Bens can\'t use them, and you won\'t come up right beside one unless they crowd every hole. You never need a hole to reach a card.</p>' +
       '<h4>Moving</h4><p>Swipe anywhere, use the arrow pad, or use the arrow keys. You keep going until you reach a wall, and you can choose your next turn early. To <b>stop and think</b>, tap the maze, tap the middle of the pad, or press Enter. Space pauses.</p>';
       HOWTO.bomber = '<h3>Setonator: how to play</h3><p>Big Bad Bomber Ben runs along the wall dropping SET cards with lit fuses. Slide your buckets under the ones you want.</p>' +
       '<p><b>Build a set:</b> catch any two cards. They show at the bottom of the screen. Now only one card finishes the set, and Ben always drops it within a few throws, mixed in with wrong ones. Catch it to score, and dodge the rest.</p>' +
@@ -4494,6 +4501,7 @@ window.onerror = function (msg, src, line) {
       rows.push(['Wrong third cards', game.misses]);
       rows.push(['Scared Bens caught', game.bensEaten + (game.bensPts ? ' (+' + game.bensPts + ')' : '')]);
       rows.push(['Times a Ben caught you', game.caught]);
+      if (game.falls) rows.push(['Holes you dropped into', game.falls]);
       if (game.livesBack) rows.push(['Lives won back', game.livesBack]);
       rows.push(['Cards eaten', game.eaten]);
       rows.push(['Time', fmtTime(game.play)]);
@@ -8182,6 +8190,38 @@ window.onerror = function (msg, src, line) {
     }
     return row[a] === undefined ? 99 : row[a];
   }
+  // Holes in the floor (user 2026-12-27): walk into one and you pop up from another. Two from level 4, three from level 7 (then you
+  // don't know which one you come out of). The same spots for everyone, far apart. Bens float over them. Never a card on one, and
+  // never needed to reach a card (mzFits goes around them). Kept in game.holes; a game saved before there were holes has none.
+  function mzPickHoles() {
+    var n = game.level < 3 ? 0 : game.level < 6 ? 2 : 3, keep = C.rngState(), out = [], cells = [], x, away;
+    game.holes = [];
+    if (!n) return;
+    for (x = 0; x < 81; x++) if (!mzDen(x) && mzFar(x, MZ_DOOR) > 1 && mzFar(x, MZ_START) > 2 && !((x % 9 === 0 || x % 9 === 8) && mzPasses().indexOf(Math.floor(x / 9)) >= 0)) cells.push(x);
+    C.seedRng(C.hashSeed(4242, 'holes', game.level)); C.shuffle(cells); C.seedRng(keep);
+    for (away = 8; away > 2 && out.length < n; away--) cells.forEach(function (c) {
+      if (out.length >= n || out.some(function (h) { return mzFar(h, c) < away; })) return;
+      game.holes = out;
+      if (mzFits(c)) out.push(c);   // the rest of the maze must stay in one piece
+    });
+    game.holes = out;
+  }
+  function mzHole(x) { return !!game.holes && game.holes.indexOf(x) >= 0; }
+  function mzFall() {
+    var m = game.me;
+    m.under = 500; m.dir = m.want = -1; m.halt = 0; game.falls = (game.falls || 0) + 1; Sfx.play('fall');
+  }
+  // Under the floor nobody can touch you. You come up where no Ben is close, and wait for that a little while if you have to.
+  function mzUnder(dt) {
+    var m = game.me, from = m.x, bens = game.bens.filter(function (b) { return b.st === 'out' || b.st === 'leave'; });
+    m.under -= dt; if (m.under > 0) return;
+    var room = function (h) { return game.scare > 0 ? 99 : Math.min.apply(null, [99].concat(bens.map(function (b) { return Math.min(mzFar(b.st === 'leave' ? MZ_DOOR : b.x, h), b.to >= 0 && b.st === 'out' ? mzFar(b.to, h) : 99); }))); };
+    var others = game.holes.filter(function (h) { return h !== from; }), ok = others.filter(function (h) { return room(h) >= 3; }), to;
+    if (!ok.length && m.under > -2500) return;
+    if (ok.length) to = fairDeal('hole' + game.level, game.falls, function () { return ok[Math.floor(C.rng() * ok.length)]; });
+    else to = game.holes.reduce(function (a, h) { return room(h) > room(a) ? h : a; });
+    m.x = to; m.to = -1; m.p = 0; m.under = 0; m.safe = 700; m.was = mzAt(m); Sfx.play('popup');
+  }
   function mzLevel() {   // how hard the level is
     var l = game.level, k = { slow: 0.82, normal: 1, fast: 1.2 }[game.opt.speed] || 1, me = 3.1 * k * Math.min(1.3, 1 + 0.025 * l);
     return { me: me, ben: me * Math.min(0.95, 0.48 + 0.045 * l), cards: Math.min(15, 12 + Math.floor(l / 2)), near: Math.min(0.75, 0.15 + 0.1 * l),
@@ -8209,7 +8249,7 @@ window.onerror = function (msg, src, line) {
   }
   function mzNewLevel() {
     game.inLevel = 0; game.held = []; game.show = null; game.cards = []; game.wait = 2600;
-    mzHome(); mzDeal(); mzLayout(); mzStats(); mzHand(); markStart();
+    mzHome(); mzPickHoles(); mzDeal(); mzLayout(); mzStats(); mzHand(); markStart();
   }
   // Everyone back to where they start.
   function mzHome() {
@@ -8233,16 +8273,16 @@ window.onerror = function (msg, src, line) {
   function mzRoot() { return game.me.to >= 0 && !mzCell(game.me.to) ? game.me.to : game.me.x; }
   // Would a card at cell x still leave a clean way to every card, and to every empty cell?
   function mzFits(x) {
-    var full = {}, seen = {}, q = [mzRoot()], i, d, y;
-    game.cards.forEach(function (o) { full[o.x] = 1; }); full[x] = 1; seen[q[0]] = 1;
+    var full = {}, seen = {}, q = [MZ_START], i, d, y, holes = game.holes || [];   // nothing is ever put on the start
+    game.cards.forEach(function (o) { full[o.x] = 1; }); holes.forEach(function (h) { full[h] = 1; }); full[x] = 1; seen[q[0]] = 1;
     for (i = 0; i < q.length; i++) for (d = 0; d < 4; d++) { y = mzNext(q[i], d); if (mzOpen(q[i], d) && !seen[y] && !full[y]) { seen[y] = 1; q.push(y); } }
-    if (q.length !== 81 - 3 - game.cards.length - 1) return false;
+    if (q.length !== 81 - 3 - game.cards.length - holes.length - 1) return false;
     for (var k in full) { for (d = 0, i = false; d < 4; d++) if (mzOpen(+k, d) && seen[mzNext(+k, d)]) i = true; if (!i) return false; }
     return true;
   }
   function mzPut(card) {
     var cells = [], x, away, i;
-    for (x = 0; x < 81; x++) if (!mzDen(x) && x !== MZ_DOOR && x !== MZ_START && x !== game.me.x && x !== game.me.to && !mzCell(x)) cells.push(x);
+    for (x = 0; x < 81; x++) if (!mzDen(x) && x !== MZ_DOOR && x !== MZ_START && x !== game.me.x && x !== game.me.to && !mzCell(x) && !mzHole(x)) cells.push(x);
     C.shuffle(cells);
     for (away = 4; away > 0; away--) for (i = 0; i < cells.length; i++) if (mzFar(cells[i], mzRoot()) >= away && mzFits(cells[i])) {   // never right in front of you
       game.cards.push({ id: game.nextId++, card: card, x: cells[i] }); return true;
@@ -8274,12 +8314,12 @@ window.onerror = function (msg, src, line) {
         var now = all.concat(more), last = i === L.cards - 1;
         c = null;
         if (last && !C.findSets(now).length) for (var a = 0; a < now.length && !c; a++) for (var b = a + 1; b < now.length && !c; b++) c = C.third(now[a], now[b]);
-        while (!c || !last && more.some(function (m) { return C.sameCard(m, c); })) c = mzCard(now.length && C.rng() < L.near ? now[Math.floor(C.rng() * now.length)] : null);
+        while (!c || more.some(function (m) { return C.sameCard(m, c); })) c = mzCard(now.length && C.rng() < L.near ? now[Math.floor(C.rng() * now.length)] : null);
         more.push(c);
       }
       more.forEach(function (m) {
         if (mzPut(m) || !need || !C.sameCard(m, need)) return;
-        game.cards.splice(0, 1); mzPut(m);   // no room for the one you need: take another card out
+        do game.cards.splice(0, 1); while (!mzPut(m) && game.cards.length);   // no room for the one you need: take other cards out
       });
     });
   }
@@ -8318,7 +8358,7 @@ window.onerror = function (msg, src, line) {
     var back = game.lives < MZ_LIVES; if (back) { game.lives++; game.livesBack++; }
     game.level++;
     mzNewLevel(); Sfx.play('level');
-    mzBanner('Level ' + (game.level + 1), (back ? 'You get a life back! ' : '') + (game.level === 1 ? 'New: run out one side and in the other!' : game.level === 4 ? 'Now with two pass-throughs' : 'New maze, faster Bens'));
+    mzBanner('Level ' + (game.level + 1), (back ? 'You get a life back! ' : '') + (game.level === 1 ? 'New: run out one side and in the other!' : game.level === 3 ? 'New: drop in a hole and pop up somewhere else!' : game.level === 4 ? 'Now with two pass-throughs' : game.level === 6 ? 'Three holes: where will you pop up?' : 'New maze, faster Bens'));
   }
 
   // ---------- one step ----------
@@ -8357,7 +8397,8 @@ window.onerror = function (msg, src, line) {
     if (game.scare > 0) game.scare -= dt;
     if (game.rage > 0) game.rage -= dt;
     var L = mzLevel(), lvl = game.level;
-    mzMove(L.me * dt / 1000);
+    if (game.me.safe > 0) game.me.safe -= dt;
+    if (game.me.under) mzUnder(dt); else mzMove(L.me * dt / 1000);
     for (var i = 0; i < game.cards.length; i++) {
       var o = game.cards[i], m = game.me;
       if (o.x === m.x && (m.to < 0 || m.p <= MZ_REACH) || o.x === m.to && m.p >= 1 - MZ_REACH) { mzEat(o); break; }
@@ -8379,6 +8420,7 @@ window.onerror = function (msg, src, line) {
       var left = 1 - m.p;
       if (step < left) { m.p += step; return; }
       step -= left; m.x = m.to; m.to = -1; m.p = 0;
+      if (mzHole(m.x)) { mzFall(); return; }
       if (m.halt) { m.halt = 0; m.dir = -1; return; }
     }
   }
@@ -8396,7 +8438,7 @@ window.onerror = function (msg, src, line) {
     if (!mzLive() || game.paused || game.ending) return;
     var m = game.me; m.want = -1;
     if (m.to < 0) { m.dir = -1; return; }
-    if (m.p < 0.5 || mzCell(m.to)) mzTurnBack(m);
+    if (m.p < 0.5 || mzCell(m.to) || mzHole(m.to)) mzTurnBack(m);
     m.halt = 1;
   }
   function mzBenMove(b, L, dt) {
@@ -8440,6 +8482,7 @@ window.onerror = function (msg, src, line) {
     return ways.reduce(function (a, w) { return sign * mzFar(mzNext(b.x, w), aim) < sign * mzFar(mzNext(b.x, a), aim) ? w : a; });
   }
   function mzTouch() {
+    if (game.me.under || game.me.safe > 0) return;   // in a hole, or just out of one
     var a = mzAt(game.me);
     for (var i = 0; i < game.bens.length; i++) {
       var b = game.bens[i], q = mzAt(b);
@@ -8502,9 +8545,10 @@ window.onerror = function (msg, src, line) {
     for (r = 0; r < 9; r++) if (!mzOpen(r * 9 + 8, 1)) p += 'M' + at(9) + ' ' + at(r) + 'v10';
     var ways = mzPasses().map(function (r) { var y = at(r + 0.5); return 'M2.6 ' + (y - 2) + 'l-1.8 2l1.8 2M89 ' + (y - 2) + 'l1.8 2l-1.8 2'; }).join('');
     var den = 'M' + at(4) + ' ' + at(4) + 'h-10v10h30v-10h-10';
+    var holes = (game.holes || []).map(function (h) { var x = at(h % 9 + 0.5), y = +at(Math.floor(h / 9) + 0.5); return '<ellipse cx="' + x + '" cy="' + (y + 0.6) + '" rx="3.9" ry="3" class="rim"/><ellipse cx="' + x + '" cy="' + (y + 1) + '" rx="3.1" ry="2.1" class="pit"/>'; }).join('');
     $('mz-walls').setAttribute('class', 'mz-walls w' + game.level % 5);
     $('mz-walls').innerHTML = '<rect x="' + at(3) + '" y="' + at(4) + '" width="30" height="10" class="den"/><path class="edge" d="' + p + den + '"/><path class="hedge" d="' + p + den + '"/>' +
-      '<path class="door" d="M' + at(4) + ' ' + at(4) + 'h10"/>' + (ways ? '<path class="pass" d="' + ways + '"/>' : '');
+      '<path class="door" d="M' + at(4) + ' ' + at(4) + 'h10"/>' + (ways ? '<path class="pass" d="' + ways + '"/>' : '') + holes;
   }
   function mzRender() {
     if (!mzLay || !game || game.mode !== 'setman' || !game.me) return;
@@ -8514,7 +8558,7 @@ window.onerror = function (msg, src, line) {
     var mix = function (o) { var a = o.was || mzAt(o), b = mzAt(o); if (Math.abs(a[0] - b[0]) > 4) a = b; return [a[0] + (b[0] - a[0]) * mzMix, a[1] + (b[1] - a[1]) * mzMix]; };
     game.cards.forEach(function (o) { if (!mzEls['c' + o.id]) put(make('c' + o.id, 'mz-card', '<i>' + C.cardSVG(o.card) + '</i>'), o.x % 9, Math.floor(o.x / 9)); else seen['c' + o.id] = 1; });
     var m = game.me, at = mix(m);
-    put(make('me', 'mz-man' + (m.flip ? ' flip' : '') + (m.to >= 0 && game.wait <= 0 ? ' walk' : '') + (game.ending ? ' gone' : ''), '<i>' + MZ_MAN + '</i>'), at[0], at[1]);
+    put(make('me', 'mz-man' + (m.flip ? ' flip' : '') + (m.to >= 0 && game.wait <= 0 ? ' walk' : '') + (game.ending ? ' gone' : '') + (m.under ? ' under' : m.safe > 0 ? ' popup' : ''), '<i>' + MZ_MAN + '</i>'), at[0], at[1]);
     game.bens.forEach(function (b, i) {
       var scared = game.scare > 0 && b.st !== 'dead';
       at = mix(b);
@@ -9668,7 +9712,9 @@ window.onerror = function (msg, src, line) {
     { v: 163, date: 'Dec 27, 2026', title: 'New game: Setonator!', body:
       '<p><b>&#128163; Setonator:</b> catch the cards Big Bad Bomber Ben drops and make sets before they blow. Thanks to gbedard for the idea!</p>' +
       '<p><b>&#128266; Sound effects</b> in every game. They are off to start: turn them on in a game\'s options.</p>' +
-      '<p><b>Set Racer:</b> you can now tilt your phone or tablet to steer. Turn it on in the options.</p>' }
+      '<p><b>Set Racer:</b> you can now tilt your phone or tablet to steer. Turn it on in the options.</p>' },
+    { v: 167, date: 'Dec 27, 2026', title: 'New game: Set-Man!', body:
+      '<p>Run the maze, eat three cards that make a set, and keep away from the Bens. Watch for side tunnels and warp holes in the higher levels.</p>' }
   ];
   var newsJoined = false, newsShown = false;
   function newsLatest() { return NEWS.reduce(function (m, n) { return Math.max(m, n.v); }, 0); }
@@ -12244,7 +12290,7 @@ window.onerror = function (msg, src, line) {
     fr.style.width = d.w + 'px'; fr.style.height = d.h + 'px';
     doc.open();
     doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + esc(location.href) + '"><style>' + rpCSS() + ':root { --card-c0: ' + C.COLORS[0] + '; --card-c1: ' + C.COLORS[1] + '; --card-c2: ' + C.COLORS[2] + '; }' +
-      '\nhtml, body { overflow: hidden; } body * { pointer-events: none !important; } .son-last:not(:empty) { display: block !important; }</style></head><body>' + ($('set-defs') ? $('set-defs').outerHTML : '') +
+      '\nhtml, body { overflow: hidden; } body * { pointer-events: none !important; } .son-last:not(:empty) { display: block !important; } .mz-card i, .mz-man svg, .mz-man .leg, .mz-ben i { animation: none !important; } .mz-man.under i { opacity: 0; }</style></head><body>' + ($('set-defs') ? $('set-defs').outerHTML : '') +
       '<div id="' + d.sid + '" class="screen active"></div></body></html>');
     doc.close();
     $('rp-seek').max = list.length - 1;
