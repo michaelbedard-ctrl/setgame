@@ -2084,6 +2084,14 @@ body.beta-on .mode-btn.beta-only { display: block; }
 #bubble.bb-done .bb-b { filter: grayscale(1) brightness(.7); }
 #bb-banner { width: max-content; max-width: 92%; box-sizing: border-box; }
 .mode-btn .bb-mi svg { width: 1.3em; height: 1.3em; vertical-align: middle; }
+.mode-btn small.turntag, .turntag { display: inline-block; font-size: 11px; font-weight: 900; color: #fff; background: #2f9e44; border: 1.5px solid #b2f2bb; border-radius: 7px; padding: 1px 6px; letter-spacing: .5px; vertical-align: 2px; animation: csturn 1.2s ease-in-out infinite alternate; }
+@keyframes csturn { to { box-shadow: 0 0 9px #69db7c; } }
+.cs-line { padding: 5px 16px; font-size: 16px; border-radius: 16px; }
+.cs-note { white-space: pre-wrap; text-align: center; line-height: 1.1; }
+.cs-online { text-align: center; margin: 0 auto 16px; max-width: 720px; } .cs-online button { font-size: 18px; padding: 11px 20px; } .cs-online .pl-note { display: block; margin-top: 6px; }
+.cs-row { display: flex; align-items: center; gap: 8px; padding: 9px 12px; margin-bottom: 8px; background: rgba(255,255,255,.05); border-radius: 10px; flex-wrap: wrap; } .cs-row button { padding: 8px 16px; font-size: 16px; margin: 0; }
+.cs-txt { flex: 1 1 170px; font-size: 17px; text-align: left; } .cs-txt > small:last-child { display: block; font-size: 13px; color: #9fb2c6; margin-top: 2px; }
+.cs-note button { margin-left: 12px; padding: 4px 14px; font-size: 16px; } .cs-small .cs-note button { padding: 1px 10px; font-size: 13px; }
 
 </style>
 <title>SET Game</title>
@@ -2170,6 +2178,7 @@ window.onerror = function (msg, src, line) {
   <div class="top-menu"><button class="to-menu">&larr; Menu</button><button class="top-signin">&#128100; Sign in</button></div>
   <h2 id="setup-title"></h2>
   <div id="setup-paused" class="paused-box" style="display:none"></div>
+  <div id="setup-online" class="cs-online" style="display:none"></div>
   <div id="setup-opts"></div>
   <div class="setup-actions">
     <button id="setup-back">Menu</button>
@@ -2458,7 +2467,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 18:06"; window.SET_BUILD = 173;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 18:12"; window.SET_BUILD = 174;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2743,16 +2752,19 @@ window.onerror = function (msg, src, line) {
   function menuFor(m) { var g = modeGroup(m); showScreen('menu'); if (g) { menuView(g); $('menu').scrollTop = menuScroll[g] || 0; } }
   function groupTiles() {
     [].forEach.call(document.querySelectorAll('#menu .group-btn'), function (t) {
-      var names = [], fresh = 0, beta = 0, paused = false;
+      var names = [], fresh = 0, beta = 0, paused = false, turn = '';
       [].forEach.call(document.querySelectorAll('#menu .mode-btn[data-group="' + t.getAttribute('data-open') + '"]'), function (b) {
         if (betaHidden(b.getAttribute('data-mode'))) return;
         names.push(MODES[b.getAttribute('data-mode')].title);   // tile order; groupWords picks two
         if (b.querySelector('.newtag')) fresh++; else if (b.querySelector('.beta')) beta++;
         if (b.querySelector('.pz-badge')) paused = true;
+        if (b.querySelector('.turntag')) turn = ' ' + b.querySelector('.turntag').outerHTML;
       });
       t.querySelector('span').textContent = groupWords(names);
-      var b = t.querySelector('b'), old = b.querySelector('small'), p = t.querySelector('.pz-badge'); if (old) b.removeChild(old);
+      var b = t.querySelector('b'), tt = b.querySelector('.turntag'); if (tt) b.removeChild(tt);
+      var old = b.querySelector('small'), p = t.querySelector('.pz-badge'); if (old) b.removeChild(old);
       if (fresh || beta) b.insertAdjacentHTML('beforeend', fresh ? ' <small class="newtag">' + fresh + ' NEW</small>' : ' <small class="beta">' + beta + ' IN BETA</small>');
+      if (turn) b.insertAdjacentHTML('beforeend', turn);
       if (paused && !p) t.insertAdjacentHTML('beforeend', PZ_BADGE); else if (!paused && p) t.removeChild(p);
     });
   }
@@ -2800,6 +2812,7 @@ window.onerror = function (msg, src, line) {
     if (id === 'menu' && window.setRefreshCoins) window.setRefreshCoins();
     if (id === 'menu' && window.setPauseRefresh) window.setPauseRefresh();
     if (id === 'menu' && window.setChalRefresh) window.setChalRefresh();
+    if (id === 'menu' && window.setConnectCheck) window.setConnectCheck();
     if (id === 'menu' && window.setUpdateCheck) window.setUpdateCheck(false);
   }
   // Tablets turn a long press into a "hold" (context menu) and then drop the click, so slow taps did nothing.
@@ -3610,7 +3623,8 @@ window.onerror = function (msg, src, line) {
       '<h4>Scoring</h4><p>A set scores 1 point for every feature that is different: 1 to 4 points. The game ends when the board is full, and the most points wins. <b>Beating Ben adds 5 points</b> to your final score.</p>' +
       '<p>Blue outlines mark your sets and orange ones mark Ben\'s. The yellow dot is the last card dropped.</p>' +
       '<h4>Moving</h4><p>Tap a card, then tap a column. Or drag the card to its column. On a keyboard: 1 to 4 pick a card, the left and right arrows pick a column, and the down arrow or Enter drops it. Space pauses.</p>' +
-      '<p><b>A friend:</b> two players, Blue and Orange, take turns on the same device. Those games don\'t go on the leaderboards.</p>';
+      '<p><b>A friend:</b> two players, Blue and Orange, take turns on the same device. Those games don\'t go on the leaderboards.</p>' +
+      '<h4>Playing someone online</h4><p>Tap <b>Play someone online</b> on the options page and pick a player. You each play on your own device and don\'t have to be there at the same time. <b>YOUR TURN</b> shows on the menu when it\'s up to you. A game is kept for 14 days after the last move, and there is no bonus for winning.</p>';
       HOWTO.setman = '<h3>Set-Man: how to play</h3><p>Run through the maze and eat SET cards, while four Bens try to catch you.</p>' +
       '<p><b>Eat a set:</b> your first two cards can be any two. After that, only one card finishes the set. It is always somewhere in the maze, and there is always a way to it that doesn\'t touch another card. Find it, and steer around the wrong ones. Then start fresh with two new cards.</p>' +
       '<p><b>Wrong third card:</b> you lose the two cards you had, and the Bens speed up for a few seconds (or it costs a life, an option).</p>' +
@@ -3719,6 +3733,7 @@ window.onerror = function (msg, src, line) {
     if (sfxOk(mode)) { Sfx.use(mode); chosen[mode].sound = Sfx.isOn() ? 1 : 0; }
     $('setup-title').innerHTML = (chalSetupOn ? (chalDraft && chalDraft.ath ? '&#127941; Setathlon game ' + (chalEditIdx >= 0 ? chalEditIdx + 1 : chalDraft.legs.length + 1) + ': ' : '&#9876;&#65039; Challenge: ') : '') + esc(MODES[mode].title);
     if (chalSetupOn) $('setup-paused').style.display = 'none'; else pauseSetupOffer(mode);
+    csSetupBox();
     var box = $('setup-opts'); box.innerHTML = '';
     MODES[mode].opts.forEach(function (o) {
       if (o === SOUND && !sfxOk(mode)) return;
@@ -3784,7 +3799,7 @@ window.onerror = function (msg, src, line) {
     if (game.opt.timer) html += '<div class="stat">&#9201; <b id="clock">0:00</b></div>';
     html += '<div class="spacer"><div class="bar-msg" id="' + prefix + '-msg"></div></div>';
     html += '<button class="fs-btn" title="Full screen">&#x26F6;</button>';
-    if (PAUSABLE[game.mode]) { buttons = buttons.slice(); buttons.splice(Math.max(0, buttons.length - 1), 0, ['btn-pause', '&#10074;&#10074; Pause', 'pause-btn']); }
+    if (PAUSABLE[game.mode] && !game.net) { buttons = buttons.slice(); buttons.splice(Math.max(0, buttons.length - 1), 0, ['btn-pause', '&#10074;&#10074; Pause', 'pause-btn']); }
     buttons.forEach(function (b) { html += '<button id="' + b[0] + '" class="' + (b[2] || '') + '">' + b[1] + '</button>'; });
     // Empty the bars of the other screens: a stat id left over from an earlier game (st-sets, st-cred...) would be found first and updated instead.
     [].forEach.call(document.querySelectorAll('.bar'), function (b) { if (b.id !== prefix + '-bar') b.innerHTML = ''; });
@@ -9926,7 +9941,10 @@ window.onerror = function (msg, src, line) {
   var csThird = null, csDiff = null, csLines = null, csBy = null, csTimer = 0, csPicked = -1, csCol = -1, csPtr = null, csWas = null, csFall = -1, csShow = -1, csGlow = null, csLay = null;
   function csCard(k) { return { n: Math.floor(k / 27), s: Math.floor(k / 9) % 3, c: Math.floor(k / 3) % 3, f: k % 3 }; }
   function csTwo() { return game.opt.vs === 'two'; }
-  function csName(p) { return csTwo() ? game.players[p].name : p ? 'Ben' : 'You'; }
+  function csMe() { return game.net ? game.net.me : 0; }            // which player you are (online the other side may have started)
+  function csFoe(p) { return !csTwo() && p !== csMe(); }            // Ben, or the other player online
+  function csSeat(p) { return csTwo() || p === csMe() ? (csTwo() ? p : 0) : 1; }   // which side of the screen: yours is always the blue one
+  function csName(p) { return csTwo() ? game.players[p].name : !csFoe(p) ? 'You' : game.net ? csOther(game.net) : 'Ben'; }
   function csLive() { return game && game.mode === 'connect' && !game.over && $('connect').classList.contains('active'); }
   function csSetup() {   // every line of three, and for each spot the pairs that finish a line with it
     var W = game.cols, H = game.rows, r, c, a, b;
@@ -10010,19 +10028,22 @@ window.onerror = function (msg, src, line) {
 
   // ---------- turns ----------
   function startConnect(opt) {
-    var z = CS_SIZES[opt.size] || CS_SIZES.mid, i, two = opt.vs === 'two';
+    var z = CS_SIZES[opt.size] || CS_SIZES.mid, i, two = opt.vs === 'two', net = csNetRow; csNetRow = null;
     game = { mode: 'connect', opt: opt, seed: dealSeed, fair: dealFair, start: Date.now(), over: false, noStreak: true, points: 0, sets: 0, misses: 0, cols: z[0], rows: z[1], board: [], hands: [[], []],
       sc: [0, 0], setsBy: [0, 0], turn: 0, moves: 0, draws: 0, marks: {}, last: -1, blocks: 0, passed: 0, passedPts: 0, byType: { 1: 0, 2: 0, 3: 0, 4: 0 }, penalty: 0, maxPoints: 0, log: [] };
     if (two) game.players = [0, 1].map(function (p) { return { name: PLAYER_COLORS[p][0], color: PLAYER_COLORS[p][1], sets: 0, points: 0, misses: 0 }; });
+    if (net) { game.net = net; game.players = net.names.map(function (n) { return { name: n, sets: 0, points: 0, misses: 0 }; }); }
     for (i = 0; i < z[0] * z[1]; i++) game.board.push(-1);
     csSetup();
     for (i = 0; i < CS_HAND * 2; i++) game.hands[i % 2].push(csDeal());
-    game.turn = game.first = fairDeal('first', 0, function () { return C.rng() < 0.5 ? 0 : 1; });
-    bar('connect', (two ? [] : [['Your score', 'st-pts', 0]]).concat([['Spots left', 'st-left', game.board.length]]), [['btn-csend', 'End']]);
-    $('btn-csend').onclick = function () { endGame('Game ended'); };
+    game.turn = game.first = net ? 0 : fairDeal('first', 0, function () { return C.rng() < 0.5 ? 0 : 1; });
+    bar('connect', (two ? [] : [['Your score', 'st-pts', 0]]).concat([['Spots left', 'st-left', game.board.length]]), net ? [['btn-cslist', 'Online games'], ['btn-csend', 'Give up']] : [['btn-csend', 'End']]);
+    $('btn-csend').onclick = net ? function () { csRpc('quit', { p_id: net.id }, function (ok, r) { if (ok && r) { csOutSet(net.id, null); csKeep(r); csNetLeave(); } else toast('connect', 'No internet. Try again.', 'bad', 2500); }); } : function () { endGame('Game ended'); };
+    if (net) $('btn-cslist').onclick = csNetLeave;
     var m = $('connect-msg'); if (m) m.removeAttribute('id');   // messages have their own line, never over the cards
     csClear();
     showScreen('connect');
+    if (net) { csNetBegin(); csLayout(); csDraw(); game.busy = true; csLater(net.moves.length ? 300 : 0, csNext); return; }
     csLayout(); csDraw();
     Sfx.play('deal', 7);
     csBanner(csName(game.first) + (csTwo() || game.first ? ' goes first' : ' go first'), 'Three in a row that make a set', 1500);
@@ -10033,14 +10054,14 @@ window.onerror = function (msg, src, line) {
     clearTimeout(csTimer); csPicked = csCol = csFall = csShow = -1; csPtr = csWas = csGlow = null;
     var ben = '<img src="' + (C.BEN || 'ben_head.svg') + '" alt="">', h = '', i;
     [0, 1].forEach(function (p) {
-      var s = ''; for (i = 0; i < CS_HAND; i++) s += '<div class="cs-card" data-p="' + p + '" data-i="' + i + '"></div>';
-      $('cs-p' + p).innerHTML = '<div class="cs-head"><span class="cs-who">' + (p && !csTwo() ? ben : '') + esc(csName(p)) + '</span><b class="cs-pts">0</b><span class="cs-sets"></span></div><div class="cs-hand">' + s + '</div>';
+      var s = ''; for (i = 0; i < CS_HAND; i++) s += '<div class="cs-card" data-i="' + i + '"></div>';
+      $('cs-p' + csSeat(p)).innerHTML = '<div class="cs-head"><span class="cs-who">' + (p && !game.players ? ben : '') + esc(csName(p)) + '</span><b class="cs-pts">0</b><span class="cs-sets"></span></div><div class="cs-hand">' + s + '</div>';
     });
     for (i = 0; i < game.cols; i++) h += '<div class="cs-arrow">&#9660;</div>';
     for (i = 0; i < game.board.length; i++) h += '<div class="cs-spot"></div>';
     $('cs-board').innerHTML = h;
     $('cs-drag').className = 'cs-drag'; $('cs-banner').className = 'rc-banner'; $('connect-toast').className = 'toast';
-    $('connect').classList.toggle('cs-two', csTwo());
+    $('connect').classList.toggle('cs-two', !!game.players);
   }
   function csBanner(a, b, ms) {
     var el = $('cs-banner'); el.innerHTML = '<b>' + esc(a) + '</b><span>' + esc(b) + '</span>'; el.className = 'rc-banner show';
@@ -10048,8 +10069,9 @@ window.onerror = function (msg, src, line) {
   }
   function csNext() {
     csWas = null; csFall = csShow = -1; csGlow = null;
-    if (csFull()) { csOver(); return; }
-    if (game.turn === 1 && !csTwo()) {
+    if (game.net && !(csFull() && game.net.moves.length < game.moves) && csNetNext()) return;
+    if (csFull()) { if (game.net) csNetOver(); else csOver(); return; }
+    if (game.turn === 1 && !game.players) {
       game.busy = true; csDraw();
       csLater(650, function () {
         var m = csThink(1, CS_BEN[game.opt.vs] || CS_BEN.medium);
@@ -10062,37 +10084,43 @@ window.onerror = function (msg, src, line) {
   }
   // Card i of the side whose turn it is goes into column c. The game itself is brought up to date at once (so a pause, or a page that
   // closes, never undoes a move); the screen catches up while the card falls.
-  function csPlay(i, c) {
+  function csApply(i, c) {
     var p = game.turn, x = csSpot(c), hand = game.hands[p], k = hand[i], pts = 0, best = 0, sets = [], glow = {}, scWas = game.sc.slice(), setsWas = game.setsBy.slice(), blocked, j, d;
-    if (x < 0) return;
+    if (x < 0) return null;
     for (d = 0; d < game.cols; d++) { var y = csSpot(d); if (y >= 0) for (j = 0; j < hand.length; j++) best = Math.max(best, csGain(y, hand[j])); }
     blocked = game.hands[1 - p].some(function (h) { return csGain(x, h) > 0; });
     csBy[x].forEach(function (l) {
       var a = game.board[l[0]], b = game.board[l[1]]; if (a < 0 || b < 0 || csThird[a][b] !== k) return;
       var n = csDiff[a][b]; pts += n; sets.push(n);
       [x, l[0], l[1]].forEach(function (s) { glow[s] = 1; });
-      if (!p) { game.byType[n]++; if (!csTwo()) collect(csCard(a), csCard(b), csCard(k)); }
+      if (p === csMe()) { game.byType[n]++; if (!game.players) collect(csCard(a), csCard(b), csCard(k)); }
       game.log.push({ kind: 'connect', no: game.moves + 1, who: p, pts: n, cards: [a, b, k].map(csCard) });
     });
-    game.busy = true; game.board[x] = k; game.last = x; game.moves++;
+    game.board[x] = k; game.last = x; game.moves++;
     game.sc[p] += pts; game.setsBy[p] += sets.length;
-    if (!p) { game.points = game.sc[0]; game.sets = game.setsBy[0]; if (blocked) game.blocks++; if (best && !pts) { game.passed++; game.passedPts += best; } }
-    if (csTwo()) { game.players[p].points = game.sc[p]; game.players[p].sets = game.setsBy[p]; }
+    if (p === csMe()) { game.points = game.sc[p]; game.sets = game.setsBy[p]; if (blocked) game.blocks++; if (best && !pts) { game.passed++; game.passedPts += best; } }
+    if (game.players) { game.players[p].points = game.sc[p]; game.players[p].sets = game.setsBy[p]; }
     hand[i] = -1; hand[i] = csDeal();
     game.turn = 1 - p;
-    if (csFull()) { game.ending = true; game.won = game.sc[0] > game.sc[1]; if (game.won && !csTwo()) game.points += CS_WIN; }
-    chalKeep();
-    csWas = { sc: scWas, sets: setsWas, p: p, i: i }; csPicked = csCol = csShow = -1; csFall = x;
+    if (csFull()) { game.ending = true; game.won = game.sc[0] > game.sc[1]; if (game.won && !game.players) game.points += CS_WIN; }
+    Object.keys(glow).forEach(function (s) { var m = game.marks[s] = game.marks[s] || []; if (m.indexOf(p) < 0) m.push(p); });
+    return { p: p, x: x, pts: pts, sets: sets, glow: glow, was: { sc: scWas, sets: setsWas, p: p, i: i } };
+  }
+  function csPlay(i, c) {
+    var marks = JSON.parse(JSON.stringify(game.marks)), a = csApply(i, c); if (!a) return;
+    var p = a.p, x = a.x, pts = a.pts, sets = a.sets, glow = a.glow, foe = csFoe(p);
+    game.busy = true;
+    game.idle = false; if (game.net && p === csMe() && game.moves > game.net.moves.length) csNetSent(i, c); else chalKeep();
+    csWas = a.was; csWas.marks = marks; csPicked = csCol = csShow = -1; csFall = x;
     csDraw();
     csLater(csDrop(x), function () {
       Sfx.play('place'); csWas = null; csFall = -1;
       if (!pts) { csDraw(); csLater(320, csNext); return; }
-      Object.keys(glow).forEach(function (s) { var m = game.marks[s] = game.marks[s] || []; if (m.indexOf(p) < 0) m.push(p); });
       csGlow = glow; csDraw();
       var four = sets.indexOf(4) >= 0;
-      if (p && !csTwo()) { Sfx.play('nope'); Sfx.play('heehee'); } else Sfx.play('found', Math.max.apply(null, sets));
-      toast('connect', (p && !csTwo() ? 'Ben made ' : csTwo() ? csName(p) + ' made ' : '') + (sets.length > 1 ? sets.length + ' sets at once! +' : p || csTwo() ? 'a set: +' : four ? 'All 4 different! +' : 'Set! +') + pts, p && !csTwo() ? 'bad' : 'good', 1500);
-      var f = document.createElement('div'); f.className = 'cs-plus p' + p; f.textContent = '+' + pts;
+      if (foe) { Sfx.play('nope'); if (!game.net) Sfx.play('heehee'); } else Sfx.play('found', Math.max.apply(null, sets));
+      toast('connect', (foe || csTwo() ? csName(p) + ' made ' : '') + (sets.length > 1 ? sets.length + ' sets at once! +' : foe || csTwo() ? 'a set: +' : four ? 'All 4 different! +' : 'Set! +') + pts, foe ? 'bad' : 'good', 1500);
+      var f = document.createElement('div'); f.className = 'cs-plus p' + csSeat(p); f.textContent = '+' + pts;
       f.style.left = csLay.x(x % game.cols) + csLay.cw / 2 + 'px'; f.style.top = csLay.y(x) + 'px'; $('cs-board').appendChild(f);
       setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1300);
       csLater(1350, csNext);
@@ -10121,15 +10149,15 @@ window.onerror = function (msg, src, line) {
       if (hint === 'both' && game.hands[1 - t].some(function (k) { return csGain(x, k) > 0; })) red[x] = 1;
     }
     [].forEach.call(cells, function (el, i) {
-      var ghost = mine && csPicked >= 0 && csCol >= 0 && land[i] && i % game.cols === csCol, m = game.marks[i] || [];
+      var ghost = mine && csPicked >= 0 && csCol >= 0 && land[i] && i % game.cols === csCol, m = (csWas && csWas.marks || game.marks)[i] || [];
       csPut(el, ghost ? game.hands[t][csPicked] : game.board[i]);
       el.className = 'cs-spot' + (game.board[i] >= 0 ? ' full' : '') + (ghost ? ' ghost' : land[i] && csPicked >= 0 ? ' land' : '') + (good[i] ? ' good' : '') + (red[i] ? ' red' : '') +
-        (m.length === 2 ? ' m2' : m.length ? ' m' + m[0] + 'x' : '') + (i === game.last ? ' last' : '') + (csFall === i ? ' fall' : '') + (csGlow && csGlow[i] ? ' glow' : '');
+        (m.length === 2 ? ' m2' : m.length ? ' m' + csSeat(m[0]) + 'x' : '') + (i === game.last ? ' last' : '') + (csFall === i ? ' fall' : '') + (csGlow && csGlow[i] ? ' glow' : '');
       if (csFall === i) { el.style.setProperty('--drop', -(csLay.y(i) + csLay.ch) + 'px'); el.style.setProperty('--ms', csDrop(i) + 'ms'); }
     });
     [].forEach.call(arrows, function (el, i) { el.className = 'cs-arrow' + (mine && csPicked >= 0 && csSpot(i) >= 0 ? ' on' : '') + (i === csCol && mine ? ' at' : ''); });
     [0, 1].forEach(function (p) {
-      var s = $('cs-p' + p), n = st[p];
+      var s = $('cs-p' + csSeat(p)), n = st[p];
       s.classList.toggle('up', !csFull() && up === p);
       s.querySelector('.cs-pts').textContent = sc[p]; s.querySelector('.cs-sets').textContent = n + (n === 1 ? ' set' : ' sets');
       [].forEach.call(s.querySelectorAll('.cs-card'), function (el, i) {
@@ -10138,14 +10166,15 @@ window.onerror = function (msg, src, line) {
         el.className = 'cs-card' + (gone ? ' gone' : '') + (p === t && mine && csPicked === i || p === t && !mine && csShow === i ? ' on' : '') + (p === t && mine && can[i] ? ' can' : '');
       });
     });
-    setStat('st-pts', sc[0]); setStat('st-left', game.board.length - game.moves);
-    $('cs-note').innerHTML = csFull() ? '' : !mine ? (up === 1 && !csTwo() ? 'Ben is thinking&hellip;' : '&nbsp;') :
+    setStat('st-pts', sc[csMe()]); setStat('st-left', game.board.length - game.moves);
+    if (game.net && game.over) return;   // the ending is under the board
+    $('cs-note').innerHTML = csFull() ? '' : !mine ? (!csFoe(up) ? '&nbsp;' : !game.net ? 'Ben is thinking&hellip;' : csOut()[game.net.id] && !csSending ? 'No internet. Your move is kept here and sent later.' : esc(csName(up)) + '\'s turn. You can leave and come back.') :
       (csTwo() ? '<b style="color:' + game.players[t].color + '">' + csName(t) + ':</b> ' : '') + (csPicked < 0 ? 'pick a card' : 'now tap a column').replace(/^./, function (ch) { return csTwo() ? ch : ch.toUpperCase(); });
   }
   // Landscape: a hand on each side of the board. Portrait: Ben's hand above it, yours below.
   function csLayout() {
     var area = $('cs-area'); if (!area || !game || game.mode !== 'connect') return;
-    var W = area.clientWidth, H = area.clientHeight, land = W > H * 1.1, big = H > 450, cols = game.cols, rows = game.rows, two = csTwo();
+    var W = area.clientWidth, H = area.clientHeight, land = W > H * 1.1, big = H > 450, cols = game.cols, rows = game.rows, two = !!game.players;
     if (!W || !H) return;
     var gap = land && !big || W < 500 ? 3 : 6, arrow = big ? 26 : 18, msg = big ? 40 : 26, edge = gap + 3, ch, hw, bw, bh, bx, by, p0 = $('cs-p0'), p1 = $('cs-p1');
     var box = function (el, x, y, w, h) { el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; el.style.width = Math.round(w) + 'px'; el.style.height = h == null ? '' : Math.round(h) + 'px'; };
@@ -10203,7 +10232,7 @@ window.onerror = function (msg, src, line) {
     var el = e.target.closest && e.target.closest('.cs-card'), c = csColAt(e);
     if (el) {
       e.preventDefault();
-      if (+el.getAttribute('data-p') !== game.turn) { toast('connect', csTwo() ? 'It\'s ' + csName(game.turn) + '\'s turn' : 'Those are Ben\'s cards', 'info', 1300); return; }
+      if (el.parentNode.parentNode !== $('cs-p' + csSeat(game.turn))) { toast('connect', csTwo() ? 'It\'s ' + csName(game.turn) + '\'s turn' : 'Those are ' + csName(1 - game.turn) + '\'s cards', 'info', 1300); return; }
       var i = +el.getAttribute('data-i');
       csPtr = { id: e.pointerId, x: e.clientX, y: e.clientY, card: true, was: csPicked === i, up: e.pointerType === 'mouse' ? 0 : csLay.ch * 0.9 };
       csCol = -1; if (!csPtr.was) csPick(i);
@@ -10252,7 +10281,200 @@ window.onerror = function (msg, src, line) {
     e.preventDefault();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   });
-  window.addEventListener('resize', function () { if (csLive()) setTimeout(function () { if (csLive()) { csLayout(); csDraw(); } }, 50); });
+  window.addEventListener('resize', function () { setTimeout(function () { if (game && game.mode === 'connect' && $('connect').classList.contains('active')) { csLayout(); csDraw(); } }, 50); });
+
+  // ---------- Connect Set online (user 2026-12-27: "challenge somebody and then indication when it is your turn") ----------
+  // The database keeps each game's seed and its list of moves (update_connect.sql); this page plays the moves again from the seed.
+  // So the deal (csDeal, csSetup, the order csApply draws in) must not change for games under way: if it has to, raise CS_RULES.
+  // Whoever starts a game is player 0 and moves first. On this screen you are always the blue side.
+  // A move that couldn't be sent waits in localStorage setConnectOut:<name> and goes out as soon as there is internet.
+  var CS_RULES = 1, csNetRow = null, csGames = null, csRecord = [], csListAt = 0, csPollT = 0, csPage = false, csSending = false, csSub = null;
+  function csNetOk() { return !!(onlineOn && me && !betaHidden('connect')); }
+  function csRpc(fn, o, cb) { var b = { p_name: me.name, p_pin: me.pin }, who = me.name; for (var k in o) b[k] = o[k]; rpc('connect_' + fn, b, function (ok, r, i) { if (me && me.name === who) cb(ok, r, i || {}); }, 15000); }
+  function csTurnOf(r) { return r.moves.length % 2; }
+  function csMyTurn(r) { return r.status === 'open' && csTurnOf(r) === r.me && !csOut()[r.id]; }
+  function csOther(r) { return r.names[1 - r.me]; }
+  function csOut() { try { return JSON.parse(localStorage.getItem('setConnectOut:' + me.name)) || {}; } catch (e) { return {}; } }
+  function csOutSet(id, m) { var o = csOut(); if (m) o[id] = m; else delete o[id]; try { localStorage.setItem('setConnectOut:' + me.name, JSON.stringify(o)); } catch (e) { /* private mode */ } }
+  // Sends every waiting move, then calls back.
+  function csFlush(cb) {
+    var o = csOut(), id = Object.keys(o)[0]; cb = cb || function () {};
+    if (!id || csSending) { cb(); return; }
+    var m = o[id]; csSending = true;
+    csRpc('move', { p_id: +id, p_n: m.n, p_card: m.i, p_col: m.c, p_score0: m.s[0], p_score1: m.s[1] }, function (ok, r, info) {
+      csSending = false;
+      if (!ok && !(info.status >= 400 && info.status < 500)) { csNetSay(); cb(); return; }   // no internet: it stays in line
+      csOutSet(id, null);
+      var g = game && game.net && game.net.id === +id && !game.over ? game : null;
+      if (!ok || !r) { if (g) { toast('connect', 'That move couldn\'t be saved. Try signing in again.', 'bad', 5000); } }
+      else if (r.stale) { if (g) csOpen(r.game); }   // another device was quicker: show the game as it really is
+      else { csKeep(r); if (g) g.net = r; }
+      csNetSay(); csFlush(cb);
+    });
+  }
+  function csKeep(r) { if (!csGames) return; csGames = csGames.filter(function (x) { return x.id !== r.id; }); csGames.unshift(r); csBadge(); }
+  function csWaiting() { return (csGames || []).filter(function (r) { return csMyTurn(r) || r.status !== 'open' && !r.seen; }); }
+  // The "your turn" tag: on the game's tile, on the Setcade tile, and on the game's options page.
+  function csBadge() {
+    var n = csNetOk() ? csWaiting().length : 0, t = modeTile('connect'), b = t && t.querySelector('b'), old = b && b.querySelector('.turntag');
+    if (!b) return;
+    if (old) b.removeChild(old);
+    if (n) b.insertAdjacentHTML('beforeend', ' ' + csTag());
+    groupTiles(); csSetupBox();
+    // On a phone the Setcade tile is further down, so the line under the SET title says it too while it is your turn.
+    var sub = document.querySelector('#menu .sub'), my = n ? csWaiting().filter(csMyTurn) : [];
+    if (!sub) return;
+    if (csSub === null) csSub = sub.innerHTML;
+    if (!my.length) { if (sub.querySelector('button')) sub.innerHTML = csSub; return; }
+    sub.innerHTML = '<button class="cs-line"><small class="turntag">YOUR TURN</small> Connect Set, ' + (my.length > 1 ? my.length + ' games' : 'against ' + esc(csOther(my[0]))) + '</button>';
+    sub.firstChild.onclick = function () { currentMode = 'connect'; if (my.length > 1) csOnline(); else csOpen(my[0]); };
+  }
+  function csTag() { var w = csWaiting(), n = w.filter(csMyTurn).length; return '<small class="turntag">' + (n > 1 ? n + ' TURNS' : n ? 'YOUR TURN' : 'GAME OVER') + '</small>'; }
+  function csList(cb) {
+    if (!csNetOk()) { csGames = null; csBadge(); if (cb) cb(false); return; }
+    csListAt = Date.now();
+    csFlush(function () { if (!csNetOk()) return; csRpc('list', {}, function (ok, r) {
+      if (ok && r && r.games) { csGames = r.games; csRecord = r.record || []; csBadge(); if (csPage && $('cs-page')) csPageDraw(); }
+      if (cb) cb(!!(ok && r));
+    }); });
+  }
+  window.setConnectCheck = function (now) { if (now || Date.now() - csListAt > 20000) csList(); };
+  // Looks again every minute while the page is in view and a game is under way.
+  setInterval(function () { if (!document.hidden && csNetOk() && csGames && csGames.some(function (r) { return r.status === 'open'; }) && !(game && game.net && !game.over)) window.setConnectCheck(); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && csNetOk()) { window.setConnectCheck(); if (game && game.net && !game.over) csPoll(300); } });
+  window.addEventListener('online', function () { if (csNetOk()) csFlush(); });
+  setTimeout(function () { if (csNetOk()) window.setConnectCheck(); }, 1000);   // when the page opens
+
+  function csSetupBox() {
+    var el = $('setup-online'); if (!el) return;
+    var on = currentMode === 'connect' && onlineOn && !chalSetupOn; el.style.display = on ? '' : 'none'; if (!on) return;
+    var n = csNetOk() ? csWaiting().length : 0;
+    el.innerHTML = '<button id="cs-go-online" class="primary">&#128101; Play someone online' + (n ? ' ' + csTag() : '') + '</button><span class="pl-note">Take turns, each on your own device. ' + (me ? 'Or pick your options and press Start to play Ben.' : 'Sign in first.') + '</span>';
+    $('cs-go-online').onclick = function () { if (me) csOnline(); else openOnline(); };
+  }
+  // ---------- the page with your online games ----------
+  function csOnline() {
+    pausedPage = null; csPage = true; clearTimeout(csPollT);
+    $('players-title').textContent = 'Connect Set online'; showScreen('players');
+    $('players-body').innerHTML = '<div id="cs-page"><p class="small">Loading&hellip;</p></div>';
+    if (csGames) csPageDraw();
+    csList(function (ok) { var p = $('cs-page'); if (!ok && p && !csGames) { p.innerHTML = '<p>Can\'t reach your online games right now. Check the internet connection.</p><div class="learn-end"><button id="cs-back" class="primary">Back</button></div>'; $('cs-back').onclick = function () { openSetup('connect'); }; } });
+  }
+  function csSizeName(r) { var z = CS_SIZES[r.size]; return z[0] + ' x ' + z[1]; }
+  function csAgo(t) { return pauseAgo(t); }
+  function csEnd(r) {   // how a finished game ended, in words
+    var o = esc(csOther(r)), s = r.scores[r.me] + ' to ' + r.scores[1 - r.me];
+    if (r.status === 'declined') return 'No game with ' + o + ' this time';
+    if (r.status === 'expired') return 'Your game with ' + o + ' ran out of time';
+    if (r.status === 'quit') return r.winner === r.me ? o + ' gave up. You win!' : 'You gave up against ' + o;
+    return (r.winner === null ? 'You tied ' : r.winner === r.me ? 'You beat ' : 'You lost to ') + o + ', ' + s;
+  }
+  function csPageDraw() {
+    var h = '', mine = [], wait = [], done = [];
+    csGames.forEach(function (r) { (r.status !== 'open' ? done : csMyTurn(r) ? mine : wait).push(r); });
+    var row = function (r) {
+      var o = esc(csOther(r)), left = CS_SIZES[r.size][0] * CS_SIZES[r.size][1] - r.moves.length, fresh = r.moves.length < 2 && r.me === 1;
+      var txt = r.status !== 'open' ? '<b>' + csEnd(r) + '</b>' + (r.seen ? '' : ' <small class="turntag">NEW</small>') : fresh ? '<b>' + o + '</b> wants to play you' :
+        '<b>' + o + '</b> you ' + r.scores[r.me] + ', ' + o + ' ' + r.scores[1 - r.me];
+      return '<div class="cs-row" data-id="' + r.id + '"><span class="cs-txt">' + txt + '<small>' + csSizeName(r) + (r.status === 'open' ? ' &middot; ' + left + ' cards to go &middot; ' + (r.moves.length ? 'last move ' : 'started ') + csAgo(r.moved_at) : ' &middot; ' + csAgo(r.moved_at)) + '</small></span>' +
+        (r.status !== 'open' ? '<button class="cs-re">Rematch</button>' : '') + '<button class="cs-open' + (csMyTurn(r) ? ' primary' : '') + '">' + (csMyTurn(r) ? 'Play' : 'Look') + '</button>' + (fresh && csMyTurn(r) ? '<button class="cs-no">No thanks</button>' : '') + '</div>';
+    };
+    h += '<div class="learn-end"><button id="cs-new" class="primary">&#10133; New game</button></div>';
+    if (mine.length) h += '<h3 class="pl-h3">Your turn</h3>' + mine.map(row).join('');
+    if (wait.length) h += '<h3 class="pl-h3">Waiting for them</h3>' + wait.map(row).join('');
+    if (!mine.length && !wait.length) h += '<p class="pl-note">No games under way. Tap <b>New game</b> and pick someone to play.</p>';
+    if (done.length) h += '<h3 class="pl-h3">Finished this week</h3>' + done.map(row).join('');
+    if (csRecord.length) h += '<h3 class="pl-h3">So far</h3>' + csRecord.map(function (x) { return '<p class="pl-note">Against <b>' + esc(x.name) + '</b>: won ' + x.won + ', lost ' + x.lost + (x.tied ? ', tied ' + x.tied : '') + '</p>'; }).join('');
+    h += '<p class="pl-note">A game is kept for 14 days after the last move. When it\'s your turn, this game and Setcade say so on the menu.</p><div class="learn-end"><button id="cs-back">Back</button></div>';
+    $('cs-page').innerHTML = h;
+    $('cs-new').onclick = function () { csNew(); }; $('cs-back').onclick = function () { csPage = false; openSetup('connect'); };
+    [].forEach.call($('cs-page').querySelectorAll('.cs-row'), function (el) {
+      var r = csGames.filter(function (x) { return x.id === +el.getAttribute('data-id'); })[0], q = function (s, fn) { var b = el.querySelector(s); if (b) b.onclick = fn; };
+      q('.cs-open', function () { csOpen(r); }); q('.cs-re', function () { this.disabled = true; csSeen(r); csStart(csOther(r), r.size); });
+      q('.cs-no', function () { this.disabled = true; csRpc('quit', { p_id: r.id }, function () { csList(); }); });
+    });
+  }
+  function csSeen(r) { if (r.status !== 'open' && !r.seen) { r.seen = true; csBadge(); csRpc('seen', { p_id: r.id }, function () {}); } }
+  // New game: board size, then who.
+  function csNew() {
+    var size = 'mid'; csPage = false;
+    $('players-title').textContent = 'New online game';
+    $('players-body').innerHTML = '<div class="opt"><div class="label">Board</div><div class="seg" id="cs-size">' + MODES.connect.opts[1].choices.map(function (c) { return '<button data-v="' + c[0] + '"' + (c[0] === size ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div></div>' +
+      '<p class="pl-note">Pick who to play. You go first, and they see your move the next time they open the game.</p><div class="pl-list" id="cs-names"><p class="small">Loading names&hellip;</p></div><div class="learn-end"><button id="cs-back">Back</button></div>';
+    $('cs-back').onclick = csOnline;
+    [].forEach.call($('cs-size').children, function (b) { b.onclick = function () { size = b.getAttribute('data-v'); [].forEach.call($('cs-size').children, function (x) { x.className = x === b ? 'on' : ''; }); }; });
+    rpc('player_names', {}, function (ok, names) {
+      var box = $('cs-names'); if (!box) return;
+      if (!ok || !names) { box.innerHTML = '<p>Can\'t reach the list of players right now. Check the internet connection.</p>'; return; }
+      names = names.filter(function (n) { return n !== me.name && (!betaMode('connect') || BETA_WHO.test(n)); });   // on trial: only players who can see the game
+      box.innerHTML = names.map(function (n) { return '<div class="pl-row"><button class="pl-pick" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('') || '<p>Nobody else to play yet.</p>';
+      [].forEach.call(box.querySelectorAll('.pl-pick'), function (b) { b.onclick = function () { [].forEach.call(box.querySelectorAll('.pl-pick'), function (x) { x.disabled = true; }); csStart(b.getAttribute('data-name'), size); }; });
+      nameFilter(box);
+    });
+  }
+  function csStart(name, size) {
+    csRpc('new', { p_other: name, p_size: size, p_seed: C.newSeed(), p_rules: CS_RULES }, function (ok, r) {
+      if (ok && r && !r.full) { csKeep(r); csOpen(r); return; }
+      csOnline();
+      toast('players', ok && r ? r.full === 'pair' ? 'You already have 3 games going with ' + name + '. Finish one first.' : 'You have 20 games going. Finish one first.' : 'Couldn\'t start the game. Check the internet connection.', 'bad', 3500);
+    });
+  }
+  // ---------- one online game ----------
+  function csOpen(r) {
+    csPage = false;
+    if (r.rules !== CS_RULES) { csOnline(); toast('players', 'This game needs the newest version. Reload the page first.', 'bad', 4000); return; }
+    currentMode = 'connect'; csNetRow = r; nextDeal = { seed: +r.seed, fair: 1 };
+    startModeWith('connect', { vs: 'online', size: r.size, hint: 'off' });
+  }
+  function csNetBegin() {   // called by startConnect: quickly goes through what was played already; the last move of the other side is shown
+    var r = game.net, w = csOut()[r.id], ms = r.moves.slice(), n = ms.length, stop = n && (n - 1) % 2 !== r.me && r.status === 'open' ? n - 1 : n;
+    if (w && w.n === n) { ms.push([w.i, w.c]); stop = n + 1; }   // your move that is still waiting to be sent
+    for (var i = 0; i < stop; i++) csApply(ms[i][0], ms[i][1]);
+    if (r.status !== 'open') $('btn-csend').style.display = 'none';
+    csFlush();
+  }
+  function csNetNext() {   // true when it isn't your move
+    var r = game.net, m = r.moves[game.moves];
+    if (m) {
+      game.busy = true; csDraw();
+      csLater(500, function () { csShow = m[0]; csDraw(); Sfx.play('tap'); csLater(600, function () { csPlay(m[0], m[1]); }); });
+      return true;
+    }
+    if (r.status !== 'open') { csNetOver(); return true; }
+    game.idle = true; csPoll();
+    if (game.turn === r.me) return false;
+    game.busy = true; csDraw(); return true;
+  }
+  function csNetSent(i, c) {   // your move goes out
+    csOutSet(game.net.id, { n: game.moves - 1, i: i, c: c, s: game.sc.slice() }); csBadge(); csFlush();
+  }
+  function csPoll(ms) {
+    clearTimeout(csPollT); var g = game, mine = g.turn === g.net.me; g.pollN = (g.pollN || 0) + 1;
+    csPollT = setTimeout(function () {
+      if (game !== g || g.over) return;
+      if (document.hidden) { csPoll(5000); return; }
+      if (csOut()[g.net.id]) { csFlush(function () { if (game === g && !g.over) csPoll(); }); return; }
+      csRpc('get', { p_id: g.net.id }, function (ok, r) {
+        if (game !== g || g.over) return;
+        if (ok && r && r.moves.length >= g.net.moves.length) {
+          var news = r.moves.length > g.moves || r.status !== 'open' && g.net.status === 'open'; g.net = r; csKeep(r);
+          if (news && g.idle) { g.pollN = 0; csPicked = -1; csNext(); return; }
+        }
+        csPoll();
+      });
+    }, ms || (mine ? 20000 : g.pollN < 45 ? 4000 : 15000));
+  }
+  function csNetSay() { if (game && game.net && $('connect').classList.contains('active')) csDraw(); }
+  function csNetLeave() { game.over = true; clearTimeout(csTimer); clearTimeout(csPollT); csOnline(); }
+  function csNetOver() {   // the board stays in view, with what to do next under it
+    var r = game.net, a = game.sc[r.me], b = game.sc[1 - r.me], full = csFull();
+    if (full && r.status === 'open') { r = { id: r.id, me: r.me, names: r.names, size: r.size, status: 'done', scores: game.sc, winner: a === b ? null : a > b ? r.me : 1 - r.me, seen: true }; }   // your own last move, still on its way
+    game.busy = true; game.ending = true; game.over = true; clearTimeout(csPollT); $('btn-csend').style.display = 'none';
+    if (!r.seen) Sfx.play(r.winner === null ? 'yes' : r.winner === r.me ? 'solved' : 'over');
+    csSeen(r); csDraw();
+    $('cs-note').innerHTML = '<b class="cs-end">' + csEnd(r) + '</b><button id="cs-again" class="primary">Rematch</button>';
+    $('cs-again').onclick = function () { this.disabled = true; csStart(csOther(r), r.size); };
+  }
 
   // ---------- Bubble Set (user 2026-12-27): fire SET bubbles up at the pile; mode key 'bubble' ----------
   // Bubbles sit in a honeycomb of rows of 7 and 6. Your bubble sticks where it lands; if two of the bubbles it touches make a
@@ -11831,7 +12053,7 @@ window.onerror = function (msg, src, line) {
       '<br>This game is on trial, so scores stay on this device and off the leaderboards.</td></tr>');
   }
   function betaHidden(m) { return betaMode(m) && !betaOn(); }
-  function setMe(m) { me = m; myCoins = null; myPoints = null; loadPalette(); if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(remindCheck, 600); if (m) setTimeout(saveGuestGame, 0); if (m) setTimeout(outAuto, 50); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
+  function setMe(m) { me = m; myCoins = null; myPoints = null; loadPalette(); if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(remindCheck, 600); if (m) setTimeout(saveGuestGame, 0); if (m) setTimeout(outAuto, 50); csGames = null; setTimeout(csList, 300); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
   // Personal link: opens the game signed in as you on any device. Shown in a popup to select and copy.
   function myLink() {
@@ -12987,7 +13209,7 @@ window.onerror = function (msg, src, line) {
   // While a game runs, its screen is snapshotted (card pictures shortened to a code) whenever it changes.
   // Pieces of HTML are stored once in a pool; each frame only keeps what changed since the frame before.
   var REC_SCREENS = { bubble: 1, connect: 1, roul: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
-  function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && !betaMode(game.mode) && (!Rec || !Rec.on || Rec.game !== game)) recStart(id); }
+  function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && !game.net && !betaMode(game.mode) && (!Rec || !Rec.on || Rec.game !== game)) recStart(id); }
   var Rec = { on: false }, recObs = window.MutationObserver ? new MutationObserver(function () {
     if (!Rec.on || Rec.wait) return;
     Rec.wait = true;
@@ -13071,7 +13293,7 @@ window.onerror = function (msg, src, line) {
   // Board games: Pause button in the top bar.
   function pauseGame() {
     if (game && game.paused && PAUSABLE[game.mode]) { pauseResume(); return; }
-    if (!game || game.over || game.revealing || !PAUSABLE[game.mode]) return;
+    if (!game || game.over || game.revealing || game.net || !PAUSABLE[game.mode]) return;
     if ($('play-overlay').classList.contains('show')) return;
     if (game.busy && game.mode !== 'connect') { clearTimeout(pauseGame.t); pauseGame.t = setTimeout(pauseGame, 250); return; }   // mid-move: pause as soon as it's done
     game.paused = true; game.pauseAt = Date.now(); game.pauses = (game.pauses || 0) + 1;
