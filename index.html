@@ -989,14 +989,14 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .sp-banner span { display: block; font-size: 17px; color: #dce6f0; line-height: 1.4; }
 
 /* Menu: a small icon at the left of each game button; Setris in its block-letter logo */
-.mode-btn[data-mode], #btn-boards, #btn-chal, #btn-wanted { position: relative; padding-left: 66px; }
+.mode-btn[data-mode], .group-btn, #btn-boards, #btn-chal, #btn-wanted { position: relative; padding-left: 66px; }
 .mode-btn .mi { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 34px; line-height: 1; width: 40px; text-align: center; }
 .mode-btn b.menu-logo { font-size: 24px; letter-spacing: 2px; margin: 0; text-shadow: 0 2px 0 #0b1116; }
 .mode-btn b.menu-logo small { letter-spacing: 0; text-shadow: none; }
 .mode-btn small.beta { font-size: 11px; font-weight: 800; color: #1b2530; background: #ffd43b; border-radius: 6px; padding: 1px 6px; vertical-align: 3px; letter-spacing: 1px; }
 @media (min-width: 700px) { .mode-grid .mode-btn b.menu-logo { font-size: 22px; } }
 @media (max-height: 500px), (max-width: 600px) {
-  .mode-btn[data-mode], #btn-boards, #btn-chal, #btn-wanted { padding-left: 50px; }
+  .mode-btn[data-mode], .group-btn, #btn-boards, #btn-chal, #btn-wanted { padding-left: 50px; }
   .mode-btn .mi { left: 10px; font-size: 26px; width: 32px; }
   .mode-btn b.menu-logo { font-size: 18px; }
 }
@@ -1870,6 +1870,43 @@ body.beta-on .mode-btn.beta-only { display: block; }
 #mz-banner { width: max-content; max-width: 92%; box-sizing: border-box; top: 50%; padding: 8px 18px; }
 .mode-btn .mz-mi svg { width: 1.3em; height: 1.3em; vertical-align: middle; }
 
+/* ---------- Submenus: Setsino and Setcade (2026-12-27) ---------- */
+.mode-grid > .off { display: none !important; }
+#menu.in-group > h1, #menu.in-group > .sub, #menu.in-group > .menu-row, #menu.in-group > .version { display: none; }
+#menu .group-end { display: none; }
+#menu.in-group .group-end { display: block; margin: 6px auto 16px; }
+.group-end button { font-size: 18px; padding: 12px 40px; }
+#group-head .top-menu { max-width: 860px; }
+#group-top { background: none; border: none; box-shadow: none; color: #9fb2c6; font-size: 15px; padding: 6px 4px; min-height: 0; flex: none; }
+#group-top:hover { color: #fff; text-decoration: underline; }
+.group-btn .gp-mi svg { width: 1.35em; height: 1.35em; margin-left: -.15em; vertical-align: middle; display: inline-block; }
+.mode-btn.group-btn.setsino { border-color: #ffd43b; background: linear-gradient(#7d1f24, #541318); }
+.mode-btn.group-btn.setsino b { color: #ffe066; } .mode-btn.group-btn.setsino span { color: #f3d3c0; }
+.mode-btn.group-btn.setcade { border-color: #22b8cf; background: linear-gradient(#3b2a78, #251a50); }
+.mode-btn.group-btn.setcade b { color: #66e3f2; } .mode-btn.group-btn.setcade span { color: #cfc6f2; }
+.mode-btn.group-btn b small.beta { color: #1b2530; }
+.mode-grid .mode-btn.group-btn > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 14px; }
+.mode-grid .mode-btn.group-btn { padding-left: 66px; }
+.mode-grid > * { min-width: 0; }
+@media (max-height: 500px), (max-width: 600px) { .mode-grid .mode-btn.group-btn { padding-left: 50px; } }
+@media (min-width: 700px) and (max-height: 500px) { #group-head .top-menu { max-width: 660px; } }
+#menu.in-group .mode-grid .mode-btn > span { white-space: normal; }
+.group-sign { display: inline-flex; align-items: center; gap: 16px; padding: 8px 28px 8px 18px; border-radius: 18px; }
+.group-sign i { line-height: 0; } .group-sign svg { width: 92px; height: 92px; }
+.group-sign b { font-size: 50px; font-weight: 900; line-height: 1.1; letter-spacing: 3px; }
+.group-line { color: #b9c8d8; margin: 8px 0 14px; }
+.setsino .group-sign { background: linear-gradient(#a61e1e, #5c0f0f); border: 7px dotted #ffe066; box-shadow: 0 0 22px rgba(255,212,59,.35); }
+.setsino .group-sign b { font-family: Georgia, serif; color: #ffd43b; text-shadow: 0 2px 0 #5c3a00, 0 0 14px rgba(255,212,59,.5); }
+.setcade .group-sign { background: #120c2b; border: 3px solid #22b8cf; box-shadow: 0 0 20px rgba(34,184,207,.6), inset 0 0 18px rgba(247,131,172,.35); }
+.setcade .group-sign b { font-family: "Arial Black", Arial, sans-serif; color: #fff; text-transform: uppercase; text-shadow: 0 0 6px #f06595, 0 0 16px #f06595, 0 3px 0 #a61e4d; }
+@media (max-height: 500px), (max-width: 600px) {
+  .group-sign { gap: 10px; padding: 5px 18px 5px 10px; } .group-sign svg { width: 62px; height: 62px; }
+  .group-sign b { font-size: 34px; letter-spacing: 1px; } .setcade .group-sign b { font-size: 30px; }
+  .group-line { font-size: 14px; margin: 6px 0 10px; }
+}
+/* Tablet: with Challenges showing, "What is a set?" has the top row to itself, so every row below is a full pair. */
+@media (min-width: 700px) { .mode-grid > .learn-btn.wide { grid-column: 1 / -1; } }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -1890,6 +1927,7 @@ window.onerror = function (msg, src, line) {
   <div class="toast" id="menu-toast"></div>
   <div id="menu-deco"></div>
   <button id="menu-signin" class="top-signin">&#128100; Sign in</button>
+  <div id="group-head" style="display:none"><div class="top-menu"><button id="group-top">&larr; Menu</button></div><div class="group-sign"><i></i><b></b></div><div class="group-line"></div></div>
   <h1><span class="h1-ben"></span>SET<span class="h1-ben"></span></h1>
   <button id="upd-banner" style="display:none"></button>
   <div id="paused-box" class="paused-box" style="display:none"></div>
@@ -1906,19 +1944,23 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="memory"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#129504;</i><b>Set Memory</b><span>Cards face down. Find sets from memory.</span></button>
   <button class="mode-btn" data-mode="square"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#128307;</i><b>Set Square</b><span>A 3 x 3 grid where every line is a set.</span></button>
   <button class="mode-btn" data-mode="son"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#129300;</i><b>Set or Not</b><span>Is it a set? Call it as fast as you can.</span></button>
-  <button class="mode-btn" data-mode="whack"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle"><g transform="rotate(45 20 20)"><path d="M20 -6c5 0 7 3 6.6 8L24 31h-8L13.4 2C13 -3 15 -6 20 -6z" fill="#d9a066" stroke="#7a4b20" stroke-width="1.4"/><path d="M22.5 -2.5c1.3.8 1.9 2.2 1.7 4.2L22.4 24" stroke="#f6d8a8" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="17.2" y="31" width="5.6" height="9" rx="1.2" fill="#3b2a1a"/><ellipse cx="20" cy="41.5" rx="5" ry="2.2" fill="#7a4b20"/></g></svg></i><b>Whack-a-Set</b><span>Grab a set before the cards flip away.</span></button>
-  <button class="mode-btn" data-mode="slots"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
-  <button class="mode-btn" data-mode="ride"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
-  <button class="mode-btn" data-mode="roul"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle" aria-hidden="true"><circle cx="20" cy="20" r="19.5" fill="#6b4320" stroke="#3b2410" stroke-width="1"/><path d="M20.00 2.00 A18 18 0 0 1 26.16 3.09 L23.93 9.19 A11.5 11.5 0 0 0 20.00 8.50Z" fill="#e03131"/><path d="M26.16 3.09 A18 18 0 0 1 31.57 6.21 L27.39 11.19 A11.5 11.5 0 0 0 23.93 9.19Z" fill="#2f9e44"/><path d="M31.57 6.21 A18 18 0 0 1 35.59 11.00 L29.96 14.25 A11.5 11.5 0 0 0 27.39 11.19Z" fill="#5f3dc4"/><path d="M35.59 11.00 A18 18 0 0 1 37.73 16.87 L31.33 18.00 A11.5 11.5 0 0 0 29.96 14.25Z" fill="#e03131"/><path d="M37.73 16.87 A18 18 0 0 1 37.73 23.13 L31.33 22.00 A11.5 11.5 0 0 0 31.33 18.00Z" fill="#2f9e44"/><path d="M37.73 23.13 A18 18 0 0 1 35.59 29.00 L29.96 25.75 A11.5 11.5 0 0 0 31.33 22.00Z" fill="#5f3dc4"/><path d="M35.59 29.00 A18 18 0 0 1 31.57 33.79 L27.39 28.81 A11.5 11.5 0 0 0 29.96 25.75Z" fill="#e03131"/><path d="M31.57 33.79 A18 18 0 0 1 26.16 36.91 L23.93 30.81 A11.5 11.5 0 0 0 27.39 28.81Z" fill="#2f9e44"/><path d="M26.16 36.91 A18 18 0 0 1 20.00 38.00 L20.00 31.50 A11.5 11.5 0 0 0 23.93 30.81Z" fill="#5f3dc4"/><path d="M20.00 38.00 A18 18 0 0 1 13.84 36.91 L16.07 30.81 A11.5 11.5 0 0 0 20.00 31.50Z" fill="#e03131"/><path d="M13.84 36.91 A18 18 0 0 1 8.43 33.79 L12.61 28.81 A11.5 11.5 0 0 0 16.07 30.81Z" fill="#2f9e44"/><path d="M8.43 33.79 A18 18 0 0 1 4.41 29.00 L10.04 25.75 A11.5 11.5 0 0 0 12.61 28.81Z" fill="#5f3dc4"/><path d="M4.41 29.00 A18 18 0 0 1 2.27 23.13 L8.67 22.00 A11.5 11.5 0 0 0 10.04 25.75Z" fill="#e03131"/><path d="M2.27 23.13 A18 18 0 0 1 2.27 16.87 L8.67 18.00 A11.5 11.5 0 0 0 8.67 22.00Z" fill="#2f9e44"/><path d="M2.27 16.87 A18 18 0 0 1 4.41 11.00 L10.04 14.25 A11.5 11.5 0 0 0 8.67 18.00Z" fill="#5f3dc4"/><path d="M4.41 11.00 A18 18 0 0 1 8.43 6.21 L12.61 11.19 A11.5 11.5 0 0 0 10.04 14.25Z" fill="#e03131"/><path d="M8.43 6.21 A18 18 0 0 1 13.84 3.09 L16.07 9.19 A11.5 11.5 0 0 0 12.61 11.19Z" fill="#2f9e44"/><path d="M13.84 3.09 A18 18 0 0 1 20.00 2.00 L20.00 8.50 A11.5 11.5 0 0 0 16.07 9.19Z" fill="#5f3dc4"/><circle cx="20" cy="20" r="18" fill="none" stroke="#c9a227" stroke-width=".8"/><circle cx="20" cy="20" r="11.5" fill="#0b5d34" stroke="#c9a227" stroke-width=".8"/><path d="M20 20L25.66 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L25.66 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#e0a526" stroke="#7a5a10" stroke-width=".6"/><circle cx="27.6" cy="9.2" r="2.3" fill="#fff" stroke="#888" stroke-width=".4"/></svg></i><b>Rouleset</b><span>Spin three wheels. Bet on cards and sets.</span></button>
-  <button class="mode-btn" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
-  <button class="mode-btn" data-mode="racer"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#127950;&#65039;</i><b>Set Racer</b><span>Your car is a card. Drive through the sets.</span></button>
-  <button class="mode-btn" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#10052;&#65039;</i><b>Set It Snow</b><span>Cards snow down. Catch the sets before they land.</span></button>
-  <button class="mode-btn" data-mode="bomber"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi bm-mi"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="24" r="14" fill="#212529" stroke="#868e96" stroke-width="1.5"/><path d="M12 18q2-4 6-5" fill="none" stroke="#adb5bd" stroke-width="2.5" stroke-linecap="round"/><path d="M27 13l4-4q3-3 5 0" fill="none" stroke="#d9c7a0" stroke-width="2.5"/><path d="M36 3l1 4 3 2-3 2-1 4-2-3-4 0 2-3-1-4 3 1z" fill="#ff922b"/></svg></i><b>Setonator <small class="beta">BETA</small></b><span>Big Bad Bomber Ben drops cards. Catch the sets.</span></button>
-  <button class="mode-btn" data-mode="setman"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi mz-mi"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path class="cape" d="M42 24 Q14 34 4 78 Q18 70 24 80 Q32 70 44 76 Z" fill="#e03131" stroke="#5c0f0f" stroke-width="3" stroke-linejoin="round"/><g class="leg a"><path d="M42 74 L40 90 L51 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g class="leg b"><path d="M62 74 L62 90 L73 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="29" y="8" width="50" height="69" rx="10" fill="#ffd43b" stroke="#6b4c00" stroke-width="3.5"/><path d="M29 25 L79 25 L79 41 Q66 46 55 39 Q44 46 29 41 Z" fill="#1c3f94"/><ellipse cx="51" cy="33" rx="6.5" ry="6" fill="#fff"/><ellipse cx="70" cy="33" rx="6" ry="6" fill="#fff"/><circle cx="53.5" cy="33" r="3" fill="#111"/><circle cx="72" cy="33" r="3" fill="#111"/><path d="M50 49 Q61 57 71 48" fill="none" stroke="#6b4c00" stroke-width="3.5" stroke-linecap="round"/><path d="M54 58 L64 66 L54 74 L44 66 Z" fill="#fff" stroke="#e03131" stroke-width="3" stroke-linejoin="round"/></svg></i><b>Set-Man <small class="beta">BETA</small></b><span>Eat sets in the maze. Don't let the Bens catch you.</span></button>
+  <!-- Submenus: a game goes in one by having data-group on its tile (menuView in game.js does the rest). -->
+  <button class="mode-btn group-btn setsino" data-open="setsino" data-line="Bet your BenCoins. Good luck!"><i class="mi gp-mi"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M85 60h5V31" fill="none" stroke="#adb5bd" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="27" r="7" fill="#ff6b6b" stroke="#7d1414" stroke-width="2"/><path d="M18 32Q18 5 48 5T78 32z" fill="#ffd43b" stroke="#8a5a00" stroke-width="2.5"/><text x="48" y="27" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="17" letter-spacing="1.5" fill="#a61e1e">SET</text><rect x="11" y="31" width="74" height="52" rx="7" fill="#c92a2a" stroke="#5c0f0f" stroke-width="2.5"/><rect x="18" y="38" width="60" height="29" rx="4" fill="#1b2530" stroke="#ffd43b" stroke-width="3"/><rect x="23" y="43" width="13" height="19" rx="2" fill="#fff"/><rect x="25" y="49.7" width="9" height="5.5" rx="2.75" fill="#e03131"/><rect x="41.5" y="43" width="13" height="19" rx="2" fill="#fff"/><path d="M43.5 53c1.5-4 3.5-2.5 5-1.500s2.8.500 4-.8c.4 4-2 5.5-4 4.600s-3.5-1.3-5-2.300z" fill="#2f9e44"/><rect x="60" y="43" width="13" height="19" rx="2" fill="#fff"/><path d="M62 52.5l4.5-3.6 4.5 3.6-4.5 3.600z" fill="#7048e8"/><rect x="30" y="72" width="36" height="6" rx="3" fill="#5c0f0f"/><path d="M6 96l5-14h74l5 14z" fill="#e0a526" stroke="#8a5a00" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="38" cy="90" rx="7" ry="3.2" fill="#fff3bf" stroke="#8a5a00" stroke-width="1.5"/><ellipse cx="50" cy="88" rx="7" ry="3.2" fill="#ffe066" stroke="#8a5a00" stroke-width="1.5"/><ellipse cx="61" cy="91" rx="7" ry="3.2" fill="#fff3bf" stroke="#8a5a00" stroke-width="1.5"/></svg></i><b>Setsino</b><span></span></button>
+  <button class="mode-btn group-btn setcade" data-open="setcade" data-line="Fast hands, moving cards."><i class="mi gp-mi"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 4h60l4 24-7 30 9 9v30H14V67l9-9-7-30z" fill="#5f3dc4" stroke="#22104f" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 8h54l2 14H21z" fill="#ffd43b" stroke="#8a5a00" stroke-width="2" stroke-linejoin="round"/><text x="50.5" y="20" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="13.5" letter-spacing="1.5" fill="#c2255c">SET</text><rect x="23" y="26" width="54" height="31" rx="4" fill="#0b1116" stroke="#22b8cf" stroke-width="2.5"/><rect x="27" y="31" width="13" height="19" rx="2" fill="#fff"/><rect x="29" y="37.7" width="9" height="5.5" rx="2.75" fill="#e03131"/><rect x="43.5" y="34" width="13" height="19" rx="2" fill="#fff"/><path d="M45.5 44c1.5-4 3.5-2.5 5-1.500s2.8.500 4-.8c.4 4-2 5.5-4 4.600s-3.5-1.3-5-2.300z" fill="#2f9e44"/><rect x="60" y="31" width="13" height="19" rx="2" fill="#fff"/><path d="M62 40.5l4.5-3.6 4.5 3.6-4.5 3.600z" fill="#7048e8"/><path d="M24 60h52l9 11H15z" fill="#22b8cf" stroke="#0b5563" stroke-width="2" stroke-linejoin="round"/><path d="M35 66V56" stroke="#dee2e6" stroke-width="3.5" stroke-linecap="round"/><circle cx="35" cy="54" r="5.5" fill="#ff6b6b" stroke="#7d1414" stroke-width="1.5"/><circle cx="56" cy="66" r="3.3" fill="#ffd43b"/><circle cx="66" cy="66" r="3.3" fill="#51cf66"/><rect x="36" y="77" width="28" height="15" rx="2" fill="#22104f" stroke="#9775fa" stroke-width="1.5"/><path d="M44 81v7M56 81v7" stroke="#ffd43b" stroke-width="2.5" stroke-linecap="round"/></svg></i><b>Setcade</b><span></span></button>
+  <button class="mode-btn" data-group="setsino" data-mode="slots"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
+  <button class="mode-btn" data-group="setsino" data-mode="ride"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
+  <button class="mode-btn" data-group="setsino" data-mode="roul"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle" aria-hidden="true"><circle cx="20" cy="20" r="19.5" fill="#6b4320" stroke="#3b2410" stroke-width="1"/><path d="M20.00 2.00 A18 18 0 0 1 26.16 3.09 L23.93 9.19 A11.5 11.5 0 0 0 20.00 8.50Z" fill="#e03131"/><path d="M26.16 3.09 A18 18 0 0 1 31.57 6.21 L27.39 11.19 A11.5 11.5 0 0 0 23.93 9.19Z" fill="#2f9e44"/><path d="M31.57 6.21 A18 18 0 0 1 35.59 11.00 L29.96 14.25 A11.5 11.5 0 0 0 27.39 11.19Z" fill="#5f3dc4"/><path d="M35.59 11.00 A18 18 0 0 1 37.73 16.87 L31.33 18.00 A11.5 11.5 0 0 0 29.96 14.25Z" fill="#e03131"/><path d="M37.73 16.87 A18 18 0 0 1 37.73 23.13 L31.33 22.00 A11.5 11.5 0 0 0 31.33 18.00Z" fill="#2f9e44"/><path d="M37.73 23.13 A18 18 0 0 1 35.59 29.00 L29.96 25.75 A11.5 11.5 0 0 0 31.33 22.00Z" fill="#5f3dc4"/><path d="M35.59 29.00 A18 18 0 0 1 31.57 33.79 L27.39 28.81 A11.5 11.5 0 0 0 29.96 25.75Z" fill="#e03131"/><path d="M31.57 33.79 A18 18 0 0 1 26.16 36.91 L23.93 30.81 A11.5 11.5 0 0 0 27.39 28.81Z" fill="#2f9e44"/><path d="M26.16 36.91 A18 18 0 0 1 20.00 38.00 L20.00 31.50 A11.5 11.5 0 0 0 23.93 30.81Z" fill="#5f3dc4"/><path d="M20.00 38.00 A18 18 0 0 1 13.84 36.91 L16.07 30.81 A11.5 11.5 0 0 0 20.00 31.50Z" fill="#e03131"/><path d="M13.84 36.91 A18 18 0 0 1 8.43 33.79 L12.61 28.81 A11.5 11.5 0 0 0 16.07 30.81Z" fill="#2f9e44"/><path d="M8.43 33.79 A18 18 0 0 1 4.41 29.00 L10.04 25.75 A11.5 11.5 0 0 0 12.61 28.81Z" fill="#5f3dc4"/><path d="M4.41 29.00 A18 18 0 0 1 2.27 23.13 L8.67 22.00 A11.5 11.5 0 0 0 10.04 25.75Z" fill="#e03131"/><path d="M2.27 23.13 A18 18 0 0 1 2.27 16.87 L8.67 18.00 A11.5 11.5 0 0 0 8.67 22.00Z" fill="#2f9e44"/><path d="M2.27 16.87 A18 18 0 0 1 4.41 11.00 L10.04 14.25 A11.5 11.5 0 0 0 8.67 18.00Z" fill="#5f3dc4"/><path d="M4.41 11.00 A18 18 0 0 1 8.43 6.21 L12.61 11.19 A11.5 11.5 0 0 0 10.04 14.25Z" fill="#e03131"/><path d="M8.43 6.21 A18 18 0 0 1 13.84 3.09 L16.07 9.19 A11.5 11.5 0 0 0 12.61 11.19Z" fill="#2f9e44"/><path d="M13.84 3.09 A18 18 0 0 1 20.00 2.00 L20.00 8.50 A11.5 11.5 0 0 0 16.07 9.19Z" fill="#5f3dc4"/><circle cx="20" cy="20" r="18" fill="none" stroke="#c9a227" stroke-width=".8"/><circle cx="20" cy="20" r="11.5" fill="#0b5d34" stroke="#c9a227" stroke-width=".8"/><path d="M20 20L25.66 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L25.66 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#e0a526" stroke="#7a5a10" stroke-width=".6"/><circle cx="27.6" cy="9.2" r="2.3" fill="#fff" stroke="#888" stroke-width=".4"/></svg></i><b>Rouleset</b><span>Spin three wheels. Bet on cards and sets.</span></button>
+  <button class="mode-btn" data-group="setcade" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
+  <button class="mode-btn" data-group="setcade" data-mode="whack"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle"><g transform="rotate(45 20 20)"><path d="M20 -6c5 0 7 3 6.6 8L24 31h-8L13.4 2C13 -3 15 -6 20 -6z" fill="#d9a066" stroke="#7a4b20" stroke-width="1.4"/><path d="M22.5 -2.5c1.3.8 1.9 2.2 1.7 4.2L22.4 24" stroke="#f6d8a8" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="17.2" y="31" width="5.6" height="9" rx="1.2" fill="#3b2a1a"/><ellipse cx="20" cy="41.5" rx="5" ry="2.2" fill="#7a4b20"/></g></svg></i><b>Whack-a-Set</b><span>Grab a set before the cards flip away.</span></button>
+  <button class="mode-btn" data-group="setcade" data-mode="racer"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#127950;&#65039;</i><b>Set Racer</b><span>Your car is a card. Drive through the sets.</span></button>
+  <button class="mode-btn" data-group="setcade" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#10052;&#65039;</i><b>Set It Snow</b><span>Cards snow down. Catch the sets before they land.</span></button>
+  <button class="mode-btn" data-group="setcade" data-mode="bomber"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi bm-mi"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="24" r="14" fill="#212529" stroke="#868e96" stroke-width="1.5"/><path d="M12 18q2-4 6-5" fill="none" stroke="#adb5bd" stroke-width="2.5" stroke-linecap="round"/><path d="M27 13l4-4q3-3 5 0" fill="none" stroke="#d9c7a0" stroke-width="2.5"/><path d="M36 3l1 4 3 2-3 2-1 4-2-3-4 0 2-3-1-4 3 1z" fill="#ff922b"/></svg></i><b>Setonator <small class="beta">BETA</small></b><span>Big Bad Bomber Ben drops cards. Catch the sets.</span></button>
+  <button class="mode-btn" data-group="setcade" data-mode="setman"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi mz-mi"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path class="cape" d="M42 24 Q14 34 4 78 Q18 70 24 80 Q32 70 44 76 Z" fill="#e03131" stroke="#5c0f0f" stroke-width="3" stroke-linejoin="round"/><g class="leg a"><path d="M42 74 L40 90 L51 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g class="leg b"><path d="M62 74 L62 90 L73 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="29" y="8" width="50" height="69" rx="10" fill="#ffd43b" stroke="#6b4c00" stroke-width="3.5"/><path d="M29 25 L79 25 L79 41 Q66 46 55 39 Q44 46 29 41 Z" fill="#1c3f94"/><ellipse cx="51" cy="33" rx="6.5" ry="6" fill="#fff"/><ellipse cx="70" cy="33" rx="6" ry="6" fill="#fff"/><circle cx="53.5" cy="33" r="3" fill="#111"/><circle cx="72" cy="33" r="3" fill="#111"/><path d="M50 49 Q61 57 71 48" fill="none" stroke="#6b4c00" stroke-width="3.5" stroke-linecap="round"/><path d="M54 58 L64 66 L54 74 L44 66 Z" fill="#fff" stroke="#e03131" stroke-width="3" stroke-linejoin="round"/></svg></i><b>Set-Man <small class="beta">BETA</small></b><span>Eat sets in the maze. Don't let the Bens catch you.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
   </div>
+  <div class="group-end"><button id="group-back">Menu</button></div>
   <div class="menu-row">
     <button id="btn-player" style="display:none">&#128100; Guest</button>
     <button class="fs-btn">Full screen</button>
@@ -2184,7 +2226,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 16:27"; window.SET_BUILD = 167;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 17:34"; window.SET_BUILD = 168;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2441,9 +2483,84 @@ window.onerror = function (msg, src, line) {
   C.ensureDefs();
 
   function $(id) { return document.getElementById(id); }
+  // ---------- Submenus on the main menu: Setsino and Setcade (user 2026-12-27) ----------
+  // The menu shows one view at a time: '' = main menu, otherwise the games whose tile has that data-group.
+  // The tile that opens a submenu lists its games by itself, with a count of the ones tagged NEW or BETA.
+  var menuAt = '', menuScroll = {};
+  function modeTile(m) { return document.querySelector('#menu .mode-btn[data-mode="' + m + '"]'); }
+  function modeGroup(m) { var b = m && modeTile(m); return (b && b.getAttribute('data-group')) || ''; }
+  function groupTile(g) { return document.querySelector('#menu .group-btn[data-open="' + g + '"]'); }
+  function groupName(g) { return g ? groupTile(g).querySelector('b').firstChild.textContent : 'Menu'; }
+  function menuKeepScroll() { if ($('menu').classList.contains('active')) menuScroll[menuAt] = $('menu').scrollTop; }
+  function menuView(g) {
+    menuAt = g || '';
+    var t = menuAt && groupTile(menuAt), tiles = document.querySelectorAll('.mode-grid > button');
+    for (var i = 0; i < tiles.length; i++) tiles[i].classList.toggle('off', (tiles[i].getAttribute('data-group') || '') !== menuAt);
+    $('menu').classList.toggle('in-group', !!t);
+    $('group-head').style.display = t ? '' : 'none';
+    $('group-head').className = menuAt;
+    if (t) {
+      $('group-head').querySelector('.group-sign i').innerHTML = t.querySelector('.mi').innerHTML;
+      $('group-head').querySelector('.group-sign b').textContent = groupName(menuAt);
+      $('group-head').querySelector('.group-line').textContent = t.getAttribute('data-line');
+    }
+  }
+  // Main menu <-> submenu, without leaving the menu screen.
+  function menuGo(g, top) { menuKeepScroll(); menuView(g); $('menu').scrollTop = top ? 0 : menuScroll[menuAt] || 0; }
+  // Leaving a game: back to the menu page that has its tile.
+  function menuFor(m) { var g = modeGroup(m); showScreen('menu'); if (g) { menuView(g); $('menu').scrollTop = menuScroll[g] || 0; } }
+  function groupTiles() {
+    [].forEach.call(document.querySelectorAll('#menu .group-btn'), function (t) {
+      var names = [], fresh = 0, beta = 0, paused = false;
+      [].forEach.call(document.querySelectorAll('#menu .mode-btn[data-group="' + t.getAttribute('data-open') + '"]'), function (b) {
+        if (betaHidden(b.getAttribute('data-mode'))) return;
+        names.push(MODES[b.getAttribute('data-mode')].title);   // tile order; groupWords picks two
+        if (b.querySelector('.newtag')) fresh++; else if (b.querySelector('.beta')) beta++;
+        if (b.querySelector('.pz-badge')) paused = true;
+      });
+      t.querySelector('span').textContent = groupWords(names);
+      var b = t.querySelector('b'), old = b.querySelector('small'), p = t.querySelector('.pz-badge'); if (old) b.removeChild(old);
+      if (fresh || beta) b.insertAdjacentHTML('beforeend', fresh ? ' <small class="newtag">' + fresh + ' NEW</small>' : ' <small class="beta">' + beta + ' IN BETA</small>');
+      if (paused && !p) t.insertAdjacentHTML('beforeend', PZ_BADGE); else if (!paused && p) t.removeChild(p);
+    });
+  }
+  // One line for a submenu's tile (user 2026-12-27): its most played game, its least played, "and more!".
+  // Plays are everyone's, from the boards list. This device keeps the last counts; without any, it's the first and last tile.
+  var playCounts = null, playsAt = 0;
+  try { playCounts = JSON.parse(localStorage.getItem('setPlays')); } catch (e) { /* none kept */ }
+  function groupWords(names) {
+    if (names.length < 3) return names.join(' and ');
+    var top = names[0], low = names[names.length - 1], n = function (t) { return playCounts[t] || 0; };
+    if (playCounts) {
+      top = names.reduce(function (a, b) { return n(b) > n(a) ? b : a; });
+      low = names.filter(function (t) { return t !== top; }).reduce(function (a, b) { return n(b) <= n(a) ? b : a; });   // a tie goes to the newer game
+    }
+    return top + ', ' + low + ' and more!';
+  }
+  window.setPlaysRefresh = function () {   // when the menu shows, at most every 10 minutes
+    if (!onlineOn || Date.now() - playsAt < 600000) return;
+    playsAt = Date.now();
+    rpc('boards', {}, function (ok, list) {
+      if (!ok || !Array.isArray(list) || !list.length) { playsAt = 0; return; }
+      var c = {};
+      list.forEach(function (b) { var t = String(b.mode).replace(/ \(set finder\)$/, ''); c[t] = (c[t] || 0) + (+b.games || 0); });
+      playCounts = c; groupTiles();
+      try { localStorage.setItem('setPlays', JSON.stringify(c)); } catch (e) { /* private mode */ }
+    });
+  };
+  var PZ_BADGE = '<i class="pz-badge" title="You have a paused game">&#10074;&#10074;</i>';
+  // Setup and results: their Menu buttons carry the name of the page they go back to.
+  function menuLabels() {
+    var g = chalSetupOn && $('setup').classList.contains('active') ? '' : modeGroup(currentMode), n = groupName(g);
+    [].forEach.call(document.querySelectorAll('.to-menu'), function (b) { b.innerHTML = '&larr; ' + n; });
+    $('setup-back').textContent = n; $('res-menu').textContent = n;
+  }
   function showScreen(id) {
+    menuKeepScroll();
     var s = document.querySelectorAll('.screen');
     for (var i = 0; i < s.length; i++) s[i].classList.toggle('active', s[i].id === id);
+    if (id === 'menu') { menuView(''); $('menu').scrollTop = menuScroll[''] || 0; if (window.setPlaysRefresh) window.setPlaysRefresh(); }
+    if (id === 'setup' || id === 'results') menuLabels();
     if (window.setSyncBar) window.setSyncBar();
     if (id !== 'drop' && window.setMusicStop) window.setMusicStop();
     recMaybe(id);
@@ -4927,7 +5044,7 @@ window.onerror = function (msg, src, line) {
   }
   var mb = document.querySelectorAll('.mode-btn[data-mode]');
   for (var i = 0; i < mb.length; i++) mb[i].onclick = (function (m) { return function () { openSetup(m); }; })(mb[i].getAttribute('data-mode'));
-  $('setup-back').onclick = function () { if (chalSetupOn) { if (chalDraft && chalDraft.ath) chalNew(true, true); else chalNew(); } else showScreen('menu'); };
+  $('setup-back').onclick = function () { if (chalSetupOn) { if (chalDraft && chalDraft.ath) chalNew(true, true); else chalNew(); } else menuFor(currentMode); };
   $('setup-go').onclick = function () { if (chalSetupOn) chalSetupNext(); else startMode(currentMode); };
   $('setup-add').onclick = function () { if (chalSetupOn) chalSetupNext(true); };
   // "How to play & scoring" links inside challenges (user 2026-12-11): any .ch-how button with data-mode.
@@ -4945,8 +5062,11 @@ window.onerror = function (msg, src, line) {
   $('howto-close').onclick = function () { $('howto').classList.remove('show'); };
   $('howto').onclick = function (e) { if (e.target === this) this.classList.remove('show'); };
   $('res-again').onclick = function () { startMode(currentMode); };
-  $('res-menu').onclick = function () { showScreen('menu'); };
-  [].forEach.call(document.querySelectorAll('.to-menu'), function (b) { b.onclick = function () { showScreen('menu'); }; });
+  $('res-menu').onclick = function () { menuFor(currentMode); };
+  [].forEach.call(document.querySelectorAll('.to-menu'), function (b) { b.onclick = function () { menuFor(chalSetupOn && $('setup').classList.contains('active') ? '' : currentMode); }; });
+  [].forEach.call(document.querySelectorAll('.group-btn'), function (b) { b.onclick = function () { menuGo(b.getAttribute('data-open'), true); }; });
+  $('group-top').onclick = $('group-back').onclick = function () { menuGo(''); };
+  menuView(''); groupTiles();
   // Sign in link at the top when signed out. On the results screen it also offers to save the guest game just played.
   [].forEach.call(document.querySelectorAll('.top-signin'), function (b) { b.onclick = function () { var g = $('gs-save'); if (g && $('results').classList.contains('active')) g.click(); else if (window.setOpenOnline) window.setOpenOnline(); }; });   // Menu at the top of every page; Back/Menu stay at the bottom
   $('res-options').onclick = function () { openSetup(currentMode); };
@@ -9630,7 +9750,7 @@ window.onerror = function (msg, src, line) {
   }
   function meLabel() {
     document.body.classList.toggle('need-signin', !!onlineOn && !me);
-    document.body.classList.toggle('beta-on', betaOn());
+    document.body.classList.toggle('beta-on', betaOn()); groupTiles();
     $('btn-player').innerHTML = '&#128100; ' + (me ? esc(me.name) + (myCoins != null ? ' <span class="btn-coins">&#128176; ' + myCoins + '</span>' : '') + (myPoints != null ? ' <span class="btn-pts">&#11088; ' + fmtPts(myPoints) + '</span>' : '') : 'Sign in');
   }
   // Balance on the menu button: fetched on load, after signing in and whenever the menu comes back.
@@ -11177,7 +11297,7 @@ window.onerror = function (msg, src, line) {
       try { localStorage.removeItem('setPending'); } catch (e) { /* ignore */ }
       $('drop').classList.remove('paused');
       pauseHide();
-      showScreen('menu');
+      menuFor(currentMode);
       toast('menu', 'Saved for later (kept 7 days)', 'good', 3000);
     });
   }
@@ -11217,6 +11337,7 @@ window.onerror = function (msg, src, line) {
       if (has[m] && !el) { el = document.createElement('i'); el.className = 'pz-badge'; el.title = 'You have a paused game'; el.innerHTML = '&#10074;&#10074;'; b.appendChild(el); }
       else if (!has[m] && el) b.removeChild(el);
     });
+    groupTiles();
   }
   // Your paused games, from the name page (user 2026-12-10).
   var pausedPage = null;
@@ -12395,7 +12516,7 @@ window.onerror = function (msg, src, line) {
   if (onlineOn) { $('btn-feedback').style.display = ''; $('btn-feedback').onclick = openFeedback;
     $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); };
     $('btn-wanted').style.display = ''; $('btn-wanted').querySelector('.mi').innerHTML = sheriffBen('mi-ben'); $('btn-wanted').onclick = function () { openWanted(); }; setTimeout(wantedCount, 1000);
-    $('btn-chal').style.display = ''; $('btn-chal').onclick = openChallenges; setTimeout(chalRefresh, 1200); player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); setTimeout(newsCheck, 800); setTimeout(remindCheck, 1000); }
+    $('btn-chal').style.display = ''; $('btn-learn').classList.add('wide'); setTimeout(window.setPlaysRefresh, 900); $('btn-chal').onclick = openChallenges; setTimeout(chalRefresh, 1200); player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); setTimeout(newsCheck, 800); setTimeout(remindCheck, 1000); }
   else if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); $('btn-player').onclick = openPlayers; }
   $('players-back').onclick = function () { showScreen('menu'); };
   wireFullscreen();
