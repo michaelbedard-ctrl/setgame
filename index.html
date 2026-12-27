@@ -2044,6 +2044,41 @@ body.beta-on .mode-btn.beta-only { display: block; }
 #cs-banner { width: max-content; max-width: 92%; box-sizing: border-box; }
 .mode-btn .cs-mi svg { width: 1.3em; height: 1.3em; vertical-align: middle; }
 
+/* Bubble Set (2026-12-27). --rcu = one bubble. */
+.bb-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bb-field { position: absolute; --rcu: 50px; border-radius: 10px; background: linear-gradient(#0f2a44, #17202b 72%); box-shadow: 0 0 0 2px #35506b; }
+.bb-line { position: absolute; left: 0; right: 0; top: 72.7%; border-top: 2px dashed #56718c; }
+.bb-field.low .bb-line { border-top-color: #ff6b6b; animation: bblow .7s linear infinite alternate; }
+@keyframes bblow { from { opacity: .35; } to { opacity: 1; } }
+.bb-aim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 1; }
+.bb-aim polyline { fill: none; stroke: #ffd43b; stroke-width: .07; stroke-linecap: round; stroke-dasharray: .01 .26; }
+.bb-aim circle { fill: rgba(255, 212, 59, .14); stroke: #ffd43b; stroke-width: .05; stroke-dasharray: .16 .12; }
+.bb-gun { position: absolute; left: 50%; top: 85%; width: calc(var(--rcu) * .8); height: calc(var(--rcu) * .95); margin-left: calc(var(--rcu) * -.4); margin-top: calc(var(--rcu) * -.95); transform-origin: 50% 100%;
+  border-radius: calc(var(--rcu) * .14) calc(var(--rcu) * .14) 0 0; background: linear-gradient(90deg, #56718c, #a9bfd4 45%, #48617a); pointer-events: none; }
+.bb-base { position: absolute; left: 50%; top: 85%; width: calc(var(--rcu) * 1.4); height: calc(var(--rcu) * 1.4); margin: calc(var(--rcu) * -.7) 0 0 calc(var(--rcu) * -.7); border-radius: 50%; background: #35506b; border: 2px solid #a9bfd4; box-sizing: border-box; pointer-events: none; }
+.bb-objs { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; overflow: hidden; z-index: 2; border-radius: 10px; }
+.bb-b, .bb-fx { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.bb-b i, .bb-fx i { position: absolute; display: block; font-style: normal; width: var(--rcu); height: var(--rcu); left: calc(var(--rcu) * -.5); top: calc(var(--rcu) * -.5); border-radius: 50%; }
+.bb-svg { width: 100%; height: 100%; display: block; }
+.bb-b.next i { transform: scale(.94); } .bb-b.cur { transition: transform .12s; } .bb-b.next { transition: transform .12s; }
+.bb-b.won { z-index: 3; } .bb-b.won i { box-shadow: 0 0 0 calc(var(--rcu) * .08) #51cf66; animation: bbwon .3s ease-in-out infinite alternate; }
+@keyframes bbwon { from { transform: scale(1); } to { transform: scale(1.12); } }
+.bb-b.tip i { box-shadow: 0 0 0 calc(var(--rcu) * .07) #51cf66; } .bb-b.tip { z-index: 2; }
+.bb-fx { z-index: 5; }
+.bb-fx.pop i { animation: bbpop .35s ease-out forwards; } @keyframes bbpop { to { transform: scale(1.6); opacity: 0; } }
+.bb-fx.fall i { animation: bbfall .8s ease-in forwards; } @keyframes bbfall { 15% { transform: translateY(-15%); } to { transform: translateY(700%) rotate(80deg); opacity: .5; } }
+.bb-fx.pts i { width: calc(var(--rcu) * 2); left: calc(var(--rcu) * -1); text-align: center; font-size: calc(var(--rcu) * .85); line-height: 1.1; font-weight: 900; color: #ffd43b; text-shadow: 0 2px 4px #000, 0 0 4px #000, 0 0 4px #000; animation: bmpts 1s ease-out forwards; }
+.bb-tag { position: absolute; left: 0; width: calc(var(--rcu) * 2.3); top: 74.2%; text-align: center; font-size: max(10px, calc(var(--rcu) * .24)); font-weight: bold; white-space: nowrap; color: #ced4da; pointer-events: none; }
+.bb-count { position: absolute; right: 0; width: calc(var(--rcu) * 2.3); top: 81%; text-align: center; font-size: max(10px, calc(var(--rcu) * .24)); color: #ced4da; pointer-events: none; }
+.bb-count span { display: block; white-space: nowrap; line-height: 1; } .bb-count b { display: block; white-space: nowrap; margin-bottom: 3px; } .bb-count.soon b { color: #ff8787; }
+.bb-count i, .bb-note i { display: inline-block; width: calc(var(--rcu) * .16); height: calc(var(--rcu) * .16); min-width: 4px; min-height: 4px; border-radius: 50%; background: #3a4a5c; margin: 0 calc(var(--rcu) * .024); } .bb-count i.on { background: #4dabf7; } .bb-count.soon i.on { background: #ff6b6b; } .bb-note i.on { background: #ffd43b; }
+.bb-msgs { position: absolute; left: 0; right: 0; top: 92.6%; bottom: 0; pointer-events: none; z-index: 3; }
+.bb-note { height: 100%; display: flex; align-items: center; justify-content: center; font-size: max(11px, calc(var(--rcu) * .27)); color: #ced4da; } .bb-note i:first-of-type { margin-left: 7px; }
+#bubble-toast { position: absolute; left: 4px; right: 4px; top: 0; bottom: 4px; width: auto; max-width: none; transform: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 8px; font-size: max(12px, min(18px, calc(var(--rcu) * .3))); line-height: 1.15; white-space: normal; }
+#bubble.bb-done .bb-b { filter: grayscale(1) brightness(.7); }
+#bb-banner { width: max-content; max-width: 92%; box-sizing: border-box; }
+.mode-btn .bb-mi svg { width: 1.3em; height: 1.3em; vertical-align: middle; }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -2096,6 +2131,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn beta-only" data-group="setcade" data-mode="snake"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi sp-mi"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M12 88 H66 Q84 88 84 72 Q84 58 66 58 H36 Q20 58 20 44 Q20 30 36 30 H60" fill="none" stroke="#2b5a0a" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 88 H66 Q84 88 84 72 Q84 58 66 58 H36 Q20 58 20 44 Q20 30 36 30 H60" fill="none" stroke="#82c91e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 26 L98 22 M91 23.5 L97 30" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/><ellipse cx="66" cy="28" rx="20" ry="17" fill="#94d82d" stroke="#2b5a0a" stroke-width="4"/><circle cx="66" cy="20" r="6.5" fill="#fff" stroke="#2b5a0a" stroke-width="2"/><circle cx="68" cy="20" r="3" fill="#111"/><g stroke="#8a6d00" stroke-width="2"><rect x="4" y="70" width="19" height="28" rx="3" fill="#fff"/><rect x="29" y="70" width="19" height="28" rx="3" fill="#fff"/></g><path d="M13.5 76 l6 8 -6 8 -6 -8z" fill="#e03131"/><rect x="33" y="79" width="11" height="10" rx="5" fill="#5f3dc4"/></svg></i><b>Setpent <small class="beta">BETA</small></b><span>Eat cards, make sets, and mind your own tail.</span></button>
   <button class="mode-btn beta-only" data-group="setcade" data-mode="invaders"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi iv-mi"><svg viewBox="0 0 126 150" aria-hidden="true"><g fill="none" stroke="#69db7c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M45 24 L36 9 M81 24 L90 9 M18 70 L5 54 M108 70 L121 54 M42 128 L42 143 L30 143 M84 128 L84 143 L96 143"/></g><circle cx="36" cy="9" r="7" fill="#d8f5a2"/><circle cx="90" cy="9" r="7" fill="#d8f5a2"/><rect x="20" y="22" width="86" height="108" rx="13" fill="#fff" stroke="#343a40" stroke-width="3"/><circle cx="46" cy="58" r="13" fill="#111"/><circle cx="80" cy="58" r="13" fill="#111"/><circle cx="50" cy="54" r="4.500" fill="#fff"/><circle cx="84" cy="54" r="4.500" fill="#fff"/><path d="M38 90 L51 101 L63 90 L75 101 L88 90" fill="none" stroke="#e03131" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Set Invaders <small class="beta">BETA</small></b><span>Cards march down. Shoot the sets before they land.</span></button>
   <button class="mode-btn beta-only" data-group="setcade" data-mode="connect"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi cs-mi"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="24" width="94" height="72" rx="9" fill="#2b62c4" stroke="#12305f" stroke-width="3"/><rect x="9" y="29" width="26" height="18" rx="3" fill="#14233a"/><rect x="37" y="29" width="26" height="18" rx="3" fill="#14233a"/><rect x="9" y="51" width="26" height="18" rx="3" fill="#14233a"/><rect x="65" y="29" width="26" height="18" rx="3" fill="#fff"/><path d="M78 33l6 5-6 5-6-5z" fill="#7b2d8e"/><rect x="37" y="51" width="26" height="18" rx="3" fill="#fff"/><path d="M50 55l6 5-6 5-6-5z" fill="#2f9e44"/><rect x="65" y="51" width="26" height="18" rx="3" fill="#fff"/><path d="M78 55l6 5-6 5-6-5z" fill="#e03131"/><rect x="9" y="73" width="26" height="18" rx="3" fill="#fff"/><path d="M22 77l6 5-6 5-6-5z" fill="#e03131"/><rect x="37" y="73" width="26" height="18" rx="3" fill="#fff"/><path d="M50 77l6 5-6 5-6-5z" fill="#7b2d8e"/><rect x="65" y="73" width="26" height="18" rx="3" fill="#fff"/><path d="M78 77l6 5-6 5-6-5z" fill="#2f9e44"/><path d="M22 82 78 38" stroke="#ffd43b" stroke-width="5" stroke-linecap="round" opacity=".85"/><rect x="65" y="1" width="26" height="18" rx="3" fill="#fff"/><path d="M78 5l6 5-6 5-6-5z" fill="#e03131"/></svg></i><b>Connect Set <small class="beta">BETA</small></b><span>Drop cards against Ben. Three in a row make a set.</span></button>
+  <button class="mode-btn beta-only" data-group="setcade" data-mode="bubble"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi bb-mi"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="#fff" stroke="#8fb4d6" stroke-width="3"><circle cx="27" cy="26" r="22"/><circle cx="73" cy="26" r="22"/><circle cx="50" cy="66" r="22"/></g><rect x="14" y="20" width="26" height="12" rx="6" fill="#e03131"/><path d="M58 26 L73 18 L88 26 L73 34 Z" fill="#2f9e44"/><path d="M36 69 Q43 58 50 66 T64 63" fill="none" stroke="#5f3dc4" stroke-width="9" stroke-linecap="round"/><path d="M44 99 L50 91 L56 99" fill="none" stroke="#ffd43b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Bubble Set <small class="beta">BETA</small></b><span>Shoot bubbles at the pile. Hit two that make a set.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
@@ -2233,6 +2269,18 @@ window.onerror = function (msg, src, line) {
     <div class="cs-drag" id="cs-drag"></div>
     <div class="rc-banner" id="cs-banner"></div>
   </div>
+</div>
+
+<div id="bubble" class="screen">
+  <div class="bar" id="bubble-bar"></div>
+  <div class="bb-area" id="bb-area"><div class="bb-field" id="bb-field">
+    <div class="bb-line"></div><svg class="bb-aim" id="bb-aim" viewBox="0 0 7 10" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="bb-gun" id="bb-gun"></div><div class="bb-base"></div>
+    <div class="bb-tag">Tap to swap</div><div class="bb-count" id="bb-count"></div>
+    <div class="bb-objs" id="bb-objs"></div>
+    <div class="bb-msgs"><div class="bb-note" id="bb-note"></div><div class="toast" id="bubble-toast"></div></div>
+    <div class="rc-banner" id="bb-banner"></div>
+  </div></div>
 </div>
 
 <div id="bomber" class="screen">
@@ -2403,7 +2451,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 17:53"; window.SET_BUILD = 171;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 17:55"; window.SET_BUILD = 172;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2838,7 +2886,7 @@ window.onerror = function (msg, src, line) {
   // To give another game sounds: add SOUND to its options and its key to SFX_MODES (with the sound the
   // volume slider tries out), add its sounds to LIB, call Sfx.play. Steady sounds (engine, wind) go through Sfx.loop.
   var SOUND = { key: 'sound', label: 'Sound effects', choices: [[false, 'Off'], [true, 'On']], def: 0, help: 'Sound effects for this game. You can change this on the Pause screen too.' };
-  var SFX_MODES = { connect: 'found', snake: 'set2', setman: 'set2', bomber: 'splash', invaders: 'set2', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
+  var SFX_MODES = { bubble: 'bbpop', connect: 'found', snake: 'set2', setman: 'set2', bomber: 'splash', invaders: 'set2', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
     classic: 'found', sheet: 'found', build: 'found', levels: 'found', attack: 'found', memory: 'found', son: 'found', whack: 'found', split: 'found', square: 'solved' };
   var SND_BTN = { 'slot-sound': 'slot-snd', 'roul-sound': 'btn-rlsnd', 'ride-sound': 'btn-rdsnd' };   // games without a Pause: the speaker button that opens each sound box
   var SFX_ALL = true;   // everyone gets sound (user 2026-12-27); false = only the trial players (BETA_WHO)
@@ -2957,6 +3005,14 @@ window.onerror = function (msg, src, line) {
       zap: function () { tone('sawtooth', 520, 190, 0.12, 0.07); },
       ivpop: function (n) { noise('bandpass', 1500, 500, 0.1, 0.45); tone('triangle', n === 2 ? 660 : 523, n === 2 ? 880 : 698, 0.1, 0.3); },
       march: function (n) { var f = [98, 87, 78, 73][n || 0]; tone('triangle', f, f * 0.8, 0.09, 0.5); },
+      // Bubble Set
+      bbfire: function () { tone('sine', 190, 620, 0.12, 0.35); noise('bandpass', 700, 2200, 0.1, 0.3); },
+      bbwall: function () { tone('triangle', 620, 480, 0.05, 0.22); },
+      bbstick: function () { tone('sine', 300, 150, 0.09, 0.4); noise('lowpass', 900, 300, 0.05, 0.3); },
+      bbpop: function () { [0, 0.07, 0.14].forEach(function (a, i) { tone('sine', 520 + 160 * i, 1150 + 220 * i, 0.06, 0.32, a); noise('bandpass', 2600, 1500, 0.035, 0.4, a); }); },
+      bbfall: function (n) { for (var i = 0; i < Math.min(6, n || 3); i++) tone('sine', 900 - 90 * i, 300 - 25 * i, 0.16, 0.2, 0.2 + i * 0.07); },
+      bbrow: function () { noise('lowpass', 420, 160, 0.26, 0.7); tone('triangle', 130, 92, 0.24, 0.45); },
+      bbswap: function () { tone('triangle', 440, 660, 0.05, 0.22); tone('triangle', 660, 440, 0.05, 0.22, 0.06); },
       // The card table games: quiet, so they stay in the background while you think
       deal: function (n) { for (var i = 0; i < Math.min(n || 3, 7); i++) noise('bandpass', 1500 + 170 * (i % 3), 2500, 0.05, 0.28, i * 0.065); },
       flipc: function () { noise('bandpass', 1000, 2300, 0.07, 0.3); tone('triangle', 260, 180, 0.04, 0.1, 0.05); },
@@ -3241,6 +3297,14 @@ window.onerror = function (msg, src, line) {
         help: 'The arrows go on the other side. Dragging, tapping and the keyboard always work too.' },
       { key: 'tilt', label: 'Tilt to steer', choices: [['off', 'Off'], ['low', 'Big tilts'], ['mid', 'Medium'], ['high', 'Small tilts']], def: 0,
         help: 'Lean your phone or tablet left and right to move your ship. Pick how far you want to lean. An iPhone asks for motion access the first time, and turning on rotation lock helps. Dragging, the buttons and the arrow keys always work too.' },
+      SOUND] },
+    bubble: { title: 'Bubble Set', opts: [
+      { key: 'speed', label: 'New rows come', choices: [['slow', 'Slowly'], ['normal', 'Normal'], ['fast', 'Quickly']], def: 1,
+        help: 'How many shots you get before a new row pushes the bubbles down: 10, 8 or 6 at the start, and fewer as the levels go up. There is no clock.' },
+      { key: 'aim', label: 'Aiming line', choices: [['full', 'All the way'], ['short', 'Short']], def: 0,
+        help: 'All the way: shows the whole path, bounces too, and where your bubble will stick. Short: only the first part.' },
+      { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['on', 'Show where it fits']], def: 0,
+        help: 'The two bubbles that make a set with the one in the cannon glow green. If nothing glows, it doesn\'t fit anywhere you can hit.' },
       SOUND] },
     bomber: { title: 'Setonator', opts: [
       { key: 'speed', label: 'Starting speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
@@ -3560,6 +3624,15 @@ window.onerror = function (msg, src, line) {
       '<h4>Scoring</h4><p>Each set scores 1 point for every feature that is different: 1 to 4 points. Now and then Ben flies over in his saucer. Hit it for 3 points.</p>' +
       '<h4>Waves</h4><p>The fewer cards are left, the faster they march. Each new wave starts lower, marches faster and shoots more. From wave 3 there is one more row, and more look-alikes.</p>' +
       '<h4>Moving and shooting</h4><p>Drag anywhere to move and tap to shoot, or use the buttons. You have one shot in the air at a time, so aim! With a keyboard: arrow keys to move, Space to shoot, P to pause. A mouse works too. You can also turn on <b>Tilt to steer</b> in the options.</p>';
+      HOWTO.bubble = '<h3>Bubble Set: how to play</h3><p>Fire SET bubbles up at the pile, and pop them three at a time before they reach the line.</p>' +
+      '<p><b>Make a set:</b> your bubble sticks where it lands. If it touches <b>two bubbles that make a set with it</b>, all three pop. The two don\'t have to touch each other.</p>' +
+      '<p><b>Let them fall:</b> bubbles that hang from nothing after a pop drop off, for 1 point each. A set near the top can bring down a lot.</p>' +
+      '<p><b>No match?</b> It stays on the pile. Put it where it sets up a later one. The next bubble is on the left: tap it to swap the two.</p>' +
+      '<p><b>New rows:</b> every few shots a new row pushes everything down. The dots on the right count your shots. The game ends when a bubble is left below the dashed line.</p>' +
+      '<p><b>Ben bubbles:</b> from level 3. Ben can\'t be in a set. Pop a set right beside him, or make him fall, for 1 point.</p>' +
+      '<h4>Scoring</h4><table class="howto-table"><tr><td>Each set</td><td>1 point for every feature that is different: 1 to 4 points</td></tr><tr><td>Bubble that falls</td><td>1 point</td></tr><tr><td>Ben bubble</td><td>1 point</td></tr><tr><td>Clearing them all</td><td>10 points</td></tr></table>' +
+      '<h4>Levels</h4><p>Every 8 sets is a new level. As you go up, new rows come sooner and fewer of your bubbles fit right away.</p>' +
+      '<h4>Aiming</h4><p>Drag anywhere to aim and let go to fire, or just tap where you want it to go. Bounce off the side walls to get around things. Changed your mind? Slide your finger down below the cannon before you let go. With a mouse: point and click. With keys: left and right aim, Space or up fires, down swaps, P pauses.</p>';
       HOWTO.bomber = '<h3>Setonator: how to play</h3><p>Big Bad Bomber Ben runs along the wall dropping SET cards with lit fuses. Slide your buckets under the ones you want.</p>' +
       '<p><b>Build a set:</b> catch any two cards. They show at the bottom of the screen. Now only one card finishes the set, and Ben always drops it within a few throws, mixed in with wrong ones. Catch it to score, and dodge the rest.</p>' +
       '<p><b>Buckets</b> are your lives: you start with three. Catching a wrong third card blows one up (or adds a lot of danger, an option). Clearing a wave gives you one back, up to three. The game ends when they are gone.</p>' +
@@ -3725,11 +3798,11 @@ window.onerror = function (msg, src, line) {
   // the longest value it can reach, and every item is put on a set line: all on one line if it fits, else name + buttons first
   // and the numbers below. Worked out again only when the screen, or what the bar holds, changes.
   function barRoom(id, now) {
-    var m = game.mode, o = game.opt, long = m === 'drop' || m === 'racer' || m === 'rain' || m === 'bomber' || m === 'invaders' || m === 'setman' || m === 'snake';
+    var m = game.mode, o = game.opt, long = m === 'bubble' || m === 'drop' || m === 'racer' || m === 'rain' || m === 'bomber' || m === 'invaders' || m === 'setman' || m === 'snake';
     var n = function (x) { return String(x).replace(/[0-9]/g, '8'); };
     var most = function (list) { return list.reduce(function (a, b) { return b.length > a.length ? b : a; }); };
     var t = { 'st-sets': m === 'split' ? '8 / 8' : long ? '888' : '88', 'st-streak': '88', 'st-tail': '88', 'st-lives': o.lives ? '88' : now, 'st-miss': '88', 'st-hits': '888', 'st-spins': '888', 'st-hands': '888',
-      'st-pts': m === 'drop' ? '88888' : m === 'racer' || m === 'rain' || m === 'bomber' || m === 'invaders' || m === 'setman' || m === 'snake' ? '8888' : m === 'split' || m === 'square' ? '888.88' : (m === 'son' || m === 'build') && o.bonus ? '888.88' : '888',
+      'st-pts': m === 'bubble' ? '8888' : m === 'drop' ? '88888' : m === 'racer' || m === 'rain' || m === 'bomber' || m === 'invaders' || m === 'setman' || m === 'snake' ? '8888' : m === 'split' || m === 'square' ? '888.88' : (m === 'son' || m === 'build') && o.bonus ? '888.88' : '888',
       'st-right': m === 'son' ? '888' : '88', 'st-q': n(o.count + ' / ' + o.count), 'st-sheet': n(o.sheets + ' / ' + o.sheets), 'st-found': o.showCount ? '88 / 88' : '88',
       'st-puz': n(o.puzzles + ' / ' + o.puzzles), 'st-ways': '888+', 'st-inlevel': '88 / 88', 'st-time': m === 'attack' ? '8:88' : '88s', 'clock': '88:88', 'st-dtime': '88:88', 'st-rtime': '88:88', 'st-ctime': '88:88',
       'st-level': m === 'levels' ? most(LEVEL_NAMES.concat('Insane 88')) + ' (88s)' : '88', 'st-deck': m === 'drop' ? '88 (8\u00d7)' : '88', 'st-cred': '88888', 'st-wallet': '888888' }[id];
@@ -4783,6 +4856,7 @@ window.onerror = function (msg, src, line) {
     clearInterval(dropClock);
     clearInterval(sonTick);
     clearInterval(whTick); clearInterval(whClock);
+    if (bbRaf) { cancelAnimationFrame(bbRaf); bbRaf = 0; }
     if (rnRaf) { cancelAnimationFrame(rnRaf); rnRaf = 0; }
     if (rcRaf) { cancelAnimationFrame(rcRaf); rcRaf = 0; }
     if (bmRaf) { cancelAnimationFrame(bmRaf); bmRaf = 0; }
@@ -4900,6 +4974,17 @@ window.onerror = function (msg, src, line) {
       if (game.livesBack) rows.push(['Lives won back', game.livesBack]);
       rows.push(['Time', fmtTime(game.play)]);
       if (game.sets) rows.push(['Average per set', (game.play / game.sets / 1000).toFixed(1) + 's']);
+    } else if (game.mode === 'bubble') {
+      rows.push(['Sets popped', game.sets]);
+      rows.push(['Level reached', game.level + 1]);
+      rows.push(['Sets by features different', [1, 2, 3, 4].map(function (d) { return d + ': ' + game.byType[d]; }).join(', ')]);
+      rows.push(['Bubbles that fell', game.fell + (game.bestDrop > 1 ? ' (most at once: ' + game.bestDrop + ')' : '')]);
+      if (game.bens) rows.push(['Ben bubbles', game.bens]);
+      if (game.multi) rows.push(['Two or more sets with one shot', game.multi]);
+      if (game.clears) rows.push(['Times you cleared them all', game.clears + ' (+' + game.clears * BB_CLEAR + ')']);
+      rows.push(['Shots', game.shots + ' (' + pct(game.shots - game.misses, game.shots) + ' made a set)']);
+      rows.push(['Time', fmtTime(game.play)]);
+      if (game.sets) rows.push(['Average per set', (game.play / game.sets / 1000).toFixed(1) + 's']);
     } else if (game.mode === 'bomber') {
       rows.push(['Sets caught', game.sets]);
       rows.push(['Wave reached', game.level + 1]);
@@ -5002,7 +5087,7 @@ window.onerror = function (msg, src, line) {
     if (game.opt.bonus && (game.mode === 'build' || game.mode === 'son')) rows.splice(rows.length - 1, 0, ['Speed bonus points', game.bonus || 0]);
     if (!SPECIAL[game.mode] && game.mode !== 'connect') {
       rows.unshift([game.mode === 'son' ? 'Fastest answer' : game.mode === 'split' || game.mode === 'square' ? 'Fastest puzzle' : 'Fastest find', game.fastest === null ? '-' : (game.fastest / 1000).toFixed(1) + 's']);
-      rows.unshift([game.mode === 'split' || game.mode === 'square' ? 'Puzzles in a row with no mistakes' : 'Longest streak (no mistakes)', game.bestStreak || 0]);
+      rows.unshift([game.mode === 'split' || game.mode === 'square' ? 'Puzzles in a row with no mistakes' : game.mode === 'bubble' ? 'Most sets in a row' : 'Longest streak (no mistakes)', game.bestStreak || 0]);
       if (game.mode === 'classic') classicHindsight();
       if (game.mode === 'classic' && game.dealBest != null) {
         rows.unshift(['Always taking a top-scoring set', game.topSetLo === game.topSetHi ? game.topSetLo : game.topSetLo + ' to ' + game.topSetHi]);
@@ -5011,7 +5096,7 @@ window.onerror = function (msg, src, line) {
         // Perfect game (user, 2026-12-20): matched the deal's exact best, finished, no help. update52.sql pays 20000.
         if (game.dealExact && game.over && !game.quitEarly && !game.helps && game.points >= game.dealBest)
           rows.unshift(['&#127942; Perfect game!', me ? '+20,000 BenCoins' : 'Worth 20,000 BenCoins once saved under your name']);
-      } else if (game.mode !== 'son' && game.mode !== 'whack' && game.mode !== 'rain' && game.mode !== 'racer' && game.mode !== 'bomber' && game.mode !== 'invaders' && game.mode !== 'setman' && game.mode !== 'snake') rows.unshift(['Best possible score', game.maxPoints]);
+      } else if (game.mode !== 'son' && game.mode !== 'bubble' && game.mode !== 'whack' && game.mode !== 'rain' && game.mode !== 'racer' && game.mode !== 'bomber' && game.mode !== 'invaders' && game.mode !== 'setman' && game.mode !== 'snake') rows.unshift(['Best possible score', game.maxPoints]);
     }
     if (game.pauses || game.resumes) rows.push(['Paused', (game.pauses || 0) + ' time' + (game.pauses === 1 ? '' : 's') +
       (game.resumes ? ' (saved and picked up later ' + (game.resumes === 1 ? 'once' : game.resumes + ' times') + ')' : '')]);
@@ -5273,7 +5358,7 @@ window.onerror = function (msg, src, line) {
   // the random numbers for everything after it. Now each part of these games (the 5th card to fall, the 2nd reshuffle,
   // road row 12...) has its own random numbers made from the deal's seed, so they come out the same for everyone.
   // game.fair is saved with a game and sent with a challenge: paused games and challenges from before this keep the old way.
-  var FAIR = { connect: 1, drop: 1, whack: 1, rain: 1, racer: 1, bomber: 1, invaders: 1, setman: 1, snake: 1 }, dealSeed = 0, dealFair = 0, dealCond = null;
+  var FAIR = { bubble: 1, connect: 1, drop: 1, whack: 1, rain: 1, racer: 1, bomber: 1, invaders: 1, setman: 1, snake: 1 }, dealSeed = 0, dealFair = 0, dealCond = null;
   function fairDeal(tag, n, fn) {
     if (!game.fair) return fn();
     var keep = C.rngState(); C.seedRng(C.hashSeed(game.seed, tag, n));
@@ -5315,6 +5400,7 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'son') startSon(opt);
     else if (mode === 'whack') startWhack(opt);
     else if (mode === 'rain') startRain(opt);
+    else if (mode === 'bubble') startBubble(opt);
     else if (mode === 'racer') startRacer(opt);
     else if (mode === 'bomber') startBomber(opt);
     else if (mode === 'invaders') startInvaders(opt);
@@ -10158,6 +10244,337 @@ window.onerror = function (msg, src, line) {
   });
   window.addEventListener('resize', function () { if (csLive()) setTimeout(function () { if (csLive()) { csLayout(); csDraw(); } }, 50); });
 
+  // ---------- Bubble Set (user 2026-12-27): fire SET bubbles up at the pile; mode key 'bubble' ----------
+  // Bubbles sit in a honeycomb of rows of 7 and 6. Your bubble sticks where it lands; if two of the bubbles it touches make a
+  // set with it, all three pop, and whatever hangs loose falls. A new row pushes the pile down every few shots; the game ends
+  // when a bubble stays below the line. No clock: think as long as you like.
+  // Units: u = one bubble. Everyone sees the same 7 x 10 field on every screen, only larger or smaller.
+  // Every card is out at most once (pile, loaded bubble and next one together), like a real deck.
+  // The bubbles you get are picked with the pile in mind (bbDeal): most of them fit somewhere you can reach, some don't.
+  var BB_W = 7, BB_H = 10, BB_ROW = 0.866, BB_TOP = 0.56, BB_DEAD = 8, BB_LINE = 7.27, BB_X = 3.5, BB_Y = 8.5, BB_NX = 1.15, BB_NY = 8.55, BB_FAST = 24, BB_MAXA = 1.31,
+    BB_GOAL = 8, BB_START = 4, BB_CLEAR = 10, BB_STEP = 16,
+    bbRaf = 0, bbLast = 0, bbLeft = 0, bbEls = {}, bbLay = null, bbKeys = { l: 0, r: 0 }, bbKeyMs = 0, bbPtr = null, bbSeen = null, bbDrawn = '';
+  function bbLevel() {   // how hard the level is
+    var l = game.level, base = { slow: 10, normal: 8, fast: 6 }[game.opt.speed] || 8;
+    return { every: Math.max(4, base - Math.floor(l / 2)), fit: Math.max(0.5, 0.8 - 0.04 * l), dry: l < 4 ? 1 : 2, ben: l < 2 ? 0 : Math.min(0.9, 0.35 + 0.1 * (l - 2)) };
+  }
+  function startBubble(opt) {
+    game = { mode: 'bubble', opt: opt, seed: dealSeed, fair: dealFair, start: Date.now(), over: false, noStreak: true, points: 0, sets: 0, misses: 0, level: 0, inLevel: 0,
+      cells: [], par: 0, cur: null, next: null, shot: null, pop: null, left: 0, dry: 0, aim: 0, push: 0, fx: [], nextId: 1, deals: 0, rows: 0, play: 0,
+      shots: 0, fell: 0, bens: 0, clears: 0, multi: 0, bestDrop: 0, swaps: 0, byType: { 1: 0, 2: 0, 3: 0, 4: 0 }, penalty: 0, maxPoints: 0, log: [] };
+    bar('bubble', [['Score', 'st-pts', 0], ['Sets', 'st-sets', 0], ['Level', 'st-level', 1]], [['btn-bbend', 'End']]);
+    $('btn-bbend').onclick = function () { endGame('Game over', true); };
+    var m = $('bubble-msg'); if (m) m.removeAttribute('id');   // messages show in their own strip under the cannon, never over the bubbles
+    bbClear();
+    showScreen('bubble');
+    for (var i = 0; i < BB_START; i++) bbRow();
+    game.push = 0; game.left = bbLevel().every;
+    game.cur = bbDeal(); game.next = bbDeal();
+    bbLayout(); bbStats(); markStart();
+    toast('bubble', 'Hit two bubbles that make a set with yours', 'info', 3500);
+    bbLoop();
+  }
+  function bbClear() {
+    bbKeys.l = bbKeys.r = 0; bbPtr = null; bbLeft = 0; bbEls = {}; bbSeen = null; bbDrawn = '';
+    $('bb-objs').innerHTML = ''; $('bubble').classList.remove('bb-done');
+    var b = $('bb-banner'); b.className = 'rc-banner'; b.innerHTML = '';
+  }
+
+  // ---------- the honeycomb ----------
+  function bbOff(r) { return (r + game.par) % 2; }          // 1 = a row of 6, half a bubble to the right
+  function bbCols(r) { return 7 - bbOff(r); }
+  function bbXY(r, c) { return [c + 0.5 + bbOff(r) / 2, BB_TOP + r * BB_ROW]; }
+  function bbMap() { var m = {}; game.cells.forEach(function (o) { m[o.r * 8 + o.c] = o; }); return m; }
+  function bbAround(r, c) {
+    var o = bbOff(r);
+    return [[r, c - 1], [r, c + 1], [r - 1, c - 1 + o], [r - 1, c + o], [r + 1, c - 1 + o], [r + 1, c + o]].filter(function (q) { return q[0] >= 0 && q[1] >= 0 && q[1] < bbCols(q[0]); });
+  }
+  function bbTouching(m, r, c) { return bbAround(r, c).map(function (q) { return m[q[0] * 8 + q[1]]; }).filter(Boolean); }
+  // Where a bubble fired at this angle goes: the corners of its path, how long it is, and the spot it sticks to.
+  function bbTrace(a, m) {
+    var x = BB_X, y = BB_Y, dx = Math.sin(a) * 0.05, dy = -Math.cos(a) * 0.05, pts = [[x, y]], len = 0, r, c, o, q, d, hit = false;
+    while (!hit && len < 60) {
+      x += dx; y += dy; len += 0.05;
+      if (x < 0.5 || x > BB_W - 0.5) { x = x < 0.5 ? 1 - x : 2 * BB_W - 1 - x; dx = -dx; pts.push([x, y]); }
+      if (y <= BB_TOP) { hit = true; break; }
+      var r0 = Math.round((y - BB_TOP) / BB_ROW);
+      for (r = Math.max(0, r0 - 1); r <= r0 + 1 && !hit; r++) for (c = Math.max(0, Math.floor(x) - 2); c <= x + 1; c++) if (m[r * 8 + c]) {
+        q = bbXY(r, c); if ((q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y) < 0.72) { hit = true; break; }   // a little smaller than it looks, so it slips through gaps
+      }
+    }
+    var best = null, bd = 99, rr = Math.round((y - BB_TOP) / BB_ROW);
+    for (r = Math.max(0, rr - 2); r <= rr + 2; r++) for (c = 0; c < bbCols(r); c++) {
+      if (m[r * 8 + c]) continue;
+      q = bbXY(r, c); d = (q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y);
+      if (d < bd && (r === 0 || bbTouching(m, r, c).length)) { bd = d; best = [r, c]; }
+    }
+    o = bbXY(best[0], best[1]); pts.push([x, y]); pts.push(o);
+    return { pts: pts, cell: best };
+  }
+  function bbPairs(list) {   // the pairs among these bubbles
+    var out = [];
+    for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) if (list[i].card && list[j].card) out.push([list[i], list[j]]);
+    return out;
+  }
+  // Every spot you can hit without a hair-fine aim, and the cards that would make a set there: { card id: [[bubble, bubble], ...] }.
+  function bbFits() {
+    var m = bbMap(), spots = {}, was = -1, fits = {};
+    for (var i = -65; i <= 65; i++) {
+      var q = bbTrace(i * 0.02, m).cell, k = q[0] * 8 + q[1];
+      if (k === was) spots[k] = q;
+      was = k;
+    }
+    for (var s in spots) bbPairs(bbTouching(m, spots[s][0], spots[s][1])).forEach(function (p) { var id = cardId(C.third(p[0].card, p[1].card)); (fits[id] = fits[id] || []).push(p); });
+    return fits;
+  }
+
+  // ---------- dealing ----------
+  function bbOut() {
+    var out = {};
+    game.cells.forEach(function (o) { if (o.card) out[cardId(o.card)] = 1; });
+    [game.cur, game.next, game.shot && game.shot.card].forEach(function (k) { if (k) out[cardId(k)] = 1; });
+    return out;
+  }
+  function bbDeal() {
+    var L = bbLevel(), out = bbOut(), fits = bbFits();
+    return fairDeal('shot', ++game.deals, function () {
+      var fit = C.rng() < L.fit || game.dry >= L.dry, deck = C.shuffle(C.makeDeck()).filter(function (k) { return !out[cardId(k)]; });
+      var good = deck.filter(function (k) { return fits[cardId(k)]; }), rest = deck.filter(function (k) { return !fits[cardId(k)]; });
+      if (fit && good.length || !rest.length) { game.dry = 0; return good[0] || deck[0]; }
+      game.dry++; return rest[0];
+    });
+  }
+  // A new row at the top pushes everything down. From level 3 some rows bring a Ben bubble.
+  function bbRow() {
+    var L = bbLevel(), out = bbOut();
+    game.par = 1 - game.par; game.cells.forEach(function (o) { o.r++; }); game.push = 260;
+    fairDeal('row', ++game.rows, function () {
+      var n = bbCols(0), ben = C.rng() < L.ben ? Math.floor(C.rng() * n) : -1, deck = C.shuffle(C.makeDeck()).filter(function (k) { return !out[cardId(k)]; });
+      for (var c = 0; c < n; c++) game.cells.push({ id: game.nextId++, r: 0, c: c, card: c === ben ? null : deck.pop() });
+    });
+  }
+
+  // ---------- one step ----------
+  function bbLoop() { if (!bbRaf) { bbLast = 0; bbRaf = requestAnimationFrame(bbFrame); } }
+  function bbFrame(ts) {
+    bbRaf = 0;
+    if (!game || game.mode !== 'bubble' || game.over) return;
+    var dt = bbLast ? Math.min(100, ts - bbLast) : 16; bbLast = ts;
+    if (!game.paused) {
+      bbLeft += dt;
+      while (bbLeft >= BB_STEP && !game.over) { bbLeft -= BB_STEP; bbTick(BB_STEP); }
+      if (!game.over) bbRender();
+    }
+    if (!game.over) bbRaf = requestAnimationFrame(bbFrame);
+  }
+  function bbTick(dt) {
+    game.play += dt;
+    game.fx.forEach(function (f) { f.ms -= dt; }); game.fx = game.fx.filter(function (f) { return f.ms > 0; });
+    if (game.ending) return;
+    if (game.push > 0) game.push = Math.max(0, game.push - dt);
+    var dir = bbKeys.r - bbKeys.l;
+    if (dir) { bbKeyMs += dt; bbAim(game.aim + dir * (bbKeyMs < 180 ? 0.35 : 1.3) * dt / 1000); } else bbKeyMs = 0;   // a short press is a small nudge
+    if (game.pop) { game.pop.ms -= dt; if (game.pop.ms <= 0) bbBurst(); return; }
+    if (!game.shot) return;
+    var s = game.shot, was = s.at; s.at += BB_FAST * dt / 1000;
+    s.bends.forEach(function (b) { if (was < b && s.at >= b) Sfx.play('bbwall'); });
+    if (s.at >= s.len) bbLand();
+  }
+  function bbAim(a) { game.aim = Math.max(-BB_MAXA, Math.min(BB_MAXA, a)); }
+  function bbReady() { return bbLive() && !game.paused && !game.ending && !game.shot && !game.pop && !!game.cur; }
+  function bbFire() {
+    if (!bbReady()) return;
+    var t = bbTrace(game.aim, bbMap()), len = 0, bends = [];
+    for (var i = 1; i < t.pts.length; i++) { len += Math.sqrt(Math.pow(t.pts[i][0] - t.pts[i - 1][0], 2) + Math.pow(t.pts[i][1] - t.pts[i - 1][1], 2)); if (i < t.pts.length - 2) bends.push(len); }
+    game.shot = { id: game.nextId++, card: game.cur, pts: t.pts, cell: t.cell, len: len, bends: bends, at: 0 };
+    game.cur = null; game.shots++; Sfx.play('bbfire');
+  }
+  function bbSwap() {
+    if (!bbReady()) return;
+    var k = game.cur; game.cur = game.next; game.next = k; game.swaps++; Sfx.play('bbswap');
+  }
+  function bbAt() { return Math.round(game.play / 100) / 10; }
+  function bbLand() {
+    var s = game.shot, o = { id: s.id, r: s.cell[0], c: s.cell[1], card: s.card }, m = bbMap(), near = bbTouching(m, o.r, o.c);
+    game.shot = null; game.cells.push(o);
+    var won = bbPairs(near).filter(function (p) { return C.isSet(p[0].card, p[1].card, o.card); });
+    if (!won.length) { game.misses++; game.streak = 0; game.log.push({ at: bbAt(), stuck: cardId(o.card) }); Sfx.play('bbstick'); bbAfter(); return; }
+    var ids = [o.id], pts = 0, four = false;
+    won.forEach(function (p) {
+      var n = C.diffCount(p[0].card, p[1].card); pts += n; four = four || n === 4;
+      game.sets++; game.inLevel++; game.byType[n]++; ids.push(p[0].id, p[1].id);
+      collect(p[0].card, p[1].card, o.card); onRight();
+      game.log.push({ at: bbAt(), set: [cardId(p[0].card), cardId(p[1].card), cardId(o.card)], pts: n });
+    });
+    if (won.length > 1) game.multi++;
+    game.points += pts; game.pop = { ids: ids, ms: 620, r: o.r, c: o.c, pts: pts, sets: won.length, four: four };
+    var q = bbXY(o.r, o.c); bbFx('pts', q[0], q[1], 1000, '+' + pts);
+    Sfx.play('set' + Math.min(4, pts)); bbStats();
+  }
+  // The set has been on show for a moment: it pops, takes the Ben bubbles it touches along, and what hangs loose falls.
+  function bbBurst() {
+    var p = game.pop, m = bbMap(), gone = {}, held = {}, bens = 0;
+    game.pop = null; p.ids.forEach(function (id) { gone[id] = 1; });
+    game.cells.forEach(function (o) { if (p.ids.indexOf(o.id) >= 0) bbTouching(m, o.r, o.c).forEach(function (b) { if (!b.card && !gone[b.id]) { gone[b.id] = 1; bens++; } }); });
+    game.cells = game.cells.filter(function (o) { if (gone[o.id]) { var q = bbXY(o.r, o.c); bbFx('pop', q[0], q[1], 350, '', o.card); } return !gone[o.id]; });
+    m = bbMap();
+    var todo = game.cells.filter(function (o) { return o.r === 0; }); todo.forEach(function (o) { held[o.id] = 1; });
+    while (todo.length) { var t = todo.pop(); bbTouching(m, t.r, t.c).forEach(function (b) { if (!held[b.id]) { held[b.id] = 1; todo.push(b); } }); }
+    var fell = game.cells.filter(function (o) { return !held[o.id]; });
+    fell.forEach(function (o) { var q = bbXY(o.r, o.c); if (!o.card) bens++; bbFx('fall', q[0], q[1], 800, '', o.card); });
+    game.cells = game.cells.filter(function (o) { return held[o.id]; });
+    var cut = fell.filter(function (o) { return o.card; }).length, more = cut + bens;
+    game.fell += cut; game.bens += bens; game.points += more; game.bestDrop = Math.max(game.bestDrop, fell.length);
+    if (more) game.log.push({ at: bbAt(), fell: cut, bens: bens });
+    var say = (p.sets > 1 ? p.sets + ' sets at once! +' : p.four ? 'All 4 different! +' : 'Set! +') + p.pts + (cut ? ', ' + cut + ' fell +' + cut : '') + (bens ? ', Ben +' + bens : '');
+    toast('bubble', say, 'good', 1900); Sfx.play('bbpop'); if (fell.length) Sfx.play('bbfall', fell.length);
+    bbAfter();
+  }
+  // After every shot: level, new row, is it over, and the next bubble.
+  function bbAfter() {
+    if (game.inLevel >= BB_GOAL) {
+      game.inLevel -= BB_GOAL; game.level++; Sfx.play('level');
+      toast('bubble', 'Level ' + (game.level + 1) + (game.level === 2 ? ': Ben bubbles! Pop a set beside one' : game.level % 2 ? '' : ': new rows come sooner'), 'good', 2600);
+      game.left = Math.min(game.left, bbLevel().every + 1);
+    }
+    if (!game.cells.length) {
+      game.points += BB_CLEAR; game.clears++; game.log.push({ at: bbAt(), clear: 1 });
+      toast('bubble', 'You cleared them all! +' + BB_CLEAR, 'good', 2600); Sfx.play('level');
+      for (var i = 0; i < BB_START; i++) bbRow();
+      game.left = bbLevel().every;
+    } else if (--game.left <= 0) { bbRow(); game.left = bbLevel().every; Sfx.play('bbrow'); }
+    if (game.cells.some(function (o) { return o.r >= BB_DEAD; })) { bbLose(); return; }
+    game.cur = game.next; game.next = null; game.next = bbDeal();
+    if (bbLow() && !game.warned) { game.warned = 1; Sfx.play('alarm'); } else if (!bbLow()) game.warned = 0;
+    markStart(); bbStats();
+  }
+  function bbLow() { return game.cells.some(function (o) { return o.r >= BB_DEAD - 1; }); }
+  function bbLose() {
+    game.ending = true; bbStats(); bbRender(); $('bubble').classList.add('bb-done'); Sfx.play('over');
+    $('bb-banner').innerHTML = '<b>Game over</b><span>The bubbles crossed the line</span>'; $('bb-banner').className = 'rc-banner show';
+    var g0 = game;
+    setTimeout(function () { if (game === g0 && !game.over) { game.ending = false; endGame('Game over'); } }, 2200);
+  }
+
+  // ---------- drawing ----------
+  function bbSVG(card) {   // a bubble with the card's shapes on it, or Ben
+    var h = '<svg class="bb-svg" viewBox="0 0 132 132" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">';
+    if (!card) return h + '<circle cx="66" cy="66" r="63" fill="#24415f" stroke="#5b86b3" stroke-width="4"/><circle cx="66" cy="66" r="50" fill="#f4f7fb"/><image href="' + RC_BEN + '" xlink:href="' + RC_BEN + '" x="21" y="20" width="90" height="90"/></svg>';
+    h += '<circle cx="66" cy="66" r="63" fill="#fff" stroke="#8fb4d6" stroke-width="4"/><path d="M17 45 A54 54 0 0 1 42 17" fill="none" stroke="#cfe3f5" stroke-width="6" stroke-linecap="round"/>';
+    var fill = card.f === 0 ? C.COLORS[card.c] : card.f === 1 ? 'url(#stripe-' + card.c + ')' : '#fff';
+    if (card.n === 2) h += '<g transform="translate(66 66) scale(.91) translate(-66 -66)">';   // three wide shapes stay inside the circle
+    for (var i = 0; i <= card.n; i++) h += C.shapePath(card.s, 66, 66 + 37 * (i - card.n / 2)) + ' fill="' + fill + '" stroke="' + C.COLORS[card.c] + '" stroke-width="4"/>';
+    return h + (card.n === 2 ? '</g>' : '') + '</svg>';
+  }
+  function bbLayout() {
+    var area = $('bb-area'), v = $('bb-field'); if (!area || !game) return;
+    var W = area.clientWidth, H = area.clientHeight, u = Math.floor(Math.min((W - 4) / BB_W, (H - 4) / BB_H) * 10) / 10;
+    bbLay = { u: u };
+    v.style.width = (u * BB_W).toFixed(1) + 'px'; v.style.height = (u * BB_H).toFixed(1) + 'px';
+    v.style.left = ((W - u * BB_W) / 2).toFixed(1) + 'px'; v.style.top = Math.max(0, (H - u * BB_H) / 2).toFixed(1) + 'px';
+    v.style.setProperty('--rcu', u.toFixed(1) + 'px');
+    bbEls = {}; bbDrawn = ''; $('bb-objs').innerHTML = ''; bbRender();
+  }
+  function bbFx(k, x, y, ms, txt, card) { game.fx.push({ id: 'f' + game.nextId++, k: k, x: x, y: y, ms: ms, txt: txt || '', card: card }); }
+  function bbRender() {
+    if (!bbLay || !game || game.mode !== 'bubble') return;
+    var u = bbLay.u, box = $('bb-objs'), seen = {}, lift = game.push > 0 ? -BB_ROW * game.push / 260 : 0, glow = {};
+    var put = function (id, cls, x, y, html) {
+      var el = bbEls[id], t = 'translate(' + (x * u).toFixed(1) + 'px,' + (y * u).toFixed(1) + 'px)'; seen[id] = 1;
+      if (!el) { el = bbEls[id] = document.createElement('div'); el.innerHTML = '<i>' + html() + '</i>'; box.appendChild(el); }
+      if (el.className !== cls) el.className = cls;
+      if (el.bbT !== t) { el.bbT = t; el.style.transform = t; }
+    };
+    if (game.pop) game.pop.ids.forEach(function (id) { glow[id] = ' won'; });
+    else if (game.opt.hint === 'on' && game.cur) (bbHint()[cardId(game.cur)] || []).forEach(function (p) { glow[p[0].id] = glow[p[1].id] = ' tip'; });
+    game.cells.forEach(function (o) { var q = bbXY(o.r, o.c); put(o.id, 'bb-b' + (o.card ? '' : ' ben') + (glow[o.id] || ''), q[0], q[1] + lift, function () { return bbSVG(o.card); }); });
+    var s = game.shot;
+    if (s) {
+      var left = s.at, i = 1, a, b, d = 0;
+      for (; i < s.pts.length; i++) { a = s.pts[i - 1]; b = s.pts[i]; d = Math.sqrt(Math.pow(b[0] - a[0], 2) + Math.pow(b[1] - a[1], 2)); if (left <= d || i === s.pts.length - 1) break; left -= d; }
+      d = d ? Math.min(1, left / d) : 1;
+      put(s.id, 'bb-b fly', a[0] + (b[0] - a[0]) * d, a[1] + (b[1] - a[1]) * d, function () { return bbSVG(s.card); });
+    }
+    if (game.cur) put('k' + cardId(game.cur), 'bb-b cur', BB_X, BB_Y, function () { return bbSVG(game.cur); });
+    if (game.next) put('k' + cardId(game.next), 'bb-b next', BB_NX, BB_NY, function () { return bbSVG(game.next); });
+    game.fx.forEach(function (f) { put(f.id, 'bb-fx ' + f.k, f.x, f.y, function () { return f.k === 'pts' ? f.txt : bbSVG(f.card); }); });
+    for (var id in bbEls) if (!seen[id]) { if (bbEls[id].parentNode) bbEls[id].parentNode.removeChild(bbEls[id]); delete bbEls[id]; }
+    bbLine();
+  }
+  function bbHint() {   // worked out once for each pile
+    var k = game.deals + ':' + game.rows + ':' + game.cells.length;
+    if (!bbSeen || bbSeen.k !== k || bbSeen.g !== game) bbSeen = { k: k, g: game, fits: bbFits() };
+    return bbSeen.fits;
+  }
+  // The cannon, the aiming line and the ring where your bubble will land.
+  function bbLine() {
+    var on = !!game.cur && !game.ending && !game.pop && game.push <= 0 && !(bbPtr && bbPtr.off), k = [game.aim.toFixed(4), on, game.rows, game.cells.length, game.deals].join();
+    if (k === bbDrawn) return; bbDrawn = k;
+    $('bb-gun').style.transform = 'rotate(' + (game.aim * 180 / Math.PI).toFixed(2) + 'deg)';
+    var h = '';
+    if (on) {
+      var t = bbTrace(game.aim, bbMap()), pts = t.pts.slice(0, -1), short = game.opt.aim === 'short';
+      if (short) { pts = [pts[0], [BB_X + Math.sin(game.aim) * 2.4, BB_Y - Math.cos(game.aim) * 2.4]]; if (t.pts.length > 3 && t.pts[1][1] > pts[1][1]) pts[1] = t.pts[1]; }
+      h = '<polyline points="' + pts.map(function (q) { return q[0].toFixed(3) + ',' + q[1].toFixed(3); }).join(' ') + '"/>';
+      if (!short) { var c = bbXY(t.cell[0], t.cell[1]); h += '<circle cx="' + c[0].toFixed(3) + '" cy="' + c[1].toFixed(3) + '" r=".45"/>'; }
+    }
+    $('bb-aim').innerHTML = h;
+  }
+  function bbStats() {
+    setStat('st-pts', game.points); setStat('st-sets', game.sets); setStat('st-level', game.level + 1);
+    var h = '', i, n = bbLevel().every;
+    for (i = 0; i < Math.max(n, game.left); i++) h += '<i' + (i < game.left ? ' class="on"' : '') + '></i>';
+    $('bb-count').innerHTML = '<b>New row in</b><span>' + h + '</span>'; $('bb-count').className = 'bb-count' + (game.left <= 1 ? ' soon' : '');
+    for (h = '', i = 0; i < BB_GOAL; i++) h += '<i' + (i < game.inLevel ? ' class="on"' : '') + '></i>';
+    $('bb-note').innerHTML = 'Next level ' + h;
+    $('bb-field').classList.toggle('low', bbLow());
+  }
+
+  // ---------- controls: drag or tap to aim, let go to fire; mouse; arrow keys ----------
+  function bbLive() { return game && game.mode === 'bubble' && !game.over && $('bubble').classList.contains('active'); }
+  function bbPoint(e) {
+    var r = $('bb-field').getBoundingClientRect(), u = bbLay.u, x = (e.clientX - r.left) / u, y = (e.clientY - r.top) / u;
+    var off = y > BB_Y - 0.55; if (!off) bbAim(Math.atan2(x - BB_X, BB_Y - y));
+    return { x: x, y: y, off: off };
+  }
+  $('bb-area').addEventListener('pointerdown', function (e) {
+    if (!bbLive() || game.paused || bbPtr || e.button || e.target.closest && e.target.closest('button')) return;
+    e.preventDefault();
+    var q = bbPoint(e);
+    if (Math.abs(q.x - BB_NX) < 0.95 && q.y > BB_NY - 0.75) { bbSwap(); return; }   // the next bubble: swap
+    bbPtr = { id: e.pointerId, off: q.off };
+    try { this.setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ }
+  });
+  $('bb-area').addEventListener('pointermove', function (e) {
+    if (!bbLive() || game.paused) return;
+    if (bbPtr ? bbPtr.id === e.pointerId : e.pointerType === 'mouse') { var q = bbPoint(e); if (bbPtr) bbPtr.off = q.off; }
+  });
+  $('bb-area').addEventListener('pointerup', function (e) {
+    if (!bbPtr || bbPtr.id !== e.pointerId) return;
+    if (bbLive() && !game.paused) { bbPtr.off = bbPoint(e).off; if (!bbPtr.off) bbFire(); }   // let go below the cannon: no shot
+    bbPtr = null;
+  });
+  $('bb-area').addEventListener('pointercancel', function (e) { if (bbPtr && bbPtr.id === e.pointerId) bbPtr = null; });
+  document.addEventListener('keydown', function (e) {
+    if (!bbLive()) return;
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === 'p' || k === 'Escape') { if (!e.repeat && !game.ending) pauseGame(); }
+    else if (game.paused) return;
+    else if (k === 'ArrowLeft' || k === 'a') bbKeys.l = 1;
+    else if (k === 'ArrowRight' || k === 'd') bbKeys.r = 1;
+    else if (k === ' ' || k === 'Spacebar' || k === 'ArrowUp' || k === 'w' || k === 'Enter') { if (!e.repeat) bbFire(); }
+    else if (k === 'ArrowDown' || k === 's') { if (!e.repeat) bbSwap(); }
+    else return;
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+  document.addEventListener('keyup', function (e) {
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === 'ArrowLeft' || k === 'a') bbKeys.l = 0; else if (k === 'ArrowRight' || k === 'd') bbKeys.r = 0;
+  });
+  window.addEventListener('blur', function () { bbKeys.l = bbKeys.r = 0; });
+  window.addEventListener('resize', function () { if (bbLive()) setTimeout(function () { if (bbLive()) bbLayout(); }, 50); });
+
   var sonTick = null;
   function sonFake(kind) {
     var deck = C.shuffle(C.makeDeck()), a = deck[0], b = deck[1], t = C.third(a, b);
@@ -10812,6 +11229,8 @@ window.onerror = function (msg, src, line) {
       extra: function () { return { level: game.level + 1, sets: game.sets, bens: game.bensEaten, four: game.byType[4], wrong: game.misses, caught: game.caught }; } },
     invaders: { cols: [['Highest wave', 'level'], ['Most sets', 'sets'], ['Most saucers hit', 'ufos']],
       extra: function () { return { level: game.level + 1, sets: game.sets, ufos: game.ufoHits, four: game.byType[4], wrong: game.misses, zapped: game.zapped, landed: game.landed, shots: game.shots, hits: game.hits }; } },
+    bubble: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most fallen bubbles', 'fell']],
+      extra: function () { return { level: game.level + 1, sets: game.sets, fell: game.fell, four: game.byType[4], shots: game.shots, clears: game.clears, bens: game.bens }; } },
     bomber: { cols: [['Highest wave', 'level'], ['Most sets', 'sets'], ['Most 4-different sets', 'four']],
       extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4], wrong: game.misses, needMissed: game.needMissed }; } },
     racer: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Longest drive', 'dist', 'm']],
@@ -11005,6 +11424,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'connect') parts.push({ easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], { small: '5x4', mid: '6x6', large: '7x6' }[o.size], o.hint === 'mine' ? 'help: my sets' : o.hint === 'both' ? 'help: all sets' : '');
     if (mode === 'setman') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed], o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'invaders') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
+    if (mode === 'bubble') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Quick' }[o.speed] + ' rows', o.aim === 'short' ? 'short aiming line' : '', o.hint === 'on' ? 'help: where it fits' : '');
     if (mode === 'bomber') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.wrong === 'danger' ? 'wrong card = danger' : '', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'whack') parts.push(o.mins + ' min', o.size + ' cards', { xslow: 'Extra slow', slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' flips', o.always ? 'always a set' : 'maybe no set', o.hold === 'flip' ? 'picked cards flip' : '');
     if (mode === 'split') parts.push(o.sets * 3 + ' cards', { easy: 'Easy', medium: 'Medium', hard: 'Hard' }[o.level], o.puzzles + ' puzzle' + (o.puzzles > 1 ? 's' : ''), o.hint ? 'head start' : '');
@@ -12518,7 +12938,7 @@ window.onerror = function (msg, src, line) {
   // ---------- Game recording and replays ----------
   // While a game runs, its screen is snapshotted (card pictures shortened to a code) whenever it changes.
   // Pieces of HTML are stored once in a pool; each frame only keeps what changed since the frame before.
-  var REC_SCREENS = { connect: 1, roul: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
+  var REC_SCREENS = { bubble: 1, connect: 1, roul: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
   function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && !betaMode(game.mode) && (!Rec || !Rec.on || Rec.game !== game)) recStart(id); }
   var Rec = { on: false }, recObs = window.MutationObserver ? new MutationObserver(function () {
     if (!Rec.on || Rec.wait) return;
@@ -12568,9 +12988,9 @@ window.onerror = function (msg, src, line) {
   // The longer games can be paused (clock stopped, cards hidden). Signed-in players can also save the paused game
   // and pick it up later, on any device, for 7 days. The database allows several paused games per game (update28.sql);
   // the app keeps one per game for now. Finished games carry extra.paused / extra.resumed ("pause used"), boards don't split.
-  var PAUSABLE = { connect: 1, racer: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, rain: 1, classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
-  var BAR_OF = { connect: 'connect', racer: 'racer', snake: 'snake', setman: 'setman', bomber: 'bomber', invaders: 'invaders', rain: 'rain', build: 'build', son: 'son', whack: 'whack', square: 'sq' };
-  var END_BTNS = ['btn-csend', 'btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend', 'btn-rnend', 'btn-rcend', 'btn-bmend', 'btn-ivend', 'btn-mzend', 'btn-spkend', 'btn-dend'];
+  var PAUSABLE = { bubble: 1, connect: 1, racer: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, rain: 1, classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
+  var BAR_OF = { bubble: 'bubble', connect: 'connect', racer: 'racer', snake: 'snake', setman: 'setman', bomber: 'bomber', invaders: 'invaders', rain: 'rain', build: 'build', son: 'son', whack: 'whack', square: 'sq' };
+  var END_BTNS = ['btn-bbend', 'btn-csend', 'btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend', 'btn-rnend', 'btn-rcend', 'btn-bmend', 'btn-ivend', 'btn-mzend', 'btn-spkend', 'btn-dend'];
   // End asks first (user 2026-12-10): the first tap turns the button into "Sure? Tap again", the second ends the game.
   var endOk = false;
   function endConfirm(b) {
@@ -12921,6 +13341,9 @@ window.onerror = function (msg, src, line) {
       cancelAnimationFrame(ivRaf); ivRaf = 0;
       ivClear(); ivLayout(); ivStats(); ivHand();
       setTimeout(function () { if (game.mode === 'invaders' && !game.over && !game.paused) { pauseGame(); game.pauses--; ivLoop(); } }, 50);   // comes back paused: Resume when ready
+    } else if (mode === 'bubble') {
+      bbClear(); bbLayout(); bbStats(); bbLoop();
+      setTimeout(function () { if (game.mode === 'bubble' && !game.over && !game.paused) { pauseGame(); game.pauses--; } }, 50);   // comes back paused: Resume when ready
     } else if (mode === 'bomber') {
       bmClear(); bmLayout(); bmStats(); bmHand(); bmLoop();
       setTimeout(function () { if (game.mode === 'bomber' && !game.over && !game.paused) { pauseGame(); game.pauses--; } }, 50);   // comes back paused: Resume when ready
