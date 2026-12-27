@@ -1797,6 +1797,11 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .slot-sound.show { display: flex; }
 .slot-sound button { font-size: 17px; padding: 8px 14px; }
 .slot-sound .vol-row input[type=range] { width: 150px; }
+/* Rouleset and Set It Ride: the sound box opens right under the top bar's speaker button. */
+.bar .snd-btn { padding-left: 6px; padding-right: 6px; }
+@media (min-width: 601px) and (max-width: 900px) { body.beta-on #roul-bar button { padding-left: 9px; padding-right: 9px; margin-left: 6px; } body.beta-on #roul-bar .snd-btn { padding-left: 5px; padding-right: 5px; } }
+@media (max-width: 400px) { body.beta-on #roul-bar button { padding-left: 7px; padding-right: 7px; margin-left: 4px; } body.beta-on #roul-bar .snd-btn { padding-left: 4px; padding-right: 4px; } }
+#roul-sound, #ride-sound { top: calc(var(--barH, 58px) + 6px); }
 
 </style>
 <title>SET Game</title>
@@ -2017,6 +2022,7 @@ window.onerror = function (msg, src, line) {
     </div>
     <div class="slot-win" id="rl-win"></div>
   </div>
+  <div class="slot-sound pz-sound" id="roul-sound"></div>
   <div class="slot-jackpot" id="rl-jackpot"></div>
   <div class="rl-ctrl" id="rl-ctrl">
     <span class="slot-betlbl">Chip</span>
@@ -2041,6 +2047,7 @@ window.onerror = function (msg, src, line) {
     <div class="ride-hands" id="ride-hands"></div>
     <div class="slot-win" id="ride-win"></div>
   </div>
+  <div class="slot-sound pz-sound" id="ride-sound"></div>
   <div class="slot-jackpot" id="ride-jackpot"></div>
   <div class="slot-ctrl ride-ctrl" id="ride-ctrl">
     <button id="ride-deal" class="primary">DEAL<small id="ride-cost"></small></button>
@@ -2099,7 +2106,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 13:47"; window.SET_BUILD = 159;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 14:00"; window.SET_BUILD = 160;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2459,7 +2466,8 @@ window.onerror = function (msg, src, line) {
   // To give another game sounds: add SOUND to its options and its key to SFX_MODES (with the sound the
   // volume slider tries out), add its sounds to LIB, call Sfx.play. Steady sounds (engine, wind) go through Sfx.loop.
   var SOUND = { key: 'sound', label: 'Sound effects', choices: [[false, 'Off'], [true, 'On']], def: 0, help: 'Sound effects for this game. You can change this on the Pause screen too.' };
-  var SFX_MODES = { bomber: 'splash', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset' };
+  var SFX_MODES = { bomber: 'splash', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins' };
+  var SND_BTN = { 'slot-sound': 'slot-snd', 'roul-sound': 'btn-rlsnd', 'ride-sound': 'btn-rdsnd' };   // games without a Pause: the speaker button that opens each sound box
   var SFX_ALL = false;   // on trial for mbedard and gbedard (user 2026-12-27); true = everyone gets sound
   function sfxOk(mode) { return !!SFX_MODES[mode] && (SFX_ALL || betaOn()); }
   var Sfx = (function () {
@@ -2556,6 +2564,13 @@ window.onerror = function (msg, src, line) {
         [523, 659, 784, 1047, 1319, 1047, 1319, 1568, 2093].forEach(function (f, i) { tone('square', f, f, i === 8 ? 0.8 : 0.14, 0.17, 1.05 + i * 0.12); });
         for (i = 0; i < 22; i++) tone('sine', i % 2 ? 2350 : 1980, i % 2 ? 2350 : 1980, 0.1, 0.09, 1.1 + i * 0.09);
       },
+      // Rouleset and Set It Ride
+      unchip: function () { tone('triangle', 1500, 1150, 0.05, 0.26); },
+      launch: function () { noise('bandpass', 380, 1500, 0.45, 0.6); tone('triangle', 120, 210, 0.3, 0.3); },
+      click: function (w) { var f = [1500, 1750, 2050][w || 0]; tone('triangle', f, f * 0.7, 0.025, 0.16); },
+      cards: function (n) { for (var i = 0; i < (n || 5); i++) noise('bandpass', 1800 + 150 * (i % 3), 3000, 0.06, 0.5, i * 0.09); },
+      turn: function () { noise('bandpass', 1100, 2800, 0.09, 0.6); tone('triangle', 240, 150, 0.06, 0.35, 0.07); },
+      stay: function () { tone('triangle', 230, 140, 0.08, 0.5); tone('triangle', 230, 140, 0.08, 0.45, 0.12); },
       // Setris: softer and rounder than the rest, and every note is in C like its tunes, so the two don't clash.
       move: function () { tone('triangle', 520, 440, 0.035, 0.16); },
       flip: function () { noise('bandpass', 900, 2400, 0.1, 0.35); },
@@ -2626,21 +2641,32 @@ window.onerror = function (msg, src, line) {
     r.oninput = function () { Sfx.set(Sfx.isOn(), r.value / 100); n.textContent = r.value + '%'; };
     r.onchange = function () { Sfx.sample(mode); };   // hear how loud it is
   }
-  // The Sound button and volume: on the Pause screen, on Setris's own Pause screen (dp-sound), and in Slots, which has no
-  // Pause, behind the speaker button (slot-sound).
+  // The Sound button and volume: on the Pause screen, on Setris's own Pause screen (dp-sound), and in Slots,
+  // Rouleset and Set It Ride, which have no Pause, behind a speaker button (SND_BTN).
   function sfxPauseUI(id) {
     id = id || 'pz-sound';
     var row = $(id); if (!row) return;
     if (id !== 'pz-sound') row.style.display = sfxOk(game.mode) ? '' : 'none';
-    if (id === 'slot-sound') $('slot-snd').style.display = row.style.display;
+    var spk = SND_BTN[id] && $(SND_BTN[id]);
+    if (spk) spk.style.display = row.style.display;
     if (!sfxOk(game.mode)) return;
     row.innerHTML = '<button id="' + id + '-btn">' + (Sfx.isOn() ? '&#128266; Sound on' : '&#128263; Sound off') + '</button><div class="vol-row"></div>';
     sfxSlider(row.querySelector('.vol-row'), game.mode);
     row.querySelector('.vol-row').style.visibility = Sfx.isOn() ? '' : 'hidden';
     $(id + '-btn').onclick = function () { Sfx.set(!Sfx.isOn()); game.opt.sound = Sfx.isOn(); Sfx.sample(game.mode); sfxPauseUI(id); };
-    if (id === 'slot-sound' && !Sfx.isOn()) row.querySelector('.vol-row').style.display = 'none';
-    if (id === 'slot-sound') $('slot-snd').innerHTML = Sfx.isOn() ? '&#128266;' : '&#128263;';
+    if (SND_BTN[id] && !Sfx.isOn()) row.querySelector('.vol-row').style.display = 'none';
+    if (spk) spk.innerHTML = Sfx.isOn() ? '&#128266;' : '&#128263;';
   }
+  // The speaker button in the top bar of Rouleset and Set It Ride.
+  function sfxBarBtn(mode, id) { return sfxOk(mode) ? [[id, '&#128263;', 'snd-btn']] : []; }
+  function sfxBarSetup(id) {
+    var box = $(id), b = $(SND_BTN[id]); box.classList.remove('show'); sfxPauseUI(id);
+    if (b) { b.setAttribute('aria-label', 'Sound'); b.onclick = function () { box.classList.toggle('show'); }; }
+  }
+  document.addEventListener('pointerdown', function (e) {   // a tap anywhere else closes the box
+    if (e.target.closest && e.target.closest('.slot-sound, .snd-btn')) return;
+    ['roul-sound', 'ride-sound'].forEach(function (id) { $(id).classList.remove('show'); });
+  });
 
   // ---------- Options ----------
   var TIMER = { key: 'timer', label: 'Timer', choices: [[false, 'Off'], [true, 'On']], def: 0,
@@ -2814,13 +2840,15 @@ window.onerror = function (msg, src, line) {
       { key: 'advice', label: 'Dealer advice', choices: [[false, 'Off'], [true, 'On']], def: 0,
         help: 'After you see your cards, and again after Ben turns over his first card, Ben works out the exact odds for each hand and tells you whether to take your bet back or let it ride (the play that wins the most over time). Games with advice get their own leaderboard.' },
       { key: 'limit', label: 'Bet limit', choices: [[5, 'Up to 5'], [0, 'No limit']], def: 0,
-        help: 'Up to 5: each hand bets 1, 2 or 5. No limit: tap the 1, 5, 25 and 100 chips to add up any bet your credits can cover, and Clear to start over. Each choice has its own leaderboard.' }] },
+        help: 'Up to 5: each hand bets 1, 2 or 5. No limit: tap the 1, 5, 25 and 100 chips to add up any bet your credits can cover, and Clear to start over. Each choice has its own leaderboard.' },
+      SOUND] },
     roul: { title: 'Rouleset', opts: [
       { key: 'credits', label: 'Buy-in', choices: [[50, '50'], [100, '100'], [200, '200']], def: 1, help: 'Credits you sit down with. Run out and you can buy in again. Signed in, each buy-in comes from your BenCoins.' },
       { key: 'ben', label: 'Ben pocket on the wheels', choices: [[true, 'On'], [false, 'Off']], def: 0,
         help: 'Like the green zero in roulette: each wheel has an 82nd pocket for Ben. A wheel that stops on Ben pays only bets on Ben, and there is no set that spin. Two Bens still count as a pair, and three as 3 of a kind. Off: every bet pays back exactly what it should over time. Each choice has its own leaderboard.' },
       { key: 'limit', label: 'Table limit', choices: [[10, '10 chips'], [25, '25 chips'], [0, 'No limit']], def: 0,
-        help: 'The most chips you can put down for one spin. Each choice has its own leaderboard.' }] },
+        help: 'The most chips you can put down for one spin. Each choice has its own leaderboard.' },
+      SOUND] },
     slots: { title: 'Set Slots', opts: [
       { key: 'credits', label: 'Buy-in', choices: [[10, '10'], [50, '50'], [100, '100'], [200, '200']], def: 1,
         help: 'Each spin costs your bet (1, 2 or 5). A set pays 12 per feature that differs (12 to 48). 3 of 4 features right pays 3, 2 of 4 gives your bet back. All times your bet. It pays back about what you put in, so luck decides.' },
@@ -3110,7 +3138,7 @@ window.onerror = function (msg, src, line) {
       if (o === SOUND && !sfxOk(mode)) return;
       var div = document.createElement('div'); div.className = 'opt';
       div.innerHTML = '<div class="label">' + o.label + '</div><div class="seg"></div>' + (o.help ? '<div class="help">' + o.help + '</div>' : '');
-      if (o === SOUND && mode === 'slots') div.querySelector('.help').textContent = 'Sound effects for this game. You can change this with the speaker button while you play too.';
+      if (o === SOUND && (mode === 'slots' || mode === 'roul' || mode === 'ride')) div.querySelector('.help').textContent = 'Sound effects for this game. You can change this with the speaker button while you play too.';
       var seg = div.querySelector('.seg');
       (o.order || o.choices.map(function (c, n) { return n; })).forEach(function (idx) {
         var ch = o.choices[idx], b = document.createElement('button');
@@ -5357,10 +5385,11 @@ window.onerror = function (msg, src, line) {
   $('slot-snd').onclick = function () { $('slot-sound').classList.toggle('show'); };
   document.addEventListener('pointerdown', function (e) { if (!e.target.closest || !e.target.closest('#slot-sound, #slot-snd')) $('slot-sound').classList.remove('show'); });
   // A set plays its tune and pays out in coins; the BIG WIN and JACKPOT parties have their own sounds.
-  function slotsSound(win, d, jack) {
+  function slotsSound(win, d, jack, bet) {   // bet = what was staked (Slots: the bet)
+    if (bet == null) bet = game.bet;
     if (jack) return;
     if (d) { Sfx.play('set' + d); Sfx.play('coins', d); }
-    else Sfx.play(win > game.bet ? 'near' : win ? 'back' : 'lose');
+    else Sfx.play(win > bet ? 'near' : win ? 'back' : 'lose');
   }
   function slotsBet(b) {
     if (game.spinning) return;
@@ -5595,15 +5624,16 @@ window.onerror = function (msg, src, line) {
     game = { mode: 'ride', opt: opt, start: Date.now(), over: false, points: opt.credits, credits: opt.credits, bought: opt.credits, wallet: opt.wallet, cfg: [{ u: 1, b: false }, { u: 1, b: false }, { u: 1, b: false }],
       stage: 'bet', hands: [], dealer: [], handsPlayed: 0, handsWon: 0, setsHit: 0, doubles: 0, bestWin: 0, peak: opt.credits, spins: 0,
       helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [], advCalls: 0, advFollowed: 0, advRides: 0 };
-    bar('ride', casinoStats(opt).concat([['Hands', 'st-hands', 0]]), [['btn-rpay', 'Pays'], ['btn-buy', '+ Buy in'], ['btn-rend', 'Cash out']]);
+    bar('ride', casinoStats(opt).concat([['Hands', 'st-hands', 0]]), sfxBarBtn('ride', 'btn-rdsnd').concat([['btn-rpay', 'Pays'], ['btn-buy', '+ Buy in'], ['btn-rend', 'Cash out']]));
     $('btn-buy').onclick = function () { if (game.stage === 'bet' || game.stage === 'done') casinoBuyIn(); else toast('ride', 'Finish this hand first', 'bad', 1200); };
-    $('btn-rend').onclick = function () { if (game.stage === 'bet' || game.stage === 'done') endGame('Cashed out'); else toast('ride', 'Finish this hand first', 'bad', 1200); };
+    $('btn-rend').onclick = function () { if (game.stage === 'bet' || game.stage === 'done') { Sfx.play('coins'); endGame('Cashed out'); } else toast('ride', 'Finish this hand first', 'bad', 1200); };
     $('btn-rpay').onclick = function () { $('howto-body').innerHTML = '<h3>Set It Ride pays</h3>' + rideTables(); $('howto').classList.add('show'); };
     $('ride-paybtn').onclick = $('btn-rpay').onclick;
     $('ride-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
     rideSideTables(); rideMark('ride-pay-main', []); rideMark('ride-pay-bonus', []);
     if (noLimit()) game.cfg.forEach(function (c) { c.u = 0; });
     $('ride-area').classList.toggle('nl', noLimit());
+    sfxBarSetup('ride-sound');
     showScreen('ride');
     rideSay(noLimit() ? 'Tap the chips to add up each hand\'s bet, then Deal.' : 'Set each hand\'s bet and bonus, then Deal.');
     rideRender();
@@ -5613,7 +5643,7 @@ window.onerror = function (msg, src, line) {
   function rideAdd(h, v) {
     var c = game.cfg[h];
     if (rideCost() + v * (c.b ? 4 : 3) > game.credits) { toast('ride', 'Not enough credits to add ' + v + ' to each bet', 'bad', 1600); return; }
-    c.u += v; rideRender();
+    Sfx.play('chip'); c.u += v; rideRender();
   }
   // The cards never move during a hand (user 2026-12-27): everything that comes and goes sits in a .ride-hold,
   // together with invisible copies (.ride-ghost) of the biggest things that can show there, so its size never changes.
@@ -5648,7 +5678,7 @@ window.onerror = function (msg, src, line) {
     game.dealer = [deck.pop(), deck.pop()]; game.shown = 0;
     game.hands = [];
     for (var h = 0; h < game.opt.hands; h++) game.hands.push({ cards: [deck.pop(), deck.pop(), deck.pop()], bets: [true, true, true], dec: null, unit: game.cfg[h].u, bonus: game.cfg[h].b, res: null });
-    game.stage = 'd1'; game.spins++;
+    game.stage = 'd1'; game.spins++; Sfx.play('cards', 3 * game.opt.hands + 2);
     rideAdvise();
     rideMark('ride-pay-main', []); rideMark('ride-pay-bonus', []);
     rideSay('Look at your cards. Take back your first bet, or let it ride?');
@@ -5658,19 +5688,31 @@ window.onerror = function (msg, src, line) {
     var x = game.hands[h];
     if (!x || x.dec !== null || (game.stage !== 'd1' && game.stage !== 'd2')) return;
     var b = game.stage === 'd1' ? 0 : 1;
-    x.dec = ride;
+    x.dec = ride; Sfx.play(ride ? 'stay' : 'unchip');
     if (game.opt.advice && x.adv) { game.advCalls++; if (x.adv.ride === ride) game.advFollowed++; if (x.adv.ride) game.advRides++; }
     if (!ride) { x.bets[b] = false; game.credits += x.unit; game.points = game.credits; setStat('st-cred', game.credits); }
     if (game.hands.every(function (y) { return y.dec !== null; })) {
       game.hands.forEach(function (y) { y.dec = null; });
       if (game.stage === 'd1') {
         game.stage = 'flip1'; rideRender();
-        setTimeout(function () { game.shown = 1; game.stage = 'd2'; rideAdvise(); rideSay(RIDE_SAY2); rideRender(true); }, 500);
+        setTimeout(function () { game.shown = 1; game.stage = 'd2'; Sfx.play('turn'); rideAdvise(); rideSay(RIDE_SAY2); rideRender(true); }, 500);
       } else {
-        game.stage = 'flip2'; rideRender();
-        setTimeout(function () { game.shown = 2; rideSettle(); }, 500);
+        var g = game; game.stage = 'flip2'; rideRender();
+        setTimeout(function () { game.shown = 2; Sfx.play('turn'); setTimeout(function () { rideSound(g); }, 220); rideSettle(); }, 500);
       }
     } else rideRender();
+  }
+  // After Ben's second card: the tune of the best set, or how the money went. A DOUBLE SET plays its party sound instead.
+  function rideSound(g) {
+    if (g !== game || game.over || game.stage !== 'done') return;
+    var win = 0, stake = 0, d = 0, dbl = false;
+    game.hands.forEach(function (x) {
+      var five = x.cards.concat(game.dealer);
+      win += x.win + x.bwin; stake += x.unit * (x.bets.filter(Boolean).length + (x.bonus ? 1 : 0));
+      if (x.res.pay >= RIDE_PAY.double) dbl = true;
+      x.res.sets.forEach(function (t) { d = Math.max(d, C.diffCount(five[t[0]], five[t[1]])); });
+    });
+    slotsSound(win, win ? d : 0, dbl, stake);
   }
   function rideSettle() {
     var total = 0, best = null;
@@ -5734,10 +5776,10 @@ window.onerror = function (msg, src, line) {
     $('ride-hands').innerHTML = h;
     [].forEach.call($('ride-hands').querySelectorAll('.rd-back'), function (b) { b.onclick = function () { rideDecide(+b.getAttribute('data-h'), false); }; });
     [].forEach.call($('ride-hands').querySelectorAll('.rd-ride'), function (b) { b.onclick = function () { rideDecide(+b.getAttribute('data-h'), true); }; });
-    [].forEach.call($('ride-hands').querySelectorAll('.rp-u'), function (b) { b.onclick = function () { game.cfg[+b.getAttribute('data-h')].u = +b.getAttribute('data-u'); rideRender(); }; });
+    [].forEach.call($('ride-hands').querySelectorAll('.rp-u'), function (b) { b.onclick = function () { game.cfg[+b.getAttribute('data-h')].u = +b.getAttribute('data-u'); Sfx.play('chip'); rideRender(); }; });
     [].forEach.call($('ride-hands').querySelectorAll('.rp-add'), function (b) { b.onclick = function () { rideAdd(+b.getAttribute('data-h'), +b.getAttribute('data-u')); }; });
-    [].forEach.call($('ride-hands').querySelectorAll('.rp-clr'), function (b) { b.onclick = function () { game.cfg[+b.getAttribute('data-h')].u = 0; rideRender(); }; });
-    [].forEach.call($('ride-hands').querySelectorAll('.rp-b'), function (b) { b.onclick = function () { var c = game.cfg[+b.getAttribute('data-h')]; c.b = !c.b; rideRender(); }; });
+    [].forEach.call($('ride-hands').querySelectorAll('.rp-clr'), function (b) { b.onclick = function () { game.cfg[+b.getAttribute('data-h')].u = 0; Sfx.play('unchip'); rideRender(); }; });
+    [].forEach.call($('ride-hands').querySelectorAll('.rp-b'), function (b) { b.onclick = function () { var c = game.cfg[+b.getAttribute('data-h')]; c.b = !c.b; Sfx.play(c.b ? 'chip' : 'unchip'); rideRender(); }; });
     var betting = game.stage === 'bet' || game.stage === 'done';
     $('ride-ctrl').classList.toggle('locked', !betting);
     $('ride-deal').disabled = !betting || !rideReady() || game.credits < rideCost();
@@ -5868,9 +5910,9 @@ window.onerror = function (msg, src, line) {
       chipV: 1, chips: [], bets: {}, spinning: false, carry4: 0, rot: [0, 0, 0], last: null,
       spins: 0, chipsBet: 0, staked: 0, won: 0, wheelHits: 0, setsOnWheels: 0, setBetsWon: 0, bensOnWheels: 0, bestWin: 0, peak: opt.credits, byType: { 1: 0, 2: 0, 3: 0, 4: 0 },
       helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [] };
-    bar('roul', casinoStats(opt).concat([['Spins', 'st-spins', 0]]), [['btn-rlpay', 'Pays'], ['btn-buy', '+ Buy in'], ['btn-rlend', 'Cash out']]);
+    bar('roul', casinoStats(opt).concat([['Spins', 'st-spins', 0]]), sfxBarBtn('roul', 'btn-rlsnd').concat([['btn-rlpay', 'Pays'], ['btn-buy', '+ Buy in'], ['btn-rlend', 'Cash out']]));
     $('btn-buy').onclick = function () { if (!game.spinning) casinoBuyIn(); else toast('roul', 'Wait for the wheels to stop', 'bad', 1200); };
-    $('btn-rlend').onclick = function () { if (!game.spinning) endGame('Cashed out'); else toast('roul', 'Wait for the wheels to stop', 'bad', 1200); };
+    $('btn-rlend').onclick = function () { if (!game.spinning) { Sfx.play('coins'); endGame('Cashed out'); } else toast('roul', 'Wait for the wheels to stop', 'bad', 1200); };
     $('btn-rlpay').onclick = function () { $('howto-body').innerHTML = '<h3>Rouleset pays</h3>' + rlPayTable(); $('howto').classList.add('show'); };
     $('roul-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
     var w = '', wheel = rlWheelSVG();
@@ -5880,6 +5922,7 @@ window.onerror = function (msg, src, line) {
     rlBoard();
     rlMagSetup();
     rlChipV(1);
+    sfxBarSetup('roul-sound');
     showScreen('roul');
     rlSize();
     $('rl-res').className = 'rl-res';
@@ -5923,6 +5966,7 @@ window.onerror = function (msg, src, line) {
     if (rlMax() && game.chips.length >= rlMax()) { toast('roul', rlMax() + ' chips is the table limit for one spin', 'bad', 1500); return; }
     if (rlStake() + game.chipV > game.credits) { toast('roul', 'Not enough credits for another ' + game.chipV, 'bad', 1400); return; }
     if (game.last) rlClearMarks();
+    Sfx.play('chip');
     game.chips.push({ key: key, v: game.chipV });
     game.bets[key] = (game.bets[key] || 0) + game.chipV;
     rlSay('<b>' + rlName(key) + '</b>: ' + rlPayText(key) + '.');
@@ -5941,6 +5985,7 @@ window.onerror = function (msg, src, line) {
     }
     if (at < 0) { toast('roul', 'No chip there to take off', 'bad', 1100); return; }
     if (game.last) rlClearMarks();
+    Sfx.play('unchip');
     var ch = game.chips.splice(at, 1)[0];
     game.bets[ch.key] -= ch.v; if (game.bets[ch.key] <= 0) delete game.bets[ch.key];
     rlSay('Took a ' + ch.v + ' chip off <b>' + rlName(ch.key) + '</b>.');
@@ -5950,12 +5995,14 @@ window.onerror = function (msg, src, line) {
   function rlStake() { var t = 0; for (var k in game.bets) t += game.bets[k]; return t; }
   function rlUndo() {
     if (game.spinning || !game.chips.length) return;
+    Sfx.play('unchip');
     var ch = game.chips.pop();
     game.bets[ch.key] -= ch.v; if (game.bets[ch.key] <= 0) delete game.bets[ch.key];
     rlRender();
   }
   function rlClear() {
     if (game.spinning) return;
+    if (game.chips.length) Sfx.play('unchip');
     game.chips = []; game.bets = {};
     rlClearMarks(); rlRender();
   }
@@ -6050,6 +6097,7 @@ window.onerror = function (msg, src, line) {
       if (w < 2 || !RL_WAIT3) rlTurn(w);
       else rlTurn(2, true);
     }
+    Sfx.play('launch');
     rlSay('No more bets!');
     rlZoomStart();
     rlRender();
@@ -6059,7 +6107,7 @@ window.onerror = function (msg, src, line) {
       rlTimers.push(setTimeout(function () {
         if (!game || game.mode !== 'roul' || game.over) return;
         if (w === 1 && RL_WAIT3) rlTurn(2);
-        $('rl-wh' + w).classList.remove('spinning');
+        $('rl-wh' + w).classList.remove('spinning'); Sfx.play('stop', w);
         var zr = $('rl-zrow' + w); if (zr) zr.classList.add('stop');
         $('rl-hub' + w).innerHTML = k == null ? '<div class="rl-hubben on">' + C.benDealerSVG() + '</div>' : '<div class="rl-hubcard">' + C.cardSVG(rlCard(k)) + '</div>';
         if (w === 1 && res[0] != null && res[1] != null && res[0] !== res[1]) rlTarget(rlIdx(C.third(rlCard(res[0]), rlCard(res[1]))));
@@ -6103,7 +6151,7 @@ window.onerror = function (msg, src, line) {
   }
   // Close-up while the wheels spin (user 2026-12-19): over the board, one strip per wheel shows the card under the
   // pointer with two on each side, following the real wheel as it slows down. It goes away a moment after the last stop.
-  var rlZoomRaf = 0, rlZoomPk = null, rlZoomLast = [], rlZoomStep = 0;
+  var rlZoomRaf = 0, rlZoomPk = null, rlZoomLast = [], rlZoomStep = 0, rlClickAt = 0;
   function rlZoomStart() {
     var tb = document.querySelector('#roul .rl-table'); if (!tb) return;
     var z = $('rl-zoom'); if (!z) { tb.insertAdjacentHTML('beforeend', '<div class="rl-zoom" id="rl-zoom"></div>'); z = $('rl-zoom'); }
@@ -6128,6 +6176,8 @@ window.onerror = function (msg, src, line) {
       var m = (getComputedStyle(sp).transform || '').match(/matrix\(([^,]+),\s*([^,]+)/), ang = m ? Math.atan2(+m[2], +m[1]) * 180 / Math.PI : 0;
       var pos = ((-ang / seg) % P + P) % P, base = Math.floor(pos), frac = pos - base;
       if (rlZoomLast[w] !== base) {
+        // Each card passing the pointer clicks, so you hear the wheel slow down (at full speed, one click every 55 ms).
+        if (rlZoomLast[w] != null && game.spinning && Date.now() - rlClickAt >= 55) { rlClickAt = Date.now(); Sfx.play('click', w); }
         rlZoomLast[w] = base;
         var h = '';
         for (var j = 0; j < 7; j++) {
@@ -6248,7 +6298,9 @@ window.onerror = function (msg, src, line) {
     if (!rs.offsetWidth) toast('roul', win ? 'WIN +' + win : 'No win', win > stake ? 'good' : win ? 'info' : 'bad', 1500);
     rlSay((isSet || pair ? '&#127881; <b>' + msg + '</b>' : msg) + (rs.offsetWidth ? '' : win ? '. You won <b>' + win + '</b>' : '. No win') + (stake <= game.credits ? '. Same bets? Tap <b>SPIN</b>.' : '.'));
     var setWin = (isSet && ((game.bets['s:set'] || 0) + (game.bets['s:d' + d] || 0)) > 0) || (pair && game.bets['s:pair']) || (trip && game.bets['s:trip']);
-    if (setWin && win >= 100) slotsJackpot(win, 'rl-jackpot', trip ? '3 OF A KIND!' : pair && game.bets['s:pair'] && !(isSet && (game.bets['s:set'] || game.bets['s:d' + d])) ? 'PAIR WIN!' : 'SET WIN!');
+    var party = setWin && win >= 100;   // the party has its own sound
+    slotsSound(win, party || !setWin ? 0 : isSet ? d : 3, party, stake);
+    if (party) slotsJackpot(win, 'rl-jackpot', trip ? '3 OF A KIND!' : pair && game.bets['s:pair'] && !(isSet && (game.bets['s:set'] || game.bets['s:d' + d])) ? 'PAIR WIN!' : 'SET WIN!');
     if (game.credits < 1) { game.auto = false; rlRender(); setTimeout(casinoBroke, 1300); return; }
     rlAutoNext(win, stake);
   }
