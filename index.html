@@ -1857,7 +1857,11 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .mz-pad .p4 { left: 36%; top: 36%; width: 28%; height: 28%; background: #3a4552; border-color: #7b8a9a; font-size: calc(var(--pad, 150px) * .085); border-radius: 50%; }
 .mz-pad.d0 .p0, .mz-pad.d1 .p1, .mz-pad.d2 .p2, .mz-pad.d3 .p3, .mz-pad.d4 .p4 { background: #1c5fb8; transform: scale(.95); }
 #setman.mz-off .mz-pad { display: none; }
-#setman-toast { top: var(--mzt, 64px); left: var(--mzx, 50%); max-width: var(--mzw, 94%); font-size: 16px; padding: 6px 14px; box-sizing: border-box; text-align: center; white-space: normal; width: max-content; pointer-events: none; transform: translate(-50%, -100%); }
+.mz-msgs { position: relative; width: 100%; margin-top: 8px; }
+.mz-msgs .mz-note { margin-top: 0; }
+#setman-toast { position: absolute; left: 4px; right: 4px; top: -2px; min-height: 100%; width: auto; max-width: none; transform: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center;
+  white-space: normal; padding: 4px 8px; border-radius: 12px; font-size: 14px; line-height: 1.2; pointer-events: none; }
+#setman.mz-port:not(.mz-off) #setman-toast { font-size: 12.5px; line-height: 1.15; padding: 3px 6px; }
 #mz-banner { width: max-content; max-width: 92%; box-sizing: border-box; top: 50%; padding: 8px 18px; }
 .mode-btn .mz-mi svg { width: 1.3em; height: 1.3em; vertical-align: middle; }
 
@@ -2000,10 +2004,9 @@ window.onerror = function (msg, src, line) {
 
 <div id="setman" class="screen">
   <div class="bar" id="setman-bar"></div>
-  <div class="toast" id="setman-toast"></div>
   <div class="mz-area" id="mz-area">
     <div class="mz-field" id="mz-field"><svg id="mz-walls" class="mz-walls" viewBox="0 0 91.6 91.6" xmlns="http://www.w3.org/2000/svg"></svg><div class="mz-objs" id="mz-objs"></div><div class="rc-banner" id="mz-banner"></div></div>
-    <div class="mz-hud" id="mz-hud"><div class="mz-hand" id="mz-hand"></div><div class="mz-note" id="mz-note"></div></div>
+    <div class="mz-hud" id="mz-hud"><div class="mz-hand" id="mz-hand"></div><div class="mz-msgs"><div class="mz-note" id="mz-note"></div><div class="toast" id="setman-toast"></div></div></div>
     <div class="mz-pad" id="mz-pad"><span class="p0">&#9650;</span><span class="p1">&#9654;</span><span class="p2">&#9660;</span><span class="p3">&#9664;</span><span class="p4">STOP</span></div>
   </div>
 </div>
@@ -2176,7 +2179,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 16:02"; window.SET_BUILD = 164;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 16:14"; window.SET_BUILD = 165;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -8180,7 +8183,7 @@ window.onerror = function (msg, src, line) {
       byType: { 1: 0, 2: 0, 3: 0, 4: 0 }, penalty: 0, maxPoints: 0, log: [] };
     bar('setman', [['Score', 'st-pts', 0], ['Sets', 'st-sets', 0], ['Level', 'st-level', 1], ['Lives', 'st-lives', MZ_LIVES]], [['btn-mzend', 'End']]);
     $('btn-mzend').onclick = function () { endGame('Game over', true); };
-    var m = $('setman-msg'); if (m) m.removeAttribute('id');   // messages show beside the maze
+    var m = $('setman-msg'); if (m) m.removeAttribute('id');   // messages show under your cards, never over the maze or the arrows (user 2026-12-27)
     mzClear();
     showScreen('setman');
     mzNewLevel();
@@ -8292,11 +8295,11 @@ window.onerror = function (msg, src, line) {
     } else {
       game.misses++; onWrong();
       game.log.push({ at: mzMs(), wrong: three.map(cardId) });
-      var why = 'Not a set. ' + whyNot(three[0], three[1], three[2]) + '.';
+      var why = 'Not a set: ' + whyNot(three[0], three[1], three[2]).split(':')[0].toLowerCase() + '.';
       game.scare = 0;
       if (game.opt.wrong === 'life') { mzDeal(); mzLose(why); return; }
       game.rage = 5000; Sfx.play('wrong'); Sfx.play('zoom');
-      toast('setman', why + ' The Bens speed up!', 'bad', 2200);
+      toast('setman', why + ' Bens speed up!', 'bad', 2200);
     }
     mzDeal(); mzHand(); mzStats();
   }
@@ -8459,7 +8462,7 @@ window.onerror = function (msg, src, line) {
     var area = $('mz-area'), s = $('setman'); if (!area || !game) return;
     var W = area.clientWidth, H = area.clientHeight, port = W < H * 1.15;
     s.classList.toggle('mz-port', port);
-    var hud = port ? Math.max(118, Math.min(300, H - W + 6)) : 0, side = port ? 0 : Math.max(140, Math.min(320, W * 0.22));
+    var hud = port ? Math.max(146, Math.min(300, H - W + 6)) : 0, side = port ? 0 : Math.max(140, Math.min(320, W * 0.22));
     var u = Math.floor(Math.min((W - 8 - 2 * side) / 9.16, (H - 8 - hud) / 9.16) * 10) / 10, f = u * 9.16, x = (W - f) / 2, y = port ? 4 : (H - f) / 2;
     mzLay = { u: u };
     var v = $('mz-field'); v.style.width = v.style.height = f.toFixed(1) + 'px'; v.style.left = x.toFixed(1) + 'px'; v.style.top = y.toFixed(1) + 'px';
@@ -8472,11 +8475,7 @@ window.onerror = function (msg, src, line) {
     if (port) pad.style.left = (left ? (W / 2 - size) / 2 : W / 2 + (W / 2 - size) / 2) + 'px';
     pad.style.setProperty('--pad', size + 'px');
     put(hand, hw, port ? box.h : Math.min(H, 330), !left || off); hand.style.top = (port ? f + 8 : Math.max(0, (H - 330) / 5)) + 'px';
-    hand.style.setProperty('--slot', Math.floor(Math.min((hw - 22) / 3.3, (port ? box.h - 58 : 230) / 1.5, 92)) + 'px');
-    // Messages: at the bottom of the screen, never over the maze (beside it on a wide screen).
-    s.style.setProperty('--mzt', (barHeight() + H - (port ? 4 : 14)) + 'px');
-    s.style.setProperty('--mzx', port ? '50%' : (left || off ? W - box.w / 2 - 4 : box.w / 2 + 4) + 'px');
-    s.style.setProperty('--mzw', port ? '94%' : Math.floor(box.w - 4) + 'px');
+    hand.style.setProperty('--slot', Math.floor(Math.min((hw - 22) / 3.3, (port ? box.h - 74 : 230) / 1.5, 92)) + 'px');
     mzWalls(); mzEls = {}; $('mz-objs').innerHTML = MZ_DEFS; mzRender();
   }
   function mzWalls() {
