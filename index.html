@@ -1784,12 +1784,12 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .drop-pause .dp-music.pz-sound { margin: 12px 0 0; }
 .drop-pause .pz-sound .vol-row input { width: 170px; }
 @media (max-height: 500px) {   /* phones on their side: no room for Ben, and Music and Sound share a line */
-  body.beta-on .drop-pause { flex-flow: row wrap; align-content: center; gap: 4px 14px; overflow-y: auto; }
-  body.beta-on .drop-pause .dp-ben { display: none; }
-  body.beta-on .drop-pause > b, body.beta-on .drop-pause .dp-save-row { flex: 0 0 100%; text-align: center; margin: 0; }
-  body.beta-on .drop-pause #dp-resume { padding: 8px 34px; }
-  body.beta-on .drop-pause .dp-music, body.beta-on .drop-pause .dp-music.pz-sound { margin: 4px 0 0; flex-wrap: nowrap; }
-  body.beta-on .drop-pause .dp-music input, body.beta-on .drop-pause .pz-sound .vol-row input { width: 90px; }
+  .drop-pause { flex-flow: row wrap; align-content: center; gap: 4px 14px; overflow-y: auto; }
+  .drop-pause .dp-ben { display: none; }
+  .drop-pause > b, .drop-pause .dp-save-row { flex: 0 0 100%; text-align: center; margin: 0; }
+  .drop-pause #dp-resume { padding: 8px 34px; }
+  .drop-pause .dp-music, .drop-pause .dp-music.pz-sound { margin: 4px 0 0; flex-wrap: nowrap; }
+  .drop-pause .dp-music input, .drop-pause .pz-sound .vol-row input { width: 90px; }
 }
 .slot-snd { position: absolute; top: calc(var(--barH, 58px) + 8px); right: calc(8px + env(safe-area-inset-right, 0px)); z-index: 4; width: 46px; height: 46px; padding: 0; font-size: 22px; line-height: 1; border-radius: 23px; }
 @media (max-width: 600px) { .slot-snd { width: 36px; height: 36px; font-size: 18px; right: 4px; } }
@@ -1799,8 +1799,8 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .slot-sound .vol-row input[type=range] { width: 150px; }
 /* Rouleset and Set It Ride: the sound box opens right under the top bar's speaker button. */
 .bar .snd-btn { padding-left: 6px; padding-right: 6px; }
-@media (min-width: 601px) and (max-width: 900px) { body.beta-on #roul-bar button { padding-left: 9px; padding-right: 9px; margin-left: 6px; } body.beta-on #roul-bar .snd-btn { padding-left: 5px; padding-right: 5px; } }
-@media (max-width: 400px) { body.beta-on #roul-bar button { padding-left: 7px; padding-right: 7px; margin-left: 4px; } body.beta-on #roul-bar .snd-btn { padding-left: 4px; padding-right: 4px; } }
+@media (min-width: 601px) and (max-width: 900px) { #roul-bar button { padding-left: 9px; padding-right: 9px; margin-left: 6px; } #roul-bar .snd-btn { padding-left: 5px; padding-right: 5px; } }
+@media (max-width: 400px) { #roul-bar button { padding-left: 7px; padding-right: 7px; margin-left: 4px; } #roul-bar .snd-btn { padding-left: 4px; padding-right: 4px; } }
 #roul-sound, #ride-sound { top: calc(var(--barH, 58px) + 6px); }
 
 </style>
@@ -1846,7 +1846,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
   <button class="mode-btn" data-mode="racer"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#127950;&#65039;</i><b>Set Racer</b><span>Your car is a card. Drive through the sets.</span></button>
   <button class="mode-btn" data-mode="rain"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#10052;&#65039;</i><b>Set It Snow</b><span>Cards snow down. Catch the sets before they land.</span></button>
-  <button class="mode-btn beta-only" data-mode="bomber"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi bm-mi"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="24" r="14" fill="#212529" stroke="#868e96" stroke-width="1.5"/><path d="M12 18q2-4 6-5" fill="none" stroke="#adb5bd" stroke-width="2.5" stroke-linecap="round"/><path d="M27 13l4-4q3-3 5 0" fill="none" stroke="#d9c7a0" stroke-width="2.5"/><path d="M36 3l1 4 3 2-3 2-1 4-2-3-4 0 2-3-1-4 3 1z" fill="#ff922b"/></svg></i><b>Setonator <small class="beta">BETA</small></b><span>Big Bad Bomber Ben drops cards. Catch the sets.</span></button>
+  <button class="mode-btn" data-mode="bomber"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi bm-mi"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="24" r="14" fill="#212529" stroke="#868e96" stroke-width="1.5"/><path d="M12 18q2-4 6-5" fill="none" stroke="#adb5bd" stroke-width="2.5" stroke-linecap="round"/><path d="M27 13l4-4q3-3 5 0" fill="none" stroke="#d9c7a0" stroke-width="2.5"/><path d="M36 3l1 4 3 2-3 2-1 4-2-3-4 0 2-3-1-4 3 1z" fill="#ff922b"/></svg></i><b>Setonator <small class="beta">BETA</small></b><span>Big Bad Bomber Ben drops cards. Catch the sets.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
@@ -2107,7 +2107,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 14:39"; window.SET_BUILD = 162;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 14:43"; window.SET_BUILD = 163;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2470,7 +2470,7 @@ window.onerror = function (msg, src, line) {
   var SFX_MODES = { bomber: 'splash', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
     classic: 'found', sheet: 'found', build: 'found', levels: 'found', attack: 'found', memory: 'found', son: 'found', whack: 'found', split: 'found', square: 'solved' };
   var SND_BTN = { 'slot-sound': 'slot-snd', 'roul-sound': 'btn-rlsnd', 'ride-sound': 'btn-rdsnd' };   // games without a Pause: the speaker button that opens each sound box
-  var SFX_ALL = false;   // on trial for mbedard and gbedard (user 2026-12-27); true = everyone gets sound
+  var SFX_ALL = true;   // everyone gets sound (user 2026-12-27); false = only the trial players (BETA_WHO)
   function sfxOk(mode) { return !!SFX_MODES[mode] && (SFX_ALL || betaOn()); }
   var Sfx = (function () {
     var ctx = null, out = null, on = false, vol = 0.6, noiseBuf = null, hissG = null, loops = {}, key = '', wokeAt = 0, lastName = '', lastAt = 0;
@@ -9089,7 +9089,11 @@ window.onerror = function (msg, src, line) {
     { v: 125, date: 'Dec 19, 2026', title: 'Challenges: best of 2 or 3', body:
       '<p><b>&#128257; More than one try:</b> when you send a challenge, pick the <b>Score that counts</b>: the first game (as before), <b>best of 2</b> or <b>best of 3</b>. Your best score is the one that counts.</p>' +
       '<p>Each try has new cards, and everyone gets the same cards on the same try, so it stays fair. After a game, tap <b>Try again</b>, or <b>Play again</b> on the Challenges page. Happy with your score? Tap <b>I\'m done</b> so the others don\'t have to wait for you.</p>' +
-      '<p>Challenges sent before today still count your first game.</p>' }
+      '<p>Challenges sent before today still count your first game.</p>' },
+    { v: 163, date: 'Dec 27, 2026', title: 'New game: Setonator!', body:
+      '<p><b>&#128163; Setonator:</b> catch the cards Big Bad Bomber Ben drops and make sets before they blow. Thanks to gbedard for the idea!</p>' +
+      '<p><b>&#128266; Sound effects</b> in every game. They are off to start: turn them on in a game\'s options.</p>' +
+      '<p><b>Set Racer:</b> you can now tilt your phone or tablet to steer. Turn it on in the options.</p>' }
   ];
   var newsJoined = false, newsShown = false;
   function newsLatest() { return NEWS.reduce(function (m, n) { return Math.max(m, n.v); }, 0); }
