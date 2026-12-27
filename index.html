@@ -2106,7 +2106,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 14:00"; window.SET_BUILD = 160;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 14:03"; window.SET_BUILD = 161;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2466,12 +2466,13 @@ window.onerror = function (msg, src, line) {
   // To give another game sounds: add SOUND to its options and its key to SFX_MODES (with the sound the
   // volume slider tries out), add its sounds to LIB, call Sfx.play. Steady sounds (engine, wind) go through Sfx.loop.
   var SOUND = { key: 'sound', label: 'Sound effects', choices: [[false, 'Off'], [true, 'On']], def: 0, help: 'Sound effects for this game. You can change this on the Pause screen too.' };
-  var SFX_MODES = { bomber: 'splash', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins' };
+  var SFX_MODES = { bomber: 'splash', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
+    classic: 'found', sheet: 'found', build: 'found', levels: 'found', attack: 'found', memory: 'found', son: 'found', whack: 'found', split: 'found', square: 'solved' };
   var SND_BTN = { 'slot-sound': 'slot-snd', 'roul-sound': 'btn-rlsnd', 'ride-sound': 'btn-rdsnd' };   // games without a Pause: the speaker button that opens each sound box
   var SFX_ALL = false;   // on trial for mbedard and gbedard (user 2026-12-27); true = everyone gets sound
   function sfxOk(mode) { return !!SFX_MODES[mode] && (SFX_ALL || betaOn()); }
   var Sfx = (function () {
-    var ctx = null, out = null, on = false, vol = 0.6, noiseBuf = null, hissG = null, loops = {}, key = '';
+    var ctx = null, out = null, on = false, vol = 0.6, noiseBuf = null, hissG = null, loops = {}, key = '', wokeAt = 0, lastName = '', lastAt = 0;
     function load() { try { return JSON.parse(localStorage.getItem('setSounds')) || {}; } catch (e) { return {}; } }
     function ensure() {
       if (ctx) return true;
@@ -2571,6 +2572,21 @@ window.onerror = function (msg, src, line) {
       cards: function (n) { for (var i = 0; i < (n || 5); i++) noise('bandpass', 1800 + 150 * (i % 3), 3000, 0.06, 0.5, i * 0.09); },
       turn: function () { noise('bandpass', 1100, 2800, 0.09, 0.6); tone('triangle', 240, 150, 0.06, 0.35, 0.07); },
       stay: function () { tone('triangle', 230, 140, 0.08, 0.5); tone('triangle', 230, 140, 0.08, 0.45, 0.12); },
+      // The card table games: quiet, so they stay in the background while you think
+      deal: function (n) { for (var i = 0; i < Math.min(n || 3, 7); i++) noise('bandpass', 1500 + 170 * (i % 3), 2500, 0.05, 0.28, i * 0.065); },
+      flipc: function () { noise('bandpass', 1000, 2300, 0.07, 0.3); tone('triangle', 260, 180, 0.04, 0.1, 0.05); },
+      tap: function () { tone('triangle', 620, 520, 0.035, 0.16); },
+      untap: function () { tone('triangle', 430, 340, 0.04, 0.14); },
+      place: function () { tone('triangle', 250, 150, 0.07, 0.34); noise('lowpass', 900, 250, 0.05, 0.25); },
+      found: function (d) {   // one note more for each feature that differs
+        [523, 659, 784, 1047, 1319].slice(0, 1 + (d || 2)).forEach(function (f, i, l) { tone('triangle', f, f, i === l.length - 1 ? 0.34 : 0.13, 0.26, i * 0.08); });
+      },
+      yes: function () { tone('triangle', 659, 659, 0.08, 0.22); tone('triangle', 880, 880, 0.14, 0.22, 0.07); },
+      nope: function () { tone('triangle', 247, 233, 0.12, 0.3); tone('triangle', 196, 175, 0.2, 0.3, 0.11); },
+      ping: function () { tone('sine', 1175, 1175, 0.2, 0.14); },
+      tock: function () { tone('triangle', 980, 900, 0.03, 0.2); },
+      timeup: function () { tone('triangle', 440, 440, 0.16, 0.28); tone('triangle', 349, 349, 0.16, 0.28, 0.17); tone('triangle', 262, 262, 0.4, 0.28, 0.34); },
+      solved: function () { [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { tone('triangle', f, f, i === 5 ? 0.55 : 0.15, 0.27, i * 0.085); }); },
       // Setris: softer and rounder than the rest, and every note is in C like its tunes, so the two don't clash.
       move: function () { tone('triangle', 520, 440, 0.035, 0.16); },
       flip: function () { noise('bandpass', 900, 2400, 0.1, 0.35); },
@@ -2602,8 +2618,17 @@ window.onerror = function (msg, src, line) {
         var st = sfxOk(mode) && load()[key] || {}; on = st.on === true; vol = st.vol || 0.6; apply(); this.quiet();
       },
       // Browsers only let sound start from a tap: call this from one.
-      wake: function () { if (on && !document.hidden && ensure() && ctx.state !== 'running') { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } },
-      play: function (name, a, b) { if (on && ctx && ctx.state === 'running' && LIB[name]) LIB[name](a, b); },
+      wake: function () { if (on && !document.hidden && ensure() && ctx.state !== 'running') { wokeAt = Date.now(); var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } },
+      play: function (name, a, b) {
+        if (!on || !ctx || !LIB[name]) return;
+        var t = Date.now();
+        if (ctx.state !== 'running') {   // sound is just starting up (the first deal of a game): try once more in a moment
+          if (t - wokeAt < 60) { var g = game; setTimeout(function () { if (g === game && on && ctx.state === 'running') LIB[name](a, b); }, 130); }
+          return;
+        }
+        if (name === lastName && t - lastAt < 40) return;   // three cards turning at once make one sound
+        lastName = name; lastAt = t; LIB[name](a, b);
+      },
       // The game's own test sound, for the switch and the volume slider. The very first one waits for the sound to start up.
       sample: function (mode) { var s = this; s.wake(); setTimeout(function () { s.play(SFX_MODES[mode]); }, ctx && ctx.state === 'running' ? 0 : 150); },
       loop: function (name, v, p) {
@@ -2633,6 +2658,10 @@ window.onerror = function (msg, src, line) {
   document.addEventListener('visibilitychange', function () { if (document.hidden) Sfx.sleep(); else Sfx.wake(); });
   document.addEventListener('pointerdown', function () { if (game && !game.over && sfxOk(game.mode)) Sfx.wake(); }, true);
   document.addEventListener('keydown', function () { if (game && !game.over && sfxOk(game.mode)) Sfx.wake(); }, true);
+  function sfxSet(a, b, c) { Sfx.play('found', C.isSet(a, b, c) ? C.diffCount(a, b) : 2); }
+  // A quiet tick for each of the last 5 seconds (left in ms).
+  var tockAt = 0;
+  function sfxTock(left) { var n = Math.ceil(left / 1000); if (n !== tockAt) { tockAt = n; if (n >= 1 && n <= 5) Sfx.play('tock'); } }
   // Volume slider: on the setup page under Sound, and on the Pause screen beside a Sound button.
   function sfxSlider(box, mode) {
     box.innerHTML = '<input type="range" min="10" max="100" step="5" aria-label="Sound volume"><b></b>';
@@ -2689,14 +2718,14 @@ window.onerror = function (msg, src, line) {
         help: 'Deal anyway: 3 more cards are dealt on every call, like the real game, and you only find out how your calls went at the end.' },
       { key: 'callPen', label: 'Wrong "No set" call', choices: [[false, 'No penalty'], [true, 'Lose 1 point']], def: 0,
         help: 'Only when you call "No set" yourself: calling it while a set is on the table costs 1 point. With Deal anyway, it comes off quietly and shows in your final score. Wrong picks are covered by Wrong guess penalty below.' },
-      FILL, REARR, HELP, PENALTY, TIMER, SCORING] },
+      FILL, REARR, HELP, PENALTY, TIMER, SCORING, SOUND] },
     build: { title: 'Build the Third Card', opts: [
       { key: 'count', label: 'Questions', choices: [[10, '10'], [20, '20'], [50, '50']], def: 0 },
       { key: 'diff', label: 'Difficulty', choices: [[1, 'Easy'], [2, 'Medium'], [3, 'Hard'], [4, 'Extreme']], def: 1,
         help: 'How many features differ between the two cards you are shown: Easy 1, Medium 2, Hard 3, Extreme 4.' },
       { key: 'bonus', label: 'Speed bonus', choices: [[false, 'Off'], [true, 'On']], def: 0,
         help: 'A right answer within 10 seconds earns extra: up to its own points again for an instant answer, less the slower you are, counted to the hundredth of a second. Gets its own leaderboard.' },
-      PENALTY, TIMER, SCORING] },
+      PENALTY, TIMER, SCORING, SOUND] },
     sheet: { title: 'Find All Sets', opts: [
       { key: 'sheets', label: 'Sheets', choices: [[1, '1'], [3, '3'], [5, '5'], [10, '10']], def: 1 },
       { key: 'cards', label: 'Cards on each sheet', choices: [[9, '9'], [12, '12'], [15, '15'], [18, '18'], [21, '21']], def: 4,
@@ -2706,14 +2735,14 @@ window.onerror = function (msg, src, line) {
       { key: 'showCount', label: 'How many sets are on the sheet', choices: [[true, 'Show'], [false, 'Hide']], def: 0 },
       { key: 'showTypes', label: 'Sets by type (how many features differ)', choices: [[true, 'Show'], [false, 'Hide']], def: 0,
         help: 'A panel showing, for sets where 1, 2, 3 or all 4 features differ, how many are on the sheet and how many you have found.' },
-      FILL, REARR, HELP, PENALTY, TIMER, SCORING] },
+      FILL, REARR, HELP, PENALTY, TIMER, SCORING, SOUND] },
     levels: { title: 'Beat the Clock', opts: [
       { key: 'startLevel', label: 'Start at', choices: [[0, 'Easy'], [1, 'Medium'], [2, 'Hard'], [3, 'Extreme'], [4, 'Insane']], def: 0,
         help: 'Easy: 9 cards. Medium: 12 cards. Hard: 12 cards with only one set. Extreme: 15 cards with only one set. Insane: 19 cards with only one set (the most cards that can hold just one). Each level is 10 sets; after Insane the clock gets 5 seconds shorter each level, down to 10.' },
       { key: 'secs', label: 'Seconds per set', choices: [[30, '30'], [20, '20'], [15, '15']], def: 0 },
       { key: 'lives', label: 'Mistakes allowed', choices: [[3, '3'], [5, '5'], [10, '10']], def: 0,
         help: 'A wrong pick or running out of time is a mistake. Skip deals new cards but the clock keeps running.' },
-      FILL, PENALTY, SCORING] },
+      FILL, PENALTY, SCORING, SOUND] },
     memory: { title: 'Set Memory', opts: [
       { key: 'players', label: 'Players (pass and play)', choices: [[1, '1'], [2, '2'], [3, '3'], [4, '4']], def: 0,
         help: 'Find a set and you go again. Miss and the tablet passes to the next player.' },
@@ -2724,12 +2753,12 @@ window.onerror = function (msg, src, line) {
       { key: 'peek', label: 'Peek at the start', choices: [[0, 'No peek'], [3, '3 seconds'], [5, '5 seconds'], [10, '10 seconds']], def: 2,
         help: 'All cards show face up for a moment at the start. New cards dealt later arrive face down.' },
       { key: 'flipSecs', label: 'How long a miss stays face up', choices: [[2, '2 seconds'], [4, '4 seconds'], [6, '6 seconds']], def: 1 },
-      FILL, PENALTY, TIMER, SCORING] },
+      FILL, PENALTY, TIMER, SCORING, SOUND] },
     attack: { title: 'Time Attack', opts: [
       { key: 'mins', label: 'Time', choices: [[1, '1 min'], [2, '2 min'], [3, '3 min'], [5, '5 min']], def: 1 },
       { key: 'level', label: 'Difficulty', choices: [[0, 'Easy'], [1, 'Medium'], [2, 'Hard'], [3, 'Extreme'], [4, 'Insane']], def: 1,
         help: 'Easy: 9 cards. Medium: 12 cards. Hard: 12 cards with only one set. Extreme: 15 cards with only one set. Insane: 19 cards with only one set. New cards are dealt after every set.' },
-      FILL, PENALTY, SCORING] },
+      FILL, PENALTY, SCORING, SOUND] },
     drop: { title: 'Setris', opts: [
       { key: 'speed', label: 'Starting speed', choices: [['none', 'No falling'], ['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
         help: 'Cards fall a little faster every 10 sets. No falling: each card waits at the top until you press Drop (good for learning).' },
@@ -2799,7 +2828,7 @@ window.onerror = function (msg, src, line) {
         help: 'With "Flip after 2s", a card you pick flips away (and is un-picked) if you hold it for 2 seconds, so you can\'t just sit on it.' },
       { key: 'count', label: 'Show how many sets are on the board', choices: [[false, 'No'], [true, 'Yes']], def: 1 },
       { key: 'bytype', label: 'Show sets by type', choices: [[false, 'No'], [true, 'Yes']], def: 1,
-        help: 'How many sets on the board have 1, 2, 3 or 4 features different.' }, FILL] },
+        help: 'How many sets on the board have 1, 2, 3 or 4 features different.' }, FILL, SOUND] },
     son: { title: 'Set or Not', opts: [
       { key: 'secs', label: 'Time limit', choices: [[30, '30 sec'], [60, '1 min'], [90, '90 sec'], [120, '2 min']], def: 1 },
       { key: 'lives', label: 'Mistakes allowed', choices: [[3, '3'], [5, '5'], [10, '10'], [0, 'No limit']], def: 1 },
@@ -2809,7 +2838,7 @@ window.onerror = function (msg, src, line) {
       { key: 'bonus', label: 'Speed bonus', choices: [[false, 'Off'], [true, 'On']], def: 0,
         help: 'A right answer within 3 seconds earns up to 1 extra point: the faster, the more, counted to the hundredth of a second. Gets its own leaderboard.' },
       { key: 'input', label: 'Answer with', choices: [['buttons', 'Buttons'], ['swipe', 'Swipe'], ['both', 'Both']], def: 0,
-        help: 'Swipe the cards right for SET, left for NOT.' }] },
+        help: 'Swipe the cards right for SET, left for NOT.' }, SOUND] },
     split: { title: 'Set Split', opts: [
       { key: 'sets', label: 'Board size', choices: [[2, '6 cards'], [3, '9'], [4, '12'], [5, '15'], [6, '18'], [7, '21']], def: 2,
         help: 'How many cards are on the table. Use every card: 12 cards make 4 sets, 21 cards make 7.' },
@@ -2824,7 +2853,7 @@ window.onerror = function (msg, src, line) {
         help: 'Shades each finished set\'s cards in its colour, as well as the coloured frame. Just a look: it doesn\'t change the leaderboard.' },
       { key: 'penalty', label: 'Wrong guess penalty', choices: [[false, 'Off'], [true, 'Lose 5 points']], def: 0,
         help: 'Each pick that isn\'t a set costs 5 points, about 1.7 seconds of speed bonus. Gets its own leaderboard.' },
-      FILL, TIMER_ON] },
+      FILL, TIMER_ON, SOUND] },
     square: { title: 'Set Square', opts: [
       { key: 'kind', label: 'Puzzle', choices: [['fill', 'Fill the grid'], ['swap', 'Unscramble']], def: 0,
         help: 'Fill the grid: some cards are placed (none on Hard and Insane), pick the rest from the spare cards. Unscramble: swap cards until every line is a set.' },
@@ -2832,7 +2861,7 @@ window.onerror = function (msg, src, line) {
         help: 'Fill: Easy places 5 cards (2 spares below), Medium 4 (3 spares), Hard none (3 spares), Insane none (6 spares). With none placed, you build the whole square yourself. Unscramble: Easy mixes 4 cards, Medium 6, Hard 8, Insane all 9.' },
       { key: 'puzzles', label: 'Puzzles', choices: [[1, '1'], [3, '3'], [5, '5']], def: 0 },
       { key: 'drag', label: 'Move cards by', choices: [[false, 'Tapping'], [true, 'Dragging (tapping works too)']], def: 0,
-        help: 'Dragging: press a card and slide it where it goes. You can also move the spare cards around to group them. Drop a placed card off the grid to send it back to the spares.' }, TIMER_ON] },
+        help: 'Dragging: press a card and slide it where it goes. You can also move the spare cards around to group them. Drop a placed card off the grid to send it back to the spares.' }, TIMER_ON, SOUND] },
     ride: { title: 'Set It Ride', opts: [
       { key: 'credits', label: 'Buy-in', choices: [[50, '50'], [100, '100'], [200, '200']], def: 1, help: 'Credits you sit down with. Run out and you can buy in again. Signed in, each buy-in comes from your BenCoins.' },
       { key: 'hands', label: 'Hands at once', choices: [[1, '1'], [2, '2'], [3, '3']], def: 0,
@@ -3385,6 +3414,7 @@ window.onerror = function (msg, src, line) {
     if (game.mode === 'split' && game.grp[i] >= 0) { splitUndo(i); return; }   // tap a tinted card: break that set up
     var p = game.sel.indexOf(i);
     if (p >= 0) game.sel.splice(p, 1); else game.sel.push(i);
+    if (game.sel.length < 3) Sfx.play(p >= 0 ? 'untap' : 'tap');
     var els = cardEls();
     for (var j = 0; j < els.length; j++) els[j].classList.toggle('sel', game.sel.indexOf(j) >= 0);
     if (game.sel.length === 3) {
@@ -3534,7 +3564,7 @@ window.onerror = function (msg, src, line) {
     }
     if (h.shown >= 3) { toast('play', 'All three cards are showing', 'info'); return; }
     h.shown++;
-    game.helps++;
+    game.helps++; Sfx.play('ping');
     if (game.opt.help === 'cost') { game.points -= 2; game.penalty += 2; }
     toast('play', 'Help ' + h.shown + ' of 3' + (game.opt.help === 'cost' ? ' (-2)' : ''), 'info', 900);
     var els = cardEls();
@@ -3580,7 +3610,7 @@ window.onerror = function (msg, src, line) {
     if (game.found) game.found = game.found.map(re);
     if (game.hint) game.hint.set = game.hint.set.map(function (i) { return map[i] !== undefined ? map[i] : i; });
     game.sel = [];
-    game.rearranges = (game.rearranges || 0) + 1;
+    game.rearranges = (game.rearranges || 0) + 1; Sfx.play('riffle');
     renderBoard(game.board, game.mode === 'sheet' ? 200 : 0);
     if (game.mode === 'sheet') sheetUpdate();
   }
@@ -3605,7 +3635,7 @@ window.onerror = function (msg, src, line) {
     wireHelp();
     $('btn-end').onclick = function () { classicSettle(); endGame('Game ended'); };
     showScreen('play');
-    renderBoard(game.board, 0);
+    renderBoard(game.board, 0); Sfx.play('deal', 7);
     startClock();
     classicCheckStuck();
   }
@@ -3619,7 +3649,7 @@ window.onerror = function (msg, src, line) {
     for (var i = 0; i < game.board.length && added < 3 && game.deck.length; i++)
       if (!game.board[i]) { game.board[i] = game.deck.pop(); added++; }
     while (added < 3 && game.deck.length) { game.board.push(game.deck.pop()); added++; }
-    game.sel = [];
+    game.sel = []; Sfx.play('deal', added);
     markStart();
   }
   // In "deal anyway" mode, wrong-call penalties are only taken at the end so the score gives nothing away.
@@ -3648,20 +3678,20 @@ window.onerror = function (msg, src, line) {
       onRight(); collect(a, b, c);
       game.sets++; game.points += pts;
       game.hint = null;
-      mark(idx, 'good');
+      mark(idx, 'good'); sfxSet(a, b, c);
       toast('play', game.opt.weighted ? 'Set! +' + pts : 'Set!', 'good', 900);
       game.busy = true;
       setTimeout(function () {
         var refill = classicLive() <= 12 && game.deck.length;
         for (var j = 0; j < 3; j++) game.board[idx[j]] = refill && game.deck.length ? game.deck.pop() : null;
-        game.busy = false;
+        game.busy = false; if (refill) Sfx.play('deal', 3);
         renderBoard(game.board, 0); classicStats();
         if (game.opt.noset === 'call' && !game.deck.length && !C.findSets(game.board).length && !classicLive()) classicEnd('Deck finished!');
         classicCheckStuck();
       }, 450);
     } else {
       game.misses++; onWrong();
-      mark(idx, 'bad');
+      mark(idx, 'bad'); Sfx.play('nope');
       toast('play', 'Not a set' + wrongGuess() + '. ' + whyNot(a, b, c), 'bad', 1800);
       game.busy = true;
       setTimeout(function () { game.busy = false; renderBoard(game.board, 0); }, 650);
@@ -3692,7 +3722,7 @@ window.onerror = function (msg, src, line) {
       return;
     }
     if (right) {
-      onRight(false);
+      onRight(false); Sfx.play('yes');
       if (game.deck.length) {
         classicDeal3();
         toast('play', 'Right, no set! Dealt 3 more.', 'good', 1500);
@@ -3701,7 +3731,7 @@ window.onerror = function (msg, src, line) {
         classicEnd('Deck finished!');
       }
     } else {
-      onWrong();
+      onWrong(); Sfx.play('nope');
       toast('play', 'There is a set' + wrongGuess(true) + '. Keep looking!', 'bad', 1500);
     }
   }
@@ -3733,7 +3763,7 @@ window.onerror = function (msg, src, line) {
     game.all = C.findSets(game.board);
     if (!game.all.length) game.emptySheets = (game.emptySheets || 0) + 1;
     game.found = []; game.sel = []; game.tallied = false; game.hint = null; game.sheetPts = 0; game.calledEmpty = false;
-    renderBoard(game.board, 200);
+    renderBoard(game.board, 200); Sfx.play('deal', 7);
     sheetUpdate();
     $('btn-next').textContent = game.sheetNo >= game.opt.sheets ? 'Finish' : 'New sheet';
   }
@@ -3781,7 +3811,7 @@ window.onerror = function (msg, src, line) {
     var a = game.board[idx[0]], b = game.board[idx[1]], c = game.board[idx[2]];
     if (!C.isSet(a, b, c)) {
       game.misses++; onWrong();
-      mark(idx, 'bad');
+      mark(idx, 'bad'); Sfx.play('nope');
       toast('play', 'Not a set' + wrongGuess() + '. ' + whyNot(a, b, c), 'bad', 1800);
       game.busy = true;
       setTimeout(function () { game.busy = false; renderBoard(game.board, 200); }, 650);
@@ -3790,7 +3820,7 @@ window.onerror = function (msg, src, line) {
     var key = trioKey(idx);
     for (var i = 0; i < game.found.length; i++) {
       if (trioKey(game.found[i]) === key) {
-        game.dupes++;
+        game.dupes++; Sfx.play('untap');
         toast('play', 'Already found that one', 'info');
         renderBoard(game.board, 200);
         return;
@@ -3803,7 +3833,7 @@ window.onerror = function (msg, src, line) {
     if (game.hint && (setFound(game.hint.set) ||
         game.hint.set.slice(0, game.hint.shown).every(function (h) { return idx.indexOf(h) >= 0; }))) game.hint = null;
     renderBoard(game.board, 200);
-    mark(idx, 'good');
+    mark(idx, 'good'); sfxSet(a, b, c);
     // Found cards stay on the sheet, so take the green outline off again after a moment.
     var goodEls = idx.map(function (i) { return cardEls()[i]; });
     setTimeout(function () { goodEls.forEach(function (e) { if (e) e.classList.remove('good'); }); }, 800);
@@ -3918,7 +3948,7 @@ window.onerror = function (msg, src, line) {
     game.q++;
     game.cur = makeQuestion(game.opt.diff);
     game.pick = {}; game.answered = false;
-    buildShow();
+    buildShow(); Sfx.play('deal', 2);
   }
   function buildShow() {
     $('q-a').innerHTML = C.cardSVG(game.cur.a);
@@ -3931,7 +3961,8 @@ window.onerror = function (msg, src, line) {
   }
   function buildChoose(k, v) {
     if (game.answered) return;
-    game.pick[k] = v;
+    var had = pickComplete(); game.pick[k] = v;
+    Sfx.play(!had && pickComplete() ? 'flipc' : 'tap');   // the last choice turns the card over
     buildRefresh();
   }
   function pickComplete() { return ['n', 's', 'c', 'f'].every(function (k) { return game.pick[k] !== undefined; }); }
@@ -3957,7 +3988,7 @@ window.onerror = function (msg, src, line) {
       if (bonus) { game.bonus = Math.round(((game.bonus || 0) + bonus) * 100) / 100; game.log[game.log.length - 1].bonus = bonus; }
       onRight(); collect(game.cur.a, game.cur.b, ans);
       game.right++; game.points = Math.round((game.points + pts + bonus) * 100) / 100;
-      $('q-c').className = 'slot right';
+      $('q-c').className = 'slot right'; sfxSet(game.cur.a, game.cur.b, ans);
       $('q-note').textContent = 'Correct!' + (game.opt.weighted || bonus ? ' +' + pts : '') + (bonus ? ' + speed ' + bonus : '');
       toast('build', 'Correct!', 'good', 800);
       setStat('st-right', game.right); setStat('st-pts', game.points);
@@ -3967,13 +3998,13 @@ window.onerror = function (msg, src, line) {
       var wrong = C.ATTRS.filter(function (k) { return game.pick[k] !== ans[k]; });
       onWrong();
       wrong.forEach(function (k) { game.attrMiss[k]++; });
-      $('q-c').className = 'slot wrong';
+      $('q-c').className = 'slot wrong'; Sfx.play('nope');
       $('q-note').textContent = 'Not quite' + pen + ': ' + wrong.map(function (k) { return ATTR_LABEL[k]; }).join(', ') +
         ' wrong. The answer is ' + C.describe(ans) + '.';
       game.pick = { n: ans.n, s: ans.s, c: ans.c, f: ans.f };
       var btns = document.querySelectorAll('.choice');
       for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', game.pick[btns[i].getAttribute('data-k')] === +btns[i].getAttribute('data-v'));
-      setTimeout(function () { $('q-c').innerHTML = C.cardSVG(ans); $('q-c').className = 'slot right'; }, 900);
+      var g = game; setTimeout(function () { if (g === game && !g.over) Sfx.play('flipc'); $('q-c').innerHTML = C.cardSVG(ans); $('q-c').className = 'slot right'; }, 900);
       $('q-submit').style.display = 'none'; $('q-clear').style.display = 'none'; $('q-next').style.display = '';
     }
   }
@@ -4050,7 +4081,7 @@ window.onerror = function (msg, src, line) {
       game.limit = levelSecs(game.level) * 1000;
       game.deadline = Date.now() + game.limit;
     }
-    renderBoard(game.board, 0);
+    renderBoard(game.board, 0); Sfx.play('deal', 5);
     rushStats();
   }
   function rushTickFn() {
@@ -4064,12 +4095,13 @@ window.onerror = function (msg, src, line) {
     });
     var secs = Math.max(0, Math.ceil(left / 1000));
     setStat('st-time', game.mode === 'attack' ? fmtTime(secs * 1000) : secs + 's');
+    if (!game.busy) sfxTock(left);
     if (left > 0 || game.busy) return;
     if (game.mode === 'attack') { revealSets('Time is up!', cardEls(), game.board); return; }
     game.timeouts++; onWrong();
     logPick(game.board, null, 0, 'Out of time');
     if (game.mode === 'levels' && game.lives <= 1) { game.lives--; rushStats(); revealSets('Game over', cardEls(), game.board); return; }   // last life: show the set before the summary
-    toast('play', 'Out of time!', 'bad', 1300);
+    toast('play', 'Out of time!', 'bad', 1300); Sfx.play('nope');
     rushMistake();
     if (!game.over) rushDeal(true);
   }
@@ -4077,7 +4109,7 @@ window.onerror = function (msg, src, line) {
     if (game.mode !== 'levels') return;
     game.lives--;
     rushStats();
-    if (game.lives <= 0) setTimeout(function () { endGame('Game over'); }, 300);
+    if (game.lives <= 0) setTimeout(function () { Sfx.play('timeup'); endGame('Game over'); }, 300);
   }
   function rushPick(idx) {
     var a = game.board[idx[0]], b = game.board[idx[1]], c = game.board[idx[2]];
@@ -4086,7 +4118,8 @@ window.onerror = function (msg, src, line) {
       logPick(game.board, idx, pts);
       onRight(); collect(a, b, c);
       game.sets++; game.points += pts; game.byType[C.diffCount(a, b)]++;
-      mark(idx, 'good');
+      mark(idx, 'good'); var up = game.mode === 'levels' && game.inLevel === 9;
+      if (up) Sfx.play('solved'); else sfxSet(a, b, c);
       var msg = game.opt.weighted ? 'Set! +' + pts : 'Set!';
       if (game.mode === 'levels') {
         game.inLevel++;
@@ -4100,7 +4133,7 @@ window.onerror = function (msg, src, line) {
       setTimeout(function () { game.busy = false; if (!game.over) rushDeal(true); }, 400);
     } else {
       game.misses++; onWrong();
-      mark(idx, 'bad');
+      mark(idx, 'bad'); Sfx.play('nope');
       toast('play', 'Not a set' + wrongGuess() + '. ' + whyNot(a, b, c), 'bad', 1600);
       rushMistake();
       game.busy = true;
@@ -4134,7 +4167,7 @@ window.onerror = function (msg, src, line) {
     startClock();
     memoryStats();
     memoryCheckStuck();
-    memoryPeek();
+    Sfx.play('deal', 7); memoryPeek();
     if (game.target) toast('play', 'First to ' + game.target + ' set' + (game.target > 1 ? 's' : '') + ' wins' +
       (game.target < opt.firstTo ? ' (most possible with ' + opt.players + ' players)' : ''), 'info', 2500);
   }
@@ -4164,7 +4197,7 @@ window.onerror = function (msg, src, line) {
     }, 1000);
     setTimeout(function () {
       if (game.over || game.mode !== 'memory') return;
-      game.peek = false; game.busy = false;
+      game.peek = false; game.busy = false; Sfx.play('flipc');
       renderBoard(game.board, 0); markStart();
     }, game.opt.peek * 1000);
   }
@@ -4177,7 +4210,7 @@ window.onerror = function (msg, src, line) {
   }
   function memoryTap(i) {
     if (game.busy || game.over || !game.board[i] || game.up[i]) return;
-    game.up[i] = true; game.sel.push(i); game.flips++;
+    game.up[i] = true; game.sel.push(i); game.flips++; Sfx.play('flipc');
     var els = cardEls();
     els[i].className = 'card sel'; els[i].innerHTML = C.cardSVG(game.board[i]);
     if (game.sel.length < 3) return;
@@ -4194,15 +4227,16 @@ window.onerror = function (msg, src, line) {
       cp.sets++; cp.points += pts;
       if (game.target && cp.sets >= game.target) {
         game.winner = cp;
-        mark(idx, 'good');
+        mark(idx, 'good'); sfxSet(a, b, c);
         toast('play', cp.name + ' reaches ' + game.target + '!', 'good', 1500);
         setTimeout(function () { endGame(game.players.length > 1 ? cp.name + ' (' + cp.colorName + ') wins!' : 'You reached ' + game.target + '!'); }, 1000);
         memoryStats();
         return;
       }
-      mark(idx, 'good');
+      mark(idx, 'good'); sfxSet(a, b, c);
       toast('play', (game.opt.weighted ? 'Set! +' + pts : 'Set!') + (multi ? ' ' + cp.name + ' goes again' : ''), 'good', 1100);
       setTimeout(function () {
+        if (!game.over && game.opt.size === 21 && game.deck.length) Sfx.play('deal', 3);
         idx.forEach(function (k) {
           game.up[k] = false;
           game.board[k] = game.opt.size === 21 && game.deck.length ? game.deck.pop() : null;
@@ -4217,10 +4251,11 @@ window.onerror = function (msg, src, line) {
       cp.misses++;
       var before = game.points, pen = wrongGuess();
       cp.points -= before - game.points;
-      mark(idx, 'bad');
+      mark(idx, 'bad'); Sfx.play('nope');
       toast('play', 'Not a set' + pen + '. ' + whyNot(a, b, c), 'bad', game.opt.flipSecs * 1000);
       memoryStats();
       setTimeout(function () {
+        if (!game.over) Sfx.play('flipc');
         idx.forEach(function (k) { game.up[k] = false; });
         game.busy = false;
         if (multi) {
@@ -4239,7 +4274,7 @@ window.onerror = function (msg, src, line) {
   function revealSets(title, els, cards) {
     var sets = C.findSets(cards), n = sets.length;
     if (!n) { endGame(title); return; }
-    game.busy = true; game.revealing = true;
+    game.busy = true; game.revealing = true; Sfx.play('timeup');
     var ov = $('reveal'), k = 0, t0 = Date.now(), done = false, iv, to;
     ov.firstChild.innerHTML = (n === 1 ? 'Out of time! Here\'s the set you missed' : 'Out of time! ' + n + ' sets were on the board') + '<small>Tap anywhere to see your results</small>';
     ov.style.display = 'block';
@@ -4263,6 +4298,7 @@ window.onerror = function (msg, src, line) {
     game.quitEarly = quit === true || title === 'Game ended';   // the End button (Cash out in Slots / Set It Ride is their normal finish)
     // Score = winnings for the session: cashed out minus everything bought in (user, 2026-12-08; was cashed out minus extra buy-ins).
     if (game.mode === 'slots' || game.mode === 'ride' || game.mode === 'roul') game.points = game.credits - game.bought;
+    if (!game.quitEarly && { classic: 1, sheet: 1, build: 1, memory: 1 }[game.mode]) Sfx.play('solved');   // played to the end
     game.over = true;
     pauseHide();
     game.replay = recFinish();
@@ -6451,12 +6487,13 @@ window.onerror = function (msg, src, line) {
     $('whack-bar').insertAdjacentHTML('afterbegin', '<div class="drop-ben">' + C.cardBackSVGWide() + '</div>');
     showScreen('whack');
     whLayout();
-    whRender();
+    whRender(); Sfx.play('deal', 7);
     markStart();
     clearInterval(whTick); clearInterval(whClock);
     whTick = setInterval(whFlipOne, WH_SPEED[opt.speed]);   // the same on every screen: what used to be the phone pace (user 2026-12-26)
     whClock = setInterval(function () {
       if (game.mode !== 'whack' || game.over || game.paused) return;
+      sfxTock(game.endAt - Date.now());
       var left = game.endAt - Date.now(), f = Math.max(0, left / (game.opt.mins * 60000)), tb = $('wh-time');
       tb.firstChild.style.width = (f * 100) + '%';
       tb.firstChild.className = left < 10000 ? 'low' : '';
@@ -6500,7 +6537,7 @@ window.onerror = function (msg, src, line) {
         x.card = whDraw(i, tag, no);
         game.deck.splice(Math.floor(C.rng() * (game.deck.length + 1)), 0, old);
       });
-      x.down = false;
+      x.down = false; Sfx.play('flipc');   // a new card has turned up
       whRender(i);
     }, WH_DOWN);
   }
@@ -6532,9 +6569,9 @@ window.onerror = function (msg, src, line) {
     if (!game || game.mode !== 'whack' || game.over || game.revealing || !whUp(i)) return;
     game.selAt = game.selAt || {};
     var j = game.sel.indexOf(i);
-    if (j >= 0) { game.sel.splice(j, 1); whRender(); return; }
+    if (j >= 0) { game.sel.splice(j, 1); Sfx.play('untap'); whRender(); return; }
     game.sel.push(i); game.selAt[i] = Date.now();
-    if (game.sel.length < 3) { whRender(); return; }
+    if (game.sel.length < 3) { Sfx.play('tap'); whRender(); return; }
     var idx = game.sel.slice(), k = idx.map(function (n) { return game.wb[n].card; });
     game.sel = [];
     if (C.isSet(k[0], k[1], k[2])) {
@@ -6542,12 +6579,12 @@ window.onerror = function (msg, src, line) {
       game.sets++; game.points += d; game.byType[d]++;
       collect(k[0], k[1], k[2]); onRight();
       setStat('st-sets', game.sets); setStat('st-pts', game.points);
-      toast('whack', 'Whack! +' + d, 'good', 900);
+      toast('whack', 'Whack! +' + d, 'good', 900); Sfx.play('found', d);
       whRender(null, idx, 'good');
       setTimeout(function () { idx.forEach(function (n) { whFlip(n); }); }, 250);
     } else {
       game.misses++; onWrong();
-      toast('whack', 'Not a set', 'bad', 900);
+      toast('whack', 'Not a set', 'bad', 900); Sfx.play('nope');
       whRender(null, idx, 'bad');
       setTimeout(function () { if (!game.over) whRender(); }, 350);
     }
@@ -7944,7 +7981,7 @@ window.onerror = function (msg, src, line) {
     $('son-cards').innerHTML = game.hand.cards.map(function (k) { return '<div class="son-card">' + C.cardSVG(k) + '</div>'; }).join('');
     $('son-cards').className = 'son-cards';
     $('son-why').innerHTML = '';
-    game.busy = false;
+    game.busy = false; Sfx.play('deal', 3);
   }
   function startSon(opt) {
     game = { mode: 'son', opt: opt, start: Date.now(), over: false, points: 0, right: 0, wrong: 0, setsRight: 0, fakesRight: 0,
@@ -7962,6 +7999,7 @@ window.onerror = function (msg, src, line) {
     sonTick = setInterval(function () {
       if (game.mode !== 'son' || game.over) { clearInterval(sonTick); return; }
       if (game.paused) return;
+      sfxTock(game.endAt - Date.now());
       var left = game.endAt - Date.now(), f = Math.max(0, left / (game.opt.secs * 1000));
       var bar = $('son-time');
       bar.firstChild.style.width = (f * 100) + '%';
@@ -7990,13 +8028,13 @@ window.onerror = function (msg, src, line) {
       if (h.set) { game.setsRight++; collect(h.cards[0], h.cards[1], h.cards[2]); } else game.fakesRight++;
       onRight();
       setStat('st-right', game.right); if (game.opt.penalty || game.opt.bonus) setStat('st-pts', game.points);
-      $('son-cards').className = 'son-cards good';
+      $('son-cards').className = 'son-cards good'; if (h.set) sfxSet(h.cards[0], h.cards[1], h.cards[2]); else Sfx.play('yes');
       recSnap();   // replay: keep the frame with the answer before the next hand arrives
       setTimeout(function () { if (!game.over) sonDeal(); }, 160);
     } else {
       game.wrong++; onWrong();
       if (game.opt.penalty) { game.points = Math.round((game.points - 1) * 100) / 100; game.penalty += 1; setStat('st-pts', game.points); }   // Wrong guess penalty (option, off by default)
-      $('son-cards').className = 'son-cards bad';
+      $('son-cards').className = 'son-cards bad'; Sfx.play('nope');
       toast('son', h.set ? 'That was a set!' : 'Not a set', 'bad', 1100);
       $('son-why').innerHTML = learnWhy(h.cards[0], h.cards[1], h.cards[2]);
       if (game.opt.lives) {
@@ -8006,7 +8044,7 @@ window.onerror = function (msg, src, line) {
       setTimeout(function () { if (!game.over) { markStart(); sonDeal(); } }, 1100);
     }
   }
-  function sonEnd(title) { clearInterval(sonTick); endGame(title); }
+  function sonEnd(title) { clearInterval(sonTick); if (title !== 'Game ended') Sfx.play('timeup'); endGame(title); }
   // Swipe: drag the cards right for SET, left for NOT (when the option allows it).
   (function () {
     var x0 = null, y0 = 0, area = $('son');
@@ -8105,7 +8143,7 @@ window.onerror = function (msg, src, line) {
       [['btn-spflip', 'Flip finished sets'], ['btn-spgive', 'Show answer'], ['btn-spend', 'End']]);
     game.hide = false;
     $('btn-spflip').onclick = function () {   // turn finished sets face down (Ben backs) or face up again
-      game.hide = !game.hide; this.textContent = game.hide ? 'Show finished sets' : 'Flip finished sets'; splitPaint();
+      Sfx.play('flipc'); game.hide = !game.hide; this.textContent = game.hide ? 'Show finished sets' : 'Flip finished sets'; splitPaint();
     };
     $('btn-spgive').onclick = splitGiveUp;
     $('btn-spend').onclick = function () { endGame('Game ended'); };
@@ -8140,7 +8178,7 @@ window.onerror = function (msg, src, line) {
       game.pHintWays = splitCount(game.board, game.board.map(function () { return false; }), 100, one);
     }
     setStat('st-puz', game.puzzle + ' / ' + game.opt.puzzles);
-    renderBoard(game.board, 0);
+    renderBoard(game.board, 0); Sfx.play('deal', 7);
     splitPaint();
     markStart();
   }
@@ -8167,19 +8205,20 @@ window.onerror = function (msg, src, line) {
   function splitUndo(i) {
     var g = game.grp[i]; if (g < 0) return;
     for (var j = 0; j < game.grp.length; j++) if (game.grp[j] === g) game.grp[j] = -1;
-    game.undos++;
+    game.undos++; Sfx.play('untap');
     splitPaint();
   }
   function splitPick(s) {
     var b = game.board;
     if (!C.isSet(b[s[0]], b[s[1]], b[s[2]])) {
       game.misses++; game.pMiss++; onWrong(); wrongGuess();
-      mark(s, 'bad'); toast('play', 'Not a set', 'bad', 900);
+      Sfx.play('nope'); mark(s, 'bad'); toast('play', 'Not a set', 'bad', 900);
       setTimeout(function () { splitPaint(); var els = cardEls(); s.forEach(function (i) { if (els[i]) els[i].classList.remove('bad'); }); }, 500);
       return;
     }
     var hinted = s.filter(function (i) { return game.hintCards[i] != null; });
     if (game.opt.hint && hinted.length !== 1) {
+      Sfx.play('nope');
       toast('play', hinted.length ? 'Each set takes just one tinted card' : 'Each set needs one tinted card', 'bad', 1400);
       splitPaint(); return;
     }
@@ -8188,7 +8227,7 @@ window.onerror = function (msg, src, line) {
     s.forEach(function (i) { game.grp[i] = g; });
     game.setsMade++;
     splitPaint();
-    if (game.grp.indexOf(-1) < 0) splitSolved();
+    if (game.grp.indexOf(-1) < 0) { Sfx.play('solved'); splitSolved(); } else sfxSet(b[s[0]], b[s[1]], b[s[2]]);
   }
   // "9 sets on the table, 2 ways to split it (head start: 5 sets, 1 way)"
   function wayTxt(w) { return (w >= 100 ? '100+' : w) + ' way' + (w === 1 ? '' : 's'); }
@@ -8222,7 +8261,7 @@ window.onerror = function (msg, src, line) {
   }
   function splitGiveUp() {
     if (game.busy || game.over) return;
-    game.busy = true; game.gaveUp++;
+    game.busy = true; game.gaveUp++; Sfx.play('riffle');
     game.answer.forEach(function (s, g) { s.forEach(function (i) { game.grp[i] = g; }); });
     game.hintCards = {};
     splitPaint();
@@ -8311,7 +8350,7 @@ window.onerror = function (msg, src, line) {
       game.grid = null; game.tray = cards;
     }
     setStat('st-puz', game.puzzle + ' / ' + o.puzzles);
-    sqDraw();
+    sqDraw(); Sfx.play('deal', 7);
     markStart();
   }
   function sqPlanes(cards) {           // number of 9-card squares among the cards (up to 18 cards)
@@ -8391,6 +8430,7 @@ window.onerror = function (msg, src, line) {
       if (ti == null) return;
       ti = +ti; var p = game.sel.indexOf(ti);
       if (p >= 0) game.sel.splice(p, 1); else if (game.sel.length < 9) game.sel.push(ti);
+      if (game.sel.length < 9) Sfx.play(p >= 0 ? 'untap' : 'tap');
       sqDraw();
       if (game.sel.length === 9) {
         var nine = game.sel.map(function (i) { return game.tray[i]; });
@@ -8401,8 +8441,8 @@ window.onerror = function (msg, src, line) {
     }
     if (o.kind === 'swap') {
       if (gi == null) return; gi = +gi;
-      if (!game.pick) { game.pick = { from: 'grid', i: gi }; sqDraw(); return; }
-      var a = game.pick.i; game.pick = null;
+      if (!game.pick) { game.pick = { from: 'grid', i: gi }; Sfx.play('tap'); sqDraw(); return; }
+      var a = game.pick.i; game.pick = null; Sfx.play(a !== gi ? 'place' : 'untap');
       if (a !== gi) { var tmp = game.grid[a]; game.grid[a] = game.grid[gi]; game.grid[gi] = tmp; game.moves++; }
       sqDraw();
       if (!sqBadLines(game.grid).length) sqSolved();
@@ -8410,11 +8450,11 @@ window.onerror = function (msg, src, line) {
     }
     // Fill: tray card -> empty spot; a placed card goes back to the tray when tapped.
     if (ti != null && !game.tray[+ti]) return;   // an empty spare spot
-    if (ti != null) { ti = +ti; game.pick = game.pick && game.pick.i === ti ? null : { from: 'tray', i: ti }; sqDraw(); return; }
+    if (ti != null) { ti = +ti; game.pick = game.pick && game.pick.i === ti ? null : { from: 'tray', i: ti }; Sfx.play(game.pick ? 'tap' : 'untap'); sqDraw(); return; }
     gi = +gi;
     if (game.fixed[gi]) return;
     if (game.grid[gi]) {
-      var back = game.grid[gi]; game.grid[gi] = null;
+      var back = game.grid[gi]; game.grid[gi] = null; Sfx.play('untap');
       var hole = game.tray.indexOf(null); if (hole >= 0) game.tray[hole] = back; else game.tray.push(back);
       sqDraw(); return;
     }
@@ -8424,7 +8464,7 @@ window.onerror = function (msg, src, line) {
   // Fill: spare card ti goes into grid spot gi (a placed card already there goes back to the spares).
   function sqPlace(ti, gi) {
     if (game.fixed[gi] || !game.tray[ti]) return;
-    var old = game.grid[gi];
+    var old = game.grid[gi]; Sfx.play('place');
     game.grid[gi] = game.tray[ti]; game.tray[ti] = old || null; game.pick = null; game.moves++;
     sqDraw();
     sqFillCheck();
@@ -8463,7 +8503,7 @@ window.onerror = function (msg, src, line) {
     var d = sqDrag; if (!d || e.pointerId !== d.id) return;
     sqDrag = null;
     if (!d.ghost) return;                     // no slide: the click handler treats it as a tap
-    d.ghost.parentNode.removeChild(d.ghost); d.el.classList.remove('sq-lift');
+    d.ghost.parentNode.removeChild(d.ghost); d.el.classList.remove('sq-lift'); Sfx.play('place');
     game.noClickUntil = Date.now() + 400;     // the drag shouldn't also count as a tap
     var under = document.elementFromPoint(e.clientX, e.clientY), t = under && under.closest('[data-g],[data-t]');
     if (!t) t = sqNearest(e.clientX, e.clientY);
@@ -8504,7 +8544,7 @@ window.onerror = function (msg, src, line) {
   window.addEventListener('pointercancel', function (e) { if (sqDrag && sqDrag.ghost) { sqDrag.ghost.parentNode.removeChild(sqDrag.ghost); sqDrag.el.classList.remove('sq-lift'); } sqDrag = null; if (game && game.mode === 'square') sqDraw(); });
   function sqMiss(cells, msg) {
     game.misses++; game.pMiss++; onWrong(); wrongGuess();
-    toast('sq', msg, 'bad', 1300);
+    toast('sq', msg, 'bad', 1300); Sfx.play('nope');
     game.flash = cells; sqDraw();
     setTimeout(function () { game.flash = null; if (!game.over) sqDraw(); }, 900);
   }
@@ -8514,7 +8554,7 @@ window.onerror = function (msg, src, line) {
     var pts = Math.round((20 + Math.max(0, target - secs) * 30 / target) * 100) / 100;
     game.points = Math.round((game.points + pts) * 100) / 100; game.solved++;
     setStat('st-pts', game.points);
-    onRight();
+    onRight(); Sfx.play('solved');
     // Every square holds 12 sets (rows, columns, diagonals and the "wrap-around" diagonals): they all go in the set collection.
     var g = game.opt.kind === 'spot' ? sqArrange(game.sel.map(function (i) { return game.tray[i]; })) : game.grid, seen = {};
     for (var i = 0; i < 9; i++) for (var j = i + 1; j < 9; j++) {
@@ -8531,7 +8571,7 @@ window.onerror = function (msg, src, line) {
   }
   function sqGiveUp() {
     if (game.busy || game.over) return;
-    game.busy = true; game.gaveUp++;
+    game.busy = true; game.gaveUp++; Sfx.play('riffle');
     game.grid = game.sol.slice(); game.fixed = {}; game.tray = []; game.sel = []; game.pick = null;
     game.log.push({ kind: 'square', no: game.puzzle, gaveUp: true, secs: (Date.now() - game.pStart) / 1000, pts: 0, miss: game.pMiss });
     sqDraw();
