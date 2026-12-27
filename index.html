@@ -1996,6 +1996,53 @@ body.beta-on .mode-btn.beta-only { display: block; }
 #invaders.iv-port.iv-hl #iv-fire { left: 2%; right: auto; } #invaders.iv-port.iv-hl #iv-left { left: 42%; } #invaders.iv-port.iv-hl #iv-right { left: 71%; }
 @media (max-height: 500px) { #invaders:not(.iv-port) .rcb { height: 90px; } }
 .mode-btn .iv-mi svg { width: 1.05em; height: 1.25em; vertical-align: middle; }
+/* ---------- Connect Set ---------- */
+.cs-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cs-board { position: absolute; z-index: 2; cursor: pointer; }
+.cs-board::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; top: var(--arrow, 26px); border-radius: 12px; background: linear-gradient(#2b62c4, #1b4696); box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+.cs-arrow { position: absolute; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #ffd43b; opacity: 0; }
+.cs-arrow.on { opacity: .55; } .cs-arrow.on.at { opacity: 1; transform: scale(1.5); }
+.cs-spot { position: absolute; border-radius: 7px; background: #14233a; }
+.cs-spot svg, .cs-card svg, .cs-drag svg { width: 100%; height: 100%; display: block; }
+.cs-spot.full { background: none; }
+.cs-spot.land { box-shadow: inset 0 0 0 2px rgba(255,212,59,.55); }
+.cs-spot.ghost { box-shadow: 0 0 0 2px #ffd43b; } .cs-spot.ghost svg { opacity: .6; }
+.cs-spot.good { box-shadow: inset 0 0 0 3px #51cf66, 0 0 9px #51cf66; } .cs-spot.red { background: #5c1a22; } .cs-spot.ghost.good { box-shadow: 0 0 0 3px #51cf66, 0 0 9px #51cf66; }
+.cs-spot.m0x { box-shadow: 0 0 0 3px #74c0fc; } .cs-spot.m1x { box-shadow: 0 0 0 3px #ff922b; } .cs-spot.m2 { box-shadow: -2px -2px 0 1.5px #74c0fc, 2px 2px 0 1.5px #ff922b; }
+.cs-spot.last::after { content: ''; position: absolute; right: 4px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: #ffd43b; border: 1.5px solid #5c4300; box-sizing: border-box; }
+.cs-spot.fall svg { animation: csfall var(--ms, 400ms) cubic-bezier(.5, 0, .9, .6) both; } .cs-spot.fall { z-index: 1; } .cs-spot.fall.last::after { display: none; }
+@keyframes csfall { from { transform: translateY(var(--drop, -200px)); } }
+.cs-spot.glow { z-index: 2; animation: csglow .45s ease-in-out 3 alternate; }
+@keyframes csglow { to { transform: scale(1.09); filter: brightness(1.05) drop-shadow(0 0 8px #fff); } }
+.cs-plus { position: absolute; z-index: 5; width: 120px; margin-left: -60px; text-align: center; font-size: 40px; font-weight: 900; color: #a5d8ff; text-shadow: 0 2px 4px #000, 0 0 4px #000; pointer-events: none; animation: bmpts 1.3s ease-out forwards; }
+.cs-plus.p1 { color: #ffc078; }
+.cs-side { position: absolute; box-sizing: border-box; padding: 8px 6px; border-radius: 12px; border: 2px solid transparent; background: rgba(255,255,255,.04); --me: #74c0fc; transition: border-color .2s, background .2s; }
+#cs-p1 { --me: #ff922b; }
+.cs-side.up { border-color: var(--me); background: rgba(255,255,255,.09); }
+.cs-head { text-align: center; line-height: 1.1; color: #ced4da; }
+.cs-who { display: inline-flex; vertical-align: middle; align-items: center; gap: 6px; font-weight: bold; font-size: 18px; color: var(--me); } .cs-who img { width: 32px; height: 32px; border-radius: 50%; background: #f4f7fb; }
+.cs-pts { display: inline-block; margin-left: 10px; font-size: 32px; color: #fff; font-variant-numeric: tabular-nums; vertical-align: middle; } .cs-sets { display: block; font-size: 13px; margin-top: 2px; }
+.cs-hand { display: flex; flex-wrap: wrap; justify-content: center; margin: 4px auto 0; }
+.cs-card { width: var(--hw, 80px); height: calc(var(--hw, 80px) / 1.5); margin: 4px; border-radius: 9px; box-sizing: border-box; cursor: pointer; transition: transform .12s; }
+.cs-side:not(.up) .cs-card { opacity: .86; }
+.cs-card.gone { background: rgba(255,255,255,.07); }
+.cs-card.on { transform: scale(1.08); box-shadow: 0 0 0 4px #ffd43b, 0 4px 12px rgba(0,0,0,.5); opacity: 1; }
+.cs-card.can:not(.on) { box-shadow: 0 0 0 3px #51cf66; }
+.cs-small .cs-head { font-size: 11px; } .cs-small .cs-who { font-size: 14px; } .cs-small .cs-who img { width: 20px; height: 20px; } .cs-small .cs-pts { font-size: 22px; margin-left: 6px; } .cs-small .cs-sets { display: none; }
+.cs-small .cs-side { padding: 3px; } .cs-small .cs-hand { margin-top: 0; } .cs-small .cs-card { margin: 3px; }
+.cs-port .cs-side { padding: 2px 4px; }
+.cs-port .cs-head { display: flex; align-items: center; justify-content: center; height: 30px; } .cs-port .cs-pts { font-size: 24px; } .cs-port .cs-sets { margin: 0 0 0 10px; }
+.cs-port .cs-hand { margin-top: 0; }
+.cs-port:not(.cs-two) #cs-p1 { display: flex; align-items: center; } .cs-port:not(.cs-two) #cs-p1 .cs-head { width: 84px; flex: none; height: auto; } .cs-port:not(.cs-two) #cs-p1 .cs-sets { display: none; }
+.cs-port:not(.cs-two) #cs-p1 .cs-who { font-size: 14px; gap: 3px; } .cs-port:not(.cs-two) #cs-p1 .cs-who img { width: 24px; height: 24px; } .cs-port:not(.cs-two) #cs-p1 .cs-pts { margin-left: 5px; }
+.cs-port:not(.cs-two) #cs-p1 .cs-hand { flex: 1; flex-wrap: nowrap; margin: 0; } .cs-port:not(.cs-two) #cs-p1 .cs-card { margin: 2px; }
+.cs-msgs { position: absolute; }
+.cs-note { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 17px; color: #ced4da; white-space: pre; } .cs-small .cs-note { font-size: 13px; }
+#connect-toast { position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: auto; max-width: none; transform: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 17px; padding: 2px 8px; z-index: 3; }
+.cs-small #connect-toast { font-size: 13px; }
+.cs-drag { position: absolute; left: 0; top: 0; z-index: 7; display: none; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); } .cs-drag.show { display: block; }
+#cs-banner { width: max-content; max-width: 92%; box-sizing: border-box; }
+.mode-btn .cs-mi svg { width: 1.3em; height: 1.3em; vertical-align: middle; }
 
 </style>
 <title>SET Game</title>
@@ -2048,6 +2095,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-group="setcade" data-mode="setman"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi mz-mi"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path class="cape" d="M42 24 Q14 34 4 78 Q18 70 24 80 Q32 70 44 76 Z" fill="#e03131" stroke="#5c0f0f" stroke-width="3" stroke-linejoin="round"/><g class="leg a"><path d="M42 74 L40 90 L51 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g class="leg b"><path d="M62 74 L62 90 L73 90" fill="none" stroke="#1c3f94" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="29" y="8" width="50" height="69" rx="10" fill="#ffd43b" stroke="#6b4c00" stroke-width="3.5"/><path d="M29 25 L79 25 L79 41 Q66 46 55 39 Q44 46 29 41 Z" fill="#1c3f94"/><ellipse cx="51" cy="33" rx="6.5" ry="6" fill="#fff"/><ellipse cx="70" cy="33" rx="6" ry="6" fill="#fff"/><circle cx="53.5" cy="33" r="3" fill="#111"/><circle cx="72" cy="33" r="3" fill="#111"/><path d="M50 49 Q61 57 71 48" fill="none" stroke="#6b4c00" stroke-width="3.5" stroke-linecap="round"/><path d="M54 58 L64 66 L54 74 L44 66 Z" fill="#fff" stroke="#e03131" stroke-width="3" stroke-linejoin="round"/></svg></i><b>Set-Man <small class="beta">BETA</small></b><span>Eat sets in the maze. Don't let the Bens catch you.</span></button>
   <button class="mode-btn beta-only" data-group="setcade" data-mode="snake"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi sp-mi"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M12 88 H66 Q84 88 84 72 Q84 58 66 58 H36 Q20 58 20 44 Q20 30 36 30 H60" fill="none" stroke="#2b5a0a" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 88 H66 Q84 88 84 72 Q84 58 66 58 H36 Q20 58 20 44 Q20 30 36 30 H60" fill="none" stroke="#82c91e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 26 L98 22 M91 23.5 L97 30" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/><ellipse cx="66" cy="28" rx="20" ry="17" fill="#94d82d" stroke="#2b5a0a" stroke-width="4"/><circle cx="66" cy="20" r="6.5" fill="#fff" stroke="#2b5a0a" stroke-width="2"/><circle cx="68" cy="20" r="3" fill="#111"/><g stroke="#8a6d00" stroke-width="2"><rect x="4" y="70" width="19" height="28" rx="3" fill="#fff"/><rect x="29" y="70" width="19" height="28" rx="3" fill="#fff"/></g><path d="M13.5 76 l6 8 -6 8 -6 -8z" fill="#e03131"/><rect x="33" y="79" width="11" height="10" rx="5" fill="#5f3dc4"/></svg></i><b>Setpent <small class="beta">BETA</small></b><span>Eat cards, make sets, and mind your own tail.</span></button>
   <button class="mode-btn beta-only" data-group="setcade" data-mode="invaders"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi iv-mi"><svg viewBox="0 0 126 150" aria-hidden="true"><g fill="none" stroke="#69db7c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M45 24 L36 9 M81 24 L90 9 M18 70 L5 54 M108 70 L121 54 M42 128 L42 143 L30 143 M84 128 L84 143 L96 143"/></g><circle cx="36" cy="9" r="7" fill="#d8f5a2"/><circle cx="90" cy="9" r="7" fill="#d8f5a2"/><rect x="20" y="22" width="86" height="108" rx="13" fill="#fff" stroke="#343a40" stroke-width="3"/><circle cx="46" cy="58" r="13" fill="#111"/><circle cx="80" cy="58" r="13" fill="#111"/><circle cx="50" cy="54" r="4.500" fill="#fff"/><circle cx="84" cy="54" r="4.500" fill="#fff"/><path d="M38 90 L51 101 L63 90 L75 101 L88 90" fill="none" stroke="#e03131" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Set Invaders <small class="beta">BETA</small></b><span>Cards march down. Shoot the sets before they land.</span></button>
+  <button class="mode-btn beta-only" data-group="setcade" data-mode="connect"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi cs-mi"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="24" width="94" height="72" rx="9" fill="#2b62c4" stroke="#12305f" stroke-width="3"/><rect x="9" y="29" width="26" height="18" rx="3" fill="#14233a"/><rect x="37" y="29" width="26" height="18" rx="3" fill="#14233a"/><rect x="9" y="51" width="26" height="18" rx="3" fill="#14233a"/><rect x="65" y="29" width="26" height="18" rx="3" fill="#fff"/><path d="M78 33l6 5-6 5-6-5z" fill="#7b2d8e"/><rect x="37" y="51" width="26" height="18" rx="3" fill="#fff"/><path d="M50 55l6 5-6 5-6-5z" fill="#2f9e44"/><rect x="65" y="51" width="26" height="18" rx="3" fill="#fff"/><path d="M78 55l6 5-6 5-6-5z" fill="#e03131"/><rect x="9" y="73" width="26" height="18" rx="3" fill="#fff"/><path d="M22 77l6 5-6 5-6-5z" fill="#e03131"/><rect x="37" y="73" width="26" height="18" rx="3" fill="#fff"/><path d="M50 77l6 5-6 5-6-5z" fill="#7b2d8e"/><rect x="65" y="73" width="26" height="18" rx="3" fill="#fff"/><path d="M78 77l6 5-6 5-6-5z" fill="#2f9e44"/><path d="M22 82 78 38" stroke="#ffd43b" stroke-width="5" stroke-linecap="round" opacity=".85"/><rect x="65" y="1" width="26" height="18" rx="3" fill="#fff"/><path d="M78 5l6 5-6 5-6-5z" fill="#e03131"/></svg></i><b>Connect Set <small class="beta">BETA</small></b><span>Drop cards against Ben. Three in a row make a set.</span></button>
   <button class="mode-btn lb-mode" id="btn-boards" style="display:none"><i class="mi">&#127942;</i><b>Leaderboards</b><span>High scores and stats for every game.</span></button>
   <button class="mode-btn lb-mode wanted-mode" id="btn-wanted" style="display:none"><i class="mi">&#129312;</i><b>Most Wanted</b><span id="wanted-n">BenCoin bounties for sets nobody has caught.</span></button>
   <div class="glen-key">Game length: <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> longer</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg> medium</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg> quick</span> <span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z M5.5 12.3v4c0 1.6 2.9 3.2 6.5 3.2s6.5-1.6 6.5-3.2v-4L12 15.5z" fill="currentColor"/></svg> learning</span></div>
@@ -2173,6 +2221,18 @@ window.onerror = function (msg, src, line) {
   <button id="iv-right" class="rcb">&#9654;</button>
   <button id="iv-fire" class="rcb">FIRE</button>
   <div class="bm-tilt" id="iv-tilt"><div><p id="iv-tilt-msg"></p><button id="iv-tilt-go" class="primary">Ready</button><button id="iv-tilt-no">Play without tilt</button></div></div>
+</div>
+
+<div id="connect" class="screen">
+  <div class="bar" id="connect-bar"></div>
+  <div class="cs-area" id="cs-area">
+    <div class="cs-side" id="cs-p0"></div>
+    <div class="cs-side" id="cs-p1"></div>
+    <div class="cs-board" id="cs-board"></div>
+    <div class="cs-msgs" id="cs-msgs"><div class="cs-note" id="cs-note"></div><div class="toast" id="connect-toast"></div></div>
+    <div class="cs-drag" id="cs-drag"></div>
+    <div class="rc-banner" id="cs-banner"></div>
+  </div>
 </div>
 
 <div id="bomber" class="screen">
@@ -2343,7 +2403,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 17:51"; window.SET_BUILD = 170;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 17:53"; window.SET_BUILD = 171;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2778,7 +2838,7 @@ window.onerror = function (msg, src, line) {
   // To give another game sounds: add SOUND to its options and its key to SFX_MODES (with the sound the
   // volume slider tries out), add its sounds to LIB, call Sfx.play. Steady sounds (engine, wind) go through Sfx.loop.
   var SOUND = { key: 'sound', label: 'Sound effects', choices: [[false, 'Off'], [true, 'On']], def: 0, help: 'Sound effects for this game. You can change this on the Pause screen too.' };
-  var SFX_MODES = { snake: 'set2', setman: 'set2', bomber: 'splash', invaders: 'set2', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
+  var SFX_MODES = { connect: 'found', snake: 'set2', setman: 'set2', bomber: 'splash', invaders: 'set2', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
     classic: 'found', sheet: 'found', build: 'found', levels: 'found', attack: 'found', memory: 'found', son: 'found', whack: 'found', split: 'found', square: 'solved' };
   var SND_BTN = { 'slot-sound': 'slot-snd', 'roul-sound': 'btn-rlsnd', 'ride-sound': 'btn-rdsnd' };   // games without a Pause: the speaker button that opens each sound box
   var SFX_ALL = true;   // everyone gets sound (user 2026-12-27); false = only the trial players (BETA_WHO)
@@ -3153,6 +3213,13 @@ window.onerror = function (msg, src, line) {
       { key: 'hands', label: 'Arrow pad', choices: [['right', 'Right side'], ['left', 'Left side'], ['off', 'Hide it']], def: 0,
         help: 'Swiping anywhere and the arrow keys always work too.' },
       SOUND] },
+    connect: { title: 'Connect Set', opts: [
+      { key: 'vs', label: 'Play against', choices: [['easy', 'Easy Ben'], ['medium', 'Medium Ben'], ['hard', 'Hard Ben'], ['extreme', 'Extreme Ben'], ['two', 'A friend']], def: 1,
+        help: 'Easy Ben misses a lot and never looks at your cards. Extreme Ben sees every set and thinks a few moves ahead. A friend: pass and play, two people taking turns on this device.' },
+      { key: 'size', label: 'Board', choices: [['small', 'Small (5 x 4)'], ['mid', 'Normal (6 x 6)'], ['large', 'Large (7 x 6)']], def: 1 },
+      { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['mine', 'Show sets I can make'], ['both', 'Show Ben\'s too']], def: 0,
+        help: 'Green: one of your cards makes a set there right now. Red: the other side can make one there on their next turn, so think about blocking it. Games with help on get their own leaderboard.' },
+      SOUND] },
     setman: { title: 'Set-Man', opts: [
       { key: 'speed', label: 'Speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 1,
         help: 'How fast you and the Bens move. The Bens catch up with you a little more every level.' },
@@ -3463,6 +3530,14 @@ window.onerror = function (msg, src, line) {
       '<h4>Scoring</h4><p>Each set scores 1 point for every feature that is different: 1 to 4 points.</p>' +
       '<h4>Levels</h4><p>Five sets finish a level. Each level you get a little faster and one green piece longer, and there are more look-alike cards. The first gardener shows up on level 2, and more come later.</p>' +
       '<h4>Moving</h4><p>Swipe anywhere, use the arrow pad, or use the arrow keys. You never stop, but you slow down for a moment each time you need a new card. You can choose two turns ahead. Space pauses.</p>';
+      HOWTO.connect = '<h3>Connect Set: how to play</h3><p>Take turns dropping a card into a column. It lands on top of the cards already there. Get <b>three in a row that make a set</b>, across, up and down, or on a slant, and you score it.</p>' +
+      '<p><b>It doesn\'t matter who dropped the other two cards.</b> Whoever drops the card that finishes the set gets the points. One card can finish more than one set.</p>' +
+      '<p><b>Your hand:</b> you hold four cards, and so does Ben. All the cards are face up. After every drop you get a new card, and it often fits a line on the board.</p>' +
+      '<h4>Playing well</h4><ul><li>Before you drop, check what Ben could finish on his turn. You can block a spot by dropping any card in it.</li><li>Watch what you open up: your card makes the spot above it playable.</li><li>Put two cards in a line when you hold the third. If you make two lines like that at once, Ben can only block one.</li></ul>' +
+      '<h4>Scoring</h4><p>A set scores 1 point for every feature that is different: 1 to 4 points. The game ends when the board is full, and the most points wins. <b>Beating Ben adds 5 points</b> to your final score.</p>' +
+      '<p>Blue outlines mark your sets and orange ones mark Ben\'s. The yellow dot is the last card dropped.</p>' +
+      '<h4>Moving</h4><p>Tap a card, then tap a column. Or drag the card to its column. On a keyboard: 1 to 4 pick a card, the left and right arrows pick a column, and the down arrow or Enter drops it. Space pauses.</p>' +
+      '<p><b>A friend:</b> two players, Blue and Orange, take turns on the same device. Those games don\'t go on the leaderboards.</p>';
       HOWTO.setman = '<h3>Set-Man: how to play</h3><p>Run through the maze and eat SET cards, while four Bens try to catch you.</p>' +
       '<p><b>Eat a set:</b> your first two cards can be any two. After that, only one card finishes the set. It is always somewhere in the maze, and there is always a way to it that doesn\'t touch another card. Find it, and steer around the wrong ones. Then start fresh with two new cards.</p>' +
       '<p><b>Wrong third card:</b> you lose the two cards you had, and the Bens speed up for a few seconds (or it costs a life, an option).</p>' +
@@ -4791,6 +4866,16 @@ window.onerror = function (msg, src, line) {
       if (game.crash) rows.push(['What stopped you', { ben: 'Ben the gardener', wall: 'A wall', tail: 'Your own tail' }[game.crash]]);
       rows.push(['Time', fmtTime(game.play)]);
       if (game.sets) rows.push(['Average per set', (game.play / game.sets / 1000).toFixed(1) + 's']);
+    } else if (game.mode === 'connect') {
+      [0, 1].forEach(function (p) { rows.push([csTwo() ? '<span class="pl-badge" style="background:' + game.players[p].color + '">' + csName(p) + '</span>' : csName(p), game.sc[p] + ' points from ' + game.setsBy[p] + (game.setsBy[p] === 1 ? ' set' : ' sets')]); });
+      if (!csTwo()) {
+        if (game.won) rows.push(['Bonus for beating Ben', '+' + CS_WIN]);
+        rows.push(['Your sets by features different', [1, 2, 3, 4].map(function (d) { return d + ': ' + game.byType[d]; }).join(', ')]);
+        rows.push(['Sets of Ben\'s you blocked', game.blocks]);
+        rows.push(['Turns you could have made a set but didn\'t', game.passed + (game.passed ? ' (up to ' + game.passedPts + ' points)' : '')]);
+      }
+      rows.push(['Cards dropped', game.moves + ' of ' + game.board.length]);
+      rows.push(['Time', fmtTime(ms)]);
     } else if (game.mode === 'setman') {
       rows.push(['Sets eaten', game.sets]);
       rows.push(['Level reached', game.level + 1]);
@@ -4915,7 +5000,7 @@ window.onerror = function (msg, src, line) {
     if (game.helps) rows.splice(rows.length - 1, 0, ['Help used', game.helps + (game.opt.help === 'cost' ? ' (-' + 2 * game.helps + ' points)' : '')]);
     if (game.opt.penalty) rows.splice(rows.length - 1, 0, ['Points lost to wrong guesses', game.penalty - (game.opt.help === 'cost' ? 2 * game.helps : 0)]);
     if (game.opt.bonus && (game.mode === 'build' || game.mode === 'son')) rows.splice(rows.length - 1, 0, ['Speed bonus points', game.bonus || 0]);
-    if (!SPECIAL[game.mode]) {
+    if (!SPECIAL[game.mode] && game.mode !== 'connect') {
       rows.unshift([game.mode === 'son' ? 'Fastest answer' : game.mode === 'split' || game.mode === 'square' ? 'Fastest puzzle' : 'Fastest find', game.fastest === null ? '-' : (game.fastest / 1000).toFixed(1) + 's']);
       rows.unshift([game.mode === 'split' || game.mode === 'square' ? 'Puzzles in a row with no mistakes' : 'Longest streak (no mistakes)', game.bestStreak || 0]);
       if (game.mode === 'classic') classicHindsight();
@@ -4937,7 +5022,7 @@ window.onerror = function (msg, src, line) {
       rows.unshift([net >= 0 ? 'You won' : 'You lost', Math.abs(net) + (game.opt.coins === true ? ' BenCoins' : ' credits')]);
       if (game.opt.coins === true && game.wallet != null) rows.push(['&#128176; BenCoin balance now', game.wallet]);
       if (game.opt.coins === true && me && game.coinSess && !game.coinInfoSent) { game.coinInfoSent = true; rpc('coin_game_info', { p_name: me.name, p_pin: me.pin, p_sess: game.coinSess, p_info: { bought: game.bought, credits: game.credits, jp: game.jpWon || 0 } }, function () {}); }
-    } else rows.unshift(['Your score', game.points]);
+    } else if (game.mode !== 'connect' || !csTwo()) rows.unshift(['Your score', game.points]);
     $('res-title').textContent = title;
     buildReview();
     game.resRows = rows.map(function (r) { return [plain(r[0]), plain(r[1])]; });
@@ -4966,6 +5051,9 @@ window.onerror = function (msg, src, line) {
         html += '<div class="rv-row ' + (e.gaveUp ? 'miss' : 'ok') + '"><div class="rv-n">' + e.no + '</div><div class="rv-col"><div class="rv-lbl">Puzzle ' + e.no + ': ' +
           (e.gaveUp ? 'answer shown' : 'solved in ' + e.secs.toFixed(1) + 's, +' + e.pts) + (e.miss ? ', ' + e.miss + ' wrong' : '') +
           (e.kind === 'split' ? ' &middot; ' + splitFacts(e) : '') + '</div></div></div>';
+      } else if (e.kind === 'connect') {
+        var foe = e.who && !csTwo();
+        html += '<div class="rv-row ' + (foe ? 'miss' : 'ok') + '"><div class="rv-n">' + (i + 1) + '</div><div class="rv-col"><div class="rv-lbl">' + csName(e.who) + ': +' + e.pts + ' (card ' + e.no + ')</div>' + mini(e.cards) + '</div></div>';
       } else if (e.kind === 'sheet') {
         html += '<div class="rv-row ' + (e.found === e.total ? 'ok' : 'miss') + '"><div class="rv-n">' + e.no + '</div><div class="rv-col">' +
           '<div class="rv-lbl">Sheet ' + e.no + ': found ' + e.found + ' of ' + e.total + ' sets, ' + e.pts + ' of ' + e.max + ' points</div>';
@@ -5185,7 +5273,7 @@ window.onerror = function (msg, src, line) {
   // the random numbers for everything after it. Now each part of these games (the 5th card to fall, the 2nd reshuffle,
   // road row 12...) has its own random numbers made from the deal's seed, so they come out the same for everyone.
   // game.fair is saved with a game and sent with a challenge: paused games and challenges from before this keep the old way.
-  var FAIR = { drop: 1, whack: 1, rain: 1, racer: 1, bomber: 1, invaders: 1, setman: 1, snake: 1 }, dealSeed = 0, dealFair = 0, dealCond = null;
+  var FAIR = { connect: 1, drop: 1, whack: 1, rain: 1, racer: 1, bomber: 1, invaders: 1, setman: 1, snake: 1 }, dealSeed = 0, dealFair = 0, dealCond = null;
   function fairDeal(tag, n, fn) {
     if (!game.fair) return fn();
     var keep = C.rngState(); C.seedRng(C.hashSeed(game.seed, tag, n));
@@ -5231,6 +5319,7 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'bomber') startBomber(opt);
     else if (mode === 'invaders') startInvaders(opt);
     else if (mode === 'setman') startSetman(opt);
+    else if (mode === 'connect') startConnect(opt);
     else if (mode === 'snake') startSnake(opt);
     else if (mode === 'split') startSplit(opt);
     else if (mode === 'square') startSquare(opt);
@@ -9728,6 +9817,347 @@ window.onerror = function (msg, src, line) {
   window.addEventListener('blur', function () { ivKeys.l = ivKeys.r = ivKeys.f = 0; ivBtn.l = ivBtn.r = ivBtn.f = 0; ivPtr = null; });
   window.addEventListener('resize', function () { if (ivLive()) setTimeout(function () { if (ivLive()) ivLayout(); }, 50); });
 
+  // ---------- Connect Set (user 2026-12-27): drop cards into columns, three in a row that make a set score; mode key 'connect' ----------
+  // Cards are kept as numbers here (cardId), so Ben can look ahead quickly. Board spots count from the bottom left, row by row.
+  // Player 0 = you (blue), player 1 = Ben or the second player (orange).
+  // How a set gets on the board: both hands are open, and about half the cards dealt finish some line of three on the board
+  // (CS_LINE). A new card always arrives before the other side's move, so there is always one chance to block it.
+  var CS_HAND = 4, CS_LINE = 0.5, CS_WIN = 5, CS_SIZES = { small: [5, 4], mid: [6, 6], large: [7, 6] };
+  // Ben: deep = moves he looks ahead (his own is 1), see = chance he spots a set he can make, block = chance he looks at your cards
+  // this turn, plan = how much he likes lines he can finish later, luck = how much chance there is in his choice.
+  var CS_BEN = { easy: { deep: 1, see: 0.4, block: 0, plan: 0, luck: 1 }, medium: { deep: 2, see: 0.75, block: 0.55, plan: 0.05, luck: 0.5 },
+    hard: { deep: 2, see: 0.95, block: 0.9, plan: 0.2, luck: 0.1 }, extreme: { deep: 3, see: 1, block: 1, plan: 0.3, luck: 0.01 } };
+  var csThird = null, csDiff = null, csLines = null, csBy = null, csTimer = 0, csPicked = -1, csCol = -1, csPtr = null, csWas = null, csFall = -1, csShow = -1, csGlow = null, csLay = null;
+  function csCard(k) { return { n: Math.floor(k / 27), s: Math.floor(k / 9) % 3, c: Math.floor(k / 3) % 3, f: k % 3 }; }
+  function csTwo() { return game.opt.vs === 'two'; }
+  function csName(p) { return csTwo() ? game.players[p].name : p ? 'Ben' : 'You'; }
+  function csLive() { return game && game.mode === 'connect' && !game.over && $('connect').classList.contains('active'); }
+  function csSetup() {   // every line of three, and for each spot the pairs that finish a line with it
+    var W = game.cols, H = game.rows, r, c, a, b;
+    if (!csThird) {
+      csThird = []; csDiff = [];
+      for (a = 0; a < 81; a++) { csThird.push([]); csDiff.push([]); for (b = 0; b < 81; b++) { csThird[a].push(cardId(C.third(csCard(a), csCard(b)))); csDiff[a].push(C.diffCount(csCard(a), csCard(b))); } }
+    }
+    csLines = []; csBy = [];
+    for (a = 0; a < W * H; a++) csBy.push([]);
+    for (r = 0; r < H; r++) for (c = 0; c < W; c++) [[0, 1], [1, 0], [1, 1], [1, -1]].forEach(function (d) {
+      var r2 = r + 2 * d[0], c2 = c + 2 * d[1]; if (r2 >= H || c2 < 0 || c2 >= W) return;
+      var l = [r * W + c, (r + d[0]) * W + c + d[1], r2 * W + c2]; csLines.push(l);
+      l.forEach(function (x, i) { csBy[x].push([l[(i + 1) % 3], l[(i + 2) % 3]]); });
+    });
+  }
+  function csSpot(c) { for (var x = c; x < game.board.length; x += game.cols) if (game.board[x] < 0) return x; return -1; }   // where a card lands
+  function csGain(x, k) {   // points for card k on spot x
+    var b = game.board, l = csBy[x], s = 0;
+    for (var i = 0; i < l.length; i++) { var p = b[l[i][0]], q = b[l[i][1]]; if (p >= 0 && q >= 0 && csThird[p][q] === k) s += csDiff[p][q]; }
+    return s;
+  }
+  function csFull() { return game.moves >= game.board.length; }
+
+  // ---------- the deal ----------
+  function csDeal() {
+    return fairDeal('card', game.draws++, function () {
+      var b = game.board, used = {}, want = [], k;
+      b.concat(game.hands[0], game.hands[1]).forEach(function (x) { if (x >= 0) used[x] = 1; });
+      if (C.rng() < CS_LINE) csLines.forEach(function (l) {
+        var f = l.filter(function (x) { return b[x] >= 0; });
+        if (f.length === 2 && !used[csThird[b[f[0]]][b[f[1]]]]) want.push(csThird[b[f[0]]][b[f[1]]]);
+      });
+      if (want.length) return want[Math.floor(C.rng() * want.length)];
+      do k = Math.floor(C.rng() * 81); while (used[k]);
+      return k;
+    });
+  }
+
+  // ---------- Ben ----------
+  function csValue(me, op, plan) {   // what the lines with one gap are worth to the side to move
+    var b = game.board, v = 0;
+    for (var i = 0; i < csLines.length; i++) {
+      var l = csLines[i], p = b[l[0]], q = b[l[1]], r = b[l[2]], x, y;
+      if (p < 0) { if (q < 0 || r < 0) continue; x = q; y = r; } else if (q < 0) { if (r < 0) continue; x = p; y = r; } else if (r < 0) { x = p; y = q; } else continue;
+      var t = csThird[x][y];
+      if (me.indexOf(t) >= 0) v += plan * csDiff[x][y]; else if (op.indexOf(t) >= 0) v -= plan * csDiff[x][y];
+    }
+    return v;
+  }
+  function csLook(me, op, deep, lo, hi, plan) {   // best lead the side to move can get in the next few moves (new cards aren't known yet)
+    if (!deep || !me.length) return csValue(me, op, plan);
+    var best = -1e9;
+    for (var c = 0; c < game.cols; c++) {
+      var x = csSpot(c); if (x < 0) continue;
+      for (var i = 0; i < me.length; i++) {
+        var k = me[i], s = csGain(x, k);
+        game.board[x] = k; me.splice(i, 1);
+        var v = s - csLook(op, me, deep - 1, s - hi, s - lo, plan);
+        me.splice(i, 0, k); game.board[x] = -1;
+        if (v > best) { best = v; if (v > lo) lo = v; if (lo >= hi) return best; }
+      }
+    }
+    return best > -1e9 ? best : 0;
+  }
+  function csThink(p, L) {   // [which card, which column]
+    return fairDeal('ben', game.moves, function () {
+      var me = game.hands[p].slice(), op = C.rng() < L.block ? game.hands[1 - p].slice() : [], best = -1e9, pick = null;
+      for (var c = 0; c < game.cols; c++) {
+        var x = csSpot(c); if (x < 0) continue;
+        for (var i = 0; i < me.length; i++) {
+          var k = me[i], s = csGain(x, k); if (s && C.rng() >= L.see) s = 0;
+          game.board[x] = k; me.splice(i, 1);
+          var v = s - (L.deep > 1 ? csLook(op, me, L.deep - 1, -1e9, 1e9, L.plan) : csValue(op, me, L.plan)) + C.rng() * L.luck;
+          me.splice(i, 0, k); game.board[x] = -1;
+          if (v > best) { best = v; pick = [i, c]; }
+        }
+      }
+      return pick;
+    });
+  }
+
+  // ---------- turns ----------
+  function startConnect(opt) {
+    var z = CS_SIZES[opt.size] || CS_SIZES.mid, i, two = opt.vs === 'two';
+    game = { mode: 'connect', opt: opt, seed: dealSeed, fair: dealFair, start: Date.now(), over: false, noStreak: true, points: 0, sets: 0, misses: 0, cols: z[0], rows: z[1], board: [], hands: [[], []],
+      sc: [0, 0], setsBy: [0, 0], turn: 0, moves: 0, draws: 0, marks: {}, last: -1, blocks: 0, passed: 0, passedPts: 0, byType: { 1: 0, 2: 0, 3: 0, 4: 0 }, penalty: 0, maxPoints: 0, log: [] };
+    if (two) game.players = [0, 1].map(function (p) { return { name: PLAYER_COLORS[p][0], color: PLAYER_COLORS[p][1], sets: 0, points: 0, misses: 0 }; });
+    for (i = 0; i < z[0] * z[1]; i++) game.board.push(-1);
+    csSetup();
+    for (i = 0; i < CS_HAND * 2; i++) game.hands[i % 2].push(csDeal());
+    game.turn = game.first = fairDeal('first', 0, function () { return C.rng() < 0.5 ? 0 : 1; });
+    bar('connect', (two ? [] : [['Your score', 'st-pts', 0]]).concat([['Spots left', 'st-left', game.board.length]]), [['btn-csend', 'End']]);
+    $('btn-csend').onclick = function () { endGame('Game ended'); };
+    var m = $('connect-msg'); if (m) m.removeAttribute('id');   // messages have their own line, never over the cards
+    csClear();
+    showScreen('connect');
+    csLayout(); csDraw();
+    Sfx.play('deal', 7);
+    csBanner(csName(game.first) + (csTwo() || game.first ? ' goes first' : ' go first'), 'Three in a row that make a set', 1500);
+    game.busy = true; csLater(1600, csNext);
+  }
+  function csLater(ms, fn) { var g = game; clearTimeout(csTimer); csTimer = setTimeout(function go() { if (game !== g || g.over) return; if (g.paused) csTimer = setTimeout(go, 150); else fn(); }, ms); }   // waits while paused
+  function csClear() {
+    clearTimeout(csTimer); csPicked = csCol = csFall = csShow = -1; csPtr = csWas = csGlow = null;
+    var ben = '<img src="' + (C.BEN || 'ben_head.svg') + '" alt="">', h = '', i;
+    [0, 1].forEach(function (p) {
+      var s = ''; for (i = 0; i < CS_HAND; i++) s += '<div class="cs-card" data-p="' + p + '" data-i="' + i + '"></div>';
+      $('cs-p' + p).innerHTML = '<div class="cs-head"><span class="cs-who">' + (p && !csTwo() ? ben : '') + esc(csName(p)) + '</span><b class="cs-pts">0</b><span class="cs-sets"></span></div><div class="cs-hand">' + s + '</div>';
+    });
+    for (i = 0; i < game.cols; i++) h += '<div class="cs-arrow">&#9660;</div>';
+    for (i = 0; i < game.board.length; i++) h += '<div class="cs-spot"></div>';
+    $('cs-board').innerHTML = h;
+    $('cs-drag').className = 'cs-drag'; $('cs-banner').className = 'rc-banner'; $('connect-toast').className = 'toast';
+    $('connect').classList.toggle('cs-two', csTwo());
+  }
+  function csBanner(a, b, ms) {
+    var el = $('cs-banner'); el.innerHTML = '<b>' + esc(a) + '</b><span>' + esc(b) + '</span>'; el.className = 'rc-banner show';
+    clearTimeout(csBanner.t); csBanner.t = setTimeout(function () { el.className = 'rc-banner'; }, ms);
+  }
+  function csNext() {
+    csWas = null; csFall = csShow = -1; csGlow = null;
+    if (csFull()) { csOver(); return; }
+    if (game.turn === 1 && !csTwo()) {
+      game.busy = true; csDraw();
+      csLater(650, function () {
+        var m = csThink(1, CS_BEN[game.opt.vs] || CS_BEN.medium);
+        csShow = m[0]; csDraw(); Sfx.play('tap');
+        csLater(600, function () { csPlay(m[0], m[1]); });
+      });
+      return;
+    }
+    game.busy = false; csDraw(); chalKeep();
+  }
+  // Card i of the side whose turn it is goes into column c. The game itself is brought up to date at once (so a pause, or a page that
+  // closes, never undoes a move); the screen catches up while the card falls.
+  function csPlay(i, c) {
+    var p = game.turn, x = csSpot(c), hand = game.hands[p], k = hand[i], pts = 0, best = 0, sets = [], glow = {}, scWas = game.sc.slice(), setsWas = game.setsBy.slice(), blocked, j, d;
+    if (x < 0) return;
+    for (d = 0; d < game.cols; d++) { var y = csSpot(d); if (y >= 0) for (j = 0; j < hand.length; j++) best = Math.max(best, csGain(y, hand[j])); }
+    blocked = game.hands[1 - p].some(function (h) { return csGain(x, h) > 0; });
+    csBy[x].forEach(function (l) {
+      var a = game.board[l[0]], b = game.board[l[1]]; if (a < 0 || b < 0 || csThird[a][b] !== k) return;
+      var n = csDiff[a][b]; pts += n; sets.push(n);
+      [x, l[0], l[1]].forEach(function (s) { glow[s] = 1; });
+      if (!p) { game.byType[n]++; if (!csTwo()) collect(csCard(a), csCard(b), csCard(k)); }
+      game.log.push({ kind: 'connect', no: game.moves + 1, who: p, pts: n, cards: [a, b, k].map(csCard) });
+    });
+    game.busy = true; game.board[x] = k; game.last = x; game.moves++;
+    game.sc[p] += pts; game.setsBy[p] += sets.length;
+    if (!p) { game.points = game.sc[0]; game.sets = game.setsBy[0]; if (blocked) game.blocks++; if (best && !pts) { game.passed++; game.passedPts += best; } }
+    if (csTwo()) { game.players[p].points = game.sc[p]; game.players[p].sets = game.setsBy[p]; }
+    hand[i] = -1; hand[i] = csDeal();
+    game.turn = 1 - p;
+    if (csFull()) { game.ending = true; game.won = game.sc[0] > game.sc[1]; if (game.won && !csTwo()) game.points += CS_WIN; }
+    chalKeep();
+    csWas = { sc: scWas, sets: setsWas, p: p, i: i }; csPicked = csCol = csShow = -1; csFall = x;
+    csDraw();
+    csLater(csDrop(x), function () {
+      Sfx.play('place'); csWas = null; csFall = -1;
+      if (!pts) { csDraw(); csLater(320, csNext); return; }
+      Object.keys(glow).forEach(function (s) { var m = game.marks[s] = game.marks[s] || []; if (m.indexOf(p) < 0) m.push(p); });
+      csGlow = glow; csDraw();
+      var four = sets.indexOf(4) >= 0;
+      if (p && !csTwo()) { Sfx.play('nope'); Sfx.play('heehee'); } else Sfx.play('found', Math.max.apply(null, sets));
+      toast('connect', (p && !csTwo() ? 'Ben made ' : csTwo() ? csName(p) + ' made ' : '') + (sets.length > 1 ? sets.length + ' sets at once! +' : p || csTwo() ? 'a set: +' : four ? 'All 4 different! +' : 'Set! +') + pts, p && !csTwo() ? 'bad' : 'good', 1500);
+      var f = document.createElement('div'); f.className = 'cs-plus p' + p; f.textContent = '+' + pts;
+      f.style.left = csLay.x(x % game.cols) + csLay.cw / 2 + 'px'; f.style.top = csLay.y(x) + 'px'; $('cs-board').appendChild(f);
+      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1300);
+      csLater(1350, csNext);
+    });
+  }
+  function csDrop(x) { return 130 + 55 * (game.rows - Math.floor(x / game.cols)); }   // how long a card falls
+  function csOver() {
+    var a = game.sc[0], b = game.sc[1], tie = a === b;
+    game.ending = true; game.busy = true; csDraw();
+    var t = tie ? 'It\'s a tie!' : csTwo() ? csName(a > b ? 0 : 1) + ' wins!' : a > b ? 'You beat Ben!' : 'Ben wins!';
+    Sfx.play(tie ? 'yes' : a > b || csTwo() ? 'solved' : 'over');
+    toast('connect', t + ' ' + Math.max(a, b) + ' to ' + Math.min(a, b), tie ? 'info' : a > b || csTwo() ? 'good' : 'bad', 2600);   // under the board, so the last cards stay in sight
+    csLater(2500, function () { endGame(t); });
+  }
+
+  // ---------- drawing ----------
+  function csPut(el, k) { if (el.csk !== k) { el.csk = k; el.innerHTML = k >= 0 ? C.cardSVGWide(csCard(k)) : ''; } }   // only what changed, so nothing flickers
+  function csDraw() {
+    if (!csLay) return;
+    var mine = !game.busy && !csFull(), t = game.turn, hint = game.opt.hint, cells = $('cs-board').querySelectorAll('.cs-spot'), arrows = $('cs-board').querySelectorAll('.cs-arrow'),
+      sc = csWas ? csWas.sc : game.sc, st = csWas ? csWas.sets : game.setsBy, up = csWas ? csWas.p : t, land = {}, good = {}, red = {}, can = {}, c, x;
+    if (mine) for (c = 0; c < game.cols; c++) {
+      x = csSpot(c); if (x < 0) continue;
+      land[x] = 1;
+      if (hint !== 'off') game.hands[t].forEach(function (k, i) { if (csGain(x, k)) { can[i] = 1; if (csPicked < 0 || csPicked === i) good[x] = 1; } });
+      if (hint === 'both' && game.hands[1 - t].some(function (k) { return csGain(x, k) > 0; })) red[x] = 1;
+    }
+    [].forEach.call(cells, function (el, i) {
+      var ghost = mine && csPicked >= 0 && csCol >= 0 && land[i] && i % game.cols === csCol, m = game.marks[i] || [];
+      csPut(el, ghost ? game.hands[t][csPicked] : game.board[i]);
+      el.className = 'cs-spot' + (game.board[i] >= 0 ? ' full' : '') + (ghost ? ' ghost' : land[i] && csPicked >= 0 ? ' land' : '') + (good[i] ? ' good' : '') + (red[i] ? ' red' : '') +
+        (m.length === 2 ? ' m2' : m.length ? ' m' + m[0] + 'x' : '') + (i === game.last ? ' last' : '') + (csFall === i ? ' fall' : '') + (csGlow && csGlow[i] ? ' glow' : '');
+      if (csFall === i) { el.style.setProperty('--drop', -(csLay.y(i) + csLay.ch) + 'px'); el.style.setProperty('--ms', csDrop(i) + 'ms'); }
+    });
+    [].forEach.call(arrows, function (el, i) { el.className = 'cs-arrow' + (mine && csPicked >= 0 && csSpot(i) >= 0 ? ' on' : '') + (i === csCol && mine ? ' at' : ''); });
+    [0, 1].forEach(function (p) {
+      var s = $('cs-p' + p), n = st[p];
+      s.classList.toggle('up', !csFull() && up === p);
+      s.querySelector('.cs-pts').textContent = sc[p]; s.querySelector('.cs-sets').textContent = n + (n === 1 ? ' set' : ' sets');
+      [].forEach.call(s.querySelectorAll('.cs-card'), function (el, i) {
+        var gone = csWas && csWas.p === p && csWas.i === i;
+        csPut(el, gone ? -1 : game.hands[p][i]);
+        el.className = 'cs-card' + (gone ? ' gone' : '') + (p === t && mine && csPicked === i || p === t && !mine && csShow === i ? ' on' : '') + (p === t && mine && can[i] ? ' can' : '');
+      });
+    });
+    setStat('st-pts', sc[0]); setStat('st-left', game.board.length - game.moves);
+    $('cs-note').innerHTML = csFull() ? '' : !mine ? (up === 1 && !csTwo() ? 'Ben is thinking&hellip;' : '&nbsp;') :
+      (csTwo() ? '<b style="color:' + game.players[t].color + '">' + csName(t) + ':</b> ' : '') + (csPicked < 0 ? 'pick a card' : 'now tap a column').replace(/^./, function (ch) { return csTwo() ? ch : ch.toUpperCase(); });
+  }
+  // Landscape: a hand on each side of the board. Portrait: Ben's hand above it, yours below.
+  function csLayout() {
+    var area = $('cs-area'); if (!area || !game || game.mode !== 'connect') return;
+    var W = area.clientWidth, H = area.clientHeight, land = W > H * 1.1, big = H > 450, cols = game.cols, rows = game.rows, two = csTwo();
+    if (!W || !H) return;
+    var gap = land && !big || W < 500 ? 3 : 6, arrow = big ? 26 : 18, msg = big ? 40 : 26, edge = gap + 3, ch, hw, bw, bh, bx, by, p0 = $('cs-p0'), p1 = $('cs-p1');
+    var box = function (el, x, y, w, h) { el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; el.style.width = Math.round(w) + 'px'; el.style.height = h == null ? '' : Math.round(h) + 'px'; };
+    $('connect').classList.toggle('cs-port', !land); $('connect').classList.toggle('cs-small', !big && land);
+    if (land) {
+      var side = Math.max(big ? 160 : 118, W * 0.15);
+      ch = Math.floor(Math.min((H - arrow - msg - 14 - 2 * edge) / rows - gap, ((W - 2 * side - 2 * edge) / cols - gap) / 1.5));
+      bw = cols * (Math.round(ch * 1.5) + gap) - gap + 2 * edge; bh = rows * (ch + gap) - gap + 2 * edge;
+      bx = (W - bw) / 2; by = Math.max(4, (H - arrow - bh - msg - 8) / 2);
+      var sw = Math.min(bx - 12, 270), head = big ? 78 : 44, room = H - head - 20, one = Math.min(sw - 20, (room / 4 - 10) * 1.5, 170), dbl = Math.min((sw - 28) / 2, (room / 2 - 10) * 1.5, 170);
+      hw = Math.floor(Math.max(one, dbl));
+      [p0, p1].forEach(function (el, p) {
+        el.style.setProperty('--hw', hw + 'px'); el.querySelector('.cs-hand').style.width = (one >= dbl ? hw + 8 : 2 * hw + 16) + 'px';
+        box(el, p ? bx + bw + (bx - sw) / 2 : (bx - sw) / 2, by + (big ? arrow : 0), sw);
+      });
+    } else {
+      // The hands give up some room first when the screen is short.
+      for (var k = 1; ; k -= 0.05) {
+        var h0 = Math.min((W - 58) / 4, 150) * k, h1 = two ? h0 : Math.min((W - 130) / 4, 120) * k, hh0 = h0 / 1.5 + 44, hh1 = two ? hh0 : h1 / 1.5 + 14;
+        ch = Math.floor(Math.min(((W - 8 - 2 * edge) / cols - gap) / 1.5, (H - hh0 - hh1 - arrow - msg - 20 - 2 * edge) / rows - gap));
+        if (k <= 0.6 || ch >= Math.floor(((W - 8 - 2 * edge) / cols - gap) / 1.5)) break;
+      }
+      bw = cols * (Math.round(ch * 1.5) + gap) - gap + 2 * edge; bh = rows * (ch + gap) - gap + 2 * edge; bx = (W - bw) / 2;
+      var spare = Math.max(0, H - hh0 - hh1 - arrow - msg - 20 - bh) / 4;
+      p0.style.setProperty('--hw', Math.floor(h0) + 'px'); p1.style.setProperty('--hw', Math.floor(h1) + 'px');
+      [p0, p1].forEach(function (el) { el.querySelector('.cs-hand').style.width = ''; });
+      box(p1, 4, 4 + spare, W - 8); by = 4 + spare + hh1 + 4 + spare;
+      box(p0, 4, by + arrow + bh + 4 + msg + 4 + spare, W - 8);
+    }
+    var cw = Math.round(ch * 1.5), B = $('cs-board');
+    csLay = { cw: cw, ch: ch, hw: hw, x: function (c) { return edge + c * (cw + gap); }, y: function (i) { return arrow + edge + (rows - 1 - Math.floor(i / cols)) * (ch + gap); }, arrow: arrow, half: gap / 2 };
+    box(B, bx, by, bw, bh + arrow); B.style.setProperty('--arrow', arrow + 'px');
+    box($('cs-msgs'), bx, by + arrow + bh + 4, bw, msg);
+    area.style.setProperty('--rcu', Math.min(60, Math.max(34, W / 14)) + 'px');
+    [].forEach.call(B.querySelectorAll('.cs-arrow'), function (el, c) { box(el, csLay.x(c), 0, cw, arrow); });
+    [].forEach.call(B.querySelectorAll('.cs-spot'), function (el, i) { box(el, csLay.x(i % cols), csLay.y(i), cw, ch); });
+    $('cs-banner').style.top = by + arrow + bh / 2 + 'px';
+    $('cs-drag').style.width = cw * 1.1 + 'px'; $('cs-drag').style.height = ch * 1.1 + 'px';
+  }
+
+  // ---------- controls: tap a card, then a column; or drag the card to a column; or keys 1-4, arrows ----------
+  function csMine() { return csLive() && !game.busy && !game.paused && !game.ending; }
+  function csPick(i) { csPicked = i; Sfx.play(i < 0 ? 'untap' : 'tap'); csDraw(); }
+  function csColAt(e, tall) {   // the column under a finger; tall = also just above or below the board
+    var r = $('cs-board').getBoundingClientRect(), u = csLay.cw + 2 * csLay.half, m = tall ? csLay.ch : 0;
+    if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || e.clientY < r.top - 3 * m || e.clientY > r.bottom + m / 4) return -1;
+    return Math.max(0, Math.min(game.cols - 1, Math.floor((e.clientX - r.left - csLay.x(0) + csLay.half) / u)));
+  }
+  function csGo(c) {
+    if (csSpot(c) < 0) { csCol = -1; csDraw(); toast('connect', 'That column is full', 'info', 1100); return; }
+    csPlay(csPicked, c);
+  }
+  $('cs-area').addEventListener('pointerdown', function (e) {
+    if (!csMine() || !csLay || csPtr || e.button) return;
+    var el = e.target.closest && e.target.closest('.cs-card'), c = csColAt(e);
+    if (el) {
+      e.preventDefault();
+      if (+el.getAttribute('data-p') !== game.turn) { toast('connect', csTwo() ? 'It\'s ' + csName(game.turn) + '\'s turn' : 'Those are Ben\'s cards', 'info', 1300); return; }
+      var i = +el.getAttribute('data-i');
+      csPtr = { id: e.pointerId, x: e.clientX, y: e.clientY, card: true, was: csPicked === i, up: e.pointerType === 'mouse' ? 0 : csLay.ch * 0.9 };
+      csCol = -1; if (!csPtr.was) csPick(i);
+    } else if (c >= 0) {
+      e.preventDefault();
+      if (csPicked < 0) { toast('connect', 'Pick one of your cards first', 'info', 1300); return; }
+      csPtr = { id: e.pointerId }; csCol = c; csDraw();
+    } else return;
+    try { this.setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ }
+  });
+  $('cs-area').addEventListener('pointermove', function (e) {
+    if (!csMine() || !csLay) return;
+    var c, d = $('cs-drag'), a;
+    if (!csPtr) { if (e.pointerType !== 'mouse' || csPicked < 0) return; c = csColAt(e); }
+    else if (csPtr.id !== e.pointerId) return;
+    else if (csPtr.card) {
+      if (!csPtr.moved && Math.abs(e.clientX - csPtr.x) + Math.abs(e.clientY - csPtr.y) < 12) return;
+      csPtr.moved = true; a = this.getBoundingClientRect(); csPut(d, game.hands[game.turn][csPicked]); d.className = 'cs-drag show';
+      d.style.transform = 'translate(' + (e.clientX - a.left - csLay.cw * 0.55) + 'px,' + (e.clientY - a.top - csPtr.up - csLay.ch * 0.55) + 'px)';
+      c = csColAt(e, true);
+    } else c = csColAt(e, true);
+    if (c !== csCol) { csCol = c; csDraw(); }
+  });
+  $('cs-area').addEventListener('pointerup', function (e) {
+    var p = csPtr; if (!p || p.id !== e.pointerId) return;
+    csPtr = null; $('cs-drag').className = 'cs-drag';
+    if (!csMine()) return;
+    if (p.card && !p.moved) { if (p.was) csPick(-1); return; }
+    var c = csCol; csCol = -1;
+    if (c >= 0) csGo(c); else csDraw();
+  });
+  $('cs-area').addEventListener('pointercancel', function (e) { if (csPtr && csPtr.id === e.pointerId) { csPtr = null; csCol = -1; $('cs-drag').className = 'cs-drag'; if (csLive()) csDraw(); } });
+  document.addEventListener('keydown', function (e) {
+    if (!csLive()) return;
+    var k = e.key, i;
+    if (k === ' ' || k === 'Spacebar' || k === 'p' || k === 'Escape') { if (!e.repeat && !game.ending) pauseGame(); }
+    else if (!csMine()) return;
+    else if (k >= '1' && k <= String(CS_HAND)) csPick(csPicked === k - 1 ? -1 : k - 1);
+    else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      if (csPicked < 0) csPicked = 0;
+      var d = k === 'ArrowLeft' ? -1 : 1, c = csCol < 0 ? (d > 0 ? -1 : game.cols) : csCol;
+      for (i = 0; i < game.cols; i++) { c = (c + d + game.cols) % game.cols; if (csSpot(c) >= 0) break; }
+      csCol = c; csDraw();
+    } else if ((k === 'ArrowDown' || k === 'Enter') && !e.repeat) { if (csPicked >= 0 && csCol >= 0) csGo(csCol); }
+    else return;
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+  window.addEventListener('resize', function () { if (csLive()) setTimeout(function () { if (csLive()) { csLayout(); csDraw(); } }, 50); });
+
   var sonTick = null;
   function sonFake(kind) {
     var deck = C.shuffle(C.makeDeck()), a = deck[0], b = deck[1], t = C.third(a, b);
@@ -10376,6 +10806,8 @@ window.onerror = function (msg, src, line) {
       extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4] }; } },
     snake: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most 4-different sets', 'four']],
       extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4], wrong: game.misses, longest: game.longest }; } },
+    connect: { cols: [['Most sets', 'sets'], ['Biggest win', 'lead'], ['Most 4-different sets', 'four']],
+      extra: function () { return { sets: game.sets, lead: game.over && !game.quitEarly && game.won ? game.sc[0] - game.sc[1] : 0, four: game.byType[4], won: game.won ? 1 : 0, ben: game.sc[1], blocks: game.blocks, passed: game.passed }; } },
     setman: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most Bens caught', 'bens']],
       extra: function () { return { level: game.level + 1, sets: game.sets, bens: game.bensEaten, four: game.byType[4], wrong: game.misses, caught: game.caught }; } },
     invaders: { cols: [['Highest wave', 'level'], ['Most sets', 'sets'], ['Most saucers hit', 'ufos']],
@@ -10570,6 +11002,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
     if (mode === 'racer') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' crashes', o.wrong === 'crash' ? 'wrong gate = crash' : o.wrong ? 'wrong gate -' + o.wrong : 'wrong gate 0', { easy: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes', o.extra === false ? 'no extra cars' : '', o.hint === 'on' ? 'help: set gates' : '');
     if (mode === 'snake') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.walls === 'solid' ? 'solid walls' : 'open edges', o.hint === 'card' ? 'help: needed card' : '');
+    if (mode === 'connect') parts.push({ easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], { small: '5x4', mid: '6x6', large: '7x6' }[o.size], o.hint === 'mine' ? 'help: my sets' : o.hint === 'both' ? 'help: all sets' : '');
     if (mode === 'setman') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed], o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'invaders') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'bomber') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.wrong === 'danger' ? 'wrong card = danger' : '', o.hint === 'card' ? 'help: needed card' : '');
@@ -10590,7 +11023,7 @@ window.onerror = function (msg, src, line) {
   }
   function recordGame() {
     if (!player || window.SET_OFFLINE) return;
-    if (game.mode === 'memory' && game.players && game.players.length > 1) return;   // pass and play isn't one person's score
+    if (game.players && game.players.length > 1) return;   // pass and play isn't one person's score
     if (!game.points && game.fastest === null && !game.spins) return;                               // ended before doing anything
     var who = player, tbl = $('res-table');
     tbl.insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2">' + esc(who) + '’s records: saving…</td></tr>');
@@ -10919,7 +11352,7 @@ window.onerror = function (msg, src, line) {
   function trialLoad() { try { return JSON.parse(localStorage.getItem('setTrial:' + (me ? me.name : ''))) || {}; } catch (e) { return {}; } }
   // Keeps the best score for each option mix and everything about the last 30 games, ready to send if the user wants them later.
   function trialKeep() {
-    if (!me || !game.points && !game.sets && !game.misses) return;
+    if (!me || !game.points && !game.sets && !game.misses || game.players && game.players.length > 1) return;
     var pay = resultPayload(), t = trialLoad(), was, key = pay.p_key, best, saved = false, old = t.best || {};
     t.best = {}; for (var k in old) { var nk = k.replace(/^Big Bad Bomber Ben · /, ''); t.best[nk] = Math.max(old[k], t.best[nk] == null ? old[k] : t.best[nk]); }   // it was called that at first
     was = t.best[key]; best = was == null || pay.p_score > was;
@@ -11778,7 +12211,7 @@ window.onerror = function (msg, src, line) {
   function snapGame() {
     if (!onlineOn || !me || !game || game.over || !game.mode || !MODES[game.mode] || betaMode(game.mode)) return;
     if (chalKeep(true)) return;   // a challenge game carries on later instead
-    if (game.mode === 'memory' && game.players && game.players.length > 1) return;
+    if (game.players && game.players.length > 1) return;
     if (game.mode === 'build' || game.mode === 'sheet' || game.mode === 'classic') { if (!game.points && !(game.collected || []).length) return; }
     else if (!game.points && !game.spins && !(game.collected || []).length) return;
     try { var p = resultPayload(); p.p_name = me.name; p.p_pin = me.pin; p.at = Date.now(); p.p_extra.uid += '-left'; localStorage.setItem('setPending', JSON.stringify(p)); } catch (e) { /* ignore */ }
@@ -11874,7 +12307,7 @@ window.onerror = function (msg, src, line) {
   // overall high score) offering to save it; signing in or joining as a new player then saves it under that name.
   function guestOffer() {
     if (!onlineOn || me || !game || betaMode(game.mode)) return;
-    if (game.mode === 'memory' && game.players && game.players.length > 1) return;
+    if (game.players && game.players.length > 1) return;
     if (!game.points && game.fastest === null && !game.spins) return;
     var pay; try { pay = resultPayload(); } catch (e) { return; }
     pay.at = Date.now();
@@ -11963,7 +12396,7 @@ window.onerror = function (msg, src, line) {
   function onlineRecord() {
     if (game && betaMode(game.mode)) { trialKeep(); return; }
     if (!onlineOn || !me || !game) return;
-    if (game.mode === 'memory' && game.players && game.players.length > 1) return;
+    if (game.players && game.players.length > 1) return;
     if (!game.points && game.fastest === null && !game.spins) return;
     var tbl = $('res-table'), key = gameKey(game.mode, game.opt), who = me.name;
     tbl.insertAdjacentHTML('beforeend', '<tr class="rec-head"><td colspan="2" id="on-res">Saving to the leaderboard as ' + esc(who) + '…</td></tr>');
@@ -12058,7 +12491,7 @@ window.onerror = function (msg, src, line) {
     if (!onlineOn || !game) return;
     var g = game, key = gameKey(g.mode, g.opt);
     if (betaMode(g.mode)) return;
-    if (g.mode === 'memory' && g.players && g.players.length > 1) return;
+    if (g.players && g.players.length > 1) return;
     rpc('leaderboard', { p_key: key }, function (ok, rows) {
       if (!ok || !rows || game !== g || g.over) return;
       var bar = document.querySelector('.screen.active .bar'); if (!bar) return;
@@ -12085,7 +12518,7 @@ window.onerror = function (msg, src, line) {
   // ---------- Game recording and replays ----------
   // While a game runs, its screen is snapshotted (card pictures shortened to a code) whenever it changes.
   // Pieces of HTML are stored once in a pool; each frame only keeps what changed since the frame before.
-  var REC_SCREENS = { roul: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
+  var REC_SCREENS = { connect: 1, roul: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
   function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && !betaMode(game.mode) && (!Rec || !Rec.on || Rec.game !== game)) recStart(id); }
   var Rec = { on: false }, recObs = window.MutationObserver ? new MutationObserver(function () {
     if (!Rec.on || Rec.wait) return;
@@ -12135,9 +12568,9 @@ window.onerror = function (msg, src, line) {
   // The longer games can be paused (clock stopped, cards hidden). Signed-in players can also save the paused game
   // and pick it up later, on any device, for 7 days. The database allows several paused games per game (update28.sql);
   // the app keeps one per game for now. Finished games carry extra.paused / extra.resumed ("pause used"), boards don't split.
-  var PAUSABLE = { racer: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, rain: 1, classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
-  var BAR_OF = { racer: 'racer', snake: 'snake', setman: 'setman', bomber: 'bomber', invaders: 'invaders', rain: 'rain', build: 'build', son: 'son', whack: 'whack', square: 'sq' };
-  var END_BTNS = ['btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend', 'btn-rnend', 'btn-rcend', 'btn-bmend', 'btn-ivend', 'btn-mzend', 'btn-spkend', 'btn-dend'];
+  var PAUSABLE = { connect: 1, racer: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, rain: 1, classic: 1, sheet: 1, memory: 1, split: 1, build: 1, levels: 1, attack: 1, son: 1, whack: 1, square: 1 };
+  var BAR_OF = { connect: 'connect', racer: 'racer', snake: 'snake', setman: 'setman', bomber: 'bomber', invaders: 'invaders', rain: 'rain', build: 'build', son: 'son', whack: 'whack', square: 'sq' };
+  var END_BTNS = ['btn-csend', 'btn-end', 'btn-spend', 'btn-bend', 'btn-sonend', 'btn-whend', 'btn-sqend', 'btn-rnend', 'btn-rcend', 'btn-bmend', 'btn-ivend', 'btn-mzend', 'btn-spkend', 'btn-dend'];
   // End asks first (user 2026-12-10): the first tap turns the button into "Sure? Tap again", the second ends the game.
   var endOk = false;
   function endConfirm(b) {
@@ -12172,7 +12605,7 @@ window.onerror = function (msg, src, line) {
     if (game && game.paused && PAUSABLE[game.mode]) { pauseResume(); return; }
     if (!game || game.over || game.revealing || !PAUSABLE[game.mode]) return;
     if ($('play-overlay').classList.contains('show')) return;
-    if (game.busy) { clearTimeout(pauseGame.t); pauseGame.t = setTimeout(pauseGame, 250); return; }   // mid-move: pause as soon as it's done
+    if (game.busy && game.mode !== 'connect') { clearTimeout(pauseGame.t); pauseGame.t = setTimeout(pauseGame, 250); return; }   // mid-move: pause as soon as it's done
     game.paused = true; game.pauseAt = Date.now(); game.pauses = (game.pauses || 0) + 1;
     clearInterval(tick);
     var ov = $('pause-ov'), scr = document.querySelector('.screen.active');
@@ -12479,6 +12912,8 @@ window.onerror = function (msg, src, line) {
     } else if (mode === 'snake') {
       spClear(); spLayout(); spStats(); spHand(); spLoop();
       setTimeout(function () { if (game.mode === 'snake' && !game.over && !game.paused) { pauseGame(); game.pauses--; } }, 50);   // comes back paused: Resume when ready
+    } else if (mode === 'connect') {
+      csSetup(); csClear(); csLayout(); game.busy = true; csDraw(); csLater(500, csNext);   // Ben goes on with his turn if it was his
     } else if (mode === 'setman') {
       mzClear(); mzLayout(); mzStats(); mzHand(); mzLoop();
       setTimeout(function () { if (game.mode === 'setman' && !game.over && !game.paused) { pauseGame(); game.pauses--; } }, 50);   // comes back paused: Resume when ready
@@ -12549,7 +12984,7 @@ window.onerror = function (msg, src, line) {
     });
     return { pts: pts, legs: legs, np: np };
   }
-  function chalOk(mode, opt) { return !!MODES[mode] && !CHAL_NO[mode] && !betaMode(mode) && !(mode === 'memory' && opt && opt.players > 1); }
+  function chalOk(mode, opt) { return !!MODES[mode] && !CHAL_NO[mode] && !betaMode(mode) && !(opt && (mode === 'memory' && opt.players > 1 || mode === 'connect' && opt.vs === 'two')); }
   // from: the finished game this challenge is made of, if any; everyone then gets what that game had.
   function chalLegOf(mode, opt, seed, from) {
     var o = {}; for (var k in opt) o[k] = opt[k];
@@ -12611,7 +13046,7 @@ window.onerror = function (msg, src, line) {
     if (!onlineOn || !me || !g || g.over || !g.chal) return false;
     if (g.revealing || g.ending || g.winner || g.opt.lives && g.lives <= 0) return chalDecided(g);
     // Mid-move: the copy from just before it stays, unless what's on show gives something away (an answer, a wrong pick).
-    var answer = g.mode === 'split' || g.mode === 'square' || g.mode === 'son';
+    var answer = g.mode === 'split' || g.mode === 'square' || g.mode === 'son' || g.mode === 'connect';
     if (g.busy && !answer && !(g.mode === 'memory' && g.peek) && chalShown !== g) return !!chalKept(g.chal.id, g.chal.leg);
     var write = function (noRec) {
       var st = pauseState(g, noRec);
@@ -13120,7 +13555,7 @@ window.onerror = function (msg, src, line) {
   }
   function chalSetupNext(add) {
     var mode = currentMode, opt = settingsFor(mode);
-    if (!chalOk(mode, opt)) { toast('setup', 'Challenges are for one player: set Players to 1', 'bad', 2600); return; }
+    if (!chalOk(mode, opt)) { toast('setup', mode === 'connect' ? 'Challenges are for one player: pick a Ben to play against' : 'Challenges are for one player: set Players to 1', 'bad', 2600); return; }
     var d = chalDraft;
     if (d && d.ath) {
       var leg = chalLegOf(mode, opt, C.newSeed());
@@ -13404,7 +13839,7 @@ window.onerror = function (msg, src, line) {
     fr.style.width = d.w + 'px'; fr.style.height = d.h + 'px';
     doc.open();
     doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + esc(location.href) + '"><style>' + rpCSS() + ':root { --card-c0: ' + C.COLORS[0] + '; --card-c1: ' + C.COLORS[1] + '; --card-c2: ' + C.COLORS[2] + '; }' +
-      '\nhtml, body { overflow: hidden; } body * { pointer-events: none !important; } .son-last:not(:empty) { display: block !important; } .mz-card i, .mz-man svg, .mz-man .leg, .mz-ben i, .sp-card i, .sp-ben i, .sp-head .tongue { animation: none !important; } .mz-man.under i { opacity: 0; }</style></head><body>' + ($('set-defs') ? $('set-defs').outerHTML : '') +
+      '\nhtml, body { overflow: hidden; } body * { pointer-events: none !important; } .son-last:not(:empty) { display: block !important; } .cs-spot, .cs-spot svg, .cs-plus, .mz-card i, .mz-man svg, .mz-man .leg, .mz-ben i, .sp-card i, .sp-ben i, .sp-head .tongue { animation: none !important; } .mz-man.under i { opacity: 0; }</style></head><body>' + ($('set-defs') ? $('set-defs').outerHTML : '') +
       '<div id="' + d.sid + '" class="screen active"></div></body></html>');
     doc.close();
     $('rp-seek').max = list.length - 1;
