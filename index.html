@@ -2143,6 +2143,36 @@ body.beta-on .mode-btn.beta-only { display: block; }
 @media (max-width: 400px) { #ride-bar button { padding-left: 7px; padding-right: 7px; margin-left: 4px; } #ride-bar .snd-btn, #ride-bar .info-btn { padding-left: 5px; padding-right: 5px; } }
 @media (max-width: 600px) and (max-height: 700px) { .pause-box .pause-ben, .drop-pause .dp-ben { display: none; } }
 
+/* Scratch-a-Set (2026-12-27): the free daily ticket. skSize() in game.js sets the card size. */
+#scratch { overflow-y: auto; padding: 10px 12px 24px; }
+#sk-back { background: none; border: none; box-shadow: none; color: #9fb2c6; font-size: 15px; padding: 6px 4px; min-height: 0; flex: none; }
+#sk-snd { margin-left: auto; padding: 6px 12px; flex: none; }
+.sk-note { text-align: center; font-size: 18px; margin: 40px 10px 20px; }
+.sk-wrap { display: flex; flex-direction: column; align-items: center; }
+.sk-wrap.wide { flex-direction: row; justify-content: center; align-items: center; }
+.sk-ticket { background: linear-gradient(160deg, #ffe066, #f59f00); border-radius: 14px; padding: 8px 12px 6px; color: #4a2b00; box-shadow: 0 4px 16px rgba(0,0,0,.4); border: 3px dashed #7d1f24; flex: none; }
+.sk-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.sk-head b { font-family: Georgia, serif; font-size: 22px; color: #a61e1e; } .sk-head span { font-size: 15px; font-weight: bold; }
+.sk-foot { text-align: center; font-size: 14px; font-weight: bold; margin-top: 5px; }
+.sk-grid { position: relative; margin: 0 auto; }
+.sk-cell { position: absolute; border-radius: 8px; } .sk-cell .card-svg { width: 100%; height: 100%; display: block; }
+.sk-cell.win { box-shadow: 0 0 0 4px #2f9e44; }
+#sk-foil { position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.sk-marks { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.sk-marks line { stroke: #2f9e44; stroke-width: 7; stroke-linecap: round; opacity: .5; }
+.sk-side { width: 100%; max-width: 340px; margin-top: 10px; text-align: center; }
+.wide .sk-side { margin: 0 0 0 28px; }
+.sk-status { min-height: 54px; } .sk-status b { display: block; font-size: 20px; } .sk-status b.sk-won { color: #ffd43b; } .sk-status span { display: block; font-size: 15px; color: #b9c8d8; margin-top: 2px; }
+.sk-act button { margin: 6px 0 8px; }
+.sk-pays { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 6px; }
+.sk-pays th { font-size: 13px; color: #9fb2c6; font-weight: normal; } .sk-pays th, .sk-pays td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #2c3a49; }
+.sk-pays th:last-child, .sk-pays td:last-child { text-align: right; } .sk-pays tr:last-child td { color: #ffd43b; font-weight: bold; }
+.sk-small { font-size: 14px; color: #9fb2c6; margin: 8px 0 0; }
+.sk-status .sk-late { color: #ffd43b; }
+@media (max-height: 500px) { .sk-head b { font-size: 16px; } .sk-head span { font-size: 13px; } }
+.mode-grid #btn-scratch { position: relative; padding-left: 66px; }
+@media (max-height: 500px), (max-width: 600px) { .mode-grid #btn-scratch { padding-left: 50px; } }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -2186,6 +2216,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-group="setsino" data-mode="slots"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#127920;</i><b>Set Slots</b><span>Spin three cards. Hit a set, win credits.</span></button>
   <button class="mode-btn" data-group="setsino" data-mode="ride"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
   <button class="mode-btn" data-group="setsino" data-mode="roul"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle" aria-hidden="true"><circle cx="20" cy="20" r="19.5" fill="#6b4320" stroke="#3b2410" stroke-width="1"/><path d="M20.00 2.00 A18 18 0 0 1 26.16 3.09 L23.93 9.19 A11.5 11.5 0 0 0 20.00 8.50Z" fill="#e03131"/><path d="M26.16 3.09 A18 18 0 0 1 31.57 6.21 L27.39 11.19 A11.5 11.5 0 0 0 23.93 9.19Z" fill="#2f9e44"/><path d="M31.57 6.21 A18 18 0 0 1 35.59 11.00 L29.96 14.25 A11.5 11.5 0 0 0 27.39 11.19Z" fill="#5f3dc4"/><path d="M35.59 11.00 A18 18 0 0 1 37.73 16.87 L31.33 18.00 A11.5 11.5 0 0 0 29.96 14.25Z" fill="#e03131"/><path d="M37.73 16.87 A18 18 0 0 1 37.73 23.13 L31.33 22.00 A11.5 11.5 0 0 0 31.33 18.00Z" fill="#2f9e44"/><path d="M37.73 23.13 A18 18 0 0 1 35.59 29.00 L29.96 25.75 A11.5 11.5 0 0 0 31.33 22.00Z" fill="#5f3dc4"/><path d="M35.59 29.00 A18 18 0 0 1 31.57 33.79 L27.39 28.81 A11.5 11.5 0 0 0 29.96 25.75Z" fill="#e03131"/><path d="M31.57 33.79 A18 18 0 0 1 26.16 36.91 L23.93 30.81 A11.5 11.5 0 0 0 27.39 28.81Z" fill="#2f9e44"/><path d="M26.16 36.91 A18 18 0 0 1 20.00 38.00 L20.00 31.50 A11.5 11.5 0 0 0 23.93 30.81Z" fill="#5f3dc4"/><path d="M20.00 38.00 A18 18 0 0 1 13.84 36.91 L16.07 30.81 A11.5 11.5 0 0 0 20.00 31.50Z" fill="#e03131"/><path d="M13.84 36.91 A18 18 0 0 1 8.43 33.79 L12.61 28.81 A11.5 11.5 0 0 0 16.07 30.81Z" fill="#2f9e44"/><path d="M8.43 33.79 A18 18 0 0 1 4.41 29.00 L10.04 25.75 A11.5 11.5 0 0 0 12.61 28.81Z" fill="#5f3dc4"/><path d="M4.41 29.00 A18 18 0 0 1 2.27 23.13 L8.67 22.00 A11.5 11.5 0 0 0 10.04 25.75Z" fill="#e03131"/><path d="M2.27 23.13 A18 18 0 0 1 2.27 16.87 L8.67 18.00 A11.5 11.5 0 0 0 8.67 22.00Z" fill="#2f9e44"/><path d="M2.27 16.87 A18 18 0 0 1 4.41 11.00 L10.04 14.25 A11.5 11.5 0 0 0 8.67 18.00Z" fill="#5f3dc4"/><path d="M4.41 11.00 A18 18 0 0 1 8.43 6.21 L12.61 11.19 A11.5 11.5 0 0 0 10.04 14.25Z" fill="#e03131"/><path d="M8.43 6.21 A18 18 0 0 1 13.84 3.09 L16.07 9.19 A11.5 11.5 0 0 0 12.61 11.19Z" fill="#2f9e44"/><path d="M13.84 3.09 A18 18 0 0 1 20.00 2.00 L20.00 8.50 A11.5 11.5 0 0 0 16.07 9.19Z" fill="#5f3dc4"/><circle cx="20" cy="20" r="18" fill="none" stroke="#c9a227" stroke-width=".8"/><circle cx="20" cy="20" r="11.5" fill="#0b5d34" stroke="#c9a227" stroke-width=".8"/><path d="M20 20L25.66 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L25.66 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#e0a526" stroke="#7a5a10" stroke-width=".6"/><circle cx="27.6" cy="9.2" r="2.3" fill="#fff" stroke="#888" stroke-width=".4"/></svg></i><b>Rouleset</b><span>Spin three wheels. Bet on cards and sets.</span></button>
+  <button class="mode-btn" id="btn-scratch" data-group="setsino"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#127915;</i><b>Scratch-a-Set</b><span>One free ticket every day.</span></button>
   <button class="mode-btn" data-group="setcade" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
   <button class="mode-btn" data-group="setcade" data-mode="whack"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle"><g transform="rotate(45 20 20)"><path d="M20 -6c5 0 7 3 6.6 8L24 31h-8L13.4 2C13 -3 15 -6 20 -6z" fill="#d9a066" stroke="#7a4b20" stroke-width="1.4"/><path d="M22.5 -2.5c1.3.8 1.9 2.2 1.7 4.2L22.4 24" stroke="#f6d8a8" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="17.2" y="31" width="5.6" height="9" rx="1.2" fill="#3b2a1a"/><ellipse cx="20" cy="41.5" rx="5" ry="2.2" fill="#7a4b20"/></g></svg></i><b>Whack-a-Set</b><span>Grab a set before the cards flip away.</span></button>
   <button class="mode-btn" data-group="setcade" data-mode="racer"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#127950;&#65039;</i><b>Set Racer</b><span>Your car is a card. Drive through the sets.</span></button>
@@ -2455,6 +2486,11 @@ window.onerror = function (msg, src, line) {
   </div>
 </div>
 
+<div id="scratch" class="screen">
+  <div class="learn-top"><button id="sk-back">&larr; Setsino</button><h2>Scratch-a-Set</h2><button id="sk-snd" aria-label="Sound"></button></div>
+  <div id="sk-body"></div>
+</div>
+
 <div id="ride" class="screen">
   <div class="bar" id="ride-bar"></div>
   <div class="toast" id="ride-toast"></div>
@@ -2527,7 +2563,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 20:45"; window.SET_BUILD = 179;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 22:49"; window.SET_BUILD = 180;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -2813,7 +2849,7 @@ window.onerror = function (msg, src, line) {
   function groupTiles() {
     [].forEach.call(document.querySelectorAll('#menu .group-btn'), function (t) {
       var names = [], fresh = 0, beta = 0, paused = false, turns = [];
-      [].forEach.call(document.querySelectorAll('#menu .mode-btn[data-group="' + t.getAttribute('data-open') + '"]'), function (b) {
+      [].forEach.call(document.querySelectorAll('#menu .mode-btn[data-mode][data-group="' + t.getAttribute('data-open') + '"]'), function (b) {
         if (betaHidden(b.getAttribute('data-mode'))) return;
         names.push(MODES[b.getAttribute('data-mode')].title);   // tile order; groupWords picks two
         if (b.querySelector('.newtag')) fresh++; else if (b.querySelector('.beta')) beta++;
@@ -2966,7 +3002,7 @@ window.onerror = function (msg, src, line) {
   // To give another game sounds: add SOUND to its options and its key to SFX_MODES (with the sound the
   // volume slider tries out), add its sounds to LIB, call Sfx.play. Steady sounds (engine, wind) go through Sfx.loop.
   var SOUND = { key: 'sound', label: 'Sound effects', choices: [[false, 'Off'], [true, 'On']], def: 0, help: 'Sound effects for this game. You can change this on the Pause screen too.' };
-  var SFX_MODES = { quarset: 'place', bubble: 'bbpop', connect: 'found', snake: 'set2', setman: 'set2', bomber: 'splash', invaders: 'set2', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
+  var SFX_MODES = { scratch: 'coins', quarset: 'place', bubble: 'bbpop', connect: 'found', snake: 'set2', setman: 'set2', bomber: 'splash', invaders: 'set2', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
     classic: 'found', sheet: 'found', build: 'found', levels: 'found', attack: 'found', memory: 'found', son: 'found', whack: 'found', split: 'found', square: 'solved' };
   var SND_BTN = { 'slot-sound': 'slot-snd', 'roul-sound': 'btn-rlsnd', 'ride-sound': 'btn-rdsnd' };   // games without a Pause: the speaker button that opens each sound box
   var SFX_ALL = true;   // everyone gets sound (user 2026-12-27); false = only the trial players (BETA_WHO)
@@ -3072,6 +3108,8 @@ window.onerror = function (msg, src, line) {
       cards: function (n) { for (var i = 0; i < (n || 5); i++) noise('bandpass', 1800 + 150 * (i % 3), 3000, 0.06, 0.5, i * 0.09); },
       turn: function () { noise('bandpass', 1100, 2800, 0.09, 0.6); tone('triangle', 240, 150, 0.06, 0.35, 0.07); },
       stay: function () { tone('triangle', 230, 140, 0.08, 0.5); tone('triangle', 230, 140, 0.08, 0.45, 0.12); },
+      // Scratch-a-Set
+      scrape: function () { noise('bandpass', 3400, 2300, 0.08, 0.22); },
       // Set-Man
       munch: function (n) { [0, 0.07].forEach(function (a, i) { noise('bandpass', 1900 - 500 * i, 700, 0.055, 0.6, a); tone('triangle', (n === 2 ? 440 : 330) * (1 + i / 3), (n === 2 ? 440 : 330) * (1 + i / 3), 0.07, 0.3, a); }); },
       gotben: function (n) { tone('square', 260 + 90 * (n || 1), 900 + 180 * (n || 1), 0.16, 0.14); tone('triangle', 1319, 1319, 0.12, 0.25, 0.16); },
@@ -3665,6 +3703,7 @@ window.onerror = function (msg, src, line) {
     '<tr><td><b>New daily record</b></td><td>When everyone together beats the record for most games in one day, 20,000 is shared by everyone who played that day (more games, bigger share), plus 5,000 to whoever plays the record-breaking game.</td></tr>' +
     '<tr><td><b>Progressive jackpot</b></td><td>3 Bens in a line on a Wild Bens Set Slots machine wins the whole shared pot (shown above the pay table).</td></tr>' +
     '<tr><td><b>New sets by luck</b></td><td>Be the first player ever to land a set in Set Slots, Set It Ride or Rouleset: 100. Each game counts separately. If your find means the set has now turned up in all 3 games, it pays 500 instead.</td></tr>' +
+    '<tr><td><b>Scratch-a-Set</b></td><td>A free ticket every day in Setsino. Each line that is a set pays 50 to 250, and a ticket where all 8 lines are sets pays 5,000.</td></tr>' +
     '<tr><td><b>Casino games</b></td><td>Win them (or lose them) in Set Slots, Set It Ride and Rouleset.</td></tr></table>' +
     '<p class="small">You need to be signed in to earn coins. A milestone game played as a guest is yours if you sign in on the results screen; if not, the next signed-in player&#39;s game takes it.</p>';
   var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<p><b>Ben cards</b> (option, on to start): from level 2, now and then a Ben card comes along instead of a real card. It falls face down, can't be flipped, and clears like any face-down card (+5) when it touches a set. They come a bit more often at higher levels. <b>Speed up every level</b> can be turned off to keep the starting speed.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>Three Bens is the <b>JACKPOT</b>. A set with all 4 features different on a 5 bet is a <b>BIG WIN</b>. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><p><b>Speed bonus</b> (an option): a right answer within 3 seconds earns up to 1 more point, the faster the more, counted to the hundredth of a second. <b>Wrong guess penalty</b> (an option): a wrong answer costs 1 point.</p><h4>Keyboard</h4><p>&#9654; Right arrow = SET, &#9664; Left arrow = NOT (same sides as the buttons and swipes).</p>"};
@@ -11371,6 +11410,196 @@ window.onerror = function (msg, src, line) {
   });
   window.addEventListener('resize', function () { setTimeout(function () { if (game && game.mode === 'quarset' && $('quarset').classList.contains('active')) { qsLayout(); qsDraw(); } }, 50); });
 
+  // ---------- Scratch-a-Set: a free scratch ticket once a day (user 2026-12-27, update69.sql) ----------
+  // Not a game in MODES: no score, no leaderboard, no replay. The server draws the ticket, knows the prize and pays it once
+  // (scratch_today, scratch_claim); this page only shows it. What is already scratched off is kept on the device, so
+  // leaving half way picks up where you were. A ticket left unfinished is paid the next time the page opens.
+  var sk = null, skBen = null;
+  var SK_LINES = { '0,1,2': 'Top row', '3,4,5': 'Middle row', '6,7,8': 'Bottom row', '0,3,6': 'Left column', '1,4,7': 'Middle column', '2,5,8': 'Right column', '0,4,8': 'Diagonal', '2,4,6': 'Diagonal' };
+  var SK_BX = 6, SK_BY = 9, SK_OPEN = 0.5;   // each card is checked on 6 x 9 points; half of them scratched uncovers it
+  function skKey() { return 'setScratch:' + me.name; }
+  function skShown() { return $('scratch').classList.contains('active'); }
+  function skNum(v) { return (+v).toLocaleString('en-US'); }
+  function skBack() { showScreen('menu'); menuView('setsino'); $('menu').scrollTop = menuScroll.setsino || 0; }
+  function skSound() { $('sk-snd').innerHTML = Sfx.isOn() ? '&#128266;' : '&#128263;'; }
+  function openScratch() {
+    var s = sk = { t: null, open: [], cov: [], shown: {}, won: 0, busy: false, at: 0 };
+    showScreen('scratch'); $('scratch').scrollTop = 0;
+    Sfx.use('scratch'); skSound();
+    if (!onlineOn || !me) {
+      $('sk-body').innerHTML = '<p class="sk-note">You get one free ticket every day. Sign in to get yours.</p>' + (onlineOn ? '<div class="learn-end"><button id="sk-signin" class="primary">Sign in</button></div>' : '');
+      if ($('sk-signin')) $('sk-signin').onclick = openOnline;
+      return;
+    }
+    $('sk-body').innerHTML = '<p class="sk-note">Getting your ticket&hellip;</p>';
+    rpc('scratch_today', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
+      if (sk !== s || !skShown()) return;
+      if (!ok || !r || !r.cards) {
+        $('sk-body').innerHTML = '<p class="sk-note">Can\'t get your ticket right now. Check the internet connection.</p><div class="learn-end"><button id="sk-again" class="primary">Try again</button></div>';
+        $('sk-again').onclick = openScratch;
+        return;
+      }
+      s.t = r; s.at = Date.now() + r.left * 1000; s.done = r.done;
+      if (!r.done) try { var k = JSON.parse(localStorage.getItem(skKey())); if (k && k.day === r.day) s.open = k.open; } catch (e) { /* nothing kept */ }
+      if (skBen) skDraw(); else {   // the foil has Ben's head on it
+        skBen = new Image(); skBen.onload = skBen.onerror = function () { if (sk && sk.t && skShown()) skDraw(); }; skBen.src = RC_BEN;
+      }
+    }, 15000);
+  }
+  function skIsOpen(i) { return sk.done || sk.open.indexOf(i) >= 0; }
+  function skDraw() {
+    var t = sk.t, d = t.day.split('-'), h, i;
+    var prize = function (what, v) { return '<tr><td>' + what + '</td><td>' + skNum(v) + '</td></tr>'; };
+    h = '<div class="sk-wrap"><div class="sk-ticket"><div class="sk-head"><b>Free ticket</b><span>' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d[1] - 1] + ' ' + (+d[2]) + '</span></div><div class="sk-grid" id="sk-grid">';
+    for (i = 0; i < 9; i++) h += '<div class="sk-cell">' + C.cardSVG(csCard(t.cards[i])) + '</div>';
+    h += '<svg class="sk-marks" id="sk-marks" aria-hidden="true"></svg>' + (sk.done ? '' : '<canvas id="sk-foil"></canvas>') + '</div><div class="sk-foot">Any line that\'s a set wins</div></div>' +
+      '<div class="sk-side"><div class="sk-status" id="sk-status"></div><div class="sk-act" id="sk-act"></div><table class="sk-pays"><tr><th>Each set in a line</th><th>BenCoins</th></tr>' +
+      t.pays.map(function (v, n) { return prize((n + 1) + ' feature' + (n ? 's' : '') + ' different', v); }).join('') + prize('All 8 lines are sets', t.magic) + '</table>' +
+      '<p class="sk-small">Rows, columns and diagonals count. About half of all tickets win.</p><p class="sk-small" id="sk-total"></p></div></div>';
+    $('sk-body').innerHTML = h;
+    sk.shown = {}; sk.won = 0;
+    skSize(); skLines(true); skStatus(); if (!sk.done) skWire();
+    if (!sk.done && sk.open.length === 9) skFinish();   // left between the last card and the pay-out
+  }
+  // Card size: the whole ticket fits the screen, beside the prizes when the screen is wide, above them when it is tall.
+  function skSize() {
+    if (!sk || !sk.t || !$('sk-grid')) return;
+    var W = $('scratch').clientWidth, H = $('scratch').clientHeight, wide = W >= 640 && W > H, gap = 8;
+    var w = Math.floor(Math.max(44, Math.min(150, (wide ? W * 0.55 : W - 24) / 3 - 20, (H - (wide ? 150 : 250) - 2 * gap) / 4.5)));
+    var g = $('sk-grid'), hgt = Math.round(w * 1.5);
+    $('sk-body').firstChild.classList.toggle('wide', wide);
+    g.style.width = 3 * w + 2 * gap + 'px'; g.style.height = 3 * hgt + 2 * gap + 'px';
+    sk.w = w; sk.h = hgt; sk.gap = gap;
+    [].forEach.call(g.querySelectorAll('.sk-cell'), function (c, i) { var p = skAt(i); c.style.width = w + 'px'; c.style.height = hgt + 'px'; c.style.left = p.x + 'px'; c.style.top = p.y + 'px'; });
+    $('sk-marks').setAttribute('viewBox', '0 0 ' + (3 * w + 2 * gap) + ' ' + (3 * hgt + 2 * gap));
+    if ($('sk-foil')) skFoil();
+  }
+  function skAt(i) { return { x: (i % 3) * (sk.w + sk.gap), y: Math.floor(i / 3) * (sk.h + sk.gap) }; }
+  // The silver foil: one canvas over all nine cards. A card half scratched when the screen turns gets its foil back.
+  function skFoil() {
+    var cv = $('sk-foil'), r = Math.min(2, window.devicePixelRatio || 1), W = 3 * sk.w + 2 * sk.gap, H = 3 * sk.h + 2 * sk.gap, x, i, n;
+    cv.width = W * r; cv.height = H * r; x = cv.getContext('2d'); x.scale(r, r); sk.cx = x;
+    for (i = 0; i < 9; i++) {
+      sk.cov[i] = [];
+      if (skIsOpen(i)) continue;
+      var p = skAt(i), g = x.createLinearGradient(p.x, p.y, p.x + sk.w, p.y + sk.h);
+      g.addColorStop(0, '#d5dae0'); g.addColorStop(0.45, '#aab2bb'); g.addColorStop(0.55, '#e4e8ec'); g.addColorStop(1, '#9aa3ad');
+      x.save(); x.beginPath(); x.rect(p.x, p.y, sk.w, sk.h); x.clip(); x.fillStyle = g; x.fillRect(p.x, p.y, sk.w, sk.h);
+      x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1;
+      for (n = -sk.h; n < sk.w; n += 9) { x.beginPath(); x.moveTo(p.x + n, p.y + sk.h); x.lineTo(p.x + n + sk.h, p.y); x.stroke(); }
+      if (skBen && skBen.naturalWidth) { var b = sk.w * 0.74; x.globalAlpha = 0.75; x.drawImage(skBen, p.x + (sk.w - b) / 2, p.y + (sk.h - b) / 2, b, b); }
+      x.restore();
+    }
+    x.globalCompositeOperation = 'destination-out'; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = sk.w * 0.36;
+  }
+  function skWire() {
+    var cv = $('sk-foil'), last = null, id = null, heard = 0;
+    var at = function (e) { var b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+    var rub = function (e) {
+      var p = at(e); skRub(last || p, p); last = p;
+      if (Date.now() - heard > 90) { heard = Date.now(); Sfx.play('scrape'); }
+    };
+    cv.onpointerdown = function (e) { if (id !== null || sk.busy) return; id = e.pointerId; last = null; Sfx.wake(); try { cv.setPointerCapture(id); } catch (x) { /* old browser */ } rub(e); e.preventDefault(); };
+    cv.onpointermove = function (e) { if (e.pointerId === id && !sk.busy) rub(e); };
+    cv.onpointerup = cv.onpointercancel = function (e) { if (e.pointerId === id) id = last = null; };
+  }
+  // One stroke of the coin from a to b.
+  function skRub(a, b) {
+    var x = sk.cx, r = x.lineWidth / 2, i, n, px, py, dx = b.x - a.x, dy = b.y - a.y, len = dx * dx + dy * dy, now = [];
+    x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x + 0.01, b.y); x.stroke();
+    for (i = 0; i < 9; i++) {
+      if (skIsOpen(i)) continue;
+      var p = skAt(i), c = sk.cov[i], hit = 0;
+      for (n = 0; n < SK_BX * SK_BY; n++) {
+        if (!c[n]) {
+          px = p.x + (n % SK_BX + 0.5) * sk.w / SK_BX; py = p.y + (Math.floor(n / SK_BX) + 0.5) * sk.h / SK_BY;
+          var f = len ? Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / len)) : 0, ex = a.x + f * dx - px, ey = a.y + f * dy - py;
+          c[n] = ex * ex + ey * ey <= r * r;
+        }
+        if (c[n]) hit++;
+      }
+      if (hit >= SK_OPEN * SK_BX * SK_BY) now.push(i);
+    }
+    now.forEach(skUncover);
+  }
+  function skUncover(i) {
+    if (skIsOpen(i)) return;
+    var p = skAt(i); sk.cx.clearRect(p.x, p.y, sk.w, sk.h);
+    sk.open.push(i);
+    try { localStorage.setItem(skKey(), JSON.stringify({ day: sk.t.day, open: sk.open })); } catch (e) { /* private mode */ }
+    Sfx.play('flipc');
+    skLines(false); skStatus();
+    if (sk.open.length === 9) skFinish();
+  }
+  // Marks every winning line whose three cards are uncovered.
+  function skLines(quiet) {
+    sk.t.lines.forEach(function (l) {
+      var k = l.i.slice().sort().join(',');
+      if (sk.shown[k] || !l.i.every(skIsOpen)) return;
+      sk.shown[k] = 1; sk.won += l.coins;
+      if (quiet) return;
+      Sfx.play('found', l.d);
+    });
+    var cells = $('sk-grid').querySelectorAll('.sk-cell'), h = '';
+    sk.t.lines.forEach(function (l) {
+      if (!sk.shown[l.i.slice().sort().join(',')]) return;
+      l.i.forEach(function (i) { cells[i].classList.add('win'); });
+      var a = skAt(Math.min.apply(null, l.i)), b = skAt(Math.max.apply(null, l.i));
+      h += '<line x1="' + (a.x + sk.w / 2) + '" y1="' + (a.y + sk.h / 2) + '" x2="' + (b.x + sk.w / 2) + '" y2="' + (b.y + sk.h / 2) + '"/>';
+    });
+    $('sk-marks').innerHTML = h;
+  }
+  function skLeft() {
+    var m = Math.ceil((sk.at - Date.now()) / 60000);
+    return m <= 0 ? '' : m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min';
+  }
+  function skStatus() {
+    var t = sk.t, h, wins = t.lines.filter(function (l) { return sk.shown[l.i.slice().sort().join(',')]; }), magic = t.lines.length === 8 && wins.length === 8;
+    if (sk.done) h = t.prize ? '<b class="sk-won">' + (magic ? 'Every line is a set! ' : '') + 'You won ' + skNum(t.prize) + ' BenCoins</b>' : '<b>No sets on this one</b>';
+    else if (sk.busy) h = '<b>' + (sk.failed ? 'Can\'t reach the game right now' : 'Checking your ticket&hellip;') + '</b>' + (sk.failed ? '<span>Your ticket is safe. If you leave, any prize is paid the next time you open this page.</span>' : '');
+    else h = wins.length ? '<b class="sk-won">' + skNum(sk.won) + ' BenCoins so far</b>' : '<b>' + (sk.open.length ? 'Keep scratching&hellip;' : 'Scratch the cards with your finger') + '</b>';
+    if (!magic) wins.forEach(function (l) { h += '<span>' + SK_LINES[l.i.slice().sort().join(',')] + ': ' + l.d + ' different, +' + l.coins + '</span>'; });
+    if (t.late) h += '<span class="sk-late">You left a winning ticket unfinished: +' + skNum(t.late) + ' BenCoins</span>';
+    if (sk.done && skLeft()) h += '<span id="sk-next">Next free ticket in ' + skLeft() + '</span>';
+    $('sk-status').innerHTML = h;
+    var act = sk.done ? (skLeft() ? '' : 'new') : sk.busy ? (sk.failed ? 'retry' : '') : 'all';
+    if ($('sk-act').getAttribute('data-act') !== act) {
+      $('sk-act').setAttribute('data-act', act);
+      $('sk-act').innerHTML = act ? '<button class="' + (act === 'all' ? '' : 'primary') + '">' + { all: 'Scratch it all', retry: 'Try again', 'new': 'Get today\'s ticket' }[act] + '</button>' : '';
+      if (act) $('sk-act').firstChild.onclick = act === 'all' ? skAll : act === 'retry' ? skFinish : openScratch;
+    }
+    var o = t.total;
+    $('sk-total').textContent = o.tickets ? 'Your tickets so far: ' + skNum(o.tickets) + ', ' + skNum(o.winners) + (o.winners === 1 ? ' winner, ' : ' winners, ') + skNum(o.won) + ' BenCoins won.' : '';
+  }
+  function skAll() {
+    var s = sk; Sfx.wake(); $('sk-act').firstChild.disabled = true;
+    var step = function () {
+      if (sk !== s || !skShown() || s.busy) return;
+      for (var i = 0; i < 9; i++) if (!skIsOpen(i)) { skUncover(i); setTimeout(step, 170); return; }
+    };
+    step();
+  }
+  // All nine uncovered: the server pays the prize (once, however often it is asked).
+  function skFinish() {
+    var s = sk, t = s.t; s.busy = true; s.failed = false; skStatus();
+    rpc('scratch_claim', { p_name: me.name, p_pin: me.pin, p_day: t.day }, function (ok, r) {
+      if (sk !== s) return;
+      if (!ok || !r) { s.failed = true; if (skShown()) skStatus(); return; }
+      s.done = true; s.busy = false;
+      t.total.tickets++; if (t.prize) { t.total.winners++; t.total.won += t.prize; }
+      try { localStorage.removeItem(skKey()); } catch (e) { /* ignore */ }
+      if (!skShown()) return;
+      if ($('sk-foil')) $('sk-foil').parentNode.removeChild($('sk-foil'));
+      setTimeout(function () { if (sk === s && skShown()) Sfx.play(!t.prize ? 'lose' : t.lines.length === 8 ? 'jackpot' : t.prize >= 250 ? 'bigwin' : 'coins', 2); }, 450);
+      skStatus();
+    }, 15000);
+  }
+  setInterval(function () { if (sk && sk.done && skShown() && $('sk-status')) skStatus(); }, 20000);   // the countdown
+  window.addEventListener('resize', function () { if (sk && sk.t && skShown()) { skSize(); if ($('sk-grid')) skLines(true); } });
+  $('btn-scratch').onclick = openScratch;
+  $('sk-back').onclick = skBack;
+  $('sk-snd').onclick = function () { Sfx.set(!Sfx.isOn()); skSound(); Sfx.sample('scratch'); };
+
   var sonTick = null;
   function sonFake(kind) {
     var deck = C.shuffle(C.makeDeck()), a = deck[0], b = deck[1], t = C.third(a, b);
@@ -14020,6 +14249,7 @@ window.onerror = function (msg, src, line) {
         if (i.bought != null && i.credits != null) x += '<br><span class="small">Bought in ' + i.bought + ', cashed out ' + i.credits + (i.jp ? ' (with a ' + i.jp + ' jackpot)' : '') + '</span>';
         else if (r.n > 1) x += '<br><span class="small">' + r.n + ' wins and losses</span>';
         return x;
+      case 'scratch': return '&#127915; Scratch-a-Set' + (i.sets ? ': ' + (i.sets === 8 ? 'every line a set' : i.sets + (i.sets === 1 ? ' set' : ' sets')) : '') + (r.note ? '<br><span class="small">' + esc(r.note) + '</span>' : '');
       case 'gift': return '&#127873; ' + esc(r.note || 'Gift');
       case 'early': return esc(r.note || 'Earlier changes');
       default: return esc(r.note || 'Adjustment');
