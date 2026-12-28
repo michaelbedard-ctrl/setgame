@@ -116,6 +116,7 @@ button:disabled { opacity: 0.4; }
 .overlay .box .trips { display: flex; flex-wrap: wrap; justify-content: center; }
 .overlay .box .trip { width: 200px; margin: 4px 8px; }
 .overlay .box button { font-size: 20px; margin: 12px 6px 0; }
+.overlay .box { padding-bottom: 0; } .ov-btns { position: sticky; bottom: 0; background: #253342; padding-bottom: 18px; }
 #results { overflow-y: auto; padding: 24px; text-align: center; }
 #results h2 { font-size: 34px; margin: 6px 0 16px; }
 #results table { margin: 0 auto 20px; border-collapse: collapse; font-size: 20px; }
@@ -376,8 +377,8 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
   #dc-flip { right: calc(env(safe-area-inset-right, 0px) + 6px); bottom: 80px; }
 }
 /* Set Drop: pause screen hides the board, Ben box in the top bar */
-.drop-pause { display: none; position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; z-index: 10; background: #1f2a36;
-  flex-direction: column; align-items: center; justify-content: center; }
+.drop-pause { display: none; position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; z-index: 10; background: #1f2a36; overflow-y: auto; }
+.dp-in { margin: auto; max-width: 100%; display: flex; flex-direction: column; align-items: center; }
 .drop-pause b { font-size: 30px; margin: 10px 0 18px; }
 .drop-pause button { font-size: 24px; padding: 14px 40px; }
 .dp-ben { width: 90px; } .dp-ben svg { width: 100%; display: block; }
@@ -593,9 +594,10 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 /* How to play & scoring (setup screen) */
 .setup-help-row { text-align: center; margin-top: 4px; }
 .link-btn { background: none; border: none; color: #74c0fc; font-size: 18px; text-decoration: underline; padding: 8px 12px; }
-.howto { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); align-items: center; justify-content: center; padding: 12px; }
+.howto { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); align-items: center; justify-content: center; padding: 12px;
+  padding-top: max(12px, env(safe-area-inset-top, 0px)); padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
 .howto.show { display: flex; }
-.howto-box { background: #1f2a36; border: 2px solid #34465a; border-radius: 16px; max-width: 640px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px 22px; text-align: left; line-height: 1.4; }
+.howto-box { background: #1f2a36; border: 2px solid #34465a; border-radius: 16px; max-width: 640px; width: 100%; max-height: 92vh; max-height: min(92vh, 100%); overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px; text-align: left; line-height: 1.4; }
 .howto-box h3 { margin: 0 0 8px; color: #ffd43b; } .howto-box h4 { margin: 14px 0 6px; color: #ffd43b; }
 .howto-box p { margin: 6px 0; }
 .howto-table { border-collapse: collapse; width: 100%; } .howto-table td { border-top: 1px solid #34465a; padding: 6px 8px; vertical-align: top; } .howto-table td:first-child { font-weight: bold; white-space: nowrap; color: #8ce99a; }
@@ -804,6 +806,7 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .bar .bar-hs .hs-me { color: #9fb2c6; font-size: .85em; margin-left: 6px; }
 @media (max-height: 500px), (max-width: 600px) { .bar .bar-hs .hs-who, .bar .bar-hs .hs-me { display: none; } }
 .hs-splash { display: none; position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.55); align-items: center; justify-content: center; }
+.hs-box { max-width: 92vw; max-height: calc(100% - 24px); overflow-x: hidden; overflow-y: auto; }
 .hs-splash.show { display: flex; animation: hsin .35s ease-out; }
 .hs-box { text-align: center; background: linear-gradient(#2b3a4c, #1b2633); border: 4px solid #ffd43b; border-radius: 24px; padding: 26px 40px; box-shadow: 0 0 40px rgba(255,212,59,.5); }
 .hs-box.personal { border-color: #74c0fc; box-shadow: 0 0 40px rgba(116,192,252,.45); }
@@ -1116,7 +1119,7 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .mode-btn .pz-badge { position: absolute; bottom: 7px; right: 18px; transform: translateX(50%); font-style: normal; font-size: 9px; font-weight: bold; line-height: 1; color: #222;
   background: #f5c542; border-radius: 6px; padding: 3px 4px; letter-spacing: -1px; animation: pzBlink 1.4s ease-in-out infinite; }
 @keyframes pzBlink { 50% { opacity: .25; } }
-.pause-ov { overflow-y: auto; }
+.pause-ov { overflow-y: auto; } .pause-box { margin: auto; }
 @media (max-height: 500px) {
   .pause-box .pause-ben { display: none; }
   .pause-box > b { font-size: 24px; }
@@ -1778,7 +1781,7 @@ body.beta-on .mode-btn.beta-only { display: block; }
 #bomber-toast { top: calc(var(--barH, 58px) + 11%); font-size: 16px; padding: 6px 16px; }
 #bm-banner { width: max-content; max-width: 92%; box-sizing: border-box; }
 .bm-tilt { display: none; position: absolute; inset: 0; z-index: 12; background: rgba(15, 22, 30, .88); align-items: center; justify-content: center; text-align: center; padding: 20px; }
-.bm-tilt.show { display: flex; }
+.bm-tilt.show { display: flex; overflow-y: auto; } .bm-tilt > div { margin: auto; }
 .bm-tilt p { max-width: 420px; margin: 0 auto 18px; font-size: 18px; line-height: 1.4; } .bm-tilt button { margin: 6px; }
 .mode-btn .bm-mi svg { width: 1.15em; height: 1.15em; vertical-align: middle; }
 .pz-sound { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 8px 0; }
@@ -1786,9 +1789,9 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .drop-pause .dp-music.pz-sound { margin: 12px 0 0; }
 .drop-pause .pz-sound .vol-row input { width: 170px; }
 @media (max-height: 500px) {   /* phones on their side: no room for Ben, and Music and Sound share a line */
-  .drop-pause { flex-flow: row wrap; align-content: center; gap: 4px 14px; overflow-y: auto; }
+  .dp-in { flex-flow: row wrap; justify-content: center; gap: 4px 14px; }
   .drop-pause .dp-ben { display: none; }
-  .drop-pause > b, .drop-pause .dp-save-row { flex: 0 0 100%; text-align: center; margin: 0; }
+  .dp-in > b, .drop-pause .dp-save-row { flex: 0 0 100%; text-align: center; margin: 0; }
   .drop-pause #dp-resume { padding: 8px 34px; }
   .drop-pause .dp-music, .drop-pause .dp-music.pz-sound { margin: 4px 0 0; flex-wrap: nowrap; }
   .drop-pause .dp-music input, .drop-pause .pz-sound .vol-row input { width: 90px; }
@@ -2136,8 +2139,10 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .info-opts td { padding: 5px 6px; }
 .info-note { font-size: 14px; color: #b8c4d0; }
 .howto.info #howto-body > h3:nth-of-type(n+2) { margin-top: 18px; }
-.howto.info .howto-box { padding-bottom: 0; }
-.howto.info #howto-close { position: sticky; bottom: 0; width: 100%; margin: 14px 0 0; border-radius: 12px 12px 0 0; }
+/* Got it stays in view at the bottom of every pop-up, however long the text */
+#howto .howto-box, #reminder .howto-box, .howto .fb-box { padding-bottom: 0; }
+.fb-btns { position: sticky; bottom: 0; background: #1f2a36; margin-top: 0; padding: 10px 0 14px; }
+#howto #howto-close, #reminder #reminder-close { position: sticky; bottom: 0; width: 100%; margin: 14px 0 0; border-radius: 12px 12px 0 0; }
 .bar .info-btn { font-weight: bold; padding-left: 12px; padding-right: 12px; }
 @media (max-height: 500px), (max-width: 600px) { #pz-info, .drop-pause #dp-info { font-size: 17px; padding: 7px 18px; margin: 4px 0; } .info-opts { font-size: 14px; } .bar .info-btn { padding-left: 8px; padding-right: 8px; } }
 @media (max-width: 400px) { #ride-bar button { padding-left: 7px; padding-right: 7px; margin-left: 4px; } #ride-bar .snd-btn, #ride-bar .info-btn { padding-left: 5px; padding-right: 5px; } }
@@ -2469,7 +2474,7 @@ window.onerror = function (msg, src, line) {
 <div id="drop" class="screen">
   <div class="bar" id="drop-bar"></div>
   <div class="toast" id="drop-toast"></div>
-  <div class="drop-pause" id="drop-pause"><div class="dp-ben"></div><b>Paused</b><button id="dp-resume" class="primary">Resume</button><button id="dp-info">&#9881;&#65039; Settings &amp; rules</button><div id="dp-save-row" class="dp-save-row"></div><div class="dp-music"><button id="dp-music">&#127925; Music: On</button><label>Volume <input id="dp-vol" type="range" min="5" max="100" step="5" value="50"></label></div><div class="dp-music pz-sound" id="dp-sound"></div></div>
+  <div class="drop-pause" id="drop-pause"><div class="dp-in"><div class="dp-ben"></div><b>Paused</b><button id="dp-resume" class="primary">Resume</button><button id="dp-info">&#9881;&#65039; Settings &amp; rules</button><div id="dp-save-row" class="dp-save-row"></div><div class="dp-music"><button id="dp-music">&#127925; Music: On</button><label>Volume <input id="dp-vol" type="range" min="5" max="100" step="5" value="50"></label></div><div class="dp-music pz-sound" id="dp-sound"></div></div></div>
   <div class="drop-area" id="drop-area">
     <div class="drop-left" id="drop-left"></div>
     <div class="drop-board" id="drop-board"></div>
@@ -2785,7 +2790,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 09:32"; window.SET_BUILD = 189;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 13:44"; window.SET_BUILD = 190;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4874,14 +4879,14 @@ window.onerror = function (msg, src, line) {
     if (!game.all.length) {
       if (!game.calledEmpty) { game.calledEmpty = true; game.emptyRight = (game.emptyRight || 0) + 1; }
       html = '<h3>Right! This sheet had no sets.</h3>';
-      html += '<button id="ov-go" class="primary">' + (last ? 'See results' : 'Next sheet') + '</button>';
+      html += '<div class="ov-btns"><button id="ov-go" class="primary">' + (last ? 'See results' : 'Next sheet') + '</button></div>';
     } else if (complete || !missed.length) {
       html = '<h3>Sheet complete! You found all ' + game.all.length + ' set' + (game.all.length > 1 ? 's' : '') + '.</h3>';
-      html += '<button id="ov-go" class="primary">' + (last ? 'See results' : 'Next sheet') + '</button>';
+      html += '<div class="ov-btns"><button id="ov-go" class="primary">' + (last ? 'See results' : 'Next sheet') + '</button></div>';
     } else {
       html = '<h3>You missed ' + missed.length + ' set' + (missed.length > 1 ? 's' : '') + ' on this sheet</h3><div class="trips">';
       missed.forEach(function (t) { html += trioHTML(t, game.board, false); });
-      html += '</div><button id="ov-back">Keep looking</button><button id="ov-go" class="primary">' + (last ? 'See results' : 'Next sheet') + '</button>';
+      html += '</div><div class="ov-btns"><button id="ov-back">Keep looking</button><button id="ov-go" class="primary">' + (last ? 'See results' : 'Next sheet') + '</button></div>';
     }
     box.innerHTML = html;
     $('play-overlay').classList.add('show');
