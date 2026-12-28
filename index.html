@@ -2250,12 +2250,14 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .kn-land .kn-bonus { white-space: normal; min-height: 3em; } .kn-land .kn-bonus small { display: block; }
 .kn-ctrl { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: nowrap; }
 .kn-betlbl { color: #9fb2c6; font-size: 13px; } .kn-betlbl b { color: #ffd43b; }
-.kn-bets { display: flex; gap: 4px; }
+.kn-bets { display: flex; gap: 7px; padding: 0 3px; }
 .kn-bet { width: 42px; height: 42px; min-width: 0; padding: 0; margin: 0; border-radius: 50%; font-size: 16px; }
-.kn-bet.on { background: #e0a526; border-color: #ffd43b; color: #111; font-weight: bold; }
+.kn-bet.nl-chip { border-width: 3px; } .kn-bet.v2 { background: #1971c2; }
+.kn-bet.on { box-shadow: 0 0 0 3px #ffd43b, 0 0 12px #ffd43b; }
+.kn-bet.on[disabled] { opacity: .75; }
 .kn-ctrl > button { height: 44px; padding: 0 9px; margin: 0; font-size: 14px; white-space: nowrap; }
 .kn-ctrl #kn-go { flex: 1; max-width: 190px; min-width: 78px; padding: 0; height: 50px; font-size: 18px; letter-spacing: 1px; border-radius: 40px; }
-.kn-ctrl button[disabled], .kn-bet[disabled] { opacity: .45; }
+.kn-ctrl button[disabled]:not(.on), .kn-bet[disabled]:not(.on) { opacity: .45; }
 .kn-land .kn-ctrl { flex-wrap: wrap; gap: 10px; } .kn-land .kn-ctrl #kn-go { flex: 1 0 100%; max-width: none; height: 62px; font-size: 27px; letter-spacing: 3px; }
 .kn-land .kn-ctrl > button:not(#kn-go) { flex: 1; }
 .kn-table span { white-space: nowrap; margin-right: 8px; }
@@ -2269,11 +2271,12 @@ body.beta-on .mode-btn.beta-only { display: block; }
   .kn-area:not(.kn-land) .kn-ctrl > button { height: 54px; padding: 0 16px; font-size: 16px; } .kn-area:not(.kn-land) .kn-ctrl #kn-go { height: 64px; font-size: 26px; }
 }
 @media (max-width: 600px) {
+  .kn-area:not(.kn-land) .kn-bet { width: 39px; height: 39px; } .kn-area:not(.kn-land) .kn-bets { gap: 6px; } .kn-area:not(.kn-land) .kn-ctrl > button { padding-left: 6px; padding-right: 6px; }
   .kn-area:not(.kn-land):not(.nl) .kn-betlbl { display: none; }
   .kn-area.nl:not(.kn-land) .kn-ctrl { flex-wrap: wrap; } .kn-area.nl:not(.kn-land) .kn-betlbl { min-width: 74px; box-sizing: border-box; text-align: right; }
   .kn-area.nl:not(.kn-land) .kn-bets { flex: 1 0 66%; }
 }
-@media (max-width: 380px) { .kn-ctrl { gap: 3px; } .kn-bets { gap: 3px; } .kn-bet { width: 36px; height: 40px; font-size: 14px; } .kn-ctrl > button { padding: 0 6px; font-size: 13px; } .kn-ctrl #kn-go { min-width: 70px; font-size: 17px; } }
+@media (max-width: 380px) { .kn-ctrl { gap: 3px; } .kn-area:not(.kn-land) .kn-bet { width: 34px; height: 34px; font-size: 13px; } .kn-ctrl > button { padding: 0 6px; font-size: 13px; } .kn-ctrl #kn-go { min-width: 70px; font-size: 17px; } }
 @media (max-height: 500px) {   /* a phone on its side */
   .kn-land:not(.nl) .kn-betlbl { display: none; } .kn-land .kn-ctrl > button { padding: 0 6px; }
   .kn-land .kn-side { gap: 4px; } .kn-land .kn-say { height: 1.4em; font-size: 13px; white-space: nowrap; }
@@ -2281,7 +2284,7 @@ body.beta-on .mode-btn.beta-only { display: block; }
   .kn-land .kn-pays { flex-direction: row; height: auto; min-height: 36px; padding: 0; border: 0; background: none; gap: 3px; justify-content: center; }
   .kn-land .kn-pay { display: block; flex: 1 1 0; background: #1f2a36; border: 1px solid #c9a227; font-size: 10px; padding: 1px 0; line-height: 1.3; } .kn-land .kn-pay b { font-size: 11px; }
   .kn-land .kn-bonus { white-space: nowrap; min-height: 1.5em; font-size: 11px; } .kn-land .kn-bonus small { display: none; }
-  .kn-land .kn-ctrl { gap: 4px; } .kn-land .kn-ctrl > button { height: 34px; font-size: 12px; } .kn-land .kn-ctrl #kn-go { height: 40px; font-size: 18px; } .kn-bet { width: 34px; height: 34px; font-size: 13px; }
+  .kn-land .kn-ctrl { gap: 4px; } .kn-land .kn-ctrl > button { height: 34px; font-size: 12px; } .kn-land .kn-ctrl #kn-go { height: 40px; font-size: 18px; } .kn-bet { width: 32px; height: 32px; font-size: 13px; } .kn-bets { gap: 5px; } .kn-land:not(.nl) .kn-ctrl { gap: 3px; }
 }
 .mode-btn .freetag { display: inline-block; font-style: normal; font-family: "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 900; letter-spacing: .5px; color: #4a2b00; background: #ffd43b; border-radius: 6px; padding: 1px 7px; vertical-align: 3px; white-space: nowrap; }
 .sk-free::after { content: ''; position: absolute; left: -2px; right: -2px; top: -2px; bottom: -2px; border-radius: 10px; pointer-events: none; opacity: 0; box-shadow: 0 0 14px 2px rgba(255,212,59,.75); animation: skglow 3s ease-in-out infinite; }
@@ -2774,7 +2777,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 23:12"; window.SET_BUILD = 187;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 23:13"; window.SET_BUILD = 188;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -7211,7 +7214,7 @@ window.onerror = function (msg, src, line) {
     $('btn-knend').onclick = wait(function () { Sfx.play('coins'); endGame('Cashed out'); });
     $('btn-knpay').onclick = function () { $('howto-body').innerHTML = '<h3>Keset pays</h3>' + knPayTable(); $('howto').classList.add('show'); };
     var nl = noLimit();
-    $('kn-bets').innerHTML = (nl ? NL_CHIPS : [1, 2, 5]).map(function (v) { return '<button class="kn-bet' + (nl ? ' nl-chip ' + chipCls(v) : '') + '" data-v="' + v + '">' + v + '</button>'; }).join('') +
+    $('kn-bets').innerHTML = (nl ? NL_CHIPS : [1, 2, 5]).map(function (v) { return '<button class="kn-bet nl-chip ' + chipCls(v) + '" data-v="' + v + '">' + v + '</button>'; }).join('') +
       (nl ? '<button class="kn-bet kn-betx" data-v="0" title="Clear the bet">&#10006;</button>' : '');
     $('kn-win').className = 'slot-win'; $('kn-jackpot').className = 'slot-jackpot';
     sfxBarSetup('keno-sound');
