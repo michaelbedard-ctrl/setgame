@@ -2212,6 +2212,78 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .pk-pay .pay-table td + td { min-width: 3.4em; }
 @media (max-height: 500px) and (max-width: 760px) { .pk-area.adv .pk-adv { min-height: 2.7em; } }
 
+/* Keset (kn-): keno with the 81 cards */
+.kn-area { position: absolute; top: var(--barH, 58px); left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 6px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; overflow-y: auto; --knW: 40px; --knH: 44px; --knSide: 100%; }
+.kn-area.kn-land { flex-direction: row; justify-content: center; gap: 16px; }
+.kn-board { flex: none; display: grid; grid-template-columns: repeat(9, var(--knW)); grid-auto-rows: var(--knH); background: #123a5c; border: 3px solid #c9a227; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.5); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.kn-cell { position: relative; box-sizing: border-box; padding: 2px; border: 1px solid rgba(255,255,255,.08); cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+.kn-cell.c2:not(:nth-child(9n)) { border-right: 2px solid rgba(201,162,39,.75); }
+.kn-cell.r2:nth-child(-n+63) { border-bottom: 2px solid rgba(201,162,39,.75); }
+.kn-cell svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.kn-cell.pick { background: #228be6; box-shadow: inset 0 0 0 2px #a5d8ff; }
+.kn-cell.drawn { background: #c9a227; }
+.kn-cell.hit { background: #37b24d; box-shadow: inset 0 0 0 2px #fff, 0 0 10px #51cf66; z-index: 1; animation: rlpop .35s ease-out; }
+.kn-cell.inset { background: #ffd43b; box-shadow: inset 0 0 0 2px #fff, 0 0 14px #ffd43b; z-index: 2; }
+.kn-side { width: var(--knSide); flex: none; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; }
+.kn-land .kn-side { max-height: 100%; justify-content: center; gap: 12px; }
+.kn-say { color: #eee; font-size: 15px; text-align: center; height: 1.4em; line-height: 1.4; white-space: nowrap; overflow: hidden; }
+.kn-land .kn-say { font-size: 17px; height: 2.8em; white-space: normal; display: flex; align-items: center; justify-content: center; }
+.kn-say b { color: #ffd43b; } .kn-say b.kn-plus { color: #69db7c; font-size: 1.15em; }
+.kn-picks { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.kn-land .kn-picks { grid-template-columns: repeat(5, 1fr); gap: 6px; width: 86%; margin: 0 auto; }
+.kn-slot { border-radius: 6px; padding: 2px; box-sizing: border-box; aspect-ratio: 2 / 3; max-height: 62px; min-width: 0; cursor: pointer; background: #228be6; display: flex; align-items: center; justify-content: center; }
+.kn-land .kn-slot { max-height: 84px; }
+.kn-slot svg { width: 100%; height: 100%; display: block; }
+.kn-slot.empty { background: none; border: 2px dashed rgba(255,255,255,.22); cursor: default; }
+.kn-slot.hit { background: #37b24d; } .kn-slot.inset { background: #ffd43b; box-shadow: 0 0 10px #ffd43b; } .kn-slot.miss { opacity: .5; }
+.kn-pays { display: flex; justify-content: center; gap: 4px; height: 40px; box-sizing: border-box; }
+.kn-pay { flex: 1 1 0; max-width: 84px; min-width: 0; background: #1f2a36; border: 1px solid #c9a227; border-radius: 8px; text-align: center; color: #cfd8e3; font-size: 11px; padding: 2px 0; line-height: 1.35; }
+.kn-pay span { display: block; white-space: nowrap; } .kn-pay b { color: #ffd43b; font-size: 13px; }
+.kn-land .kn-pays { flex-direction: column; gap: 0; height: 196px; justify-content: flex-start; background: #1f2a36; border: 1px solid #c9a227; border-radius: 10px; padding: 6px 12px; box-sizing: border-box; }
+.kn-land .kn-pay { flex: 0 0 26px; max-width: none; border: 0; background: none; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; padding: 0 8px; }
+.kn-land .kn-pay b { font-size: 17px; }
+.kn-pay.on, .kn-land .kn-pay.on { background: #2f9e44; color: #fff; } .kn-pay.on b { color: #fff; }
+.kn-none { color: #9fb2c6; font-size: 13px; align-self: center; text-align: center; }
+.kn-bonus { color: #9fb2c6; font-size: 13px; text-align: center; min-height: 1.5em; line-height: 1.5; white-space: nowrap; overflow: hidden; border-radius: 8px; }
+.kn-bonus.ready { color: #ffe066; } .kn-bonus.won { background: #ffd43b; color: #1b2530; }
+.kn-bonus small { font-size: .85em; opacity: .85; }
+.kn-land .kn-bonus { white-space: normal; min-height: 3em; } .kn-land .kn-bonus small { display: block; }
+.kn-ctrl { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: nowrap; }
+.kn-betlbl { color: #9fb2c6; font-size: 13px; } .kn-betlbl b { color: #ffd43b; }
+.kn-bets { display: flex; gap: 4px; }
+.kn-bet { width: 42px; height: 42px; min-width: 0; padding: 0; margin: 0; border-radius: 50%; font-size: 16px; }
+.kn-bet.on { background: #e0a526; border-color: #ffd43b; color: #111; font-weight: bold; }
+.kn-ctrl > button { height: 44px; padding: 0 9px; margin: 0; font-size: 14px; white-space: nowrap; }
+.kn-ctrl #kn-go { flex: 1; max-width: 190px; min-width: 78px; padding: 0; height: 50px; font-size: 18px; letter-spacing: 1px; border-radius: 40px; }
+.kn-ctrl button[disabled], .kn-bet[disabled] { opacity: .45; }
+.kn-land .kn-ctrl { flex-wrap: wrap; gap: 10px; } .kn-land .kn-ctrl #kn-go { flex: 1 0 100%; max-width: none; height: 62px; font-size: 27px; letter-spacing: 3px; }
+.kn-land .kn-ctrl > button:not(#kn-go) { flex: 1; }
+.kn-table span { white-space: nowrap; margin-right: 8px; }
+#keno-sound { top: calc(var(--barH, 58px) + 6px); }
+@media (min-width: 601px) {
+  .kn-area:not(.kn-land) .kn-side { width: min(100%, 760px); gap: 10px; }
+  .kn-area:not(.kn-land) .kn-say { font-size: 19px; } .kn-area:not(.kn-land) .kn-bonus { font-size: 16px; }
+  .kn-area:not(.kn-land) .kn-slot { max-height: 100px; }
+  .kn-area:not(.kn-land) .kn-pays { height: 50px; } .kn-area:not(.kn-land) .kn-pay { font-size: 14px; } .kn-area:not(.kn-land) .kn-pay b { font-size: 17px; }
+  .kn-area:not(.kn-land) .kn-bet { width: 56px; height: 56px; font-size: 20px; } .kn-area:not(.kn-land) .kn-ctrl { gap: 10px; }
+  .kn-area:not(.kn-land) .kn-ctrl > button { height: 54px; padding: 0 16px; font-size: 16px; } .kn-area:not(.kn-land) .kn-ctrl #kn-go { height: 64px; font-size: 26px; }
+}
+@media (max-width: 600px) {
+  .kn-area:not(.kn-land):not(.nl) .kn-betlbl { display: none; }
+  .kn-area.nl:not(.kn-land) .kn-ctrl { flex-wrap: wrap; } .kn-area.nl:not(.kn-land) .kn-betlbl { min-width: 74px; box-sizing: border-box; text-align: right; }
+  .kn-area.nl:not(.kn-land) .kn-bets { flex: 1 0 66%; }
+}
+@media (max-width: 380px) { .kn-ctrl { gap: 3px; } .kn-bets { gap: 3px; } .kn-bet { width: 36px; height: 40px; font-size: 14px; } .kn-ctrl > button { padding: 0 6px; font-size: 13px; } .kn-ctrl #kn-go { min-width: 70px; font-size: 17px; } }
+@media (max-height: 500px) {   /* a phone on its side */
+  .kn-land:not(.nl) .kn-betlbl { display: none; } .kn-land .kn-ctrl > button { padding: 0 6px; }
+  .kn-land .kn-side { gap: 4px; } .kn-land .kn-say { height: 1.4em; font-size: 13px; white-space: nowrap; }
+  .kn-land .kn-picks { grid-template-columns: repeat(10, 1fr); width: 100%; gap: 3px; } .kn-land .kn-slot { padding: 1px; }
+  .kn-land .kn-pays { flex-direction: row; height: auto; min-height: 36px; padding: 0; border: 0; background: none; gap: 3px; justify-content: center; }
+  .kn-land .kn-pay { display: block; flex: 1 1 0; background: #1f2a36; border: 1px solid #c9a227; font-size: 10px; padding: 1px 0; line-height: 1.3; } .kn-land .kn-pay b { font-size: 11px; }
+  .kn-land .kn-bonus { white-space: nowrap; min-height: 1.5em; font-size: 11px; } .kn-land .kn-bonus small { display: none; }
+  .kn-land .kn-ctrl { gap: 4px; } .kn-land .kn-ctrl > button { height: 34px; font-size: 12px; } .kn-land .kn-ctrl #kn-go { height: 40px; font-size: 18px; } .kn-bet { width: 34px; height: 34px; font-size: 13px; }
+}
+
 </style>
 <title>SET Game</title>
 <script>
@@ -2256,6 +2328,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-group="setsino" data-mode="ride"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#128176;</i><b>Set It Ride</b><span>Three bets, Ben deals. Ride into a set.</span></button>
   <button class="mode-btn" data-group="setsino" data-mode="poker"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle" aria-hidden="true"><g transform="translate(8 22) rotate(-28)"><rect x="-6.5" y="-10" width="13" height="20" rx="2" fill="#fff" stroke="#555" stroke-width=".8"/><rect x="-4" y="-2" width="8" height="4" rx="2" fill="#e03131"/></g><g transform="translate(14 18) rotate(-14)"><rect x="-6.5" y="-10" width="13" height="20" rx="2" fill="#fff" stroke="#555" stroke-width=".8"/><path d="M-4.5 -3.5L0 -6 4.5 -3.5 0 -1zM-4.5 3.5L0 1 4.5 3.5 0 6z" fill="#2f9e44"/></g><g transform="translate(20 16.5) rotate(0)"><rect x="-6.5" y="-10" width="13" height="20" rx="2" fill="#fff" stroke="#555" stroke-width=".8"/><rect x="-4" y="-7" width="8" height="3.6" rx="1.8" fill="#5f3dc4"/><rect x="-4" y="-1.8" width="8" height="3.6" rx="1.8" fill="#5f3dc4"/><rect x="-4" y="3.4" width="8" height="3.6" rx="1.8" fill="#5f3dc4"/></g><g transform="translate(26 18) rotate(14)"><rect x="-6.5" y="-10" width="13" height="20" rx="2" fill="#fff" stroke="#555" stroke-width=".8"/><path d="M-4.5 0L0 -2.5 4.5 0 0 2.5z" fill="#fff" stroke="#e03131" stroke-width="1.2"/></g><g transform="translate(32 22) rotate(28)"><rect x="-6.5" y="-10" width="13" height="20" rx="2" fill="#fff" stroke="#555" stroke-width=".8"/><rect x="-4" y="-5" width="8" height="3.6" rx="1.8" fill="#2f9e44"/><rect x="-4" y="1.4" width="8" height="3.6" rx="1.8" fill="#2f9e44"/></g></svg></i><b>Set Poker</b><span>Five cards, one swap. Keep the good ones.</span></button>
   <button class="mode-btn" data-group="setsino" data-mode="roul"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle" aria-hidden="true"><circle cx="20" cy="20" r="19.5" fill="#6b4320" stroke="#3b2410" stroke-width="1"/><path d="M20.00 2.00 A18 18 0 0 1 26.16 3.09 L23.93 9.19 A11.5 11.5 0 0 0 20.00 8.50Z" fill="#e03131"/><path d="M26.16 3.09 A18 18 0 0 1 31.57 6.21 L27.39 11.19 A11.5 11.5 0 0 0 23.93 9.19Z" fill="#2f9e44"/><path d="M31.57 6.21 A18 18 0 0 1 35.59 11.00 L29.96 14.25 A11.5 11.5 0 0 0 27.39 11.19Z" fill="#5f3dc4"/><path d="M35.59 11.00 A18 18 0 0 1 37.73 16.87 L31.33 18.00 A11.5 11.5 0 0 0 29.96 14.25Z" fill="#e03131"/><path d="M37.73 16.87 A18 18 0 0 1 37.73 23.13 L31.33 22.00 A11.5 11.5 0 0 0 31.33 18.00Z" fill="#2f9e44"/><path d="M37.73 23.13 A18 18 0 0 1 35.59 29.00 L29.96 25.75 A11.5 11.5 0 0 0 31.33 22.00Z" fill="#5f3dc4"/><path d="M35.59 29.00 A18 18 0 0 1 31.57 33.79 L27.39 28.81 A11.5 11.5 0 0 0 29.96 25.75Z" fill="#e03131"/><path d="M31.57 33.79 A18 18 0 0 1 26.16 36.91 L23.93 30.81 A11.5 11.5 0 0 0 27.39 28.81Z" fill="#2f9e44"/><path d="M26.16 36.91 A18 18 0 0 1 20.00 38.00 L20.00 31.50 A11.5 11.5 0 0 0 23.93 30.81Z" fill="#5f3dc4"/><path d="M20.00 38.00 A18 18 0 0 1 13.84 36.91 L16.07 30.81 A11.5 11.5 0 0 0 20.00 31.50Z" fill="#e03131"/><path d="M13.84 36.91 A18 18 0 0 1 8.43 33.79 L12.61 28.81 A11.5 11.5 0 0 0 16.07 30.81Z" fill="#2f9e44"/><path d="M8.43 33.79 A18 18 0 0 1 4.41 29.00 L10.04 25.75 A11.5 11.5 0 0 0 12.61 28.81Z" fill="#5f3dc4"/><path d="M4.41 29.00 A18 18 0 0 1 2.27 23.13 L8.67 22.00 A11.5 11.5 0 0 0 10.04 25.75Z" fill="#e03131"/><path d="M2.27 23.13 A18 18 0 0 1 2.27 16.87 L8.67 18.00 A11.5 11.5 0 0 0 8.67 22.00Z" fill="#2f9e44"/><path d="M2.27 16.87 A18 18 0 0 1 4.41 11.00 L10.04 14.25 A11.5 11.5 0 0 0 8.67 18.00Z" fill="#5f3dc4"/><path d="M4.41 11.00 A18 18 0 0 1 8.43 6.21 L12.61 11.19 A11.5 11.5 0 0 0 10.04 14.25Z" fill="#e03131"/><path d="M8.43 6.21 A18 18 0 0 1 13.84 3.09 L16.07 9.19 A11.5 11.5 0 0 0 12.61 11.19Z" fill="#2f9e44"/><path d="M13.84 3.09 A18 18 0 0 1 20.00 2.00 L20.00 8.50 A11.5 11.5 0 0 0 16.07 9.19Z" fill="#5f3dc4"/><circle cx="20" cy="20" r="18" fill="none" stroke="#c9a227" stroke-width=".8"/><circle cx="20" cy="20" r="11.5" fill="#0b5d34" stroke="#c9a227" stroke-width=".8"/><path d="M20 20L25.66 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 25.66" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L14.34 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><path d="M20 20L25.66 14.34" stroke="#c9a227" stroke-width="1.3" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#e0a526" stroke="#7a5a10" stroke-width=".6"/><circle cx="27.6" cy="9.2" r="2.3" fill="#fff" stroke="#888" stroke-width=".4"/></svg></i><b>Rouleset</b><span>Spin three wheels. Bet on cards and sets.</span></button>
+  <button class="mode-btn" data-group="setsino" data-mode="keno"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="6" fill="#123a5c" stroke="#c9a227" stroke-width="2"/><rect x="5" y="5" width="9" height="9" rx="1.8" fill="#ffd43b"/><rect x="15" y="5" width="9" height="9" rx="1.8" fill="#fff"/><rect x="26" y="5" width="9" height="9" rx="1.8" fill="#fff"/><rect x="5" y="15" width="9" height="9" rx="1.8" fill="#fff"/><rect x="15" y="15" width="9" height="9" rx="1.8" fill="#ffd43b"/><rect x="26" y="15" width="9" height="9" rx="1.8" fill="#fff"/><rect x="5" y="26" width="9" height="9" rx="1.8" fill="#fff"/><rect x="15" y="26" width="9" height="9" rx="1.8" fill="#fff"/><rect x="26" y="26" width="9" height="9" rx="1.8" fill="#ffd43b"/><circle cx="9.5" cy="9.5" r="2.7" fill="#e03131"/><circle cx="20.0" cy="9.5" r="2.7" fill="#2f9e44"/><circle cx="30.5" cy="9.5" r="2.7" fill="#5f3dc4"/><circle cx="9.5" cy="20.0" r="2.7" fill="#2f9e44"/><circle cx="20.0" cy="20.0" r="2.7" fill="#2f9e44"/><circle cx="30.5" cy="20.0" r="2.7" fill="#e03131"/><circle cx="9.5" cy="30.5" r="2.7" fill="#5f3dc4"/><circle cx="20.0" cy="30.5" r="2.7" fill="#e03131"/><circle cx="30.5" cy="30.5" r="2.7" fill="#5f3dc4"/></svg></i><b>Keset</b><span>Pick your cards. 20 of the 81 are drawn.</span></button>
   <button class="mode-btn" id="btn-scratch" data-group="setsino"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#127915;</i><b>Scratch-a-Set</b><span>One free ticket every day.</span></button>
   <button class="mode-btn" data-group="setcade" data-mode="drop"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#129521;</i><b class="menu-logo"><span class="c0">S</span><span class="c1">E</span><span class="c2">T</span><span class="c0">R</span><span class="c1">I</span><span class="c2">S</span></b><span>Falling cards. Touch three in a set to clear.</span></button>
   <button class="mode-btn" data-group="setcade" data-mode="whack"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi"><svg viewBox="0 0 40 40" width="1.1em" height="1.1em" style="vertical-align:middle"><g transform="rotate(45 20 20)"><path d="M20 -6c5 0 7 3 6.6 8L24 31h-8L13.4 2C13 -3 15 -6 20 -6z" fill="#d9a066" stroke="#7a4b20" stroke-width="1.4"/><path d="M22.5 -2.5c1.3.8 1.9 2.2 1.7 4.2L22.4 24" stroke="#f6d8a8" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="17.2" y="31" width="5.6" height="9" rx="1.2" fill="#3b2a1a"/><ellipse cx="20" cy="41.5" rx="5" ry="2.2" fill="#7a4b20"/></g></svg></i><b>Whack-a-Set</b><span>Grab a set before the cards flip away.</span></button>
@@ -2502,6 +2575,24 @@ window.onerror = function (msg, src, line) {
     <textarea id="fb-text" maxlength="2000" rows="6" placeholder="Type your note here"></textarea>
     <p class="small" id="fb-who"></p><div class="fb-btns"><button id="fb-send" class="primary">Send</button><button id="fb-cancel">Cancel</button></div></div></div>
   <div class="howto" id="howto"><div class="howto-box"><div id="howto-body"></div><button id="howto-close" class="primary">Got it</button></div></div>
+<div id="keno" class="screen">
+  <div class="bar" id="keno-bar"></div>
+  <div class="toast" id="keno-toast"></div>
+  <div class="kn-area" id="kn-area">
+    <div class="kn-board" id="kn-board"></div>
+    <div class="kn-side" id="kn-side">
+      <div class="kn-say" id="kn-say"></div>
+      <div class="kn-picks" id="kn-picks"></div>
+      <div class="kn-pays" id="kn-pays"></div>
+      <div class="kn-bonus" id="kn-bonus"></div>
+      <div class="kn-ctrl"><span class="kn-betlbl" id="kn-betlbl">Bet</span><div class="kn-bets" id="kn-bets"></div><button id="kn-quick">Quick pick</button><button id="kn-clear">Clear</button><button id="kn-go" class="primary">DRAW</button></div>
+    </div>
+    <div class="slot-win" id="kn-win"></div>
+  </div>
+  <div class="slot-sound pz-sound" id="keno-sound"></div>
+  <div class="slot-jackpot" id="kn-jackpot"></div>
+</div>
+
 <div id="roul" class="screen">
   <div class="bar" id="roul-bar"></div>
   <div class="toast" id="roul-toast"></div>
@@ -2624,7 +2715,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 22:54"; window.SET_BUILD = 182;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 22:59"; window.SET_BUILD = 183;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3063,9 +3154,9 @@ window.onerror = function (msg, src, line) {
   // To give another game sounds: add SOUND to its options and its key to SFX_MODES (with the sound the
   // volume slider tries out), add its sounds to LIB, call Sfx.play. Steady sounds (engine, wind) go through Sfx.loop.
   var SOUND = { key: 'sound', label: 'Sound effects', choices: [[false, 'Off'], [true, 'On']], def: 0, help: 'Sound effects for this game. You can change this on the Pause screen too.' };
-  var SFX_MODES = { poker: 'coins', scratch: 'coins', quarset: 'place', bubble: 'bbpop', connect: 'found', snake: 'set2', setman: 'set2', bomber: 'splash', invaders: 'set2', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
+  var SFX_MODES = { keno: 'coins', poker: 'coins', scratch: 'coins', quarset: 'place', bubble: 'bbpop', connect: 'found', snake: 'set2', setman: 'set2', bomber: 'splash', invaders: 'set2', racer: 'set2', rain: 'set2', slots: 'coins', drop: 'dset', roul: 'coins', ride: 'coins',
     classic: 'found', sheet: 'found', build: 'found', levels: 'found', attack: 'found', memory: 'found', son: 'found', whack: 'found', split: 'found', square: 'solved' };
-  var SND_BTN = { 'poker-sound': 'btn-pksnd', 'slot-sound': 'slot-snd', 'roul-sound': 'btn-rlsnd', 'ride-sound': 'btn-rdsnd' };   // games without a Pause: the speaker button that opens each sound box
+  var SND_BTN = { 'keno-sound': 'btn-knsnd', 'poker-sound': 'btn-pksnd', 'slot-sound': 'slot-snd', 'roul-sound': 'btn-rlsnd', 'ride-sound': 'btn-rdsnd' };   // games without a Pause: the speaker button that opens each sound box
   var SFX_ALL = true;   // everyone gets sound (user 2026-12-27); false = only the trial players (BETA_WHO)
   function sfxOk(mode) { return !!SFX_MODES[mode] && (SFX_ALL || betaOn()); }
   // iPhone (user 2026-12-27: sound flipped between working and silent each time they left the page and came back).
@@ -3373,7 +3464,7 @@ window.onerror = function (msg, src, line) {
   }
   document.addEventListener('pointerdown', function (e) {   // a tap anywhere else closes the box
     if (e.target.closest && e.target.closest('.slot-sound, .snd-btn')) return;
-    ['poker-sound', 'roul-sound', 'ride-sound'].forEach(function (id) { $(id).classList.remove('show'); });
+    ['poker-sound', 'keno-sound', 'roul-sound', 'ride-sound'].forEach(function (id) { $(id).classList.remove('show'); });
   });
 
   // ---------- Options ----------
@@ -3623,6 +3714,11 @@ window.onerror = function (msg, src, line) {
       { key: 'limit', label: 'Table limit', choices: [[10, '10 chips'], [25, '25 chips'], [0, 'No limit']], def: 0,
         help: 'The most chips you can put down for one spin. Each choice has its own leaderboard.' },
       SOUND] },
+    keno: { title: 'Keset', opts: [
+      { key: 'credits', label: 'Buy-in', choices: [[50, '50'], [100, '100'], [200, '200']], def: 1, help: 'Credits you sit down with. Run out and you can buy in again. Signed in, each buy-in comes from your BenCoins.' },
+      { key: 'limit', label: 'Bet limit', choices: [[5, 'Up to 5'], [0, 'No limit']], def: 0,
+        help: 'Up to 5: bet 1, 2 or 5 a draw. No limit: tap the 1, 5, 25 and 100 chips to add up any bet your credits can cover, and the X to start over. Each choice has its own leaderboard.' },
+      SOUND] },
     slots: { title: 'Set Slots', opts: [
       { key: 'credits', label: 'Buy-in', choices: [[10, '10'], [50, '50'], [100, '100'], [200, '200']], def: 1,
         help: 'Each spin costs your bet (1, 2 or 5). A set pays 12 per feature that differs (12 to 48). 3 of 4 features right pays 3, 2 of 4 gives your bet back. All times your bet. It pays back about what you put in, so luck decides.' },
@@ -3803,15 +3899,15 @@ window.onerror = function (msg, src, line) {
   function defaultOpts(mode) {
     var out = {};
     MODES[mode].opts.forEach(function (o) { out[o.key] = o.choices[o.def][0]; });
-    if (mode === 'poker' || mode === 'slots' || mode === 'ride' || mode === 'roul') out.coins = true;   // signed-in games bet BenCoins
+    if (mode === 'poker' || mode === 'slots' || mode === 'ride' || mode === 'roul' || mode === 'keno') out.coins = true;   // signed-in games bet BenCoins
     return out;
   }
 
   var HOWTO_MORE = {"classic": "<h3>Classic: how to play</h3><p>Play through the whole deck, like the card game. Find 3 cards that make a set: for each feature (number, shape, colour, shading) the three cards are either all the same or all different. Tap the 3 cards to take the set. New cards fill the spaces.</p><p><b>How many cards are out:</b> the game starts with 12 cards, and after each set it deals 3 new ones to keep 12 on the table. When there is no set and 3 extra cards are dealt (15, or more), the next sets you find are <b>not replaced</b>: their spots turn into Ben cards until you are back down to 12, and then new cards are dealt again after each set.</p><p><b>No set on the table?</b> Either the game deals 3 more cards for you, or (with \"I call No set\") you press <b>No set</b> yourself and the results show how accurate your calls were.</p><p>The game ends when the deck is used up and no sets are left.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point. With <b>Wrong \"No set\" call</b> set to lose a point, calling No set while a set is on the table costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set per tap.</p>", "build": "<h3>Build the Third Card: how to play</h3><p>You see two cards. Build the card that completes the set by choosing its number, shape, colour and shading, then check your answer.</p><p>Rule: for each feature, if the two cards match, the third is the same; if they differ, the third is the one that's left. (Red + green = purple, 1 + 2 = 3, and so on.)</p><p><b>Difficulty</b> is how many features differ between the two cards: Easy 1, Medium 2, Hard 3, Extreme 4.</p><h4>Scoring</h4><p>Each right answer is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a right answer is worth 1 point for every feature that differs: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong answer costs 1 point.</p><p><b>Speed bonus</b> (an option): a right answer within 10 seconds earns up to its points again, less the slower you are (an instant answer doubles them, 5 seconds adds half), counted to the hundredth of a second.</p>", "sheet": "<h3>Find All Sets: how to play</h3><p>A sheet of cards is laid out. Find <b>every</b> set on it, then tap <b>New sheet</b> to move on. You can show how many sets are on the sheet, and how many of each type (1, 2, 3 or 4 features different) you've found.</p><p>A set can share cards with another set, so keep looking after you find one. With \"Allow sheets with no sets\" on, a sheet might have none: tap New sheet if you think so.</p><p>The results show how many of all the sets you found.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set you haven't found yet.</p>", "levels": "<h3>Beat the Clock: how to play</h3><p>Find a set before the clock runs out. Each level is 10 sets, then the next level gets harder:</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><p>After Insane, the clock gets 5 seconds shorter every level, down to 10 seconds.</p><p>A wrong pick or running out of time uses up a mistake; when they're gone, the game ends. <b>Skip</b> deals new cards but the clock keeps running.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "memory": "<h3>Set Memory: how to play</h3><p>All the cards are face down (you get a quick peek at the start, if that option is on). Flip 3 cards. If they make a set, you keep it and go again. If not, they stay face up for a moment and then turn back over, so try to remember them.</p><p><b>9, 12 or 15 cards:</b> one deal; play until no sets are left. <b>21 cards:</b> each set you find is replaced from the deck until the deck runs out.</p><p><b>Pass and play:</b> with 2 to 4 players, finding a set means you go again, and a miss passes the tablet to the next player. Most points wins, or first to the target with 21 cards.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "attack": "<h3>Time Attack: how to play</h3><p>Find as many sets as you can before the time runs out. New cards are dealt after every set. <b>Skip</b> deals new cards for free.</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>"};
   var HOWTO_WHACK = "<h3>Whack-a-Set: how to play</h3><p>The board is full of cards that keep flipping over. A card turns to Ben for a moment, then comes back as a <b>different</b> card. The old card is shuffled back into the deck.</p><p>Tap three cards that make a set before any of them flips away. Tap a picked card again to un-pick it.</p><h4>Scoring</h4><p>Each set scores 1 point for every feature that is different (1 to 4 points). A wrong pick scores nothing and breaks your streak.</p><h4>Options</h4><p><b>Always a set on the board:</b> the game makes sure there's at least one set showing. <b>Cards you have picked:</b> \"Stay put\" keeps them still while you look for the rest; \"Flip after 2s\" flips any card you've held for 2 seconds, so you can't just sit on it. You can also show how many sets are on the board, and how many of each type.</p>";
-  var BENCOIN_HELP = '<h4>&#128176; BenCoins</h4><p><b>BenCoins</b> are the betting money for Set Slots, Set It Ride, Set Poker and Rouleset.</p>' +
+  var BENCOIN_HELP = '<h4>&#128176; BenCoins</h4><p><b>BenCoins</b> are the betting money for Set Slots, Set It Ride, Set Poker, Rouleset and Keset.</p>' +
     '<ul><li>Everyone starts with <b>1000 BenCoins</b>.</li><li><b>100 more arrive every day at midnight</b> (Halifax time). If you skip a few days, they all arrive the next time you open the game.</li>' +
-    '<li>When you\'re <b>signed in</b>, Set Slots, Set It Ride, Set Poker and Rouleset bet your real BenCoins. You sit down with a <b>buy-in</b> (an option, like 100): that\'s your <b>Credits</b> for the session, and the top bar shows the BenCoins you have left off the table. Cash out and your credits go back on your balance. Run out and tap <b>+ Buy in</b> for another round, as long as your balance covers it.</li><li>Every bet and every win is saved to your balance as it happens, so quitting in the middle of a hand doesn\'t undo a loss, and closing the game never loses your credits.</li>' +
+    '<li>When you\'re <b>signed in</b>, Set Slots, Set It Ride, Set Poker, Rouleset and Keset bet your real BenCoins. You sit down with a <b>buy-in</b> (an option, like 100): that\'s your <b>Credits</b> for the session, and the top bar shows the BenCoins you have left off the table. Cash out and your credits go back on your balance. Run out and tap <b>+ Buy in</b> for another round, as long as your balance covers it.</li><li>Every bet and every win is saved to your balance as it happens, so quitting in the middle of a hand doesn\'t undo a loss, and closing the game never loses your credits.</li>' +
     '<li>Run out? Wait for midnight: you\'ll get 100 more.</li><li>Not signed in? You play with free practice credits that don\'t count, and can buy in as often as you like.</li>' +
     '<li>Your balance is on your name button on the main menu. <b>Leaderboards</b> shows who has the most, and each player\'s <b>Stats</b> page shows their balance plus their total won or lost.</li></ul>';
   // Every way to earn BenCoins (user 2026-12-20). Keep in step with the SQL that pays coins (update5, 39, 40, 42, 44, 45, 50, 52, 54, 55, 59).
@@ -3830,7 +3926,7 @@ window.onerror = function (msg, src, line) {
     '<tr><td><b>Progressive jackpot</b></td><td>3 Bens in a line on a Wild Bens Set Slots machine wins the whole shared pot (shown above the pay table).</td></tr>' +
     '<tr><td><b>New sets by luck</b></td><td>Be the first player ever to land a set in Set Slots, Set It Ride or Rouleset: 100. Each game counts separately. If your find means the set has now turned up in all 3 games, it pays 500 instead.</td></tr>' +
     '<tr><td><b>Scratch-a-Set</b></td><td>A free ticket every day in Setsino. Each line that is a set pays 50 to 250, and a ticket where all 8 lines are sets pays 5,000.</td></tr>' +
-    '<tr><td><b>Casino games</b></td><td>Win them (or lose them) in Set Slots, Set It Ride, Set Poker and Rouleset.</td></tr></table>' +
+    '<tr><td><b>Casino games</b></td><td>Win them (or lose them) in Set Slots, Set It Ride, Set Poker, Rouleset and Keset.</td></tr></table>' +
     '<p class="small">You need to be signed in to earn coins. A milestone game played as a guest is yours if you sign in on the results screen; if not, the next signed-in player&#39;s game takes it.</p>';
   var HOWTO = {"drop": "<h3>Setris: how to play</h3>\n<p>Cards fall into the board one at a time. Steer each card with <b>&#9664;</b> and <b>&#9654;</b>, and press <b>Drop</b> to send it straight down.</p>\n<p><b>Making a set:</b> any 3 face-up cards that touch each other and make a set disappear. Touching means side by side, above or below, or corner to corner (diagonal). The 3 cards can be in a line, an L, or any connected shape with no gaps.</p>\n<p><b>Flip:</b> turns the falling card face-down before it lands. It becomes a Ben card that just holds the spot, and the real card goes to the bottom of the deck. You can flip it back while it is still falling. A face-down card that touches a set when it clears goes too.</p>\n<p><b>Falling and chains:</b> when cards clear, the cards above fall down. If that makes new sets, they clear too, as part of the same move.</p>\n<h4>Scoring</h4>\n<table class=\"howto-table\">\n<tr><td>Each set</td><td>1 point for every feature that is different (number, shape, colour, shading): 1 to 4 points</td></tr>\n<tr><td>Each face-down card cleared</td><td>+5</td></tr>\n<tr><td>Several sets in one move</td><td>The move's points are multiplied by how many sets it made: 2 sets = &times;2, 3 sets = &times;3, and so on. Chain reactions count.</td></tr>\n</table>\n<p class=\"howto-ex\">Example: you drop a card that makes a set with 4 different features (4), it clears a face-down card next to it (+5), and the falling cards make a second set with 2 different (2). That's 4 + 5 + 2 = 11, &times; 2 sets = <b>22 points</b>.</p>\n<h4>Levels and the deck</h4>\n<p>Every 10 sets you go up a level and cards fall a bit faster (with No falling, they wait for you). Cleared cards go to the discard pile. When the deck runs out, the discards are shuffled in as a new deck, so the game goes on until the stack reaches the top.</p>\n<p><b>Ben cards</b> (option, on to start): from level 2, now and then a Ben card comes along instead of a real card. It falls face down, can't be flipped, and clears like any face-down card (+5) when it touches a set. They come a bit more often at higher levels. <b>Speed up every level</b> can be turned off to keep the starting speed.</p>\n<h4>Keyboard</h4>\n<p>&#9664; &#9654; move, &#9660; drop, &#9650; flip, Space pauses.</p>", "slots": "<h3>Set Slots: how to play</h3>\n<p>Pick a bet (1, 2 or 5 credits) and press <b>Spin</b>. Each spin costs your bet. The pay table next to the reels shows what each result pays at your current bet.</p>\n<p><b>3-card machine:</b> three cards come up. If they make a set, you win more the more features are different. Near misses (3 of 4 features right) pay a little.</p>\n<p><b>3x3 machine:</b> every row, column and diagonal (8 lines) that makes a set pays.</p>\n<p><b>Wild Bens:</b> a Ben card stands in for whatever card would complete the set. Three Bens is the jackpot.</p>\n<p>Three Bens is the <b>JACKPOT</b>. A set with all 4 features different on a 5 bet is a <b>BIG WIN</b>. Run out of credits and you can tap <b>+ Buy in</b> for more. Cash out whenever you like.</p>", "son": "<h3>Set or Not: how to play</h3>\n<p>Three cards appear. Press <b>SET</b> if they make a set, or <b>NOT</b> if they don't, as fast as you can.</p>\n<p>Each right answer scores 1 point and the next hand comes straight away. A wrong answer shows you why and uses up one of your mistakes.</p>\n<p>The game ends when time runs out or you've used all your mistakes. <b>Fakes:</b> Easy fakes are random cards, Tricky fakes are one feature away from a real set, and Mixed is a bit of both.</p><p><b>Speed bonus</b> (an option): a right answer within 3 seconds earns up to 1 more point, the faster the more, counted to the hundredth of a second. <b>Wrong guess penalty</b> (an option): a wrong answer costs 1 point.</p><h4>Keyboard</h4><p>&#9654; Right arrow = SET, &#9664; Left arrow = NOT (same sides as the buttons and swipes).</p>"};
   // Fills in the how-to texts that are built at run time (safe to call more than once).
@@ -3950,13 +4046,17 @@ window.onerror = function (msg, src, line) {
         '<p>Look for a set before you draw: the game doesn\'t point it out. No set? Four cards that share a feature are one card from a flush, and for any two cards there is exactly one card that completes their set.</p>' +
         '<p><b>The odds:</b> about 1 hand in 3 wins something when you choose well. With perfect choices the game pays back about 97% over time, so the house keeps a small edge, a bit like Rouleset with the Ben pocket.</p>' +
         '<p><b>Ben\'s advice</b> (option): Ben works out the exact odds of every way to keep your cards, and puts a green dashed line around the best ones.</p>' + BENCOIN_HELP;
+      HOWTO.keno = '<h3>Keset: how to play</h3><p>Keno with SET cards. All <b>81 cards</b> are on the board.</p><ul><li><b>Pick</b> 1 to 10 cards by tapping them. Tap one again to take it off.</li><li>Choose your bet and tap <b>DRAW</b>: 20 of the 81 cards are drawn. The more of your cards come up, the more you win.</li>' +
+        '<li>If the cards you matched include a <b>set</b>, you also get the <b>set bonus</b>. The game shows what it pays for the cards you picked.</li></ul>' +
+        '<p><b>Quick pick</b> picks for you: as many cards as you have now, or 6 if you have none. With three or more there is always a set in them. Your cards stay for the next draw. In a hurry? Tap <b>SKIP</b>, or the board, to see the result right away.</p>' +
+        '<h4>What it pays</h4>' + knPayTable() + '<p>No choice of cards beats the odds: sets that are easier to match pay a smaller bonus. Sets you match here don\'t go in your Sets found, because you choose the cards yourself.</p>' + BENCOIN_HELP;
       HOWTO.roul = '<h3>Rouleset: how to play</h3><p>SET roulette with <b>three wheels</b>, each holding all 81 cards (and a Ben pocket, unless you turn it off). You bet on one board, then all three wheels spin.</p>' +
         '<p><b>Placing chips:</b> pick a chip (1, 2 or 5) and tap the board. You can put down up to <b>10 chips</b> a spin (the <b>Table limit</b> option makes it 25, or no limit). Tap the middle of a card to bet on that card, the edge between two cards for a <b>split</b> (both cards), or the corner where four cards meet for a <b>corner</b>. Tap a row\'s shape on the left for the whole <b>row</b>, or a column\'s shading swatch at the top for the whole <b>column</b>. The big <b>1 2 3</b> on the left and the <b>colour</b> bars on top cover 27 cards each, and so do the shape and shading buttons under the board. The <b>set bets</b> under that win when the three wheel cards make a set. <b>Pair</b> wins when two (or all three) wheels stop on the same card, and <b>3 of a kind</b> when all three do. Bens count for both: two Bens are a pair. The <b>&#10006; chip</b> button takes chips off: with it picked, each tap on a bet removes one chip from it. Undo takes your last chip back; Clear takes them all. Small screen? Tap the <b>&#128269;</b> in the board\'s top corner, then tap where you want to bet: the board zooms in there. Tap it again to zoom out. Tap any <b>wheel</b> between spins to see the spin history. <b>Hold SPIN</b> to start auto spin: it spins the same bets again after a short look at each result. Tap <b>STOP</b> to end it.</p>' +
         '<p><b>Three wheels, one bet:</b> every chip plays on all three wheels and is paid for <b>each wheel</b> that lands on one of its cards. A chip on a single card pays 27 per wheel, so if two wheels stop on it you get 54.</p>' +
         '<p>Your chips stay on the board after a spin: tap <b>SPIN</b> again to play the same bets, or change them first.</p>' + rlPayTable() +
         '<p><b>Ben pocket</b> (option, on to start): like the green zero in roulette, each wheel also has a Ben. A wheel on Ben pays only chips on Ben, and that spin can\'t make a set. Two Bens do count as a <b>Pair</b>, and three as <b>3 of a kind</b>. That small edge is the house\'s. With it off, every bet pays back exactly what it costs over time, so luck decides.</p>' + BENCOIN_HELP;
       if (HOWTO.slots.indexOf('No limit') < 0) HOWTO.slots += '<h4>Bet limit</h4><p>Bets are 1, 2 or 5 to start. Set the <b>Bet limit</b> option to <b>No limit</b> and the chips (1, 5, 25 and 100) add up instead: each tap adds that chip to your bet, as high as your credits can cover. <b>Clear</b> takes the bet back to nothing. Your bet stays for the next spin.</p>';
-      ['poker', 'slots', 'ride', 'roul'].forEach(function (m) { if (HOWTO[m] && HOWTO[m].indexOf('Your score') < 0) HOWTO[m] += '<h4>Your score</h4><p>Your score is what you won: what you cashed out minus everything you bought in (your first buy-in plus any more). Cash out 150 after buying in 100 and you scored 50. A losing session scores below zero.</p>'; });
+      ['poker', 'slots', 'ride', 'roul', 'keno'].forEach(function (m) { if (HOWTO[m] && HOWTO[m].indexOf('Your score') < 0) HOWTO[m] += '<h4>Your score</h4><p>Your score is what you won: what you cashed out minus everything you bought in (your first buy-in plus any more). Cash out 150 after buying in 100 and you scored 50. A losing session scores below zero.</p>'; });
   }
   function openSetup(mode) {
     if (betaHidden(mode)) { showScreen('menu'); return; }
@@ -3990,7 +4090,7 @@ window.onerror = function (msg, src, line) {
       if (o.trial && !betaOn()) return;   // options still on trial show only for the trial players (BETA_WHO)
       var div = document.createElement('div'); div.className = 'opt' + (o.long ? ' opt-long' : '');
       div.innerHTML = '<div class="label">' + o.label + '</div><div class="seg"></div>' + (o.help ? '<div class="help">' + o.help + '</div>' : '');
-      if (o === SOUND && (mode === 'poker' || mode === 'slots' || mode === 'roul' || mode === 'ride')) div.querySelector('.help').textContent = 'Sound effects for this game. You can change this with the speaker button while you play too.';
+      if (o === SOUND && (mode === 'poker' || mode === 'slots' || mode === 'roul' || mode === 'keno' || mode === 'ride')) div.querySelector('.help').textContent = 'Sound effects for this game. You can change this with the speaker button while you play too.';
       var seg = div.querySelector('.seg');
       (o.order || o.choices.map(function (c, n) { return n; })).forEach(function (idx) {
         var ch = o.choices[idx], b = document.createElement('button');
@@ -5122,7 +5222,7 @@ window.onerror = function (msg, src, line) {
     if (game.paused && PAUSABLE[game.mode]) pauseResume();   // ended from the pause screen: the paused time doesn't count
     game.quitEarly = quit === true || title === 'Game ended';   // the End button (Cash out in Slots / Set It Ride is their normal finish)
     // Score = winnings for the session: cashed out minus everything bought in (user, 2026-12-08; was cashed out minus extra buy-ins).
-    if (game.mode === 'poker' || game.mode === 'slots' || game.mode === 'ride' || game.mode === 'roul') game.points = game.credits - game.bought;
+    if (game.mode === 'poker' || game.mode === 'slots' || game.mode === 'ride' || game.mode === 'roul' || game.mode === 'keno') game.points = game.credits - game.bought;
     if (!game.quitEarly && { classic: 1, sheet: 1, build: 1, memory: 1 }[game.mode]) Sfx.play('solved');   // played to the end
     game.over = true;
     pauseHide();
@@ -5313,6 +5413,16 @@ window.onerror = function (msg, src, line) {
       rows.push(['Biggest win', game.bestWin]);
       if (game.opt.advice && game.advCalls) rows.push(['Followed Ben\'s advice', game.advFollowed + ' of ' + game.advCalls + ' hands']);
       rows.push(['Time', fmtTime(ms)]);
+    } else if (game.mode === 'keno') {
+      rows.push(['Most credits', game.peak]);
+      rows.push(['Draws', game.spins]);
+      rows.push(['Draws won', game.wins]);
+      rows.push(['Credits bet', game.staked]);
+      rows.push(['Paid back', game.won]);
+      rows.push(['Cards matched', game.matched + (game.bestHits ? ' (most in one draw: ' + game.bestHits + ')' : '')]);
+      rows.push(['Set bonuses', game.setsHit + (game.setsHit ? ' (+' + game.bonusWon + ')' : '')]);
+      rows.push(['Biggest win', game.bestWin]);
+      rows.push(['Time', fmtTime(ms)]);
     } else if (game.mode === 'roul') {
       rows.push(['Most credits', game.peak]);
       rows.push(['Spins', game.spins]);
@@ -5395,7 +5505,7 @@ window.onerror = function (msg, src, line) {
     }
     if (game.pauses || game.resumes) rows.push(['Paused', (game.pauses || 0) + ' time' + (game.pauses === 1 ? '' : 's') +
       (game.resumes ? ' (saved and picked up later ' + (game.resumes === 1 ? 'once' : game.resumes + ' times') + ')' : '')]);
-    if (game.mode === 'poker' || game.mode === 'slots' || game.mode === 'ride' || game.mode === 'roul') {
+    if (game.mode === 'poker' || game.mode === 'slots' || game.mode === 'ride' || game.mode === 'roul' || game.mode === 'keno') {
       var net = game.credits - game.bought;
       rows.unshift(['Bought in', game.bought + (game.opt.coins === true ? ' BenCoins' : ' credits')]);
       rows.unshift(['Cashed out', game.credits]);
@@ -5634,7 +5744,7 @@ window.onerror = function (msg, src, line) {
   function startMode(mode) {
     if (betaHidden(mode)) { showScreen('menu'); return; }
     var opt = settingsFor(mode);
-    if ((mode === 'poker' || mode === 'slots' || mode === 'ride' || mode === 'roul') && onlineOn && me && !opt.coins) {   // signed in: bet your BenCoins
+    if ((mode === 'poker' || mode === 'slots' || mode === 'ride' || mode === 'roul' || mode === 'keno') && onlineOn && me && !opt.coins) {   // signed in: bet your BenCoins
       rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
         if (ok && r && r.coins != null) {
           var o2 = {}; for (var k in opt) o2[k] = opt[k];
@@ -5694,6 +5804,7 @@ window.onerror = function (msg, src, line) {
     else if (mode === 'slots') startSlots(opt);
     else if (mode === 'poker') startPoker(opt);
     else if (mode === 'roul') startRoul(opt);
+    else if (mode === 'keno') startKeno(opt);
     else if (mode === 'ride') startRide(opt);
     else if (mode === 'son') startSon(opt);
     else if (mode === 'whack') startWhack(opt);
@@ -7000,6 +7111,210 @@ window.onerror = function (msg, src, line) {
   }
   $('pk-go').onclick = pkGo;
   window.addEventListener('resize', function () { if (game && game.mode === 'poker' && !game.over) pkSize(); });
+
+  // ---------- Keset (user 2026-12-28): keno with the 81 SET cards. Pick 1 to 10 cards, 20 are drawn, get paid for the matches. ----------
+  // The odds decide the pays: KN_PAY[picks][matches] is the pay per credit bet. Three or more picks return about 80% over time.
+  // The set bonus (your matched cards hold a set) returns up to KN_BONUS (16%) more: it pays floor(bet x 16% / chance), with the exact
+  // chance for the cards picked, so sets that come easily pay less. No choice of cards can therefore return more than its
+  // table + 16%, about 96%, so nobody can gain BenCoins steadily (checked in /mnt/project-files/setgame/keno/odds.js). One and
+  // two picks can't make a set, so their tables return more themselves (98.8% and 96.3%).
+  // Matched sets don't join "Sets found": players choose the cards here, so Most Wanted bounties could be picked on purpose.
+  var KN_PAY = [null, { 1: 4 }, { 1: 1, 2: 10 }, { 2: 3, 3: 29 }, { 2: 1, 3: 6, 4: 115 }, { 3: 4, 4: 20, 5: 400 }, { 3: 2, 4: 8, 5: 55, 6: 1400 },
+    { 3: 1, 4: 4, 5: 20, 6: 150, 7: 7000 }, { 4: 3, 5: 11, 6: 80, 7: 800, 8: 20000 }, { 4: 1, 5: 6, 6: 40, 7: 250, 8: 4000, 9: 50000 },
+    { 0: 3, 5: 3, 6: 15, 7: 100, 8: 1000, 9: 10000, 10: 100000 }];
+  var KN_MAX = 10, KN_DRAW = 20, KN_BONUS = 0.1604, KN_STEP = 140, knTimer = null;
+  function knChoose(n, r) { if (r < 0 || r > n) return 0; var x = 1; for (var i = 1; i <= r; i++) x = x * (n - r + i) / i; return x; }
+  function knCards(l) { return l.map(rlCard); }
+  function knSets(picks) { return C.findSets(knCards(picks)); }        // triples of places in the list
+  // The exact chance that the matched cards hold a set: every group of picks that holds one, times the chance that just that group is drawn.
+  function knChance(picks) {
+    var k = picks.length, ms = knSets(picks).map(function (t) { return 1 << t[0] | 1 << t[1] | 1 << t[2]; }), p = 0, m, i, h, q;
+    if (!ms.length) return 0;
+    for (m = 7; m < 1 << k; m++) {
+      for (i = 0; i < ms.length && (m & ms[i]) !== ms[i]; i++);
+      if (i === ms.length) continue;
+      for (h = 0, q = m; q; q &= q - 1) h++;
+      p += knChoose(81 - k, KN_DRAW - h);
+    }
+    return p / knChoose(81, KN_DRAW);
+  }
+  function knBonus(picks, bet) { var p = knChance(picks); return p ? Math.floor(bet * KN_BONUS / p) : 0; }
+  function startKeno(opt) {
+    clearTimeout(knTimer);
+    game = { mode: 'keno', opt: opt, start: Date.now(), over: false, points: opt.credits, credits: opt.credits, bought: opt.credits, wallet: opt.wallet,
+      bet: opt.limit === 0 ? 0 : 1, picks: [], drawn: null, shown: 0, spinning: false, done: false,
+      spins: 0, staked: 0, won: 0, matched: 0, wins: 0, setsHit: 0, bonusWon: 0, bestWin: 0, bestHits: 0, peak: opt.credits,
+      helps: 0, penalty: 0, noStreak: true, maxPoints: 0, log: [] };
+    bar('keno', casinoStats(opt).concat([['Draws', 'st-spins', 0]]), sfxBarBtn('keno', 'btn-knsnd').concat([['btn-knpay', 'Pays'], ['btn-buy', '+ Buy in'], ['btn-knend', 'Cash out']]));
+    var wait = function (fn) { return function () { if (game.spinning) toast('keno', 'Wait for the draw to finish', 'bad', 1200); else fn(); }; };
+    $('btn-buy').onclick = wait(casinoBuyIn);
+    $('btn-knend').onclick = wait(function () { Sfx.play('coins'); endGame('Cashed out'); });
+    $('btn-knpay').onclick = function () { $('howto-body').innerHTML = '<h3>Keset pays</h3>' + knPayTable(); $('howto').classList.add('show'); };
+    var nl = noLimit();
+    $('kn-bets').innerHTML = (nl ? NL_CHIPS : [1, 2, 5]).map(function (v) { return '<button class="kn-bet' + (nl ? ' nl-chip ' + chipCls(v) : '') + '" data-v="' + v + '">' + v + '</button>'; }).join('') +
+      (nl ? '<button class="kn-bet kn-betx" data-v="0" title="Clear the bet">&#10006;</button>' : '');
+    $('kn-win').className = 'slot-win'; $('kn-jackpot').className = 'slot-jackpot';
+    sfxBarSetup('keno-sound');
+    showScreen('keno');
+    $('kn-board').innerHTML = '';
+    knSize();
+    knSay('Tap 1 to 10 cards, then <b>DRAW</b>.');
+  }
+  function knSay(t) { $('kn-say').innerHTML = '<div>' + t + '</div>'; }
+  function knBoard() {
+    var wide = game.knWide, h = '';
+    for (var i = 0; i < 81; i++) h += '<div class="kn-cell r' + Math.floor(i / 9) % 3 + ' c' + i % 9 % 3 + '" data-i="' + i + '">' + (wide ? C.cardSVGWide(rlCard(i)) : C.cardSVG(rlCard(i))) + '</div>';
+    $('kn-board').innerHTML = h;
+  }
+  function knLive() { return !!(game && game.mode === 'keno' && !game.over); }
+  // A new bet or new cards after a draw: the last draw's marks go away.
+  function knClearDraw() {
+    if (!game.drawn) return;
+    game.drawn = null; game.shown = 0; game.done = false;
+    knSay(game.picks.length ? 'Same cards? Tap <b>DRAW</b>.' : 'Tap 1 to 10 cards, then <b>DRAW</b>.');
+  }
+  function knPick(i) {
+    if (!knLive()) return;
+    if (game.spinning) { knSkip(); return; }
+    var at = game.picks.indexOf(i);
+    if (at < 0 && game.picks.length >= KN_MAX) { toast('keno', 'That\'s all 10. Tap a picked card to take it off.', 'bad', 1600); return; }
+    knClearDraw();
+    if (at >= 0) { game.picks.splice(at, 1); Sfx.play('untap'); } else { game.picks.push(i); Sfx.play('tap'); }
+    knSay(game.picks.length ? '<b>' + game.picks.length + '</b> of 10 cards picked.' : 'Tap 1 to 10 cards, then <b>DRAW</b>.');
+    knRender();
+  }
+  // Quick pick: as many cards as you have picked (6 to start with). Three or more always hold a set, so the bonus is on.
+  function knQuick() {
+    if (!knLive() || game.spinning) return;
+    knClearDraw();
+    var n = game.picks.length || 6, l = [], x;
+    while (l.length < n) {
+      x = l.length === 2 ? rlIdx(C.third(rlCard(l[0]), rlCard(l[1]))) : Math.floor(Math.random() * 81);
+      if (l.indexOf(x) < 0) l.push(x);
+    }
+    game.picks = l; Sfx.play('cards', 4);
+    knSay('<b>' + n + '</b> card' + (n === 1 ? '' : 's') + ' picked for you' + (n > 2 ? ', with a set in them' : '') + '.');
+    knRender();
+  }
+  function knBet(v) {
+    if (!knLive() || game.spinning) return;
+    if (!noLimit()) game.bet = v;
+    else if (!v) game.bet = 0;
+    else if (game.bet + v > game.credits) { toast('keno', 'Not enough credits for another ' + v, 'bad', 1400); return; }
+    else game.bet += v;
+    knClearDraw();
+    Sfx.play(v ? 'chip' : 'unchip'); knRender();
+  }
+  function knHits() { return game.drawn ? game.picks.filter(function (i) { var at = game.drawn.indexOf(i); return at >= 0 && at < game.shown; }) : []; }
+  function knRender() {
+    if (!game || game.mode !== 'keno') return;
+    var P = game.picks, k = P.length, seen = game.drawn ? game.drawn.slice(0, game.shown) : [], hits = knHits(), inSet = {}, sets = knSets(P);
+    // Sets among the matched cards glow, on the board and in the row of picks.
+    knSets(hits).forEach(function (t) { t.forEach(function (j) { inSet[hits[j]] = 1; }); });
+    [].forEach.call($('kn-board').children, function (el, i) {
+      var p = P.indexOf(i) >= 0, d = seen.indexOf(i) >= 0;
+      el.className = el.className.replace(/ (pick|drawn|hit|inset|miss)\b/g, '') + (p ? ' pick' : '') + (d ? ' drawn' : '') + (p && d ? ' hit' : '') + (inSet[i] ? ' inset' : '') + (p && !d && game.done ? ' miss' : '');
+    });
+    var h = '';
+    for (var i = 0; i < KN_MAX; i++) {
+      var c = P[i], on = c != null && hits.indexOf(c) >= 0;
+      h += '<div class="kn-slot' + (c == null ? ' empty' : '') + (on ? ' hit' : '') + (c != null && inSet[c] ? ' inset' : '') + (c != null && !on && game.done ? ' miss' : '') + '"' + (c == null ? '' : ' data-i="' + c + '"') + '>' + (c == null ? '' : C.cardSVG(rlCard(c))) + '</div>';
+    }
+    $('kn-picks').innerHTML = h;
+    var pay = KN_PAY[k], bet = game.bet || 1, won = game.done ? hits.length : -1;
+    $('kn-pays').innerHTML = !k ? '<div class="kn-none">What each number of matches pays shows here.</div>' :
+      Object.keys(pay).map(function (m) { return '<div class="kn-pay' + (+m === won ? ' on' : '') + '"><span>' + (m === '0' ? 'none' : m + ' of ' + k) + '</span><b>' + knPayNum(pay[m] * bet) + '</b></div>'; }).join('');
+    var bonus = sets.length ? knBonus(P, bet) : 0;
+    $('kn-bonus').className = 'kn-bonus' + (bonus ? ' ready' : '') + (Object.keys(inSet).length ? ' won' : '');
+    $('kn-bonus').innerHTML = k < 3 ? 'Set bonus: pick 3 or more cards, with a set in them' : !sets.length ? 'Set bonus is off: no set in your cards yet' :
+      'Set bonus <b>+' + knNum(bonus) + '</b> if a set is drawn <small>(' + sets.length + ' set' + (sets.length === 1 ? '' : 's') + ' in your cards)</small>';
+    [].forEach.call(document.querySelectorAll('.kn-bet'), function (b) { b.classList.toggle('on', !noLimit() && +b.getAttribute('data-v') === game.bet); b.disabled = game.spinning; });
+    $('kn-betlbl').innerHTML = 'Bet' + (noLimit() ? ' <b>' + knNum(game.bet) + '</b>' : '');
+    $('kn-quick').disabled = game.spinning; $('kn-clear').disabled = game.spinning || !k;
+    $('kn-go').textContent = game.spinning ? 'SKIP' : 'DRAW';
+    $('kn-go').disabled = !game.spinning && (!k || !game.bet || game.bet > game.credits);
+  }
+  function knPayNum(n) { return !game.knShort || n < 10000 ? knNum(n) : n < 1e6 ? knNum(Math.floor(n / 100) / 10) + 'K' : knNum(Math.floor(n / 1e5) / 10) + 'M'; }   // 7 pays side by side need short numbers
+  function knNum(n) { return n.toLocaleString('en-US'); }
+  function knDraw() {
+    if (!knLive()) return;
+    if (game.spinning) { knSkip(); return; }
+    if (!game.picks.length) { toast('keno', 'Pick 1 to 10 cards first', 'bad', 1400); return; }
+    if (!game.bet) { toast('keno', 'Tap the chips to place a bet first', 'bad', 1400); return; }
+    if (game.bet > game.credits) { toast('keno', 'Not enough credits for that bet', 'bad', 1400); return; }
+    var deck = [], i, j, x;
+    for (i = 0; i < 81; i++) deck.push(i);
+    for (i = 0; i < KN_DRAW; i++) { j = i + Math.floor(C.rng() * (81 - i)); x = deck[i]; deck[i] = deck[j]; deck[j] = x; }
+    game.drawn = deck.slice(0, KN_DRAW); game.shown = 0; game.done = false; game.spinning = true;
+    game.spins++; game.credits -= game.bet; game.points = game.credits; game.staked += game.bet;
+    setStat('st-cred', game.credits); setStat('st-spins', game.spins);
+    $('kn-win').className = 'slot-win';
+    Sfx.play('launch');
+    knSay('Drawing 20 cards&hellip;');
+    knRender();
+    knTimer = setTimeout(knNext, 350);
+  }
+  function knNext() {
+    if (!knLive() || !game.spinning) return;
+    var c = game.drawn[game.shown++], hit = game.picks.indexOf(c) >= 0, n = knHits().length;
+    Sfx.play(hit ? 'pick' : 'reel', hit ? (n - 1) % 3 + 1 : 0);
+    knSay('Card <b>' + game.shown + '</b> of 20 &middot; <b>' + n + '</b> match' + (n === 1 ? '' : 'es'));
+    knRender();
+    knTimer = setTimeout(game.shown < KN_DRAW ? knNext : knSettle, game.shown < KN_DRAW ? hit ? KN_STEP * 2 : KN_STEP : 350);
+  }
+  function knSkip() { clearTimeout(knTimer); game.shown = KN_DRAW; knSettle(); }
+  function knSettle() {
+    if (!knLive() || !game.spinning) return;
+    var P = game.picks, hits = knHits(), n = hits.length, sets = knSets(hits).length;
+    var base = (KN_PAY[P.length][n] || 0) * game.bet, bonus = sets ? knBonus(P, game.bet) : 0, win = base + bonus;
+    game.spinning = false; game.done = true;
+    game.credits += win; game.points = game.credits; game.won += win; game.matched += n;
+    if (win) game.wins++;
+    if (sets) { game.setsHit++; game.bonusWon += bonus; }
+    if (n > game.bestHits) game.bestHits = n;
+    if (game.credits > game.peak) game.peak = game.credits;
+    if (win > game.bestWin) game.bestWin = win;
+    setStat('st-cred', game.credits);
+    game.log.push({ n: game.spins, k: P.slice(), d: game.drawn.slice(), hits: n, sets: sets, bet: game.bet, bonus: bonus, win: win, credits: game.credits });
+    knRender();
+    knSay((sets ? '&#127881; <b>SET!</b> ' : '') + '<b>' + n + '</b> of ' + P.length + ' matched' + (win ? ': <b class="kn-plus">+' + knNum(win) + '</b>' + (bonus && base ? ' <small>(' + knNum(base) + ' + set bonus ' + knNum(bonus) + ')</small>' : bonus ? ' <small>(set bonus)</small>' : '') : '. No win'));
+    var party = win >= 50 * game.bet;
+    if (win) { var w = $('kn-win'); w.innerHTML = '<span>WIN</span> +' + knNum(win); void w.offsetWidth; w.className = 'slot-win show' + (win >= 20 * game.bet ? ' big' : ''); }
+    slotsSound(win, sets ? 2 : 0, party, game.bet);
+    if (party) slotsJackpot(knNum(win), 'kn-jackpot', 'BIG WIN!');
+    if (game.credits < 1) setTimeout(casinoBroke, 1300);
+  }
+  function knPayTable() {
+    var h = '<p>For each credit you bet. It depends on how many cards you pick and how many of them are drawn.</p><table class="howto-table kn-table"><tr><th>Picks</th><th>Matches and pays</th><th>Best, 1 in</th></tr>';
+    for (var k = 1; k <= KN_MAX; k++) h += '<tr><td>' + k + '</td><td>' + Object.keys(KN_PAY[k]).map(function (m) { return '<span>' + (m === '0' ? 'none' : m) + ': <b>' + knNum(KN_PAY[k][m]) + '</b></span>'; }).join(' ') + '</td><td>' + knOdds(1 / (knChoose(81 - k, KN_DRAW - k) / knChoose(81, KN_DRAW))) + '</td></tr>';
+    return h + '</table><p><b>Set bonus:</b> if the cards you matched include a set, you get a bonus as well. One set in your cards pays 12 per credit, and comes in about 1 draw in 75. With more sets in your cards the bonus comes more often and pays less, so it is worth about the same either way.</p>' +
+      '<p class="small">Pays include your bet, so "1" gives it back. Bonuses are rounded down to whole credits. Over time Keset pays back up to 96 of every 100 credits when there is a set in your cards (99 with one card, 96 with two), and about 80 when you pick three or more cards with no set in them.</p>';
+  }
+  function knOdds(x) { return x < 10 ? x.toFixed(1) : knNum(Math.round(x)); }
+  // The board gets the biggest cells that fit; the picks, pays and buttons go under it, or beside it on a wide screen.
+  function knSize() {
+    if (!game || game.mode !== 'keno') return;
+    var a = $('kn-area'), W = a.clientWidth, H = a.clientHeight, land = W > H * 1.05, cw, ch;
+    game.knShort = !land || window.innerHeight <= 500;
+    a.classList.toggle('kn-land', land); a.classList.toggle('nl', noLimit());
+    knRender();   // the parts under the board need their contents before they are measured
+    if (land) { var side = Math.max(250, Math.min(400, W * 0.32)); a.style.setProperty('--knSide', Math.floor(side) + 'px'); cw = (W - side - 40) / 9; ch = (H - 24) / 9; }
+    else { a.style.setProperty('--knSide', '100%'); cw = (W - 20) / 9; ch = (H - $('kn-side').offsetHeight - 26) / 9; }
+    ch = Math.max(24, ch); cw = Math.min(cw, ch * 1.6); ch = Math.min(ch, cw * 1.6);
+    a.style.setProperty('--knW', Math.floor(cw) + 'px'); a.style.setProperty('--knH', Math.floor(ch) + 'px');
+    var wide = cw > ch * 0.95;
+    if (wide !== game.knWide || !$('kn-board').children.length) { game.knWide = wide; knBoard(); }
+    knRender();
+  }
+  (function () {
+    var tap = function (e) { var el = e.target.closest('[data-i]'); if (el) knPick(+el.getAttribute('data-i')); else if (knLive() && game.spinning) knSkip(); };
+    $('kn-board').onclick = tap; $('kn-picks').onclick = tap;
+    $('kn-bets').onclick = function (e) { var b = e.target.closest('.kn-bet'); if (b) knBet(+b.getAttribute('data-v')); };
+    $('kn-quick').onclick = knQuick;
+    $('kn-clear').onclick = function () { if (!knLive() || game.spinning) return; knClearDraw(); game.picks = []; Sfx.play('untap'); knSay('Tap 1 to 10 cards, then <b>DRAW</b>.'); knRender(); };
+    $('kn-go').onclick = knDraw;
+    window.addEventListener('resize', function () { if (knLive()) knSize(); });
+  })();
 
   // ---------- Rouleset (user 2026-12-19): SET roulette. 3 wheels of 81 cards, one betting board, up to 10 chips a spin. ----------
   // Every chip covers all 3 wheels and pays its rate for EACH wheel that lands on one of its cards. The rate is
@@ -12628,6 +12943,10 @@ window.onerror = function (msg, src, line) {
         ['Hands', 'totHands'], ['Hands won', 'totWon'], ['Sets', 'totSets'], ['Two-set hands', 'totDoubles'], ['Jackpots', 'totJacks']],
       extra: function () { var n = game.credits - game.bought; return { peak: game.peak, bestWin: game.bestWin, bestNet: n, totNet: n, totHands: game.handsPlayed, totWon: game.handsWon, totSets: game.setsHit,
         totDoubles: game.doubles, totJacks: game.jackpots, totFlushes: game.flushes, staked: game.staked, paid: game.won, swapped: game.swapped, byType: game.byType, advice: !!game.opt.advice, advCalls: game.advCalls, advFollowed: game.advFollowed }; } },
+    keno: { cols: [['Best winnings', 'best', '+'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Total won / lost', 'totNet', '+'],
+        ['Draws', 'totDraws'], ['Draws won', 'totDrawsWon'], ['Set bonuses', 'totBonuses']],
+      extra: function () { var n = game.credits - game.bought; return { peak: game.peak, bestWin: game.bestWin, bestNet: n, totNet: n, totDraws: game.spins,
+        totDrawsWon: game.wins, totBonuses: game.setsHit, staked: game.staked, paid: game.won, matched: game.matched, bestHits: game.bestHits, bonusWon: game.bonusWon }; } },
     roul: { cols: [['Best winnings', 'best', '+'], ['Highest', 'peak'], ['Biggest win', 'bestWin'], ['Total won / lost', 'totNet', '+'],
         ['Spins', 'totSpins'], ['Sets on the wheels', 'totSets'], ['Set bets won', 'totSetWins']],
       extra: function () { var n = game.credits - game.bought; return { peak: game.peak, bestWin: game.bestWin, bestNet: n, totNet: n, totSpins: game.spins,
@@ -12791,6 +13110,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'slots' && o.wild) parts.push('wild Bens');
     if (mode === 'slots' && o.limit === 0) parts.push('no bet limit');
     if (mode === 'poker') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.advice ? 'Ben\'s advice' : '', o.limit === 0 ? 'no bet limit' : '');
+    if (mode === 'keno') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.limit === 0 ? 'no bet limit' : '');
     if (mode === 'roul') parts.push(o.coins === true ? 'BenCoins buy-in ' + (o.buyin || o.credits) : o.credits + ' credits', o.ben === false ? 'no Ben pocket' : '', o.limit === 25 ? '25-chip limit' : o.limit === 0 ? 'no chip limit' : '');
     if (mode === 'son') parts.push(o.secs + 's', o.lives ? o.lives + ' mistakes' : 'no limit', { random: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes');
     if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
@@ -13186,7 +13506,7 @@ window.onerror = function (msg, src, line) {
     $('players-title').textContent = me ? 'Hi, ' + me.name + '!' : 'Who are you?';
     showScreen('players');
     var h = '';
-    if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="coin-line pts-line" id="on-points">&#11088; &hellip; points</p><p class="pl-note">Your games are saved to the leaderboard. This device remembers you. Set Slots, Set It Ride, Set Poker and Rouleset bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
+    if (me) h += '<p class="coin-line" id="on-coins">&#128176; &hellip; BenCoins</p><p class="coin-line pts-line" id="on-points">&#11088; &hellip; points</p><p class="pl-note">Your games are saved to the leaderboard. This device remembers you. Set Slots, Set It Ride, Set Poker, Rouleset and Keset bet your BenCoins; 100 more arrive every midnight. <button id="on-coinhelp" class="link-btn">What are BenCoins?</button></p>' +
       '<div class="learn-end"><button id="on-boards" class="primary">&#127942; Leaderboards</button> <button id="on-stats" class="primary">&#128202; Stats</button> <button id="on-replays">&#127916; Saved games</button> <button id="on-shelf">&#127942; Trophy shelf</button> <button id="on-coinlog">&#129534; BenCoin history</button> <button id="on-paused">&#10074;&#10074; Paused games' + (pausedList.length ? ' (' + pausedList.length + ')' : '') + '</button> <button id="on-link">&#128279; Personal link</button> <button id="on-switch">Switch player</button> <button id="on-news">&#128227; What&#39;s new</button> <button id="on-pin">Change PIN</button> <button id="on-out">Sign out</button></div>' +
       '<label class="pl-note rem-line"><input type="checkbox" id="on-remember"> Remember my game settings (off: games start at the default settings)</label>' +
       palettePicker() +
@@ -13494,7 +13814,7 @@ window.onerror = function (msg, src, line) {
       var tabs = lbOrder().map(function (k) { return MODES[k].title; }); Object.keys(modes).forEach(function (t) { if (tabs.indexOf(t) < 0) tabs.push(t); });
       var h = '<div class="lb-tabs"><button class="lb-tab' + (mode ? '' : ' on') + '" data-m="">All games</button>' +
         tabs.map(function (t) { return modes[t] ? '<button class="lb-tab' + (mode === t ? ' on' : '') + '" data-m="' + esc(t) + '">' + esc(t) + '</button>' : ''; }).join('') + '</div>';
-      h += '<p class="pl-note">' + (mode ? 'Every point scored in ' + esc(mode) + ', added up over all your games.' : 'Every point from every game you have played, added up. Set Slots, Set It Ride, Set Poker and Rouleset don\'t count: they score in BenCoins.') + '</p>';
+      h += '<p class="pl-note">' + (mode ? 'Every point scored in ' + esc(mode) + ', added up over all your games.' : 'Every point from every game you have played, added up. Set Slots, Set It Ride, Set Poker, Rouleset and Keset don\'t count: they score in BenCoins.') + '</p>';
       h += !list.length ? '<p>No points yet. Go play!</p>' :
         '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Points</th><th>Games</th><th>Per game</th></tr>' + list.map(function (r, i) {
           return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + tieMedal(list, i, 'points') + '</td><td>' + nameLink(r.name) + '</td><td>' + fmtPts(r.points) + '</td><td>' + r.games + '</td><td>' + (r.points / r.games).toFixed(1) + '</td></tr>'; }).join('') + '</table>';
@@ -13660,7 +13980,7 @@ window.onerror = function (msg, src, line) {
     function draw() {
       if (++got < need) return;
       if (!ov || !list) { $('players-body').innerHTML = '<p>Can\'t reach the leaderboard right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; $('on-back').onclick = back || openBoards; return; }
-      var casino = mode === 'poker' || mode === 'slots' || mode === 'ride' || mode === 'roul', drop = mode === 'drop';
+      var casino = mode === 'poker' || mode === 'slots' || mode === 'ride' || mode === 'roul' || mode === 'keno', drop = mode === 'drop';
       if (srvSort && topBy) ov.top = topBy;
       var h = ovTables(ov, '&#127942; Overall, any options', true);
       if (drop && ovf && (ovf.players || []).length) h += '<h3 class="pl-h3 lb-sep-h">&#128269; Games with the set finder on</h3><p class="pl-note">Kept apart: these scores and sets found don\'t count toward the main Setris boards above.</p>' + ovTables(ovf, 'Overall, set finder', false);
@@ -13834,7 +14154,7 @@ window.onerror = function (msg, src, line) {
   // "[object Object]"). Leaves out what repeats the score or only matters to the game's own sums; the data stays saved.
   var SP_LABEL = { totJacks: 'Jackpots', totFlushes: 'Flushes', swapped: 'Cards swapped', peak: 'Highest credits', totNet: 'Won / lost', bestWin: 'Biggest win', totSpins: 'Spins', totSetWins: 'Set bets won',
     chips: 'Chips bet', staked: 'Credits bet', paid: 'Credits paid out', bens: 'Bens on the wheels', pairs: 'Pairs on the wheels',
-    trips: '3 of a kinds on the wheels', autoSpins: 'Auto spins', byType: 'Sets by points', totHands: 'Hands', totWon: 'Hands won',
+    trips: '3 of a kinds on the wheels', matched: 'Cards matched', bestHits: 'Most matched in one draw', bonusWon: 'Won with set bonuses', autoSpins: 'Auto spins', byType: 'Sets by points', totHands: 'Hands', totWon: 'Hands won',
     totDoubles: 'Double sets', totNears: 'Near misses', advCalls: 'Dealer advice given', advFollowed: 'Advice followed', advRides: 'Let it ride (advised)' };
   var SP_SKIP = { bestNet: 1, carry4: 1, advice: 1 };
   function specialRows(m, sp, score) {
@@ -13992,7 +14312,7 @@ window.onerror = function (msg, src, line) {
     var sp = null;
     try { sp = SPECIAL[game.mode] ? SPECIAL[game.mode].extra() : (STATX[game.mode] ? STATX[game.mode].extra() : null); } catch (e) { sp = null; }
     var pts = game.points;
-    if ((game.mode === 'poker' || game.mode === 'slots' || game.mode === 'ride' || game.mode === 'roul') && game.bought != null) pts = game.credits - game.bought;
+    if ((game.mode === 'poker' || game.mode === 'slots' || game.mode === 'ride' || game.mode === 'roul' || game.mode === 'keno') && game.bought != null) pts = game.credits - game.bought;
     return { p_mode: MODES[game.mode].title + (game.mode === 'drop' && game.opt.finder && game.opt.finder !== 'off' ? ' (set finder)' : ''), p_key: gameKey(game.mode, game.opt), p_score: pts,
       p_extra: { fastest: game.fastest, streak: game.mode === 'drop' ? game.bestCombo : (game.bestStreak || 0), special: sp, more: gameDetail(), end: game.over ? (game.quitEarly ? 'quit' : 'done') : 'left',
         paused: game.pauses || 0, resumed: game.resumes || 0, pausedMs: game.pauseTotal || 0,
@@ -14263,7 +14583,7 @@ window.onerror = function (msg, src, line) {
     if (game.credits > game.peak) game.peak = game.credits;
     setStat('st-cred', game.credits);
     toast(game.mode, 'Bought in for ' + amt + (amt < want ? ' (all you had left)' : '') + '. You have ' + game.credits + ' credits.', 'good', 2200);
-    if (game.mode === 'poker') pkRender(); else if (game.mode === 'slots') slotsBet(noLimit() || game.credits >= game.bet ? game.bet : 1); else if (game.mode === 'roul') rlRender(); else rideRender();
+    if (game.mode === 'poker') pkRender(); else if (game.mode === 'slots') slotsBet(noLimit() || game.credits >= game.bet ? game.bet : 1); else if (game.mode === 'roul') rlRender(); else if (game.mode === 'keno') knRender(); else rideRender();
   }
   function casinoBroke() {
     if (!game || game.over) return;
@@ -14312,7 +14632,7 @@ window.onerror = function (msg, src, line) {
   // ---------- Game recording and replays ----------
   // While a game runs, its screen is snapshotted (card pictures shortened to a code) whenever it changes.
   // Pieces of HTML are stored once in a pool; each frame only keeps what changed since the frame before.
-  var REC_SCREENS = { poker: 1, quarset: 1, bubble: 1, connect: 1, roul: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
+  var REC_SCREENS = { keno: 1, poker: 1, quarset: 1, bubble: 1, connect: 1, roul: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
   function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && !game.net && !betaMode(game.mode) && (!Rec || !Rec.on && !(Rec.cut && Rec.game === game) || Rec.game !== game)) recStart(id); }
   var Rec = { on: false }, recObs = window.MutationObserver ? new MutationObserver(function () {
     if (!Rec.on || Rec.wait) return;
@@ -14626,7 +14946,7 @@ window.onerror = function (msg, src, line) {
         h += '</table>';
         if (!rows.length) h = '<p class="pl-note">No BenCoin history yet.</p>';
         if (rows.length < (r.total || 0)) h += '<p><button id="cl-more">Show older</button></p>';
-        h += '<p class="pl-note small">Each Set Slots, Set It Ride, Set Poker or Rouleset session is one line: what you won or lost. Lines from before Dec 20, 2026 were rebuilt from saved games and bonuses; daily 100s from back then are placed on the days you collected them, and anything that couldn\'t be matched is one &ldquo;earlier changes&rdquo; line.</p>';
+        h += '<p class="pl-note small">Each Set Slots, Set It Ride, Set Poker, Rouleset or Keset session is one line: what you won or lost. Lines from before Dec 20, 2026 were rebuilt from saved games and bonuses; daily 100s from back then are placed on the days you collected them, and anything that couldn\'t be matched is one &ldquo;earlier changes&rdquo; line.</p>';
         box.innerHTML = h;
         if ($('cl-more')) $('cl-more').onclick = function () { this.disabled = true; this.textContent = 'Loading…'; load(); };
       });
@@ -14642,7 +14962,7 @@ window.onerror = function (msg, src, line) {
   }
   function pausedPageDraw() {
     var h = pausedList.length ? '<div class="paused-box pz-page">' + pausedList.map(function (r) { return pauseRowHTML(r, true); }).join('') + '</div>'
-      : '<p class="pl-note">No paused games right now. In any game (except Set Slots, Set It Ride, Set Poker and Rouleset), tap <b>Pause</b>, then <b>Save and finish later</b>.</p>';
+      : '<p class="pl-note">No paused games right now. In any game (except Set Slots, Set It Ride, Set Poker, Rouleset and Keset), tap <b>Pause</b>, then <b>Save and finish later</b>.</p>';
     h += '<p class="pl-note">Paused games are kept for 7 days. For now you can keep one for each game.</p>';
     $('players-body').innerHTML = h + '<div class="learn-end"><button id="pz-back" class="primary">Back</button></div>';
     $('pz-back').onclick = function () { var b = pausedPage; pausedPage = null; b(); };
@@ -14784,7 +15104,7 @@ window.onerror = function (msg, src, line) {
   // A challenge holds a list of games ("legs"), each {mode, title, key, opt, seed}. The app makes one-game
   // challenges for now; the database and this code already handle several (tournament / multi-game later).
   // Tables + functions: online/update29.sql.
-  var CHAL_NO = { poker: 1, slots: 1, ride: 1, roul: 1 };                 // betting games can't be challenges
+  var CHAL_NO = { keno: 1, poker: 1, slots: 1, ride: 1, roul: 1 };                 // betting games can't be challenges
   var CHAL_OWN = ['music', 'fire', 'hands', 'drag', 'fill', 'input', 'tint', 'timer', 'tilt', 'sound'];   // looks only: each player keeps their own
   var chalData = null, chalWaiting = 0, chalSetupPending = false, chalSetupOn = false, chalBack = null, chalEditIdx = -1;
   // Setathlon (user 2026-12-11): a challenge of 2+ games; in each game 1st place gets as many points as there are
