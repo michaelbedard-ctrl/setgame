@@ -2283,6 +2283,17 @@ body.beta-on .mode-btn.beta-only { display: block; }
   .kn-land .kn-bonus { white-space: nowrap; min-height: 1.5em; font-size: 11px; } .kn-land .kn-bonus small { display: none; }
   .kn-land .kn-ctrl { gap: 4px; } .kn-land .kn-ctrl > button { height: 34px; font-size: 12px; } .kn-land .kn-ctrl #kn-go { height: 40px; font-size: 18px; } .kn-bet { width: 34px; height: 34px; font-size: 13px; }
 }
+.mode-btn .freetag { display: inline-block; font-style: normal; font-family: "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 900; letter-spacing: .5px; color: #4a2b00; background: #ffd43b; border-radius: 6px; padding: 1px 7px; vertical-align: 3px; white-space: nowrap; }
+.sk-free::after { content: ''; position: absolute; left: -2px; right: -2px; top: -2px; bottom: -2px; border-radius: 10px; pointer-events: none; opacity: 0; box-shadow: 0 0 14px 2px rgba(255,212,59,.75); animation: skglow 3s ease-in-out infinite; }
+#btn-scratch.sk-free::after { box-shadow: 0 0 0 3px #ffd43b, 0 0 20px 5px rgba(255,212,59,.8); background: rgba(255,212,59,.16); animation-duration: 1.1s; }
+#btn-scratch.sk-free .freetag { animation: skblink 1.1s ease-in-out infinite; }
+@keyframes skglow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes skblink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .sk-free::after, #btn-scratch.sk-free .freetag { animation: none; } .sk-free::after { opacity: .7; } }
+.mode-btn .sk-timer { position: absolute; right: 10px; bottom: 6px; font-style: normal; font-size: 12px; font-weight: bold; line-height: 1.2; color: #ffd43b; white-space: nowrap; }
+.mode-btn .sk-timer::before { content: 'Next ticket: '; }
+@media (max-height: 500px), (max-width: 600px) { .mode-btn .sk-timer { font-size: 11px; right: 8px; bottom: 5px; } }
+@media (max-width: 370px) { .mode-btn .sk-timer::before { content: ''; } }
 
 </style>
 <title>SET Game</title>
@@ -2715,7 +2726,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 22:59"; window.SET_BUILD = 183;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 23:06"; window.SET_BUILD = 184;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -12073,6 +12084,29 @@ window.onerror = function (msg, src, line) {
   // (scratch_today, scratch_claim); this page only shows it. What is already scratched off is kept on the device, so
   // leaving half way picks up where you were. A ticket left unfinished is paid the next time the page opens.
   var sk = null, skBen = null;
+  // Free ticket flag (user 2026-12-27, update70.sql): while today's ticket isn't scratched off, Setsino pulses lightly and says
+  // FREE TICKET, and the ticket's own tile inside blinks more. skFree = the player it waits for, skNext = when to ask again.
+  // Once it is scratched, the tile counts down to the next one. skFor = the player skNext was asked for.
+  var skFree = '', skNext = 0, skFor = '';
+  function skFlag() {
+    var on = !!me && skFree === me.name;
+    [groupTile('setsino'), $('btn-scratch')].forEach(function (t) {
+      var b = t.querySelector('b'), f = b.querySelector('.freetag');
+      t.classList.toggle('sk-free', on);
+      if (on && !f) b.insertAdjacentHTML('beforeend', ' <em class="freetag">FREE TICKET</em>'); else if (!on && f) b.removeChild(f);
+    });
+    var tile = $('btn-scratch'), c = tile.querySelector('.sk-timer'), left = me && !on && skFor === me.name ? skTime(skNext) : '';
+    if (left && !c) { c = document.createElement('i'); c.className = 'sk-timer'; tile.appendChild(c); }
+    if (left) c.textContent = left; else if (c) tile.removeChild(c);
+  }
+  function skCheck() {
+    if (!onlineOn || !me) { skFree = ''; skFlag(); return; }
+    var who = me.name;
+    rpc('scratch_ready', { p_name: who, p_pin: me.pin }, function (ok, r) {
+      if (!ok || !r || !me || me.name !== who) return;
+      skFree = r.ready ? who : ''; skFor = who; skNext = Date.now() + r.left * 1000; skFlag();
+    });
+  }
   var SK_LINES = { '0,1,2': 'Top row', '3,4,5': 'Middle row', '6,7,8': 'Bottom row', '0,3,6': 'Left column', '1,4,7': 'Middle column', '2,5,8': 'Right column', '0,4,8': 'Diagonal', '2,4,6': 'Diagonal' };
   var SK_BX = 6, SK_BY = 9, SK_OPEN = 0.5;   // each card is checked on 6 x 9 points; half of them scratched uncovers it
   function skKey() { return 'setScratch:' + me.name; }
@@ -12207,8 +12241,9 @@ window.onerror = function (msg, src, line) {
     });
     $('sk-marks').innerHTML = h;
   }
-  function skLeft() {
-    var m = Math.ceil((sk.at - Date.now()) / 60000);
+  function skLeft() { return skTime(sk.at); }
+  function skTime(at) {   // '' once it is past
+    var m = Math.ceil((at - Date.now()) / 60000);
     return m <= 0 ? '' : m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min';
   }
   function skStatus() {
@@ -12243,7 +12278,7 @@ window.onerror = function (msg, src, line) {
     rpc('scratch_claim', { p_name: me.name, p_pin: me.pin, p_day: t.day }, function (ok, r) {
       if (sk !== s) return;
       if (!ok || !r) { s.failed = true; if (skShown()) skStatus(); return; }
-      s.done = true; s.busy = false;
+      s.done = true; s.busy = false; skFree = ''; skFor = me.name; skNext = s.at; skFlag();
       t.total.tickets++; if (t.prize) { t.total.winners++; t.total.won += t.prize; }
       try { localStorage.removeItem(skKey()); } catch (e) { /* ignore */ }
       if (!skShown()) return;
@@ -12252,7 +12287,10 @@ window.onerror = function (msg, src, line) {
       skStatus();
     }, 15000);
   }
-  setInterval(function () { if (sk && sk.done && skShown() && $('sk-status')) skStatus(); }, 20000);   // the countdown
+  setInterval(function () {
+    if (sk && sk.done && skShown() && $('sk-status')) skStatus();   // the countdown
+    if ($('menu').classList.contains('active')) { if (skNext && Date.now() > skNext) { skNext = 0; skCheck(); } skFlag(); }   // the tile's countdown; at midnight, a new ticket
+  }, 20000);
   window.addEventListener('resize', function () { if (sk && sk.t && skShown()) { skSize(); if ($('sk-grid')) skLines(true); } });
   $('btn-scratch').onclick = openScratch;
   $('sk-back').onclick = skBack;
@@ -13285,11 +13323,12 @@ window.onerror = function (msg, src, line) {
   }
   function meLabel() {
     document.body.classList.toggle('need-signin', !!onlineOn && !me);
-    document.body.classList.toggle('beta-on', betaOn()); groupTiles();
+    document.body.classList.toggle('beta-on', betaOn()); groupTiles(); skFlag();
     $('btn-player').innerHTML = '&#128100; ' + (me ? esc(me.name) + (myCoins != null ? ' <span class="btn-coins">&#128176; ' + myCoins + '</span>' : '') + (myPoints != null ? ' <span class="btn-pts">&#11088; ' + fmtPts(myPoints) + '</span>' : '') : 'Sign in');
   }
   // Balance on the menu button: fetched on load, after signing in and whenever the menu comes back.
   function refreshCoins() {
+    skCheck();
     if (!onlineOn || !me) { myCoins = null; myPoints = null; return; }
     refreshPoints();
     rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
