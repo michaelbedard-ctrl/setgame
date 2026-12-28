@@ -2358,6 +2358,29 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .us-total td { font-weight: bold; color: #ffd43b; }
 @media (max-width: 600px) { .us-cols { flex-direction: column; align-items: stretch; gap: 18px; } .us-cols .pl-table { font-size: 15px; } }
 
+/* Phone layout check (2026-12-28) */
+#drop .drop-ctrl .dbtn.dflip { padding: 0; }
+@media (max-width: 440px) { #rl-spinbtn { padding: 0; } }
+@media (max-width: 600px) {
+  .slot-ctrl:not(.nl) { padding-left: 8px; padding-right: 8px; }
+  #slots .slot-ctrl:not(.nl) .slot-bet { flex: 0 0 auto; width: 46px; height: 46px; margin-right: 5px; }
+  #slots .slot-ctrl:not(.nl) #slot-spin { flex: 0 1 140px; min-width: 0; padding: 0; margin-left: 8px; }
+  #slots .slot-ctrl:not(.nl) #slot-auto { flex: 0 0 auto; margin-left: 6px; padding: 0 10px; letter-spacing: 1px; }
+  .ride-paybtn { display: none; }   /* it covered a card; "Pays" in the top bar opens the same table */
+}
+@media (max-width: 380px) { #slots .slot-ctrl:not(.nl) .slot-bet { width: 42px; height: 42px; } #slots .slot-ctrl:not(.nl) #slot-spin { letter-spacing: 1px; } }
+.rl-area.rl-wrap .rl-ob:not(.rl-sb) { flex-direction: column; justify-content: center; gap: 2px; padding: 0 2px; }
+.rl-area.rl-wrap .rl-ob:not(.rl-sb) svg { height: 38%; max-width: 70%; flex: 0 0 auto; }
+.rl-area.rl-side .rl-out { flex-direction: row; width: 226px; min-width: 226px; }
+.rl-area.rl-side .rl-orow, .rl-area.rl-side .rl-orow + .rl-orow { flex: 1 1 0; min-width: 0; }
+.rl-area.rl-side .rl-sb { flex-direction: column; gap: 0; }
+@media (max-height: 500px) {
+  .slot-area .slot-why { flex: 0 1 38%; min-width: 0; padding-right: 50px; box-sizing: border-box; }
+  .slot-why .learn-why:not(.cols2) { font-size: 12px; } .slot-why .learn-why:not(.cols2) li { white-space: normal; padding-left: 20px; text-indent: -20px; } .slot-why .learn-why li span { width: 20px; text-indent: 0; }
+  .kn-land .kn-bonus { font-size: 10px; letter-spacing: -.1px; }
+  #bubble-toast { top: auto; min-height: calc(100% - 4px); padding: 3px 8px; border-radius: 10px; }
+}
+
 </style>
 <title>SET Game</title>
 <script>
@@ -2790,7 +2813,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 18:33"; window.SET_BUILD = 191;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 18:45"; window.SET_BUILD = 192;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4297,7 +4320,7 @@ window.onerror = function (msg, src, line) {
       (isBtn ? btns : isStat ? stats : head).push({ el: e, w: (isBtn || b ? parseFloat(e.getAttribute('data-sure') ? e.style.minWidth : 0) || e.getBoundingClientRect().width : e.getBoundingClientRect().width) + parseFloat(s.marginLeft) + parseFloat(s.marginRight) });
     });
     // The high score arrives a moment later: its place is kept free, and a long name is cut short.
-    var hs = onlineOn && stats.length && !(game.players && game.players.length > 1) ? { hs: 1, w: window.innerWidth <= 600 || window.innerHeight <= 500 ? 64 : 120 } : null;
+    var hs = onlineOn && stats.length && !(game.players && game.players.length > 1) ? { hs: 1, w: window.innerWidth <= 600 || window.innerHeight <= 500 ? (/^(split|square|son|build|drop|slots|ride|poker|roul|keno)$/.test(game.mode) ? 80 : 64) : 120 } : null;
     var nums = hs ? stats.concat(hs) : stats;
     function pack(items, lines) {
       items.forEach(function (it) {
@@ -4322,7 +4345,12 @@ window.onerror = function (msg, src, line) {
     });
   }
   window.setSyncBar = syncBar;
-  function syncBar() { fixBar(); document.documentElement.style.setProperty('--barH', barHeight() + 'px'); }
+  function syncBar() {
+    fixBar();
+    var h = barHeight() + 'px', el = document.documentElement, was = el.style.getPropertyValue('--barH');
+    el.style.setProperty('--barH', h);
+    if (was !== h && game && game.mode === 'drop' && !game.over && $('drop').classList.contains('active')) setTimeout(function () { if (game && game.mode === 'drop' && !game.over) dropLayout(); }, 0);
+  }
   function layout(n, sideW) {
     if (sideW) sideW = sideWidth() || sideW;
     syncBar();
@@ -5194,7 +5222,7 @@ window.onerror = function (msg, src, line) {
     var cd = setInterval(function () {
       left--;
       if (left <= 0 || game.over || !game.peek) { clearInterval(cd); return; }
-      var m = $('play-msg'); if (m) m.textContent = 'Memorize! ' + left;
+      toast('play', 'Memorize! ' + left, 'info', left * 1000);
     }, 1000);
     setTimeout(function () {
       if (game.over || game.mode !== 'memory') return;
@@ -6293,7 +6321,7 @@ window.onerror = function (msg, src, line) {
     var area = $('drop-area'), side = $('drop-side'), left = $('drop-left');
     var narrow = window.innerWidth < 640 && window.innerHeight > window.innerWidth;
     $('drop').classList.toggle('drop-narrow', narrow);
-    var W = left.offsetWidth ? area.clientWidth - 2 * (Math.max(left.offsetWidth, side.offsetWidth) + 24) : area.clientWidth - (narrow ? 12 : side.offsetWidth + 24), H = area.clientHeight - (narrow ? side.offsetHeight + 12 : 12);
+    var W = left.offsetWidth ? area.clientWidth - 2 * (Math.max(left.offsetWidth, side.offsetWidth) + 24) : area.clientWidth - (narrow ? 12 : side.offsetWidth + 24), H = area.clientHeight - (narrow ? side.offsetHeight + 20 : 12);
     var gap = window.innerHeight <= 500 || window.innerWidth <= 600 ? 3 : 5;
     var w = Math.min((W - gap * (DROP_COLS - 1)) / DROP_COLS, ((H - gap * (DROP_ROWS - 1)) / DROP_ROWS) * 1.5, 150);
     dropSize = { w: Math.floor(w), h: Math.floor(w / 1.5), gap: gap };
@@ -7925,14 +7953,14 @@ window.onerror = function (msg, src, line) {
     else { D = Math.max(60, Math.min((W - 30) / 3 - 8, H * 0.2, 170)); bw = W - 12; bh = H - D - (small ? 46 : 60); }
     area.style.setProperty('--rlD', Math.floor(D) + 'px');
     function fit(side) {
-      for (var w = 150; w > 26; w--) {
+      for (var w = 150; w > (side ? 20 : 26); w--) {
         var ch = w * 2 / 3, hd = Math.max(18, ch * 0.42), ob = Math.max(30, ch * 0.75);
-        if (side ? w * (9 + lab) + 14 + 120 <= bw && ch * 9 + hd * 2 + 14 <= bh + (small ? 30 : 40) : w * (9 + lab) + 14 <= bw && ch * 9 + hd * 2 + ob * 2 + 22 <= bh) return w;
+        if (side ? w * (9 + lab) + 14 + 236 <= bw && ch * 9 + hd * 2 + 24 <= H : w * (9 + lab) + 14 <= bw && ch * 9 + hd * 2 + ob * 2 + 22 <= bh) return w;
       }
-      return 26;
+      return side ? 0 : 26;
     }
     var w = fit(false), side = false;
-    if (land && w < 48) { var w2 = fit(true); if (w2 > w + 3) { w = w2; side = true; } }
+    if (land && w < 48) { var w2 = fit(true); if (w2 > w + 3 || (w === 26 && w2)) { w = w2; side = true; } }
     area.classList.toggle('rl-side', side);
     var ch = w * 2 / 3;
     area.style.setProperty('--rlCh', Math.floor(ch) + 'px');
@@ -12795,6 +12823,7 @@ window.onerror = function (msg, src, line) {
     if (!game || game.mode !== 'square') return;
     var area = $('sq-area'), W = area.clientWidth, H = area.clientHeight, gap = W < 600 || H < 500 ? 6 : 10;
     var hasGrid = !!game.grid, T = game.tray.length, best = null;
+    if (hasGrid) { W -= 16; H -= 16; }   // the frame around the grid
     // Try card widths from big to small until the grid (3 x 3) and the tray fit, side by side or one above the other.
     for (var cw = 240; cw >= 30; cw -= 2) {
       var ch = cw * 1.5, gw = hasGrid ? 3 * cw + 2 * gap : 0, gh = hasGrid ? 3 * ch + 2 * gap : 0;
