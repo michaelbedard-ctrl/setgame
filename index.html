@@ -2790,7 +2790,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 13:44"; window.SET_BUILD = 190;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 18:33"; window.SET_BUILD = 191;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -12547,7 +12547,8 @@ window.onerror = function (msg, src, line) {
     };
     $('btn-spgive').onclick = splitGiveUp;
     $('btn-spend').onclick = function () { endGame('Game ended'); };
-    $('play-side').innerHTML = '';
+    $('play-side').innerHTML = ''; $('play-side').style.display = 'none';   // left open by Find All Sets
+    $('play-timebar').style.display = $('play-timebar2').style.display = 'none';
     showScreen('play');
     splitNext();
     startClock();
