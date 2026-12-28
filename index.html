@@ -2328,6 +2328,19 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .squad-box { border-color: #8fa3b8; box-shadow: 0 0 40px rgba(143,163,184,.6); } .squad-box b { color: #fff; } .squad-box .bounty-row i { color: #c5d0db; }
 @media (max-width: 600px) { .wp-stamp { font-size: 20px; letter-spacing: 2px; border-width: 3px; padding: 2px 7px; } .squad-page .wanted-poster { width: 158px; } .squad-page .wp-w { font-size: 26px; } .squad-mini { width: 98px; } .sq-ic { font-size: 40px; min-height: 52px; } .wm-stamp { font-size: 13px; right: 8px; letter-spacing: 1px; border-width: 2px; }
   .squad-page .wanted-head h3 { letter-spacing: 1px; } .squad-sub { font-size: 11px; letter-spacing: 1px; } }
+/* Set Poker on phones: no limit has the same layout as the normal limit (user 2026-12-28), chips, Clear and DEAL on one row; DEAL shows the bet */
+@media (max-width: 600px) {
+  #poker.nl .pk-area { bottom: 76px; }
+  #pk-ctrl.nl { height: 76px; flex-wrap: nowrap; gap: 0; }
+  #pk-ctrl.nl .slot-betlbl { display: none; }
+  #pk-ctrl.nl .slot-bet { width: 42px; height: 42px; font-size: 15px; margin-right: 4px; }
+  #pk-ctrl.nl .nl-clear { height: 42px; padding: 0 8px; margin: 0; font-size: 13px; }
+  #pk-ctrl.nl #pk-go { width: 112px; margin-left: 8px; }
+}
+@media (max-width: 350px) {
+  #pk-ctrl .slot-betlbl { display: none; } #pk-ctrl #pk-go { width: 104px; }
+  #pk-ctrl.nl .slot-bet { width: 36px; height: 36px; font-size: 13px; margin-right: 2px; } #pk-ctrl.nl .nl-clear { padding: 0 5px; } #pk-ctrl.nl #pk-go { width: 96px; margin-left: 5px; }
+}
 
 </style>
 <title>SET Game</title>
@@ -2761,7 +2774,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 23:09"; window.SET_BUILD = 186;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 23:12"; window.SET_BUILD = 187;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -7152,8 +7165,8 @@ window.onerror = function (msg, src, line) {
     var other = $('pk-say').offsetHeight + $('pk-adv').offsetHeight + (side ? 0 : table.offsetHeight), gap = W < 500 ? 6 : 12, tag = 22;
     var w = side ? W - table.offsetWidth - 36 : W - 16, h = H - other - (side ? 12 : 30);
     var one = Math.min((w - 4 * gap) / 5, (h - tag) / 1.5), two = Math.min((w - 2 * gap) / 3, (h - gap - 2 * tag) / 3);
-    area.classList.toggle('two', two > one * 1.15);         // tall phones: three cards over two, much bigger
-    area.style.setProperty('--pkw', Math.max(34, Math.min(170, Math.floor(Math.max(one, two > one * 1.15 ? two : 0)))) + 'px');
+    area.classList.toggle('two', two > one * 1.02);         // tall phones: three cards over two, much bigger
+    area.style.setProperty('--pkw', Math.max(34, Math.min(170, Math.floor(Math.max(one, two > one * 1.02 ? two : 0)))) + 'px');
     area.style.setProperty('--pkg', gap + 'px');
   }
   $('pk-go').onclick = pkGo;
