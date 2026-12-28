@@ -989,14 +989,14 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .sp-banner span { display: block; font-size: 17px; color: #dce6f0; line-height: 1.4; }
 
 /* Menu: a small icon at the left of each game button; Setris in its block-letter logo */
-.mode-btn[data-mode], .group-btn, #btn-boards, #btn-chal, #btn-wanted { position: relative; padding-left: 66px; }
+.mode-btn[data-mode], .group-btn, #btn-boards, #btn-chal, #btn-wanted, #btn-squad { position: relative; padding-left: 66px; }
 .mode-btn .mi { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 34px; line-height: 1; width: 40px; text-align: center; }
 .mode-btn b.menu-logo { font-size: 24px; letter-spacing: 2px; margin: 0; text-shadow: 0 2px 0 #0b1116; }
 .mode-btn b.menu-logo small { letter-spacing: 0; text-shadow: none; }
 .mode-btn small.beta { font-size: 11px; font-weight: 800; color: #1b2530; background: #ffd43b; border-radius: 6px; padding: 1px 6px; vertical-align: 3px; letter-spacing: 1px; }
 @media (min-width: 700px) { .mode-grid .mode-btn b.menu-logo { font-size: 22px; } }
 @media (max-height: 500px), (max-width: 600px) {
-  .mode-btn[data-mode], .group-btn, #btn-boards, #btn-chal, #btn-wanted { padding-left: 50px; }
+  .mode-btn[data-mode], .group-btn, #btn-boards, #btn-chal, #btn-wanted, #btn-squad { padding-left: 50px; }
   .mode-btn .mi { left: 10px; font-size: 26px; width: 32px; }
   .mode-btn b.menu-logo { font-size: 18px; }
 }
@@ -2300,6 +2300,35 @@ body.beta-on .mode-btn.beta-only { display: block; }
 #pk-bets .slot-bet[data-bet].on { box-shadow: 0 0 0 4px #ffd43b, 0 0 16px #ffd43b; }
 #pk-bets .slot-bet[data-bet].on:disabled { opacity: .75; }
 
+/* ---------- S.E.T. Most Wanted: Special Enforcement Team (2026-12-28) ---------- */
+.mode-grid #btn-squad { border-color: #8fa3b8; background: linear-gradient(#2b323b, #12161b); }
+.mode-btn.lb-mode.squad-mode b { color: #fff; }
+.mode-btn.lb-mode.squad-mode span { color: #c5d0db; }
+.wm-stamp { position: absolute; right: 12px; top: 50%; transform: translateY(-50%) rotate(-10deg); border: 3px solid #ff6b6b; border-radius: 4px; color: #ff6b6b; background: rgba(27,37,48,.75); font-style: normal; font-family: Georgia, serif;
+  font-weight: 900; font-size: 17px; letter-spacing: 2px; padding: 1px 8px; pointer-events: none; }
+.squad-page { background: #1c2229 repeating-linear-gradient(90deg, #1c2229 0 78px, #171c22 78px 80px); font-family: Arial, sans-serif; color: #dbe3ea; }
+.squad-page .pl-h3, .squad-page .wanted-head h3 { color: #fff; text-shadow: none; }
+.squad-page .wanted-head h3 { font-family: "Arial Black", Arial, sans-serif; letter-spacing: 3px; }
+.squad-page .pl-note, .squad-page .small { color: #aebbc7; }
+.squad-sub { display: inline-block; background: #ffd43b; color: #12161b; font-weight: 900; font-size: 13px; letter-spacing: 3px; padding: 2px 10px; margin: 2px 0 4px; }
+.squad-page .wanted-head > div { text-align: left; } .squad-page .wanted-head .small { text-align: left; }
+.squad-page .wanted-poster { background: linear-gradient(#fdfdfb, #dfe4e8); color: #12161b; font-family: Arial, sans-serif; border-top: 9px solid #12161b; }
+.squad-page .wanted-poster.on { outline-color: #ffd43b; }
+.squad-page .wp-w { font-family: "Arial Black", Arial, sans-serif; font-size: 36px; letter-spacing: 1px; color: #b3261e; }
+.squad-page .wp-da { border-color: #12161b; } .squad-page .wp-who { font-variant: normal; font-size: 14px; } .squad-page .wp-mug { filter: none; }
+.squad-page .wp-stamp { background: rgba(255,255,255,.7); }
+.squad-page .squad-poster .wp-who { font-size: 18px; } .squad-page .squad-poster .wp-amt { margin-top: 4px; }
+.sq-ic { display: block; font-size: 52px; line-height: 1.25; min-height: 66px; } .sq-ic .lb-mi { font-style: normal; } .sq-ic svg { display: inline-block; vertical-align: middle; }
+.squad-page .wanted-wall { gap: 18px 12px; } .squad-page .wanted-poster { width: 200px; }
+.squad-far { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 8px 0 14px; }
+.squad-mini { width: 128px; padding: 8px 6px; background: #2b323b; border: 2px dashed #56636f; border-radius: 4px; text-align: center; font-size: 13px; color: #aebbc7; }
+.squad-mini .sq-ic { font-size: 28px; min-height: 36px; } .squad-mini .wp-who { display: block; color: #dbe3ea; } .squad-mini b { font-size: 24px; color: #fff; margin-right: 5px; }
+.squad-page .pl-table { background: #fdfdfb; color: #12161b; } .squad-page .pl-table th { color: #12161b; } .squad-page .pl-table .small { color: #4a5561; }
+.squad-page .wanted-set { background: #fdfdfb; } .squad-page .wanted-set .ws-tag { color: #12161b; }
+.squad-box { border-color: #8fa3b8; box-shadow: 0 0 40px rgba(143,163,184,.6); } .squad-box b { color: #fff; } .squad-box .bounty-row i { color: #c5d0db; }
+@media (max-width: 600px) { .wp-stamp { font-size: 20px; letter-spacing: 2px; border-width: 3px; padding: 2px 7px; } .squad-page .wanted-poster { width: 158px; } .squad-page .wp-w { font-size: 26px; } .squad-mini { width: 98px; } .sq-ic { font-size: 40px; min-height: 52px; } .wm-stamp { font-size: 13px; right: 8px; letter-spacing: 1px; border-width: 2px; }
+  .squad-page .wanted-head h3 { letter-spacing: 1px; } .squad-sub { font-size: 11px; letter-spacing: 1px; } }
+
 </style>
 <title>SET Game</title>
 <script>
@@ -2337,6 +2366,7 @@ window.onerror = function (msg, src, line) {
   <button class="mode-btn" data-mode="memory"><i class="glen glen-long" title="Longer game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><i class="mi">&#129504;</i><b>Set Memory</b><span>Cards face down. Find sets from memory.</span></button>
   <button class="mode-btn" data-mode="square"><i class="glen glen-mid" title="Medium-length game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></svg></i><i class="mi">&#128307;</i><b>Set Square</b><span>A 3 x 3 grid where every line is a set.</span></button>
   <button class="mode-btn" data-mode="son"><i class="glen glen-quick" title="Quick game"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M0 9h5M1 12h4M0 15h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M7 7.5h7c4.5 0 7.5 2.5 9 4.5-1.5 2-4.5 4.5-9 4.5H7z" fill="currentColor"/><path d="M10 7.5v9" stroke="#2b3a4a" stroke-width="1"/></svg></i><i class="mi">&#129300;</i><b>Set or Not</b><span>Is it a set? Call it as fast as you can.</span></button>
+  <button class="mode-btn lb-mode squad-mode" id="btn-squad" style="display:none"><i class="mi"></i><b>S.E.T. Most Wanted</b><span id="squad-n">Bounties game by game.</span></button>
   <!-- Submenus: a game goes in one by having data-group on its tile (menuView in game.js does the rest). -->
   <button class="mode-btn group-btn setsino" data-open="setsino" data-line="Bet your BenCoins. Good luck!"><i class="mi gp-mi"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M85 60h5V31" fill="none" stroke="#adb5bd" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="27" r="7" fill="#ff6b6b" stroke="#7d1414" stroke-width="2"/><path d="M18 32Q18 5 48 5T78 32z" fill="#ffd43b" stroke="#8a5a00" stroke-width="2.5"/><text x="48" y="27" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="17" letter-spacing="1.5" fill="#a61e1e">SET</text><rect x="11" y="31" width="74" height="52" rx="7" fill="#c92a2a" stroke="#5c0f0f" stroke-width="2.5"/><rect x="18" y="38" width="60" height="29" rx="4" fill="#1b2530" stroke="#ffd43b" stroke-width="3"/><rect x="23" y="43" width="13" height="19" rx="2" fill="#fff"/><rect x="25" y="49.7" width="9" height="5.5" rx="2.75" fill="#e03131"/><rect x="41.5" y="43" width="13" height="19" rx="2" fill="#fff"/><path d="M43.5 53c1.5-4 3.5-2.5 5-1.500s2.8.500 4-.8c.4 4-2 5.5-4 4.600s-3.5-1.3-5-2.300z" fill="#2f9e44"/><rect x="60" y="43" width="13" height="19" rx="2" fill="#fff"/><path d="M62 52.5l4.5-3.6 4.5 3.6-4.5 3.600z" fill="#7048e8"/><rect x="30" y="72" width="36" height="6" rx="3" fill="#5c0f0f"/><path d="M6 96l5-14h74l5 14z" fill="#e0a526" stroke="#8a5a00" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="38" cy="90" rx="7" ry="3.2" fill="#fff3bf" stroke="#8a5a00" stroke-width="1.5"/><ellipse cx="50" cy="88" rx="7" ry="3.2" fill="#ffe066" stroke="#8a5a00" stroke-width="1.5"/><ellipse cx="61" cy="91" rx="7" ry="3.2" fill="#fff3bf" stroke="#8a5a00" stroke-width="1.5"/></svg></i><b>Setsino</b><span></span></button>
   <button class="mode-btn group-btn setcade" data-open="setcade" data-line="Fast hands, moving cards."><i class="mi gp-mi"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 4h60l4 24-7 30 9 9v30H14V67l9-9-7-30z" fill="#5f3dc4" stroke="#22104f" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 8h54l2 14H21z" fill="#ffd43b" stroke="#8a5a00" stroke-width="2" stroke-linejoin="round"/><text x="50.5" y="20" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="13.5" letter-spacing="1.5" fill="#c2255c">SET</text><rect x="23" y="26" width="54" height="31" rx="4" fill="#0b1116" stroke="#22b8cf" stroke-width="2.5"/><rect x="27" y="31" width="13" height="19" rx="2" fill="#fff"/><rect x="29" y="37.7" width="9" height="5.5" rx="2.75" fill="#e03131"/><rect x="43.5" y="34" width="13" height="19" rx="2" fill="#fff"/><path d="M45.5 44c1.5-4 3.5-2.5 5-1.500s2.8.500 4-.8c.4 4-2 5.5-4 4.600s-3.5-1.3-5-2.300z" fill="#2f9e44"/><rect x="60" y="31" width="13" height="19" rx="2" fill="#fff"/><path d="M62 40.5l4.5-3.6 4.5 3.6-4.5 3.600z" fill="#7048e8"/><path d="M24 60h52l9 11H15z" fill="#22b8cf" stroke="#0b5563" stroke-width="2" stroke-linejoin="round"/><path d="M35 66V56" stroke="#dee2e6" stroke-width="3.5" stroke-linecap="round"/><circle cx="35" cy="54" r="5.5" fill="#ff6b6b" stroke="#7d1414" stroke-width="1.5"/><circle cx="56" cy="66" r="3.3" fill="#ffd43b"/><circle cx="66" cy="66" r="3.3" fill="#51cf66"/><rect x="36" y="77" width="28" height="15" rx="2" fill="#22104f" stroke="#9775fa" stroke-width="1.5"/><path d="M44 81v7M56 81v7" stroke="#ffd43b" stroke-width="2.5" stroke-linecap="round"/></svg></i><b>Setcade</b><span></span></button>
@@ -2731,7 +2761,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 23:07"; window.SET_BUILD = 185;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 23:09"; window.SET_BUILD = 186;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3076,6 +3106,7 @@ window.onerror = function (msg, src, line) {
     if (id === 'menu' && window.setRefreshCoins) window.setRefreshCoins();
     if (id === 'menu' && window.setPauseRefresh) window.setPauseRefresh();
     if (id === 'menu' && window.setChalRefresh) window.setChalRefresh();
+    if (id === 'menu' && window.setWantedCheck) window.setWantedCheck();
     if (id === 'menu' && window.setConnectCheck) window.setConnectCheck();
     if (id === 'menu' && window.setUpdateCheck) window.setUpdateCheck(false);
   }
@@ -13911,10 +13942,12 @@ window.onerror = function (msg, src, line) {
   }
   function wantedCount() {
     if (!onlineOn) return;
+    squadAt = Date.now();
     rpc('bounty_board', {}, function (ok, b) {
       if (!ok || !b) return;
       var n = (b.wanted || []).length, el = $('wanted-n');
       if (el) el.textContent = n ? n + ' set' + (n > 1 ? 's' : '') + ' wanted. Bounties up to 4000 BenCoins!' : 'Every outlaw is behind bars.';
+      if (!n && b.wanted) squadLoad();
     });
   }
   function bountyLine(b) {
@@ -13926,13 +13959,14 @@ window.onerror = function (msg, src, line) {
     var el = $('hs-splash'), sum = bountySum(list), last = list.reduce(function (a, b) { return a + (+b.last || 0); }, 0);
     el.innerHTML = '<div class="hs-box bounty-box">' + sheriffBen('bounty-ben') + '<b>BOUNTY COLLECTED!</b><div class="hs-score">+' + sum + '</div><span>BenCoins from Sheriff Ben</span>' +
       list.map(function (b) { return '<div class="bounty-row"><div class="trip">' + setCardsOf(b.set).map(function (k) { return C.cardSVG(k); }).join('') + '</div><i>' + bountyLine(b) + ' &middot; +' + b.coins + '</i></div>'; }).join('') +
-      (last ? '<div class="bounty-row"><b>THE LAST WANTED SET!</b><i>Every outlaw is behind bars &middot; +' + last.toLocaleString() + '</i></div>' : '') + '</div>';
+      (last ? '<div class="bounty-row"><b>THE LAST WANTED SET!</b><i>Every outlaw is behind bars &middot; +' + last.toLocaleString() + '</i><i>Next up: S.E.T. Most Wanted. See the new posters on the main menu!</i></div>' : '') + '</div>';
     el.className = 'hs-splash show';
     clearTimeout(hsSplash.t); hsSplash.t = setTimeout(function () { el.className = 'hs-splash'; }, last ? 14000 : 9000);
     el.onclick = function () { el.className = 'hs-splash'; };
   }
   function bountyLater(r) {
     var b = r && r.bounty && r.bounty.length, f = r && r.firsts && r.firsts.length;
+    if (r && r.squad && r.squad.length) { setTimeout(function () { squadSplash(r.squad); }, 1500); wantedCount(); refreshCoins(); }   // never together with the other two
     if (!b && !f) return;
     if (b) { setTimeout(function () { bountySplash(r.bounty); }, 1500); wantedCount(); }
     if (f) firstsShow(r.firsts, b ? 11000 : 1500, 'menu');
@@ -13966,9 +14000,9 @@ window.onerror = function (msg, src, line) {
       if (!ok || !b) { $('players-body').innerHTML = '<p>Can\'t reach Sheriff Ben right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>'; $('on-back').onclick = back; return; }
       var W = { 1: [], 2: [], 3: [], 4: [] }, never = 0, luck = 0;
       (b.wanted || []).forEach(function (w) { W[w.pts].push(w); if (w.status === 'never') never++; else luck++; });
-      var h = '<div class="wanted-page"><div class="wanted-head">' + sheriffBen('wanted-sheriff') + '<div><h3>&#9733; MOST WANTED &#9733;</h3><p>Sheriff Ben is lookin\' for <b>' + never + '</b> set' + (never === 1 ? '' : 's') +
+      var h = '<div class="wanted-page"><div class="wanted-head">' + sheriffBen('wanted-sheriff') + '<div><h3>&#9733; MOST WANTED &#9733;</h3>' + (!never && !luck ? '<p><b>Case closed!</b> Every set on this list has been brought in. This is the history of who caught them.</p>' : '<p>Sheriff Ben is lookin\' for <b>' + never + '</b> set' + (never === 1 ? '' : 's') +
         ' nobody has ever caught, and <b>' + luck + '</b> only ever caught by luck (in Setris, Set Slots, Set It Ride, Set Poker or Rouleset). Catch one in any game to collect the bounty. First one there gets paid.</p>' +
-        '<p class="small">Never caught: double bounty in any game but Setris, Slots, Ride, Set Poker and Rouleset, or the plain bounty there (then it joins the luck list). Luck list: plain bounty in any other game.</p>' +
+        '<p class="small">Never caught: double bounty in any game but Setris, Slots, Ride, Set Poker and Rouleset, or the plain bounty there (then it joins the luck list). Luck list: plain bounty in any other game.</p>') +
         (!b.last ? '' : b.last.at ? '<p><b>' + (b.last.name ? nameLink(b.last.name) : 'Somebody') + '</b> brought in the last wanted set and collected the ' + (+b.last.coins).toLocaleString() + ' BenCoin bonus!</p>' :
           '<p><b>Last one standing:</b> whoever brings in the very last wanted set gets ' + (+b.last.coins).toLocaleString() + ' BenCoins on top of its bounty.</p>') + '</div></div><div class="wanted-wall">';
       [1, 2, 3, 4].forEach(function (d) {
@@ -13986,7 +14020,7 @@ window.onerror = function (msg, src, line) {
         h += '<h3 class="pl-h3">' + WANTED_GANG[tier] + ': ' + tl.length + ' still at large</h3>' + (!tl.length ? '<p>Nobody left. Every one is behind bars.</p>' :
           '<div class="sb-grid">' + tl.map(function (w) { return '<div class="sb-set wanted-set ' + w.status + '">' + setCardsOf(w.set).map(function (k) { return '<div class="lc">' + C.cardSVG(k) + '</div>'; }).join('') +
             '<span class="ws-tag">' + (w.status === 'never' ? 'Never caught &middot; up to ' + 2 * bountyReward(w.pts) : 'Luck only &middot; ' + bountyReward(w.pts)) + '</span></div>'; }).join('') + '</div>');
-      } else h += '<p class="pl-note">Tap a poster to see the sets still at large.</p>';
+      } else if (never + luck) h += '<p class="pl-note">Tap a poster to see the sets still at large.</p>';
       var cl = b.claims || [];
       h += '<h3 class="pl-h3">Brought in</h3>' + (!cl.length ? '<p class="small">No bounties collected yet.</p>' : '<table class="pl-table"><tr><th>Set</th><th>Caught by</th><th>Game</th><th>Bounty</th><th>When</th></tr>' + cl.map(function (c) {
         return '<tr><td><div class="trip wanted-trip">' + setCardsOf(c.set).map(function (k) { return C.cardSVG(k); }).join('') + '</div></td><td>' + nameLink(c.name) + '</td><td>' + esc(c.mode) +
@@ -13996,6 +14030,140 @@ window.onerror = function (msg, src, line) {
       bindNames();
       [].forEach.call(document.querySelectorAll('.wanted-poster'), function (p) { p.onclick = function () { var d = +p.getAttribute('data-d'); openWanted(back, tier === d ? null : d); }; });
     });
+  }
+  // ---------- S.E.T. Most Wanted: Special Enforcement Team (user 2026-12-25 and 28, update71.sql) ----------
+  // Most Wanted per game: the sets nobody has ever found in that game, open once a game is under 100 left. The database switches
+  // it on when the last general Most Wanted set is brought in; until then none of this shows. Games of chance have no list.
+  var squadOn = false, squadAt = 0;
+  function squadBen(cls) {   // Sheriff Ben's new job: black sunglasses and a S.E.T. cap
+    return '<svg class="' + (cls || 'sheriff-ben') + '" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +
+      '<image href="' + (C.BEN || 'ben_head.svg') + '" xlink:href="' + (C.BEN || 'ben_head.svg') + '" x="10" y="18" width="100" height="100"/>' +
+      '<path d="M13 58 Q9 14 56 12 Q102 12 105 57 Q60 50 13 58Z" fill="#15191f" stroke="#000" stroke-width="2"/>' +
+      '<path d="M57 13 Q50 30 51 53" fill="none" stroke="#39424e" stroke-width="1.4"/><circle cx="57" cy="12" r="3" fill="#2a313a"/>' +
+      '<path d="M46 54 Q84 48 106 55 Q121 59 118 65 Q84 57 46 61Z" fill="#23292f" stroke="#000" stroke-width="2"/>' +
+      '<text x="76" y="43" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="19" fill="#fff" textLength="40" lengthAdjust="spacingAndGlyphs">S.E.T.</text>' +
+      '<path d="M22 72 L60 69 M79 71 L83 71" stroke="#0b0d10" stroke-width="3.4" fill="none"/>' +
+      '<path d="M58 66 L81 66 Q82 82 71 83 Q58 83 58 66Z M82 66 L102 66 Q102 81 92 82 Q82 82 82 66Z" fill="#0b0d10" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<path d="M63 69 L69 69 L64 77Z M87 69 L92 69 L88 76Z" fill="#fff" opacity=".35"/></svg>';
+  }
+  function squadGames() {   // every game's name, in menu order; the database leaves out the ones without a list
+    return [].map.call(document.querySelectorAll('#menu .mode-btn[data-mode]'), function (b) { return b.getAttribute('data-mode'); })
+      .filter(function (m) { return MODES[m] && !betaMode(m); }).map(function (m) { return MODES[m].title; });
+  }
+  function squadIcon(title) {
+    for (var m in MODES) if (MODES[m].title === title) { var mi = document.querySelector('#menu .mode-btn[data-mode="' + m + '"] .mi'); return mi ? '<i class="lb-mi">' + mi.innerHTML + '</i>' : ''; }
+    return '';
+  }
+  // Puts the new tile on the menu. Kept on this device, so it is there at once the next time.
+  function squadShow() {
+    if (squadOn) return;
+    squadOn = true;
+    var t = $('btn-squad'), seen = true;
+    try { localStorage.setItem('setSquad', '1'); seen = !!localStorage.getItem('setSquadSeen'); } catch (e) { /* private mode */ }
+    t.style.display = ''; t.querySelector('.mi').innerHTML = squadBen('mi-ben'); t.onclick = function () { openSquad(); };
+    if (!seen) t.querySelector('b').insertAdjacentHTML('beforeend', ' <small class="newtag">NEW</small>');
+    $('btn-learn').classList.remove('wide');   // one tile more, so the rows still pair up
+    wantedDone(true);
+  }
+  function wantedDone(yes) {   // the old tile stays for its history, with a stamp
+    var w = $('btn-wanted'), s = w.querySelector('.wm-stamp');
+    if (yes && !s) w.insertAdjacentHTML('beforeend', '<i class="wm-stamp">CAPTURED</i>');
+    if (!yes && s) w.removeChild(s);
+  }
+  function squadCount(b) {   // the line on the menu tile
+    var open = b.games.filter(function (g) { return g.left && g.left < b.under; }), n = open.reduce(function (a, g) { return a + g.left; }, 0), next = b.games.filter(function (g) { return g.left >= b.under; })[0];
+    $('squad-n').textContent = open.length ? n + ' set' + (n > 1 ? 's' : '') + ' wanted in ' + (open.length > 1 ? open.length + ' games' : open[0].game) + '.' : next ? next.game + ' is next: ' + next.left + ' left to find.' : 'Every case is closed.';
+  }
+  function squadLoad(cb) {
+    rpc('squad_board', { p_games: squadGames() }, function (ok, b) {
+      var on = !!(ok && b && b.active && b.games);
+      if (on) { squadShow(); squadCount(b); }
+      if (cb) cb(on ? b : null);
+    });
+  }
+  // When the menu shows, at most every 2 minutes: a page left open notices the switch too.
+  window.setWantedCheck = function () { if (onlineOn && Date.now() - squadAt > 120000) wantedCount(); };
+  function squadSum(list) { return list.reduce(function (a, b) { return a + +b.coins; }, 0); }
+  function squadSplash(list) {
+    var el = $('hs-splash'), left = Math.min.apply(null, list.map(function (b) { return +b.left; }));
+    el.innerHTML = '<div class="hs-box bounty-box squad-box">' + squadBen('bounty-ben') + '<b>S.E.T. GOT ONE!</b><div class="hs-score">+' + squadSum(list).toLocaleString() + '</div><span>BenCoins from the Special Enforcement Team</span>' +
+      list.slice(0, 4).map(function (b) { return '<div class="bounty-row"><div class="trip">' + setCardsOf(b.set).map(function (k) { return C.cardSVG(k); }).join('') + '</div><i>Never found in ' + esc(b.game) + ' before &middot; +' + b.coins + '</i></div>'; }).join('') +
+      (list.length > 4 ? '<div class="bounty-row"><i>and ' + (list.length - 4) + ' more</i></div>' : '') +
+      '<div class="bounty-row"><i>' + (left ? left + ' still wanted in ' + esc(list[0].game) : 'That was the last one. ' + esc(list[0].game) + ' is all clear!') + '</i></div></div>';
+    el.className = 'hs-splash show';
+    clearTimeout(hsSplash.t); hsSplash.t = setTimeout(function () { el.className = 'hs-splash'; }, 9000);
+    el.onclick = function () { el.className = 'hs-splash'; };
+  }
+  function squadFail(back) {
+    $('players-body').innerHTML = '<p>Can\'t reach the Special Enforcement Team right now.</p><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
+    $('on-back').onclick = back;
+  }
+  var squadAsk = 0;   // only the page asked for last is drawn
+  // The wall: one poster per game. Open cases first, then closed ones, then the games still at 100 or more (small, not open yet).
+  function openSquad(back) {
+    back = back || function () { showScreen('menu'); };
+    lbHere = function () { openSquad(back); };
+    try { localStorage.setItem('setSquadSeen', '1'); } catch (e) { /* private mode */ }
+    var nt = $('btn-squad').querySelector('.newtag'), ask = ++squadAsk; if (nt) nt.parentNode.removeChild(nt);
+    $('players-title').textContent = 'S.E.T. Most Wanted';
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    squadLoad(function (b) {
+      if (ask !== squadAsk || !$('players').classList.contains('active')) return;
+      if (!b) { squadFail(back); return; }
+      var open = b.games.filter(function (g) { return g.left && g.left < b.under; }), shut = b.games.filter(function (g) { return !g.left; }), far = b.games.filter(function (g) { return g.left >= b.under; });
+      var h = '<div class="wanted-page squad-page"><div class="wanted-head">' + squadBen('wanted-sheriff') + '<div><h3>S.E.T. MOST WANTED</h3><div class="squad-sub">SPECIAL ENFORCEMENT TEAM</div>' +
+        '<p>Every set has been caught somewhere. Now Ben\'s team is going <b>game by game</b>, after the sets nobody has ever found in that game.</p>' +
+        '<p class="small">A case opens when a game has fewer than ' + b.under + ' sets left. Be the first to find a wanted set in that game and collect 250 to 2,000 BenCoins. The same set can be wanted in several games. No cases for the games of chance.</p></div></div>';
+      if (open.length || shut.length) h += '<div class="wanted-wall">' + open.concat(shut).map(function (g) {
+        return '<button class="wanted-poster squad-poster" data-game="' + esc(g.game) + '"><span class="wp-nail"></span><span class="wp-w">WANTED</span><span class="wp-da">IN THIS GAME</span><span class="sq-ic">' + squadIcon(g.game) + '</span><span class="wp-who">' + esc(g.game) + '</span>' +
+          '<span class="wp-amt">' + g.left + ' <small>LEFT</small></span><span class="wp-cnt">' + (g.paid ? g.paid + ' brought in' : 'Case just opened') + '</span>' + (g.left ? '' : '<span class="wp-stamp">CAPTURED</span>') + '</button>'; }).join('') + '</div><p class="pl-note">Tap a poster to see the sets wanted in that game.</p>';
+      else h += '<p class="pl-note">No case is open yet. The first game to get under ' + b.under + ' opens one.</p>';
+      if (far.length) h += '<h3 class="pl-h3">Under watch</h3><p class="pl-note small">Sets still to find before the case opens at ' + (b.under - 1) + ' left:</p><div class="squad-far">' + far.map(function (g) {
+        return '<div class="squad-mini"><span class="sq-ic">' + squadIcon(g.game) + '</span><span class="wp-who">' + esc(g.game) + '</span><b>' + g.left.toLocaleString() + '</b><span>left</span></div>'; }).join('') + '</div>';
+      $('players-body').innerHTML = h + '</div><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
+      $('on-back').onclick = back;
+      [].forEach.call(document.querySelectorAll('.squad-poster'), function (p) { p.onclick = function () { openSquadGame(p.getAttribute('data-game'), function () { openSquad(back); }); }; });
+    });
+  }
+  // One game's four posters, like the Most Wanted page.
+  function openSquadGame(title, back, tier) {
+    lbHere = function () { openSquadGame(title, back, tier); };
+    var ask = ++squadAsk;
+    $('players-title').textContent = 'S.E.T. Most Wanted: ' + title;
+    $('players-body').innerHTML = '<p class="small">Loading…</p>';
+    showScreen('players');
+    rpc('squad_wanted', { p_game: title }, function (ok, b) {
+      if (ask !== squadAsk || !$('players').classList.contains('active')) return;
+      if (!ok || !b || !b.active) { squadFail(back); return; }
+      var W = { 1: [], 2: [], 3: [], 4: [] };
+      b.wanted.forEach(function (w) { W[w.pts].push(w); });
+      var h = '<div class="wanted-page squad-page"><div class="wanted-head">' + squadBen('wanted-sheriff') + '<div><h3>' + esc(title.toUpperCase()) + '</h3><div class="squad-sub">SPECIAL ENFORCEMENT TEAM</div>' +
+        '<p>' + (b.left ? '<b>' + b.left + '</b> set' + (b.left === 1 ? ' has' : 's have') + ' never been found in ' + esc(title) + '. The first player to find one <b>in ' + esc(title) + '</b> collects the bounty.' : 'All 1,080 sets have been found in ' + esc(title) + '. Case closed!') + '</p></div></div><div class="wanted-wall">';
+      [1, 2, 3, 4].forEach(function (d) {
+        var list = W[d], eg = list.length ? setCardsOf(list[0].set) : [0, 1, 2].map(function (i) { return { n: i, s: d > 1 ? i : 0, c: d > 2 ? i : 0, f: d > 3 ? i : 0 }; });
+        h += '<button class="wanted-poster' + (tier === d ? ' on' : '') + '" data-d="' + d + '"><span class="wp-nail"></span><span class="wp-w">WANTED</span><span class="wp-da">' + d + ' FEATURE' + (d > 1 ? 'S' : '') + ' DIFFERENT</span>' +
+          '<span class="wp-mug">' + eg.map(function (k) { return C.cardSVG(k); }).join('') + '</span><span class="wp-who">' + WANTED_GANG[d] + '</span><span class="wp-rw">REWARD</span>' +
+          '<span class="wp-amt">' + bountyReward(d).toLocaleString() + ' <small>BENCOINS</small></span><span class="wp-cnt">' + (list.length ? list.length + ' at large' : 'All brought in') + '</span>' +
+          (list.length ? '' : '<span class="wp-stamp">CAPTURED</span>') + '</button>';
+      });
+      h += '</div>';
+      if (tier) h += '<h3 class="pl-h3">' + WANTED_GANG[tier] + ': ' + W[tier].length + ' still at large</h3>' + (!W[tier].length ? '<p>Nobody left. Every one is behind bars.</p>' :
+        '<div class="sb-grid">' + W[tier].map(function (w) { return '<div class="sb-set wanted-set">' + setCardsOf(w.set).map(function (k) { return '<div class="lc">' + C.cardSVG(k) + '</div>'; }).join('') + '<span class="ws-tag">' + bountyReward(w.pts).toLocaleString() + ' BenCoins</span></div>'; }).join('') + '</div>');
+      else if (b.left) h += '<p class="pl-note">Tap a poster to see the sets still at large.</p>';
+      h += '<h3 class="pl-h3">Brought in</h3>' + (!b.claims.length ? '<p class="small">No bounties collected yet.</p>' : '<table class="pl-table"><tr><th>Set</th><th>Caught by</th><th>Bounty</th><th>When</th></tr>' + b.claims.map(function (c) {
+        return '<tr><td><div class="trip wanted-trip">' + setCardsOf(c.set).map(function (k) { return C.cardSVG(k); }).join('') + '</div></td><td>' + (c.name ? nameLink(c.name) : 'Somebody') + '</td><td>' + c.coins + '</td><td class="small">' + new Date(c.at).toLocaleDateString() + '</td></tr>'; }).join('') + '</table>');
+      $('players-body').innerHTML = h + '</div><div class="learn-end"><button id="on-back" class="primary">Back</button></div>';
+      $('on-back').onclick = back;
+      bindNames();
+      [].forEach.call(document.querySelectorAll('.wanted-poster'), function (p) { p.onclick = function () { var d = +p.getAttribute('data-d'); openSquadGame(title, back, tier === d ? null : d); }; });
+    });
+  }
+  // The "How to earn BenCoins" list: once the general list is done, its two rows make way for this one.
+  function coinEarn() {
+    if (!squadOn) return COIN_EARN;
+    return COIN_EARN.replace(/<tr><td><b>Most Wanted bounties<\/b>[\s\S]*?<\/tr>/, '<tr><td><b>S.E.T. Most Wanted</b></td><td>250, 500, 1,000 or 2,000 (1 to 4 features different) for being the first player ever to find a wanted set in that game. A game\'s list opens when fewer than 100 sets are left there. Games of chance have no list. Tap <b>S.E.T. Most Wanted</b> on the menu to see the posters.</td></tr>')
+      .replace(/<tr><td><b>The last wanted set<\/b>[\s\S]*?<\/tr>/, '');
   }
   function openCoinBoard() {
     lbHere = function () { openCoinBoard(); };
@@ -14603,6 +14771,12 @@ window.onerror = function (msg, src, line) {
         setTimeout(function () { bountySplash(r.bounty); }, hsUp ? 5200 : 300);
         refreshCoins(); wantedCount();
       }
+      if (r.squad && r.squad.length) {
+        tbl.insertAdjacentHTML('beforeend', '<tr class="rec"><td>&#128110; S.E.T. Most Wanted</td><td class="v"><span class="rec-new">+' + squadSum(r.squad) + ' BenCoins</span> <button id="on-squad" class="link-btn">See posters</button></td></tr>');
+        $('on-squad').onclick = function () { openSquad(function () { showScreen('results'); }); };
+        setTimeout(function () { squadSplash(r.squad); }, $('hs-splash').className.indexOf('show') >= 0 ? 5200 : 300);
+        refreshCoins(); wantedCount();
+      }
     } };
     outSend(it);
   }
@@ -14947,7 +15121,7 @@ window.onerror = function (msg, src, line) {
       case 'start': return 'Starting coins';
       case 'daily': return 'Daily 100' + (r.note ? ' (' + esc(r.note) + ')' : '');
       case 'chips': return '&ldquo;Chips please&rdquo; bonus';
-      case 'bounty': return '&#129312; Most Wanted bounty' + (i.pts ? ': a ' + i.pts + '-different set' : '') + (m ? ' in ' + m : '') + (i.kind === 'never2x' ? ' (double)' : '');
+      case 'bounty': if (i.kind === 'squad') return '&#128110; S.E.T. Most Wanted: a ' + i.pts + '-different set' + (m ? ' in ' + m : ''); return '&#129312; Most Wanted bounty' + (i.pts ? ': a ' + i.pts + '-different set' : '') + (m ? ' in ' + m : '') + (i.kind === 'never2x' ? ' (double)' : '');
       case 'milestone': return '&#127881; ' + esc(r.note || 'Milestone');
       case 'newset': return '&#127922; ' + esc(r.note || 'New set') + (i.back ? '' : '<br><span class="small">First ever landed there</span>');
       case 'site': return '&#127881; Site milestone: ' + esc(r.note || '');
@@ -14971,7 +15145,7 @@ window.onerror = function (msg, src, line) {
     $('players-body').innerHTML = '<p class="coin-line" id="cl-coins">&#128176; &hellip; BenCoins</p><p><button id="cl-earn" class="link-btn">&#128161; How to earn BenCoins</button></p><div id="cl-box"><p class="small">Loading&hellip;</p></div>' +
       '<div class="learn-end"><button id="cl-back" class="primary">Back</button></div>';
     $('cl-back').onclick = function () { var b = coinLogBack; coinLogBack = null; b(); };
-    $('cl-earn').onclick = function () { $('howto-body').innerHTML = COIN_EARN; $('howto').classList.add('show'); };
+    $('cl-earn').onclick = function () { $('howto-body').innerHTML = coinEarn(); $('howto').classList.add('show'); };
     var rows = [];
     var load = function () {
       rpc('coin_history', { p_name: me.name, p_pin: me.pin, p_offset: rows.length }, function (ok, r) {
@@ -16136,7 +16310,7 @@ window.onerror = function (msg, src, line) {
   if (onlineOn) { $('btn-feedback').style.display = ''; $('btn-feedback').onclick = openFeedback;
     $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); };
     $('btn-wanted').style.display = ''; $('btn-wanted').querySelector('.mi').innerHTML = sheriffBen('mi-ben'); $('btn-wanted').onclick = function () { openWanted(); }; setTimeout(wantedCount, 1000);
-    $('btn-chal').style.display = ''; $('btn-learn').classList.add('wide'); setTimeout(window.setPlaysRefresh, 900); $('btn-chal').onclick = openChallenges; setTimeout(chalRefresh, 1200); player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); setTimeout(newsCheck, 800); setTimeout(remindCheck, 1000); }
+    $('btn-chal').style.display = ''; $('btn-learn').classList.add('wide'); try { if (localStorage.getItem('setSquad')) squadShow(); } catch (e) { /* private mode */ } setTimeout(window.setPlaysRefresh, 900); $('btn-chal').onclick = openChallenges; setTimeout(chalRefresh, 1200); player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); setTimeout(newsCheck, 800); setTimeout(remindCheck, 1000); }
   else if (!window.SET_OFFLINE) { $('btn-player').style.display = ''; playerLabel(); $('btn-player').onclick = openPlayers; }
   $('players-back').onclick = function () { showScreen('menu'); };
   wireFullscreen();
