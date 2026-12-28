@@ -2527,7 +2527,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 20:20"; window.SET_BUILD = 178;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 20:45"; window.SET_BUILD = 179;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -13740,7 +13740,7 @@ window.onerror = function (msg, src, line) {
   // While a game runs, its screen is snapshotted (card pictures shortened to a code) whenever it changes.
   // Pieces of HTML are stored once in a pool; each frame only keeps what changed since the frame before.
   var REC_SCREENS = { quarset: 1, bubble: 1, connect: 1, roul: 1, snake: 1, setman: 1, bomber: 1, invaders: 1, racer: 1, rain: 1, play: 1, drop: 1, whack: 1, son: 1, slots: 1, ride: 1, build: 1, sq: 1 };
-  function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && !game.net && !betaMode(game.mode) && (!Rec || !Rec.on || Rec.game !== game)) recStart(id); }
+  function recMaybe(id) { if (REC_SCREENS && REC_SCREENS[id] && game && !game.over && !game.net && !betaMode(game.mode) && (!Rec || !Rec.on && !(Rec.cut && Rec.game === game) || Rec.game !== game)) recStart(id); }
   var Rec = { on: false }, recObs = window.MutationObserver ? new MutationObserver(function () {
     if (!Rec.on || Rec.wait) return;
     Rec.wait = true;
@@ -13774,13 +13774,33 @@ window.onerror = function (msg, src, line) {
     var ins = ids.slice(s, ids.length - e);
     Rec.frames.push([Date.now() - Rec.t0, s, a.length - s - e].concat(ins));
     Rec.prev = ids;
-    Rec.size += 12 + ins.length * 4;
-    if (Rec.size > 2500000) { Rec.cut = true; recStop(); }   // very long game: keep what we have
+    Rec.size += 20 + ins.length * 7;
+    if (Rec.size > REC_MAX) { Rec.cut = true; recStop(); }   // very long game: keep what we have
+  }
+  // Long games: the database takes replays up to 3 MB. Bigger ones are zipped before saving (about a tenth of the size), so the
+  // recorder may keep much more. A browser that can't zip stops recording at the old limit; the part it has is still kept.
+  var REC_RAW = 2300000, REC_MAX = window.CompressionStream && window.DecompressionStream && window.Response ? 14000000 : REC_RAW;
+  function recPack(d, done) {
+    var txt = JSON.stringify(d);
+    if (d.z || REC_MAX === REC_RAW || txt.length + d.frames.reduce(function (n, f) { return n + f.length; }, 0) < REC_RAW) { done(d); return; }
+    new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function (buf) {
+      var b = new Uint8Array(buf), out = '';
+      for (var i = 0; i < b.length; i += 24576) out += String.fromCharCode.apply(null, b.subarray(i, i + 24576));
+      return { v: 2, sid: d.sid, w: d.w, h: d.h, seed: d.seed, z: btoa(out) };   // seed stays readable: it locks challenge deals
+    }).then(done, function () { done(d); });
+  }
+  // done(replay) with the frames in it, or done(null) when this browser can't unzip it.
+  function recUnpack(d, done) {
+    if (!d.z) { done(d); return; }
+    if (!window.DecompressionStream) { done(null); return; }
+    var s = atob(d.z), b = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json().then(done, function () { done(null); });
   }
   function recStop() { if (recObs) recObs.disconnect(); Rec.on = false; }
   // Called by endGame: last snapshot, then pack it up for the Save replay button.
   function recFinish() {
-    if (!Rec.on || Rec.game !== game) return null;
+    if (Rec.game !== game || !Rec.on && !Rec.cut) return null;   // cut = too long: the part recorded is kept
     recSnap(); recStop();
     if (Rec.frames.length < 2) return null;
     return { v: 1, sid: Rec.sid, w: Rec.w, h: Rec.h, pool: Rec.pool, frames: Rec.frames, marks: Rec.marks, cut: !!Rec.cut };
@@ -14919,9 +14939,9 @@ window.onerror = function (msg, src, line) {
     g.replaySaving = true;
     if (g.seed) d.seed = g.seed;   // which deal it shows, so it stays hidden from players who still have it to play in a challenge
     b.disabled = true; b.textContent = 'Saving replay…';
-    var pay = resultPayload();
-    rpc('save_replay', { p_name: me.name, p_pin: me.pin, p_mode: pay.p_mode, p_key: pay.p_key, p_score: pay.p_score,
-      p_title: $('res-title').textContent, p_secs: recSecs(d), p_data: d }, function (ok, id) {
+    var pay = resultPayload(), who = me, ttl = $('res-title').textContent;
+    recPack(d, function (packed) { rpc('save_replay', { p_name: who.name, p_pin: who.pin, p_mode: pay.p_mode, p_key: pay.p_key, p_score: pay.p_score,
+      p_title: ttl, p_secs: recSecs(d), p_data: packed }, function (ok, id) {
       g.replaySaving = false;
       if (game !== g) return;
       if (!ok || !id) {
@@ -14935,7 +14955,7 @@ window.onerror = function (msg, src, line) {
       b.onclick = function () { openReplay(id, function () { showScreen('results'); }); };
       b.innerHTML = '&#9654; Watch replay #' + id;
       toast('results', (auto ? 'Record game, so its replay was saved' : 'Saved') + ' as replay #' + id + '. Find it under Saved games or on the leaderboard.', 'good', 3500);
-    });
+    }); });
   }
 
   // Small Watch button for leaderboard rows that have a saved replay.
@@ -15045,6 +15065,13 @@ window.onerror = function (msg, src, line) {
     $('rp-back').onclick = function () { rpStop(); back(); };
   }
   function rpPlay(r, back) {
+    recUnpack(r.data, function (d) {
+      if (!$('replay').classList.contains('active') || $('rp-title').textContent !== 'Loading replay…') return;   // left meanwhile
+      if (!d) { $('rp-title').textContent = 'This is a long replay, and this browser is too old to open it. Try another device.'; return; }
+      r.data = d; rpPlayNow(r, back);
+    });
+  }
+  function rpPlayNow(r, back) {
     var d = r.data, pool = d.pool, list = [], cur = [], t = [], last = 0, play = 0;
     d.frames.forEach(function (f) {
       cur = cur.slice(0, f[1]).concat(f.slice(3), cur.slice(f[1] + f[2]));
@@ -15061,7 +15088,7 @@ window.onerror = function (msg, src, line) {
     if (d.sid === 'racer') rpRacerFx();
     $('rp-pset').style.display = $('rp-nset').style.display = marks.length ? '' : 'none';
     $('rp-title').textContent = 'Replay #' + r.id + ' · ' + (r.name || '') + ' · ' + (r.mode || '') + (r.score != null ? ' · score ' + (+r.score) : '') +
-      (r.played_at ? ' · ' + new Date(r.played_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '');
+      (r.played_at ? ' · ' + new Date(r.played_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '') + (d.cut ? ' · first ' + fmtTime(recSecs(d) * 1000) + ' only (very long game)' : '');
     var fr = $('rp-frame'), doc = fr.contentDocument;
     fr.style.width = d.w + 'px'; fr.style.height = d.h + 'px';
     doc.open();
