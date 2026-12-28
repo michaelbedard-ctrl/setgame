@@ -2563,7 +2563,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 22:49"; window.SET_BUILD = 180;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 22:51"; window.SET_BUILD = 181;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3007,15 +3007,55 @@ window.onerror = function (msg, src, line) {
   var SND_BTN = { 'slot-sound': 'slot-snd', 'roul-sound': 'btn-rlsnd', 'ride-sound': 'btn-rdsnd' };   // games without a Pause: the speaker button that opens each sound box
   var SFX_ALL = true;   // everyone gets sound (user 2026-12-27); false = only the trial players (BETA_WHO)
   function sfxOk(mode) { return !!SFX_MODES[mode] && (SFX_ALL || betaOn()); }
+  // iPhone (user 2026-12-27: sound flipped between working and silent each time they left the page and came back).
+  // Safari can say a sound player is running when the phone has really shut it off, and asking it to resume then does nothing
+  // (WebKit bugs 283419, 281566, 263627). So on iPhone/iPad the player is replaced by a new one at the first tap after the page
+  // was away, or at a tap when its clock has stood still or it would not start. Other devices only suspend and resume.
+  var IOS_AUDIO = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1;
+  function audioGuard(getCtx, renew) {
+    var stale = false, dead = false, mark = -1, tapAt = 0, last = 0, wait = 3000;
+    if (IOS_AUDIO) setInterval(function () {
+      var c = getCtx();
+      if (!c || document.hidden) { mark = -1; return; }
+      if (c.state === 'running') { dead = mark === c.currentTime; if (!dead && mark >= 0) wait = 3000; mark = c.currentTime; }
+      else { mark = -1; dead = tapAt > 0 && Date.now() - tapAt > 700; }
+    }, 1000);
+    return {
+      rest: function () { dead = false; mark = -1; tapAt = 0; },   // stopped on purpose
+      away: function () { this.rest(); if (IOS_AUDIO && getCtx()) stale = true; },
+      stale: function () { return stale || dead; },
+      tap: function () {   // only from a finished tap: that's when an iPhone lets sound start
+        var c = getCtx(), now = Date.now(); if (!IOS_AUDIO || !c) return;
+        var run = c.state === 'running';
+        if (stale || dead && now - last > wait && !(run && c.currentTime !== mark)) {
+          if (!stale) { last = now; wait = Math.min(wait * 2, 60000); }
+          tapAt = now; stale = dead = false; mark = -1; renew(); return;
+        }
+        if (run) tapAt = 0; else if (!tapAt) tapAt = now;
+      }
+    };
+  }
   var Sfx = (function () {
-    var ctx = null, out = null, on = false, vol = 0.6, noiseBuf = null, hissG = null, loops = {}, key = '', wokeAt = 0, lastName = '', lastAt = 0;
+    var ctx = null, out = null, on = false, vol = 0.6, noiseBuf = null, hissG = null, loops = {}, key = '', lastName = '', lastAt = 0, held = [], down = false;
+    var guard = audioGuard(function () { return ctx; }, function () {
+      var old = ctx; old.onstatechange = null; ctx = out = hissG = null; loops = {};
+      try { var p = old.close(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* ignore */ }
+      ensure();
+    });
+    // Sounds asked for while the player is starting up play as soon as it runs, unless that takes too long.
+    function hold(name, a, b) { if (held.length < 4 && !held.some(function (h) { return h.name === name; })) held.push({ name: name, a: a, b: b, t: Date.now(), g: game }); }
+    function flush() {
+      if (!ctx || ctx.state !== 'running' || !held.length) return;
+      var list = held, t = Date.now(); held = [];
+      list.forEach(function (h) { if (on && h.g === game && t - h.t < 600) LIB[h.name](h.a, h.b); });
+    }
     function load() { try { return JSON.parse(localStorage.getItem('setSounds')) || {}; } catch (e) { return {}; } }
     function ensure() {
       if (ctx) return true;
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ }   // iPhone: like the music, play even with the silent switch on
       try {
-        ctx = new AC(); out = ctx.createGain(); out.connect(ctx.destination); apply();
+        ctx = new AC(); ctx.onstatechange = flush; out = ctx.createGain(); out.connect(ctx.destination); apply();
         noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
         var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         return true;
@@ -3186,15 +3226,19 @@ window.onerror = function (msg, src, line) {
         key = (typeof me !== 'undefined' && me ? me.name : '') + '|' + mode;
         var st = sfxOk(mode) && load()[key] || {}; on = st.on === true; vol = st.vol || 0.6; apply(); this.quiet();
       },
-      // Browsers only let sound start from a tap: call this from one.
-      wake: function () { if (on && !document.hidden && ensure() && ctx.state !== 'running') { wokeAt = Date.now(); var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } },
+      // Browsers only let sound start from a tap: call this from one. real = the tap is finished (see audioTap).
+      wake: function (real) {
+        if (!on || document.hidden || !ensure()) return;
+        down = !real; if (real) guard.tap();
+        if (ctx.state === 'running') flush();
+        else { var p = ctx.resume(); if (p && p.then) p.then(flush, function () {}); }
+      },
+      ready: function () { return !!ctx; },
       play: function (name, a, b) {
-        if (!on || !ctx || !LIB[name]) return;
+        if (!on || !LIB[name] || document.hidden) return;
+        if (!ctx || ctx.state !== 'running') { hold(name, a, b); var d = down; this.wake(); down = d; return; }
+        if (down && guard.stale()) { hold(name, a, b); return; }   // the player is about to be replaced, when the finger lifts
         var t = Date.now();
-        if (ctx.state !== 'running') {   // sound is just starting up (the first deal of a game): try once more in a moment
-          if (t - wokeAt < 60) { var g = game; setTimeout(function () { if (g === game && on && ctx.state === 'running') LIB[name](a, b); }, 130); }
-          return;
-        }
         if (name === lastName && t - lastAt < 40) return;   // three cards turning at once make one sound
         lastName = name; lastAt = t; LIB[name](a, b);
       },
@@ -3218,15 +3262,20 @@ window.onerror = function (msg, src, line) {
         }
         hissG.gain.setTargetAtTime(v * 0.16, ctx.currentTime, 0.06);
       },
-      sleep: function () { if (ctx && ctx.state === 'running') ctx.suspend(); },
+      sleep: function () { guard.away(); held = []; down = false; if (ctx && ctx.state === 'running') ctx.suspend(); },
       isOn: function () { return on; }, vol: function () { return vol; },
       set: function (o, v) { on = !!o; if (v) vol = v; apply(); try { var all = load(); all[key] = { on: on, vol: vol }; localStorage.setItem('setSounds', JSON.stringify(all)); } catch (e) { /* ignore */ } if (on) this.wake(); },
       info: function () { return { on: on, vol: vol, state: ctx ? ctx.state : 'none', gain: out ? out.gain.value : null }; }, lib: LIB
     };
   })();
   document.addEventListener('visibilitychange', function () { if (document.hidden) Sfx.sleep(); else Sfx.wake(); });
-  document.addEventListener('pointerdown', function () { if (game && !game.over && sfxOk(game.mode)) Sfx.wake(); }, true);
-  document.addEventListener('keydown', function () { if (game && !game.over && sfxOk(game.mode)) Sfx.wake(); }, true);
+  // A finger touching down can't start sound on an iPhone; lifting it can. So sound is woken at both ends of a tap.
+  function audioTap(e) {
+    var real = e.type !== 'pointerdown' || e.pointerType === 'mouse';
+    if (Sfx.ready() || game && !game.over && sfxOk(game.mode)) Sfx.wake(real);
+    if (game && game.mode === 'drop' && !game.over && (!game.paused || game.levelBreak) && $('drop').classList.contains('active')) Music.wake(real);
+  }
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (n) { document.addEventListener(n, audioTap, true); });
   function sfxSet(a, b, c) { Sfx.play('found', C.isSet(a, b, c) ? C.diffCount(a, b) : 2); }
   // A quiet tick for each of the last 5 seconds (left in ms).
   var tockAt = 0;
@@ -3573,6 +3622,13 @@ window.onerror = function (msg, src, line) {
     var ctx = null, gain = null, src = null, bufs = {}, loops = null, cur = 0, token = 0, on = true, vol = 0.5, info = {};
     var startAt = 0, loopDur = 0, want = 0, qTimer = null;   // queued tune switches wait for the playing loop to end
     var EXTS = ['mp3', 'm4a', 'ogg', 'wav'], DIR = 'music/setris/';
+    var guard = audioGuard(function () { return ctx; }, function () {   // carries on at the same place in the tune
+      if (!src || !bufs[cur]) return;
+      var old = ctx, off = loopDur ? Math.max(0, ctx.currentTime - startAt) % loopDur : 0;
+      stopSrc(); ctx = gain = null;
+      try { var p = old.close(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* ignore */ }
+      if (ensure()) start(bufs[cur], cur, 0, off);
+    });
     try { var st = JSON.parse(localStorage.getItem('setMusic') || '{}'); if (st.on === false) on = false; if (st.vol) vol = st.vol; } catch (e) { /* ignore */ }
     function ensure() {
       if (ctx) return true;
@@ -3581,6 +3637,7 @@ window.onerror = function (msg, src, line) {
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ }   // iPhone: play even with the silent switch on
       try { ctx = new AC(); gain = ctx.createGain(); gain.connect(ctx.destination); apply(); return true; } catch (e) { ctx = null; return false; }
     }
+    function again() { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
     function apply() { if (gain) gain.gain.value = on ? vol : 0; }
     function get(url, type, cb) {
       var x = new XMLHttpRequest(); x.open('GET', url); x.responseType = type;
@@ -3598,7 +3655,7 @@ window.onerror = function (msg, src, line) {
       });
     }
     function stopSrc() { if (src) { try { src.stop(); } catch (e) { /* ignore */ } src.disconnect(); src = null; } }
-    function start(b, n, when) {
+    function start(b, n, when, off) {
       if (!when) stopSrc();
       src = ctx.createBufferSource(); src.buffer = b; src.loop = true;
       var dur = loops && loops['level' + n], at = 0;
@@ -3606,8 +3663,8 @@ window.onerror = function (msg, src, line) {
         at = Math.min(b.duration - dur, 1105 / b.sampleRate);
         src.loopStart = at; src.loopEnd = at + dur;
       } else if (dur && b.duration > dur - 0.002) { src.loopStart = 0; src.loopEnd = dur; }
-      src.connect(gain); src.start(when || 0, at);
-      startAt = when || ctx.currentTime;
+      src.connect(gain); src.start(when || 0, at + (off || 0));
+      startAt = when || ctx.currentTime - (off || 0);
       loopDur = src.loopEnd > src.loopStart ? src.loopEnd - src.loopStart : b.duration - at;
       cur = n;
       info = { level: n, duration: b.duration, loopStart: src.loopStart, loopEnd: src.loopEnd };
@@ -3615,7 +3672,7 @@ window.onerror = function (msg, src, line) {
     return {
       play: function (level) {
         if (!ensure()) return;
-        if (ctx.state === 'suspended') ctx.resume();
+        if (ctx.state !== 'running') again();
         var n = Math.max(1, Math.min(10, level));
         clearTimeout(qTimer); want = n;
         if (cur === n && src) return;
@@ -3647,9 +3704,10 @@ window.onerror = function (msg, src, line) {
           })();
         });
       },
-      pause: function () { if (ctx && ctx.state === 'running') ctx.suspend(); },
-      wake: function () { if (ctx && ctx.state !== 'running' && cur) ctx.resume(); },
-      resume: function () { if (ctx && ctx.state === 'suspended') ctx.resume(); },
+      pause: function () { guard.rest(); if (ctx && ctx.state === 'running') ctx.suspend(); },
+      away: function () { guard.away(); },
+      wake: function (real) { if (!ctx || !cur) return; if (real) guard.tap(); if (ctx.state !== 'running') again(); },
+      resume: function (real) { if (!ctx) return; if (real && cur) guard.tap(); if (ctx.state !== 'running') again(); },
       stop: function () { token++; clearTimeout(qTimer); stopSrc(); cur = 0; want = 0; },
       set: function (o, v) { on = o; vol = v; apply(); },
       isOn: function () { return on; }, vol: function () { return vol; }, info: function () { return info; },
@@ -5721,7 +5779,7 @@ window.onerror = function (msg, src, line) {
     $('btn-dpause').textContent = game.paused ? 'Resume' : 'Pause';
     $('drop').classList.toggle('paused', game.paused);
 
-    if (game.paused) { if (!game.levelBreak) Music.pause(); dropMusicUI(); } else Music.resume();
+    if (game.paused) { if (!game.levelBreak) Music.pause(); dropMusicUI(); } else Music.resume(true);
     dropSaveUI();
   }
   // Music controls on the Pause screen.
@@ -12644,13 +12702,9 @@ window.onerror = function (msg, src, line) {
   }
   window.setRefreshCoins = refreshCoins;
   window.setMusicStop = function () { Music.stop(); };
-  // Some phones only let sound start from a tap: any tap during play wakes the music up.
-  document.addEventListener('pointerdown', function () {
-    if (game && game.mode === 'drop' && !game.over && (!game.paused || game.levelBreak) && $('drop').classList.contains('active')) Music.wake();
-  }, true);
   window.setMusicInfo = function () { return Music.info(); };
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) Music.pause();
+    if (document.hidden) { Music.pause(); Music.away(); }
     else if (game && game.mode === 'drop' && !game.over && (!game.paused || game.levelBreak) && $('drop').classList.contains('active')) Music.resume();
   });
   window.setOpenGameBoards = openGameBoards;
