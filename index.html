@@ -2344,6 +2344,14 @@ body.beta-on .mode-btn.beta-only { display: block; }
   #pk-ctrl .slot-betlbl { display: none; } #pk-ctrl #pk-go { width: 104px; }
   #pk-ctrl.nl .slot-bet { width: 36px; height: 36px; font-size: 13px; margin-right: 2px; } #pk-ctrl.nl .nl-clear { padding: 0 5px; } #pk-ctrl.nl #pk-go { width: 96px; margin-left: 5px; }
 }
+/* Today so far, on mbedard's name page (2026-12-28) */
+.usage { max-width: 860px; margin: 22px auto 0; padding: 12px 0 24px; border-top: 1px solid #34465a; text-align: center; }
+.usage h3 { margin: 4px 0; }
+.us-cols { display: flex; gap: 32px; align-items: flex-start; }
+.us-cols .pl-table { flex: 1; width: auto; text-align: left; }
+.us-none { flex: 1; margin: 6px 0; }
+.us-total td { font-weight: bold; color: #ffd43b; }
+@media (max-width: 600px) { .us-cols { flex-direction: column; align-items: stretch; gap: 18px; } .us-cols .pl-table { font-size: 15px; } }
 
 </style>
 <title>SET Game</title>
@@ -2777,7 +2785,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 23:13"; window.SET_BUILD = 188;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 09:32"; window.SET_BUILD = 189;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -13593,6 +13601,28 @@ window.onerror = function (msg, src, line) {
       else { try { done(document.execCommand('copy')); } catch (e) { done(false); } }
     };
   }
+  // Today so far (user 2026-12-28, update73.sql): games by player and plays by game since midnight Halifax time, at the
+  // bottom of mbedard's name page only. The server checks the name and PIN too and tells nobody else.
+  function usageToday() {
+    if (!me || !/^mbedard$/i.test(me.name)) return;
+    $('players-body').insertAdjacentHTML('beforeend', '<div id="on-usage" class="usage"></div>');
+    var box = $('on-usage'), who = me;
+    var table = function (a, b, rows, total, label) {
+      return '<table class="pl-table"><tr><th>' + a + '</th><th>' + b + '</th></tr>' + rows.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td>' + r.n + '</td></tr>'; }).join('') +
+        '<tr class="us-total"><td>' + (label || 'Total') + '</td><td>' + total + '</td></tr></table>';
+    };
+    var load = function () {
+      box.innerHTML = '<h3>&#128200; Today so far</h3><p class="small">Loading&hellip;</p>';
+      rpc('usage_today', { p_name: who.name, p_pin: who.pin }, function (ok, r) {
+        if ($('on-usage') !== box) return;
+        box.innerHTML = '<h3>&#128200; Today so far</h3><p class="small">' + (ok && r ? 'Since midnight, as of ' + esc(r.as_of) : 'Can\'t load today\'s numbers right now.') + ' <button id="us-again" class="link-btn">Refresh</button></p>' +
+          (!ok || !r ? '' : (r.total ? '' : '<p class="pl-note">No games yet today.</p>') + '<div class="us-cols">' + (r.total ? table('Player', 'Games', r.players, r.total) + table('Game', 'Plays', r.games, r.total) : '') +
+            (r.tickets.length ? table('Free ticket', 'BenCoins won', r.tickets, r.tickets.reduce(function (a, t) { return a + t.n; }, 0), r.tickets.length + ' scratched') : '<p class="pl-note us-none">No free tickets scratched yet today.</p>') + '</div>');
+        $('us-again').onclick = load;
+      });
+    };
+    load();
+  }
   function openOnline() {
     $('players-title').textContent = me ? 'Hi, ' + me.name + '!' : 'Who are you?';
     showScreen('players');
@@ -13610,6 +13640,7 @@ window.onerror = function (msg, src, line) {
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
     $('players-body').innerHTML = h;
     wirePalettePicker();
+    usageToday();
     $('on-menu').onclick = function () { showScreen('menu'); };
     $('on-boards').onclick = function () { lbFromMenu = false; openBoards(); };
     $('on-stats').onclick = function () { if (NAV2 && me) openOnlineStats(me.name); else openStatsList(); };   // new navigation: your own stats first, Everyone for the rest
