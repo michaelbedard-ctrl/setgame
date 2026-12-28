@@ -2127,6 +2127,18 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .qs-small #quarset-toast { font-size: 13px; }
 .mode-btn .qs-mi svg { width: 1.3em; height: 1.3em; vertical-align: middle; }
 .opt-long .seg button { min-width: 44%; }
+/* Settings & rules, from the Pause screen (or the ? in the top bar) */
+#pz-info, .drop-pause #dp-info { font-size: 19px; padding: 10px 22px; margin: 10px 0 2px; }
+.info-opts { font-size: 16px; margin-bottom: 4px; }
+.info-opts td { padding: 5px 6px; }
+.info-note { font-size: 14px; color: #b8c4d0; }
+.howto.info #howto-body > h3:nth-of-type(n+2) { margin-top: 18px; }
+.howto.info .howto-box { padding-bottom: 0; }
+.howto.info #howto-close { position: sticky; bottom: 0; width: 100%; margin: 14px 0 0; border-radius: 12px 12px 0 0; }
+.bar .info-btn { font-weight: bold; padding-left: 12px; padding-right: 12px; }
+@media (max-height: 500px), (max-width: 600px) { #pz-info, .drop-pause #dp-info { font-size: 17px; padding: 7px 18px; margin: 4px 0; } .info-opts { font-size: 14px; } .bar .info-btn { padding-left: 8px; padding-right: 8px; } }
+@media (max-width: 400px) { #ride-bar button { padding-left: 7px; padding-right: 7px; margin-left: 4px; } #ride-bar .snd-btn, #ride-bar .info-btn { padding-left: 5px; padding-right: 5px; } }
+@media (max-width: 600px) and (max-height: 700px) { .pause-box .pause-ben, .drop-pause .dp-ben { display: none; } }
 
 </style>
 <title>SET Game</title>
@@ -2240,7 +2252,7 @@ window.onerror = function (msg, src, line) {
 <div id="drop" class="screen">
   <div class="bar" id="drop-bar"></div>
   <div class="toast" id="drop-toast"></div>
-  <div class="drop-pause" id="drop-pause"><div class="dp-ben"></div><b>Paused</b><button id="dp-resume" class="primary">Resume</button><div id="dp-save-row" class="dp-save-row"></div><div class="dp-music"><button id="dp-music">&#127925; Music: On</button><label>Volume <input id="dp-vol" type="range" min="5" max="100" step="5" value="50"></label></div><div class="dp-music pz-sound" id="dp-sound"></div></div>
+  <div class="drop-pause" id="drop-pause"><div class="dp-ben"></div><b>Paused</b><button id="dp-resume" class="primary">Resume</button><button id="dp-info">&#9881;&#65039; Settings &amp; rules</button><div id="dp-save-row" class="dp-save-row"></div><div class="dp-music"><button id="dp-music">&#127925; Music: On</button><label>Volume <input id="dp-vol" type="range" min="5" max="100" step="5" value="50"></label></div><div class="dp-music pz-sound" id="dp-sound"></div></div>
   <div class="drop-area" id="drop-area">
     <div class="drop-left" id="drop-left"></div>
     <div class="drop-board" id="drop-board"></div>
@@ -2512,7 +2524,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 18:29"; window.SET_BUILD = 175;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-27 19:59"; window.SET_BUILD = 176;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3863,12 +3875,14 @@ window.onerror = function (msg, src, line) {
     html += '<div class="spacer"><div class="bar-msg" id="' + prefix + '-msg"></div></div>';
     html += '<button class="fs-btn" title="Full screen">&#x26F6;</button>';
     if (PAUSABLE[game.mode] && !game.net) { buttons = buttons.slice(); buttons.splice(Math.max(0, buttons.length - 1), 0, ['btn-pause', '&#10074;&#10074; Pause', 'pause-btn']); }
+    else if (game.mode !== 'drop') buttons = [['btn-info', '?', 'info-btn']].concat(buttons);   // no Pause here: settings and rules have their own button
     buttons.forEach(function (b) { html += '<button id="' + b[0] + '" class="' + (b[2] || '') + '">' + b[1] + '</button>'; });
     // Empty the bars of the other screens: a stat id left over from an earlier game (st-sets, st-cred...) would be found first and updated instead.
     [].forEach.call(document.querySelectorAll('.bar'), function (b) { if (b.id !== prefix + '-bar') b.innerHTML = ''; });
     $(prefix + '-bar').innerHTML = html;
     $(prefix + '-bar').style.borderBottom = '';
     if ($('btn-pause')) $('btn-pause').onclick = pauseGame;
+    if ($('btn-info')) { $('btn-info').setAttribute('aria-label', 'Settings and rules'); $('btn-info').title = 'Settings and rules'; $('btn-info').onclick = infoOpen; }
     pauseHide();
     setTimeout(syncBar, 0);
     wireFullscreen();
@@ -5527,8 +5541,42 @@ window.onerror = function (msg, src, line) {
     return (HOWTO[mode] || '').replace('Red + green = purple', n[0] + ' + ' + n[1].toLowerCase() + ' = ' + n[2].toLowerCase());
   }
   $('setup-help').onclick = function () { $('howto-body').innerHTML = howtoText(currentMode); $('howto').classList.add('show'); $('howto').querySelector('.howto-box').scrollTop = 0; };
-  $('howto-close').onclick = function () { $('howto').classList.remove('show'); };
-  $('howto').onclick = function (e) { if (e.target === this) this.classList.remove('show'); };
+  $('howto-close').onclick = function () { $('howto').classList.remove('show', 'info'); };
+  $('howto').onclick = function (e) { if (e.target === this) this.classList.remove('show', 'info'); };
+  // Settings & rules of the game being played (user 2026-12-27): from every Pause screen, or the ? in the top bar of games
+  // without one. Sound and music are left out: the Pause screen shows them, and they can change during a game.
+  function infoRows() {
+    var out = [];
+    MODES[game.mode].opts.forEach(function (o) {
+      if (o.key === 'sound' || o.key === 'music') return;
+      if (o.key === 'vs' && game.net) { out.push([o.label, esc(game.net.names[1 - (game.net.me || 0)] || 'Another player') + ' (online)', false]); return; }
+      var v = game.opt[o.key], ch = null, def = o.choices[o.def];
+      if (o.key === 'credits' && game.opt.buyin) v = game.opt.buyin;   // a buy-in bigger than your balance is cut to what you have
+      if (v === undefined) v = def[0];   // an option newer than this (saved) game
+      o.choices.forEach(function (c) { if (c[0] === v) ch = c; });
+      if (ch) out.push([o.label, ch[1], ch !== def]);
+    });
+    return out;
+  }
+  function infoOpen() {
+    if (!game || !MODES[game.mode]) return;
+    if (game.mode === 'slots' && game.auto) slotsAuto(false);
+    howtoFill();
+    var rows = infoRows();
+    $('howto-body').innerHTML = '<h3>&#9881;&#65039; ' + esc(MODES[game.mode].title) + ': settings</h3><table class="ch-opts info-opts">' +
+      rows.map(function (r) { return '<tr' + (r[2] ? ' class="ch-chg"' : '') + '><td>' + r[0] + '</td><td class="v">' + r[1] + '</td></tr>'; }).join('') + '</table>' +
+      (rows.some(function (r) { return r[2]; }) ? '<p class="info-note">Bold: changed from the default.</p>' : '') + howtoText(game.mode);
+    $('howto').classList.add('show', 'info');
+    $('howto').querySelector('.howto-box').scrollTop = 0;
+    $('howto-close').focus({ preventScroll: true });
+  }
+  $('dp-info').onclick = infoOpen;
+  // While it is open, keys belong to it, not to the game behind it. Escape closes it.
+  document.addEventListener('keydown', function (e) {
+    if (!$('howto').classList.contains('info')) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') { e.preventDefault(); $('howto-close').click(); }
+  }, true);
   $('res-again').onclick = function () { startMode(currentMode); };
   $('res-menu').onclick = function () { menuFor(currentMode); };
   [].forEach.call(document.querySelectorAll('.to-menu'), function (b) { b.onclick = function () { menuFor(chalSetupOn && $('setup').classList.contains('active') ? '' : currentMode); }; });
@@ -13702,9 +13750,10 @@ window.onerror = function (msg, src, line) {
     var ov = $('pause-ov'), scr = document.querySelector('.screen.active');
     if (scr && ov.parentNode !== scr) scr.appendChild(ov);
     ov.innerHTML = '<div class="pause-box"><div class="pause-ben">' + C.cardBackSVG() + '</div><b>Paused</b><span class="pause-note">The clock is stopped.' + (game.autoPaused ? ' The game paused itself when you left it.' : '') + '</span>' +
-      '<button id="pz-resume" class="primary">&#9654; Resume</button>' + (sfxOk(game.mode) ? '<div id="pz-sound" class="pz-sound"></div>' : '') + pauseSaveHTML() + '<button id="pz-end" class="link-btn">End this game now</button></div>';
+      '<button id="pz-resume" class="primary">&#9654; Resume</button>' + (sfxOk(game.mode) ? '<div id="pz-sound" class="pz-sound"></div>' : '') + '<button id="pz-info">&#9881;&#65039; Settings &amp; rules</button>' + pauseSaveHTML() + '<button id="pz-end" class="link-btn">End this game now</button></div>';
     ov.classList.add('show');
     $('pz-resume').onclick = pauseResume;
+    $('pz-info').onclick = infoOpen;
     sfxPauseUI();
     $('pz-end').onclick = function () {
       if (!endConfirm(this)) return;
