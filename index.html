@@ -2824,7 +2824,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 19:08"; window.SET_BUILD = 193;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 19:49"; window.SET_BUILD = 194;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -11288,7 +11288,7 @@ window.onerror = function (msg, src, line) {
       var o = esc(netOther(r)), fresh = N.fresh(r), my = N.myTurn(r), off = r.status === 'declined';
       var txt = r.status !== 'open' ? '<b>' + N.ending(r) + '</b>' + (r.seen ? '' : ' <small class="turntag">NEW</small>') : fresh ? '<b>' + o + '</b> wants to play you' : '<b>' + o + '</b> ' + K.state(r);
       return '<div class="cs-row" data-mode="' + K.mode + '" data-id="' + r.id + '"><span class="cs-txt">' + txt + '<small>' + MODES[K.mode].title + ' &middot; ' + K.kind(r) + (r.status === 'open' ? ' &middot; ' + (r.moves.length ? 'last move ' : 'started ') : ' &middot; ') + pauseAgo(r.moved_at) + '</small></span>' +
-        (off ? '<button class="cs-ok">OK</button>' : (r.status !== 'open' ? '<button class="cs-re">Rematch</button>' : '') + '<button class="cs-open' + (my ? ' primary' : '') + '">' + (my ? 'Play' : 'Look') + '</button>') + (fresh ? '<button class="cs-no">&#10006; Decline</button>' : '') + '</div>';
+        (off ? '<button class="cs-ok">OK</button>' : (r.status !== 'open' ? '<button class="cs-re">Rematch</button>' : '') + '<button class="cs-open' + (my ? ' primary' : '') + '">' + (my ? 'Play' : 'Look') + '</button>') + (fresh ? '<button class="cs-no">&#10006;&#xFE0E; Decline</button>' : '') + '</div>';
     };
     N.wire = function (el, r) {
       var q = function (s, fn) { var b = el.querySelector(s); if (b) b.onclick = fn; };
@@ -11410,7 +11410,7 @@ window.onerror = function (msg, src, line) {
       return list.length ? '<h3 class="pl-h3">' + name + '</h3>' + list.map(function (x) { return x[0].row(x[1]); }).join('') : '';
     };
     if (any) h += part('Your turn', mine) + part('Waiting for them', wait) + (mine.length || wait.length ? '' : '<p class="pl-note">No games under way. Pick a game, then pick someone to play.</p>');
-    h += '<h3 class="pl-h3">Start a new game</h3><div class="learn-end ol-news" style="margin-top:0">' + nets.map(function (N) { return '<button class="cs-new" data-mode="' + N.mode + '">&#10133; ' + MODES[N.mode].title + '</button>'; }).join('') + '</div>';
+    h += '<h3 class="pl-h3">Start a new game</h3><div class="learn-end ol-news" style="margin-top:0">' + nets.map(function (N) { return '<button class="cs-new" data-mode="' + N.mode + '"><b>+</b> ' + MODES[N.mode].title + '</button>'; }).join('') + '</div>';
     h += part('Finished this week', done) + (rec ? '<h3 class="pl-h3">So far</h3>' + rec : '');
     h += '<p class="pl-note">A game is kept for 14 days after the last move. When it\'s your turn, Online games blinks on the menu.</p><div class="learn-end"><button id="cs-back">' + (netBack ? 'Back' : 'Menu') + '</button></div>';
     $('cs-page').innerHTML = h;
@@ -13706,7 +13706,7 @@ window.onerror = function (msg, src, line) {
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
     else h += (guestWaiting() ? '<p class="coin-line guest-note">&#128190; Sign in, or tap <b>New player</b>, and your ' + esc(guestWaiting().p_mode) + ' game (' + guestWaiting().p_score + ') will be saved to the leaderboard.</p>' : '') +
       '<p class="pl-note">Pick your name, then type your PIN (4 to 8 digits). You only do this once on each device.</p><div class="pl-list" id="on-names"><p class="small">Loading names…</p></div>' +
-      '<div class="learn-end"><button id="on-new" class="primary">&#10133; New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button> <button id="on-news">&#128227; What&#39;s new</button></div>' +
+      '<div class="learn-end"><button id="on-new" class="primary"><b>+</b> New player</button> <button id="on-boards">&#127942; Leaderboards</button> <button id="on-stats">&#128202; Stats</button> <button id="on-news">&#128227; What&#39;s new</button></div>' +
       '<label class="pl-note rem-line"><input type="checkbox" id="on-remember"> Remember my game settings (off: games start at the default settings)</label>' +
       palettePicker() +
       '<div class="learn-end"><button id="on-menu">Menu</button></div>';
@@ -15710,7 +15710,7 @@ window.onerror = function (msg, src, line) {
       ((c.declined || []).length ? '<div class="ch-small pl-note ch-decl">' + [['declined', 'Declined'], ['timeout', 'Didn\'t play in time']].map(function (k) {
         var nm = c.declined.filter(function (p) { return p.declined === k[0]; }).map(function (p) { return esc(p.name); });
         return nm.length ? k[1] + ': ' + nm.join(', ') : ''; }).filter(Boolean).join(' &middot; ') + '</div>' : '') +
-      (open && mine && mine.done === 0 ? '<div class="ch-rm-row"><button class="ch-decline" data-id="' + c.id + '">&#10006; Decline</button></div>' : '') +
+      (open && mine && mine.done === 0 ? '<div class="ch-rm-row"><button class="ch-decline" data-id="' + c.id + '">&#10006;&#xFE0E; Decline</button></div>' : '') +
       (open && mine && mine.done === n && !mine.doneFlag && c.legs.some(function (l, i) { return chalCanPlay(c, mine, i); }) ?
         '<div class="ch-rm-row"><button class="ch-imdone" data-id="' + c.id + '" title="Keep your best score and stop playing this challenge">&#10004; I\'m done</button></div>' : '') +
       (!open && me && (c.players || []).some(function (p) { return p.name === me.name; }) ? '<div class="ch-rm-row"><button class="ch-rematch" data-id="' + c.id + '">&#128257; Rematch</button></div>' : '') + '</div>';
@@ -15724,7 +15724,7 @@ window.onerror = function (msg, src, line) {
       $('ch-signin').onclick = openOnline; $('ch-menu').onclick = function () { showScreen('menu'); };
       return;
     }
-    chalPage('&#9876;&#65039; Challenges', '<div class="learn-end ch-top"><button id="ch-new" class="primary">&#10133; New challenge</button> <button id="ch-ath" class="primary">&#127941; New Setathlon</button> <button id="ch-shelf">&#127942; Trophy shelf</button></div><div id="ch-list"><p class="pl-note">Loading&hellip;</p></div>' +
+    chalPage('&#9876;&#65039; Challenges', '<div class="learn-end ch-top"><button id="ch-new" class="primary"><b>+</b> New challenge</button> <button id="ch-ath" class="primary">&#127941; New Setathlon</button> <button id="ch-shelf">&#127942; Trophy shelf</button></div><div id="ch-list"><p class="pl-note">Loading&hellip;</p></div>' +
       '<div class="learn-end"><button id="ch-menu">Menu</button></div>');
     $('ch-new').onclick = function () { chalNew(); }; $('ch-ath').onclick = function () { chalNew(true); }; $('ch-shelf').onclick = function () { chalShelf(openChallenges); }; $('ch-menu').onclick = function () { showScreen('menu'); };
     var who = me.name, got = 0, lr = null;
