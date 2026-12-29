@@ -2828,7 +2828,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 21:54"; window.SET_BUILD = 198;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 23:10"; window.SET_BUILD = 199;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4072,7 +4072,7 @@ window.onerror = function (msg, src, line) {
       '<li><b>Quick honeycomb:</b> one shared feature is enough.</li><li><b>A set:</b> three touching cards, in a line or a bend, that make a set. Each card must go next to another one.</li></ul>' +
       '<h4>Playing well</h4><ul><li>Before you place a card, think about what you will have left to hand over.</li><li>Three red cards in a line mean no more red cards for the other player. Three lines waiting for red, green and purple mean that whoever has to hand over a card loses.</li><li>You can block a line by putting a card in it that doesn\'t fit.</li></ul>' +
       '<h4>The deck</h4><p>Every card has its own place: one colour after the other going across, one shape after the other going down. Tap a card (or slide to it) to see it big, then tap it again or press the button. Placing works the same way.</p>' +
-      '<h4>Scoring</h4><p>Beating Ben is worth 20 points, plus 1 for every 2 spots still empty. A tie is worth 10 and a lost game 5.</p>' +
+      '<h4>Scoring</h4><p>Beating Ben is worth 20 points, plus 1 for every 2 spots still empty. A tie is worth 10 and a lost game 5. On the leaderboard, equal scores are sorted by the cards on the board when the game ended: more is better if you lost, fewer if you won.</p>' +
       '<h4>Playing someone online</h4><p>Press <b>Play someone online</b>, pick what wins, who hands over the first card and who to play. After the first card, a turn is: place the card you were given, then pick the next one. You can leave in between turns. <b>Online games</b> blinks on the menu when it\'s your turn. If someone asks you to play and you don\'t feel like it, tap <b>Decline</b>. If nobody plays a turn for 14 days, the game ends. Online games don\'t count for the leaderboards.</p>' +
       '<p>On a keyboard: arrows move, Enter confirms, Space pauses. <b>A friend:</b> Blue and Orange take turns on the same device. Those games don\'t go on the leaderboards.</p>';
       HOWTO.connect = '<h3>Connect Set: how to play</h3><p>Take turns dropping a card into a column. It lands on top of the cards already there. Get <b>three in a row that make a set</b>, across, up and down, or on a slant, and you score it.</p>' +
@@ -13921,7 +13921,12 @@ window.onerror = function (msg, src, line) {
   function medal(i) { return i < 3 ? ['&#129351;', '&#129352;', '&#129353;'][i] : i + 1; }
   // Ties share a place (user 2026-12-10): same medal/number as the first row with that value. The server lists
   // whoever set the score first on top.
-  function tieMedal(rows, i, k) { var j = i; while (j > 0 && +rows[j - 1][k] === +rows[i][k]) j--; return medal(j); }
+  // Quarset (user 2026-12-28): cards on the board when the game ended, which also sorts equal scores (update80.sql). Other games have none.
+  function lbDeep(rows) { return rows.some(function (r) { return r.cards != null; }); }
+  function lbCards(r) { return '<td>' + (r.cards != null ? +r.cards : '') + '</td>'; }
+  var LB_CARDS = '<th>Cards on board</th>', LB_DEEP = '<p class="pl-note">Same score? The game that went deeper (more cards on the board) ranks higher. For wins it\'s the quicker one, with fewer cards.</p>';
+  function sameRank(a, b, k) { return +a[k] === +b[k] && (a.cards == null ? null : +a.cards) === (b.cards == null ? null : +b.cards); }
+  function tieMedal(rows, i, k) { var j = i; while (j > 0 && sameRank(rows[j - 1], rows[i], k)) j--; return medal(j); }
   var lbView = 'best', lbSort = 'score';   // Every game view: which measure picks the 25 games (asked of the server, so it looks at all games)
   try { lbView = localStorage.getItem('setLbView') === 'all' ? 'all' : 'best'; } catch (e) { /* private mode */ }
   // Leaderboard tables: tap a column heading to sort by it (tap again to flip). Score order is the default.
@@ -14013,7 +14018,7 @@ window.onerror = function (msg, src, line) {
         pl.forEach(function (r) { games += +r.games || 0; });
         h += '<tr class="lb-click" data-mode="' + m + '"><td>' + (mi ? '<i class="lb-mi">' + mi.innerHTML + '</i> ' : '') + MODES[m].title + '</td>' +
           (top ? '<td>' + nameLink(top.name) +   // first to reach the top score; a tie just gets the tag (user)
-                 (pl.length > 1 && +pl[1].best === +top.best ? ' <span class="lb-tie">tie</span>' : '') + '</td><td>' + (+top.best) + '</td><td>' + games + '</td><td>' + pl.length + '</td>'
+                 (pl.length > 1 && sameRank(pl[1], top, 'best') ? ' <span class="lb-tie">tie</span>' : '') + '</td><td>' + (+top.best) + '</td><td>' + games + '</td><td>' + pl.length + '</td>'
                : '<td colspan="4" class="small">' + (o ? 'No scores yet' : 'Can\'t load') + '</td>') + '</tr>';
       });
       var c = coins && coins[0], st = null;
@@ -14362,30 +14367,31 @@ window.onerror = function (msg, src, line) {
       function ovTables(ov, head, main) {
       var sl = drop ? 'Most sets in a move' : 'Best streak';
       var pl = ov.players || [], top = ov.top || [];
-      var hasStreak = !casino && pl.some(function (r) { return r.streak > 0; }), hasFast = !casino && pl.some(function (r) { return r.fastest > 0; }), hasLevel = pl.some(function (r) { return r.level > 0; });
+      var hasStreak = !casino && pl.some(function (r) { return r.streak > 0; }), hasFast = !casino && pl.some(function (r) { return r.fastest > 0; }), hasLevel = pl.some(function (r) { return r.level > 0; }), deep = lbDeep(pl);
       var h = '<h3 class="pl-h3">' + head + '</h3>';
       if (pl.length && main) h += '<div class="lb-view"><button data-v="best"' + (lbView === 'best' ? ' class="on"' : '') + '>Best per player</button><button data-v="all"' + (lbView === 'all' ? ' class="on"' : '') + '>Every game</button></div>';
+      if (deep) h += LB_DEEP;
       if (!pl.length) h += main ? '<p>No scores yet. Go play!</p>' : '';
       else if (lbView === 'all') {
         // Every game: the best games, a player can show up more than once.
         var tLevel = top.some(function (r) { return r.level > 0; }), tStreak = !casino && top.some(function (r) { return r.streak > 0; }), tFast = !casino && top.some(function (r) { return r.fastest > 0; });
         var sh = function (k, label) { return '<th class="lb-srv' + (main && lbSort === k ? ' sorted' : '') + '" data-s="' + k + '"' + (main && lbSort === k ? ' data-dir="' + (k === 'fastest' ? 'asc' : 'desc') + '"' : '') + '>' + label + '</th>'; };
         if (main && lbSort !== 'score') { tLevel = tLevel || lbSort === 'level'; tStreak = tStreak || lbSort === 'streak'; tFast = tFast || lbSort === 'fastest'; }
-        h += '<table class="pl-table on-lb' + (main ? ' srv-sort' : '') + '"><tr><th>#</th><th>Player</th>' + sh('score', 'Score') + (tLevel ? sh('level', 'Level') : '') + (tStreak ? sh('streak', drop ? 'Most sets in a move' : 'Streak') : '') + (tFast ? sh('fastest', 'Fastest find') : '') + '<th>Options</th></tr>' +
+        h += '<table class="pl-table on-lb' + (main ? ' srv-sort' : '') + '"><tr><th>#</th><th>Player</th>' + sh('score', 'Score') + (deep ? LB_CARDS : '') + (tLevel ? sh('level', 'Level') : '') + (tStreak ? sh('streak', drop ? 'Most sets in a move' : 'Streak') : '') + (tFast ? sh('fastest', 'Fastest find') : '') + '<th>Options</th></tr>' +
           top.map(function (r, i) {
-            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + (lbSort === 'score' ? tieMedal(top, i, 'score') : medal(i)) + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td>' +
+            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + (lbSort === 'score' ? tieMedal(top, i, 'score') : medal(i)) + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td>' + (deep ? lbCards(r) : '') +
               (tLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') + (tStreak ? '<td>' + (r.streak > 0 ? +r.streak : '') + '</td>' : '') + (tFast ? '<td>' + (r.fastest > 0 ? (r.fastest / 1000).toFixed(1) + 's' : '') + '</td>' : '') +
               '<td class="lb-mix" data-key="' + esc(r.game_key) + '">' + mixName(r.game_key, title) + '</td></tr>';
           }).join('') + '</table>';
       } else {
-        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>High score</th>' + (hasLevel ? '<th>Highest level</th>' : '') + (hasStreak ? '<th>' + sl + '</th>' : '') + (hasFast ? '<th>Fastest find</th>' : '') + '<th>Games</th></tr>' +
+        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>High score</th>' + (deep ? LB_CARDS : '') + (hasLevel ? '<th>Highest level</th>' : '') + (hasStreak ? '<th>' + sl + '</th>' : '') + (hasFast ? '<th>Fastest find</th>' : '') + '<th>Games</th></tr>' +
           pl.map(function (r, i) {
-            return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + tieMedal(pl, i, 'best') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.best) + '</td>' + (hasLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') +
+            return '<tr' + (me && r.name === me.name ? ' class="me"' : '') + '><td>' + tieMedal(pl, i, 'best') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.best) + '</td>' + (deep ? lbCards(r) : '') + (hasLevel ? '<td>' + (r.level > 0 ? +r.level : '') + '</td>' : '') +
               (hasStreak ? '<td>' + (r.streak > 0 ? +r.streak : '') + '</td>' : '') + (hasFast ? '<td>' + (r.fastest > 0 ? (r.fastest / 1000).toFixed(1) + 's' : '') + '</td>' : '') + '<td>' + r.games + '</td></tr>';
           }).join('') + '</table>';
-        if (lbView !== 'all') h += '<h3 class="pl-h3">Top 10 games</h3>' + (NAV2 ? '<p class="pl-note">Tap a game to see everything it saved.</p>' : '') + '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th><th>Options</th></tr>' +
+        if (lbView !== 'all') h += '<h3 class="pl-h3">Top 10 games</h3>' + (NAV2 ? '<p class="pl-note">Tap a game to see everything it saved.</p>' : '') + '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th>' + (deep ? LB_CARDS : '') + '<th>Options</th></tr>' +
           top.slice(0, 10).map(function (r, i) {
-            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + tieMedal(top, i, 'score') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td><td class="lb-mix" data-key="' + esc(r.game_key) + '">' + mixName(r.game_key, title) + '</td></tr>';
+            return '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + tieMedal(top, i, 'score') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td>' + (deep ? lbCards(r) : '') + '<td class="lb-mix" data-key="' + esc(r.game_key) + '">' + mixName(r.game_key, title) + '</td></tr>';
           }).join('') + '</table>';
       }
       return h;
@@ -14621,22 +14627,24 @@ window.onerror = function (msg, src, line) {
       rpc('board_replays', { p_key: key }, function (ok2, reps) {
       var rmap = {};
       (ok2 && reps || []).forEach(function (x) { rmap[x.name] = x.replay; });
+      var deep = !!(ok && rows) && lbDeep(rows);
       var h = '<h3 class="pl-h3">' + boardName(key) + '</h3>';
       h += '<div class="lb-view"><button data-v="best"' + (!all ? ' class="on"' : '') + '>Best per player</button><button data-v="all"' + (all ? ' class="on"' : '') + '>Every game</button></div>';
+      if (deep) h += LB_DEEP;
       if (!ok || !rows) h += '<p>Can\'t reach the leaderboard right now.</p>';
       else if (all) {
         // Every game on this board, best first; a player can show up more than once.
         if (NAV2 && rows.length) h += '<p class="pl-note">Tap a game to see everything about it.</p>';
-        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th><th>Played</th></tr>';
+        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th>' + (deep ? LB_CARDS : '') + '<th>Played</th></tr>';
         rows.forEach(function (r, i) {
-          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + tieMedal(rows, i, 'score') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td><td>' + when(r.played_at) + '</td></tr>';
+          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + tieMedal(rows, i, 'score') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td>' + (deep ? lbCards(r) : '') + '<td>' + when(r.played_at) + '</td></tr>';
         });
         h += '</table>';
       } else {
         if (NAV2 && rows.length) h += '<p class="pl-note">Tap a row to see that player\'s games here, or a name for all their stats.</p>';
-        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Best</th><th>Games</th></tr>';
+        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Best</th>' + (deep ? LB_CARDS : '') + '<th>Games</th></tr>';
         rows.forEach(function (r, i) {
-          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 ? ' lb-click' : '') + '" data-name="' + esc(r.name) + '"><td>' + tieMedal(rows, i, 'best') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(rmap[r.name]) + (+r.best) + '</td><td>' + r.games + '</td></tr>';
+          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 ? ' lb-click' : '') + '" data-name="' + esc(r.name) + '"><td>' + tieMedal(rows, i, 'best') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(rmap[r.name]) + (+r.best) + '</td>' + (deep ? lbCards(r) : '') + '<td>' + r.games + '</td></tr>';
         });
         h += '</table>';
       }
@@ -14900,7 +14908,7 @@ window.onerror = function (msg, src, line) {
     outWait[it.key] = { el: td, fn: function (ok, r, kept) {
       if (game !== g0) { if (ok) outTell(it, r); return; }
       // The first score on a board is a record too (user 2026-12-19: a new game's first top score kept no replay), so its replay saves itself.
-      if (ok && r && r.first) saveReplayNow(true);
+      if (ok && r && (r.first || r.deeper)) saveReplayNow(true);
       if (ok && r && r.newBest && !r.first || ok && r && r.first && r.players > 1 && r.place === 1) {
         saveReplayNow(true);
         if (r.place === 1 && r.players > 1) hsSplash('family', +r.best, esc(who) + ' is top of ' + r.players + ' players');
