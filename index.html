@@ -2828,7 +2828,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 21:48"; window.SET_BUILD = 197;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 21:54"; window.SET_BUILD = 198;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -13577,7 +13577,12 @@ window.onerror = function (msg, src, line) {
     { v: 167, date: 'Dec 27, 2026', title: 'New game: Set-Man!', body:
       '<p>Run the maze, eat three cards that make a set, and keep away from the Bens. Watch for side tunnels and warp holes in the higher levels.</p>' },
     { v: 178, date: 'Dec 27, 2026', title: 'Five new games in Setcade!', body:
-      '<p>Five new games in Setcade: <b>Setpent</b>, <b>Set Invaders</b>, <b>Connect Set</b>, <b>Bubble Set</b> and <b>Quarset</b>. You can play Connect Set and Quarset online against each other!</p>' }
+      '<p>Five new games in Setcade: <b>Setpent</b>, <b>Set Invaders</b>, <b>Connect Set</b>, <b>Bubble Set</b> and <b>Quarset</b>. You can play Connect Set and Quarset online against each other!</p>' },
+    { v: 198, date: 'Dec 28, 2026', title: 'BenCoins for every game', body:
+      '<p><b>&#128176; Points pay:</b> every point you score now earns 1 BenCoin.</p>' +
+      '<p><b>&#127941; Records pay too:</b> 100 for your own best at the settings you\'re playing, 500 more if it\'s the best by anyone at those settings, and 1,000 more if it\'s the best ever in that game. A first score counts!</p>' +
+      '<p><b>&#127873; Back pay:</b> we went back through the games you\'ve already played, and your coins are in your balance. Tap your name, then <b>BenCoin history</b>, to see them.</p>' +
+      '<p>The casino games don\'t count for these bonuses.</p>' }
   ];
   var newsJoined = false, newsShown = false;
   function newsLatest() { return NEWS.reduce(function (m, n) { return Math.max(m, n.v); }, 0); }
