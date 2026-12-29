@@ -914,7 +914,12 @@ body.need-signin .top-signin { display: inline-block; }
 .rp-qs { display: flex; align-items: center; gap: 10px; padding: 0 10px 6px; min-height: 42px; color: #dee2e6; font-size: 15px; line-height: 1.2; }
 .rp-qs button { flex: none; padding: 6px 12px; min-height: 36px; font-size: 14px; } .rp-qs button.on { background: #2b8a3e; border-color: #51cf66; color: #fff; }
 .rp-qs .ok { color: #69db7c; } .rp-qs .no { color: #ff8787; }
-@media (max-height: 500px), (max-width: 600px) { .rp-qs { font-size: 13px; } }
+.rp-btns { display: flex; gap: 6px; flex: none; } .rp-info { flex: 1 1 330px; min-width: 0; } .rp-info > div { height: 24px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-badge { display: inline-block; padding: 0 8px; border-radius: 6px; line-height: 20px; color: #fff; background: #2b8a3e; } .rp-badge.r1 { background: #ffd43b; color: #1b2530; } .rp-badge.r2 { background: #e03131; }
+.rp-gauge { display: inline-block; width: 90px; height: 10px; border-radius: 5px; background: #3b4a5a; overflow: hidden; vertical-align: middle; } .rp-gauge i { display: block; height: 100%; background: #51cf66; } .rp-gauge i.mid { background: #ffd43b; } .rp-gauge i.hi { background: #ff6b6b; }
+.qs-meter { --m: #51cf66; min-width: 62px; padding-bottom: 5px; box-sizing: content-box; line-height: 24px; color: var(--m); background: linear-gradient(var(--m), var(--m)) 0 100% no-repeat, linear-gradient(#3b4a5a, #3b4a5a) 0 100% no-repeat; background-size: 0 5px, 100% 5px; } .qs-meter.mid { --m: #ffd43b; } .qs-meter.hi { --m: #ff8787; }
+@media (max-height: 500px), (max-width: 600px) { .rp-qs { font-size: 13px; } .rp-qs button { padding: 6px 8px; font-size: 13px; } .rp-info > div { height: 19px; line-height: 19px; } .rp-badge { line-height: 17px; padding: 0 6px; } .rp-gauge { width: 60px; } .qs-meter { line-height: 16px; min-width: 50px; } }
+@media (max-width: 600px) { .rp-qs { flex-wrap: wrap; gap: 4px 10px; } }
 .rp-ctrl { display: flex; align-items: center; gap: 8px; padding: 8px 10px; flex-wrap: wrap; justify-content: center; }
 .rp-ctrl button { min-width: 52px; padding: 8px 12px; }
 #rp-seek { flex: 1; min-width: 160px; }
@@ -2804,7 +2809,7 @@ window.onerror = function (msg, src, line) {
 
 <div id="replay" class="screen">
   <div class="rp-top"><button id="rp-back" class="to-back">&larr; Back</button><span id="rp-title"></span></div>
-  <div class="rp-qs" id="rp-qs" style="display:none"><button id="rp-safe" aria-pressed="false">Show safe cards</button><span id="rp-safe-say"></span></div>
+  <div class="rp-qs" id="rp-qs" style="display:none"><div class="rp-btns"><button id="rp-rate">Rate moves</button><button id="rp-meter">Danger meter</button><button id="rp-safe">Safe cards</button></div><div class="rp-info"><div id="rp-rate-say"></div><div id="rp-meter-say"></div><div id="rp-safe-say"></div></div></div>
   <div class="rp-stage" id="rp-stage"><iframe id="rp-frame" title="Replay" scrolling="no"></iframe></div>
   <div class="rp-ctrl">
     <button id="rp-start" title="Start">&#9198;</button><button id="rp-pset" class="rp-set" title="Back to the previous set">&#9664; Set</button><button id="rp-prev" title="Step back">&#9664;&#9664;</button>
@@ -2836,7 +2841,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 00:32"; window.SET_BUILD = 202;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 00:43"; window.SET_BUILD = 203;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3717,8 +3722,8 @@ window.onerror = function (msg, src, line) {
         help: 'Easy Ben misses winning spots and often hands you a card you can win with. Hard Ben never does either, and Extreme Ben also thinks a few turns ahead. A friend: pass and play, two people taking turns on this device.' },
       { key: 'start', label: 'First card', long: 1, choices: [['me', 'I give Ben the first card'], ['ben', 'Ben gives me the first card'], ['random', 'Random']], def: 2, old: 'random',
         help: 'Whoever gets the first card is the first to place one. With a friend, Blue counts as you and Orange as Ben.' },
-      { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['mine', 'Show winning spots'], ['both', 'Show risky cards too']], def: 0,
-        help: 'Winning spots glow green when the card you were given can win. Risky cards are the ones the other side could win with: they are faded in the deck. Games with help on get their own leaderboard.' },
+      { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['mine', 'Show winning spots'], ['both', 'Show risky cards too'], ['meter', 'Danger meter only']], def: 0,
+        help: 'Winning spots glow green when the card you were given can win. Risky cards are the ones the other side could win with: they are faded in the deck. The danger meter only shows how much of the deck is risky right now: at 100%, whoever has to hand over a card has no safe one left. Games with help on get their own leaderboard.' },
       SOUND] },
     connect: { title: 'Connect Set', opts: [
       { key: 'vs', label: 'Play against', choices: [['easy', 'Easy Ben'], ['medium', 'Medium Ben'], ['hard', 'Hard Ben'], ['extreme', 'Extreme Ben'], ['two', 'A friend']], def: 1,
@@ -4079,6 +4084,9 @@ window.onerror = function (msg, src, line) {
       '<li><b>Line of 4 only:</b> the same without the squares.</li><li><b>Honeycomb:</b> the rows are staggered. Three in a line (across or diagonally) or a triangle, sharing at least <b>two</b> features, such as all red and all solid.</li>' +
       '<li><b>Quick honeycomb:</b> one shared feature is enough.</li><li><b>A set:</b> three touching cards, in a line or a bend, that make a set. Each card must go next to another one.</li></ul>' +
       '<h4>Playing well</h4><ul><li>Before you place a card, think about what you will have left to hand over.</li><li>Three red cards in a line mean no more red cards for the other player. Three lines waiting for red, green and purple mean that whoever has to hand over a card loses.</li><li>You can block a line by putting a card in it that doesn\'t fit.</li></ul>' +
+      '<h4>Safe, risky, blunder</h4><p>After the game, the results count every card both players gave and placed.</p><ul>' +
+      '<li><b>Giving a card.</b> Safe: the other player couldn\'t win with it. Risky: they could, but there was no safe card left. Blunder: they could, and there was a safe card to give, even if they missed the win.</li>' +
+      '<li><b>Placing a card.</b> Safe: it won, or it left a safe card to give next. Risky: it left none, but no other spot would have. Blunder: another spot would have, or it missed a win.</li></ul>' +
       '<h4>The deck</h4><p>Every card has its own place: one colour after the other going across, one shape after the other going down. Tap a card (or slide to it) to see it big, then tap it again or press the button. Placing works the same way.</p>' +
       '<h4>Scoring</h4><p>Beating Ben is worth 20 points, plus 1 for every 2 spots still empty. A tie is worth 10 and a lost game 5. On the leaderboard, equal scores are sorted by the cards on the board when the game ended: more is better if you lost, fewer if you won.</p>' +
       '<h4>Playing someone online</h4><p>Press <b>Play someone online</b>, pick what wins, who hands over the first card and who to play. After the first card, a turn is: place the card you were given, then pick the next one. You can leave in between turns. <b>Online games</b> blinks on the menu when it\'s your turn. If someone asks you to play and you don\'t feel like it, tap <b>Decline</b>. If nobody plays a turn for 14 days, the game ends. Online games don\'t count for the leaderboards.</p>' +
@@ -4309,7 +4317,7 @@ window.onerror = function (msg, src, line) {
       'st-pts': m === 'bubble' ? '8888' : m === 'drop' ? '88888' : m === 'racer' || m === 'rain' || m === 'bomber' || m === 'invaders' || m === 'setman' || m === 'snake' ? '8888' : m === 'split' || m === 'square' ? '888.88' : (m === 'son' || m === 'build') && o.bonus ? '888.88' : '888',
       'st-right': m === 'son' ? '888' : '88', 'st-q': n(o.count + ' / ' + o.count), 'st-sheet': n(o.sheets + ' / ' + o.sheets), 'st-found': o.showCount ? '88 / 88' : '88',
       'st-puz': n(o.puzzles + ' / ' + o.puzzles), 'st-ways': '888+', 'st-inlevel': '88 / 88', 'st-time': m === 'attack' ? '8:88' : '88s', 'clock': '88:88', 'st-dtime': '88:88', 'st-rtime': '88:88', 'st-ctime': '88:88',
-      'st-level': m === 'levels' ? most(LEVEL_NAMES.concat('Insane 88')) + ' (88s)' : '88', 'st-deck': m === 'drop' ? '88 (8\u00d7)' : '88', 'st-cred': '88888', 'st-wallet': '888888' }[id];
+      'st-level': m === 'levels' ? most(LEVEL_NAMES.concat('Insane 88')) + ' (88s)' : '88', 'st-deck': m === 'drop' ? '88 (8\u00d7)' : '88', 'st-cred': '88888', 'st-wallet': '888888', 'st-danger': '888%' }[id];
     return t === undefined ? now : now.length > t.length ? n(now) : t;
   }
   function fixBar() {
@@ -5451,11 +5459,8 @@ window.onerror = function (msg, src, line) {
       if (game.sets) rows.push(['Average per set', (game.play / game.sets / 1000).toFixed(1) + 's']);
     } else if (game.mode === 'quarset') {
       rows.push(['Cards on the board', game.moves + ' of 81']);
-      [0, 1].forEach(function (p) {
-        var n = !qsTwo() ? (p ? 'Ben' : 'you') : '<span class="pl-badge" style="background:' + game.players[p].color + '">' + qsName(p) + '</span>';
-        rows.push(['Winning spots ' + n + ' missed', game.missed[p]]);
-        rows.push(['Winning cards ' + n + ' handed over', game.gave[p] + (game.noSafe[p] ? ' (+' + game.noSafe[p] + ' with no safe card left)' : '')]);
-      });
+      var qrv = qsReview(game.opt.win, game.hist, game.first);
+      if (qrv) rows = rows.concat(qsReviewRows(qrv, qsTwo() ? [qsName(0), qsName(1)] : ['you', 'Ben']));
       rows.push(['Time', fmtTime(ms)]);
     } else if (game.mode === 'connect') {
       [0, 1].forEach(function (p) { rows.push([csTwo() ? '<span class="pl-badge" style="background:' + game.players[p].color + '">' + csName(p) + '</span>' : csName(p), game.sc[p] + ' points from ' + game.setsBy[p] + (game.setsBy[p] === 1 ? ' set' : ' sets')]); });
@@ -11539,9 +11544,10 @@ window.onerror = function (msg, src, line) {
     },
     result: function () { return game.wonBy >= 0 || game.tie ? { winner: game.tie ? null : game.wonBy } : null; },
     over: function (text, again) {
-      var b = $('qs-go'), w = game.log[game.log.length - 1];
+      var b = $('qs-go'), w = game.log[game.log.length - 1], rv = w && qsReview(game.opt.win, game.hist, game.first);
       $('btn-qsend').style.display = 'none';
-      $('qs-note').innerHTML = '<b class="cs-end">' + text + (/[!.]$/.test(text) ? '' : '.') + '</b>' + (w ? '<span>' + esc(qsCap(w.say)) + '.</span>' : game.tie ? '<span>The board is full.</span>' : '');
+      $('qs-note').innerHTML = '<b class="cs-end">' + text + (/[!.]$/.test(text) ? '' : '.') + '</b>' + (w ? '<span>' + esc(qsCap(w.say) + '.' + (rv && rv.end ? ' ' + qsBlame(rv.end, qsName(rv.end.who)) : '')) + '</span>' : game.tie ? '<span>The board is full.</span>' : '');
+      if (rv && rv.end && $('qs-note').scrollHeight > $('qs-note').clientHeight + 2) $('qs-note').lastChild.textContent = rv.end.kind === 'blunder' ? 'Blunder: ' + rv.end.safe + (rv.end.safe === 1 ? ' card was' : ' cards were') + ' safe.' : 'No safe card was left.';   // small phones: the winning cards glow anyway
       b.textContent = 'Rematch'; b.disabled = false; b.style.visibility = ''; b.onclick = function () { b.onclick = qsGo; again.call(b); };
     } });
 
@@ -12005,6 +12011,78 @@ window.onerror = function (msg, src, line) {
   function qsSpots() { var o = []; for (var x = 0; x < qsE.b.length; x++) if (qsOpen(x)) o.push(x); return o; }
   function qsLeft(safe) { var o = []; for (var k = 0; k < 81; k++) if (!qsE.used[k] && !(safe && qsRisky(k))) o.push(k); return o; }
 
+  // The danger meter: the share of the cards left in the deck that could win right now.
+  function qsDanger() { var n = qsLeft(false).length; return n ? Math.round(100 * (n - qsLeft(true).length) / n) : 0; }
+  function qsLevel(d) { return d < 34 ? 'lo' : d < 67 ? 'mid' : 'hi'; }
+
+  // ---------- looking back at a game (user 2026-12-29) ----------
+  // Handing over a card: safe = the next player couldn't win with it, risky = they could, but no safe card was left, blunder = they
+  // could and there was a safe one, spotted or not. Placing a card: safe = it won or left a safe card to hand over, risky = no spot
+  // would have, blunder = another spot would have, or it missed a win. A lost game ends on a blunder or on a risky card ("forced":
+  // the mistake was made earlier). All worked out from hist (card, spot, card, spot...), so older games have it too.
+  // give, place = [safe, risky, blunders] for each player, miss = wins missed (all of them placing blunders); end = the card that
+  // lost the game, with what the loser's last placing did: spots = how many spots of open would have left a safe card.
+  // moves: a list to fill with every give and place in order (for replays). base: cards already on the board, [spot, card].
+  function qsReview(win, hist, first, moves, base) {
+    if (!QS_WIN[win] || !hist || !hist.length) return null;
+    var was = qsE, out = { give: [[0, 0, 0], [0, 0, 0]], place: [[0, 0, 0], [0, 0, 0]], miss: [0, 0], end: null }, i, k, x, y, p = first ? 1 : 0, safe, left, risk, sp, last = null;
+    try {
+      qsSetup(win); (base || []).forEach(function (c) { qsPut(c[0], c[1]); });
+      for (i = 0; i < hist.length; i += 2) {
+        k = hist[i]; x = hist[i + 1]; risk = qsRisky(k); safe = qsLeft(true).length; left = qsLeft(false).length;
+        out.give[p][!risk ? 0 : safe ? 2 : 1]++;
+        if (moves) moves.push({ give: 1, p: p, rate: !risk ? 0 : safe ? 2 : 1, safe: safe, left: left });
+        if (x === undefined) break;
+        if (qsDone(x, k).length) {
+          out.place[1 - p][0]++;
+          if (moves) moves.push({ p: 1 - p, rate: 0, won: 1 });
+          out.end = { who: p, kind: safe ? 'blunder' : 'forced', safe: safe, left: left, spots: last ? last.spots : 0, open: last ? last.open : 0, miss: !!last && last.miss };
+          break;
+        }
+        sp = qsSpots(); p = 1 - p;   // now the player who places it
+        last = { spots: 0, open: sp.length, miss: risk && sp.some(function (s) { return qsDone(s, k).length; }) };
+        qsPut(x, k);
+        if (left > 1 && !qsLeft(true).length) {   // no safe card left to hand over: would another spot have kept one?
+          qsTake(x);
+          for (y = 0; y < sp.length; y++) { qsPut(sp[y], k); if (qsLeft(true).length) last.spots++; qsTake(sp[y]); }
+          qsPut(x, k);
+          out.place[p][last.miss || last.spots ? 2 : 1]++;
+        } else out.place[p][last.miss ? 2 : 0]++;
+        if (last.miss) out.miss[p]++;
+        if (moves) moves.push({ p: p, rate: last.miss || last.spots ? 2 : left > 1 && !qsLeft(true).length ? 1 : 0, spots: last.spots, open: last.open, miss: last.miss });
+      }
+    } catch (e) { out = null; } finally { qsE = was; }
+    return out;
+  }
+  function qsBlame(e, name) {   // one short sentence for the end of the game
+    return qsCap(name) + (e.kind === 'blunder' ? ' blundered: ' + e.safe + (e.safe === 1 ? ' card was' : ' cards were') + ' safe.' : ' had no safe card left.');
+  }
+  function qsReviewRows(rv, names) {   // for the results page and the details of an older game; names = plain text
+    var rows = [], e = rv.end, you, n;
+    if (e) {
+      you = names[e.who] === 'you'; n = you ? 'you' : names[e.who];
+      rows.push(['How ' + n + ' lost', e.kind === 'blunder' ? 'Blunder: handed over a winning card with ' + e.safe + ' safe ' + (e.safe === 1 ? 'card' : 'cards') + ' to choose from' :
+        'No safe card left: all ' + e.left + ' could win. ' + (e.miss ? 'But ' + n + ' missed a win just before that' :
+          e.spots ? 'The blunder was placing the card before it: ' + e.spots + ' of ' + e.open + ' spots would have kept a safe card' : 'No spot on the last move would have helped, so the mistake was further back')]);
+    }
+    var say = function (c) { return c[0] + ' safe, ' + c[1] + ' risky, ' + c[2] + (c[2] === 1 ? ' blunder' : ' blunders'); };
+    [0, 1].forEach(function (p) {
+      var m = rv.miss[p];
+      rows.push(['Cards ' + names[p] + ' gave', say(rv.give[p])]);
+      rows.push(['Cards ' + names[p] + ' placed', say(rv.place[p]) + (m ? ' (' + m + ' missed ' + (m === 1 ? 'win' : 'wins') + ')' : '')]);
+    });
+    return rows;
+  }
+  function qsOldRows(rows, ex, key, name) {   // a saved game's rows, with the review in place of the older "Winning cards" ones
+    var sp = ex.special || {}, o = ex.more && ex.more.opt, parts = String(key).split(' \u00b7 '), pl = ex.more && ex.more.players;
+    var rv = qsReview(o && o.win || Object.keys(QS_KEY).filter(function (w) { return parts.indexOf(QS_KEY[w]) > 0; })[0], sp.hist, sp.first);
+    if (!rv) return rows;
+    var add = qsReviewRows(rv, pl && pl.length > 1 ? [pl[0].name, pl[1].name] : [name, 'Ben']);
+    var keep = rows.filter(function (r) { return !/^Winning (cards .* handed over|spots .* missed)$|^Cards .* (gave|placed)$|^How .* lost$/.test(r[0]); }), at = keep.length;
+    keep.forEach(function (r, i) { if (r[0] === 'Time') at = i; });
+    return keep.slice(0, at).concat(add, keep.slice(at));
+  }
+
   // ---------- Ben ----------
   function qsAny(a) { return a[Math.floor(C.rng() * a.length)]; }
   function qsMix(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(C.rng() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -12068,7 +12146,7 @@ window.onerror = function (msg, src, line) {
     for (i = 0; i < QS_N * QS_N; i++) game.board.push(-1);
     game.turn = game.first = net || opt.start === 'me' ? 0 : opt.start === 'ben' ? 1 : fairDeal('first', 0, function () { return C.rng() < 0.5 ? 0 : 1; });
     qsSetup();
-    bar('quarset', [['Cards left', 'st-left', 81]], net ? [['btn-qslist', 'Online games'], ['btn-qsend', 'Give up']] : [['btn-qsend', 'End']]);
+    bar('quarset', [['Cards left', 'st-left', 81]].concat(!net && opt.hint === 'meter' ? [['Danger', 'st-danger', '0%']] : []), net ? [['btn-qslist', 'Online games'], ['btn-qsend', 'Give up']] : [['btn-qsend', 'End']]);
     $('btn-qsend').onclick = net ? qsNet.quit : function () { endGame('Game ended'); };
     if (net) $('btn-qslist').onclick = qsNet.leave;
     var m = $('quarset-msg'); if (m) m.removeAttribute('id');   // messages have their own place between the board and the deck
@@ -12150,7 +12228,8 @@ window.onerror = function (msg, src, line) {
     if (game.net) { qsNet.over(); return; }
     game.busy = true; qsDraw();
     if (w && !qsTwo()) { Sfx.play('over'); Sfx.play('heehee'); } else Sfx.play(game.tie ? 'yes' : 'solved');
-    toast('quarset', t + (game.tie ? ' The board is full.' : ' ' + qsCap(game.log[game.log.length - 1].say) + '.'), game.tie ? 'info' : good ? 'good' : 'bad', 4200);
+    var rv = game.tie ? null : qsReview(game.opt.win, game.hist, game.first);
+    toast('quarset', t + (game.tie ? ' The board is full.' : ' ' + qsCap(game.log[game.log.length - 1].say) + '.') + (rv && rv.end ? ' ' + qsBlame(rv.end, qsName(rv.end.who)) : ''), game.tie ? 'info' : good ? 'good' : 'bad', 4200);
     qsLater(3900, function () { endGame(t); });
   }
 
@@ -12165,7 +12244,7 @@ window.onerror = function (msg, src, line) {
     for (i = 0; i < 81; i++) {
       var ghost = mine && place && qsAt === i, open = mine && place && qsOpen(i);
       qsFace(cells[i], ghost ? game.hand : game.board[i]);
-      cells[i].className = 'qs-spot' + (game.board[i] >= 0 ? ' full' : open && qsE.R.touch ? ' open' : '') + (ghost ? ' ghost' : '') + (open && hint !== 'off' && qsDone(i, game.hand).length ? ' good' : '') +
+      cells[i].className = 'qs-spot' + (game.board[i] >= 0 ? ' full' : open && qsE.R.touch ? ' open' : '') + (ghost ? ' ghost' : '') + (open && hint !== 'off' && hint !== 'meter' && qsDone(i, game.hand).length ? ' good' : '') +
         (i === game.last ? ' last' : '') + (qsGlow ? qsGlow[i] ? ' glow' : ' dim' : '');
       k = qsDeckCard(i); x = qsE.used[k];
       qsFace(deck[i], x ? -1 : k);
@@ -12175,6 +12254,7 @@ window.onerror = function (msg, src, line) {
     k = game.hand >= 0 ? game.hand : mine && qsPick >= 0 ? qsPick : qsShow;
     qsFace($('qs-hand'), k); $('qs-hand').className = 'qs-hand' + (k < 0 ? ' none' : '') + ' p' + (qsTwo() ? game.hand >= 0 ? p : 1 - p : +qsFoe(game.hand >= 0 ? p : 1 - p));
     setStat('st-left', qsLeft(false).length);
+    if ($('st-danger')) { k = qsDanger(); setStat('st-danger', k + '%'); $('st-danger').className = 'qs-meter ' + qsLevel(k); $('st-danger').style.backgroundSize = k + '% 5px, 100% 5px'; }
     if (game.net && game.over) return;   // the ending is on show
     var b = $('qs-go'); b.style.visibility = mine ? '' : 'hidden'; b.disabled = place ? qsAt < 0 : qsPick < 0; b.textContent = place ? 'Place it' : 'Give to ' + foe;
     var who = two ? '<b style="color:' + game.players[p].color + '">' + esc(qsName(p)) + '</b> ' : '';
@@ -13130,7 +13210,7 @@ window.onerror = function (msg, src, line) {
     snake: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most 4-different sets', 'four']],
       extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4], wrong: game.misses, longest: game.longest }; } },
     quarset: { cols: [['Wins', 'won'], ['Quickest win (spots left)', 'empty']],
-      extra: function () { return { won: game.won ? 1 : 0, empty: game.won ? 81 - game.moves : 0, cards: game.moves, tie: game.tie, missed: game.missed[0], gave: game.gave[0], sets: game.sets, first: game.first, hist: game.hist }; } },
+      extra: function () { return { won: game.won ? 1 : 0, empty: game.won ? 81 - game.moves : 0, cards: game.moves, tie: game.tie, missed: game.missed[0], gave: game.gave[0], sets: game.sets, first: game.first, hist: game.hist, review: qsReview(game.opt.win, game.hist, game.first) }; } },
     connect: { cols: [['Most sets', 'sets'], ['Biggest win', 'lead'], ['Most 4-different sets', 'four']],
       extra: function () { return { sets: game.sets, lead: game.over && !game.quitEarly && game.won ? game.sc[0] - game.sc[1] : 0, four: game.byType[4], won: game.won ? 1 : 0, ben: game.sc[1], blocks: game.blocks, passed: game.passed }; } },
     setman: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most Bens caught', 'bens']],
@@ -13339,7 +13419,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
     if (mode === 'racer') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' crashes', o.wrong === 'crash' ? 'wrong gate = crash' : o.wrong ? 'wrong gate -' + o.wrong : 'wrong gate 0', { easy: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes', o.extra === false ? 'no extra cars' : '', o.hint === 'on' ? 'help: set gates' : '');
     if (mode === 'snake') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.walls === 'solid' ? 'solid walls' : 'open edges', o.hint === 'card' ? 'help: needed card' : '');
-    if (mode === 'quarset') parts.push(QS_KEY[o.win], { easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], o.hint === 'mine' ? 'help: winning spots' : o.hint === 'both' ? 'help: all' : '');
+    if (mode === 'quarset') parts.push(QS_KEY[o.win], { easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], o.hint === 'mine' ? 'help: winning spots' : o.hint === 'both' ? 'help: all' : o.hint === 'meter' ? 'help: danger meter' : '');
     if (mode === 'connect') parts.push({ easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], { small: '5x4', mid: '6x6', large: '7x6' }[o.size], o.hint === 'mine' ? 'help: my sets' : o.hint === 'both' ? 'help: all sets' : '');
     if (mode === 'setman') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed], o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'invaders') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
@@ -14619,7 +14699,7 @@ window.onerror = function (msg, src, line) {
           var c = o.choices.filter(function (x) { return x[0] === mo.opt[o.key]; })[0];
           if (c) rows.push([esc(o.label), esc(String(c[1]))]);
         });
-        if (mo && mo.rows) mo.rows.forEach(function (x) { rows.push([esc(x[0]), esc(x[1])]); });
+        if (mo && mo.rows) (m === 'quarset' ? qsOldRows(mo.rows, ex, r.game_key, me && me.name === r.name ? 'you' : r.name) : mo.rows).forEach(function (x) { rows.push([esc(x[0]), esc(x[1])]); });
         else {
           rows.push(['Score', +r.score]);
           if (ex.streak) rows.push([m === 'drop' ? 'Most sets in a move' : 'Longest streak', ex.streak]);
@@ -16532,18 +16612,64 @@ window.onerror = function (msg, src, line) {
     $('rp-qs').style.display = win ? '' : 'none';
     if (!win) return;
     var was = qsE; qsSetup(win); RP.qs = qsE; qsE = was;   // the board of the replay, apart from any game that is open
-    RP.safe = false; try { RP.safe = localStorage.getItem('setReplaySafe') === '1'; } catch (e) { /* private mode */ }
+    RP.names = parts.indexOf('pass and play') > 0 ? [PLAYER_COLORS[0][0], PLAYER_COLORS[1][0]] : [r.name || 'Player', 'Ben'];
+    rpMoves(win);
+    RP_SHOW.forEach(function (b) { RP[b[0]] = b[4]; try { var v = localStorage.getItem(b[2]); if (v) RP[b[0]] = v === '1'; } catch (e) { /* private mode */ } });
+    $('rp-rate').style.display = RP.moves ? '' : 'none';
     rpSafeLabel();
   }
+  // Also (user 2026-12-29): a danger meter and a rating for each move. [name, button, where the choice is kept, text, on at first]
+  var RP_SHOW = [['rate', 'rp-rate', 'setReplayRate', 'Rate moves', true], ['meter', 'rp-meter', 'setReplayMeter', 'Danger meter', false], ['safe', 'rp-safe', 'setReplaySafe', 'Safe cards', false]];
   function rpSafeLabel() {
-    var b = $('rp-safe'); b.classList.toggle('on', RP.safe); b.setAttribute('aria-pressed', String(RP.safe)); b.innerHTML = RP.safe ? '&#10003; Safe cards' : 'Show safe cards';
+    RP_SHOW.forEach(function (x) { var b = $(x[1]), on = !!RP[x[0]]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.innerHTML = (on ? '&#10003; ' : '') + x[3]; $(x[1] + '-say').style.display = on && (x[0] !== 'rate' || RP.moves) ? '' : 'none'; });
+  }
+  // The moves of the game, read from its pictures (so any replay has them), and how many of them were made by each picture.
+  // The pictures are lists of numbered pieces of HTML: only the few pieces that matter here are looked at.
+  function rpMoves(win) {
+    RP.moves = null; RP.at = [];
+    var kind = RP.d.pool.map(function (h) {
+      var m = h.match(/^<svg data-k="w?t?([0-2]{4})"/), c = /^<div [^>]*class="([^"]*)"/.exec(h);
+      if (m) return { k: parseInt(m[1], 3) };
+      if (/id="qs-board"/.test(h)) return { sec: 1 }; if (/id="qs-deck"/.test(h)) return { sec: 3 };
+      if (/id="qs-hand"/.test(h)) return { sec: 2, p: /\bp1\b/.test(h) ? 1 : 0 };
+      return c && /\bqs-spot\b/.test(c[1]) ? { spot: 1, ghost: /\bghost\b/.test(c[1]) } : null;
+    });
+    var seen = null, hist = [], first = -1, base = [], ok = true, held = -1;
+    RP.list.forEach(function (ids) {
+      var sec = 0, n = -1, ghost = false, board = {}, deck = {}, hand = -1, p = 0, fresh = [], i, q;
+      for (i = 0; i < ids.length; i++) {
+        q = kind[ids[i]]; if (!q) continue;
+        if (q.sec) { sec = q.sec; n = -1; if (sec === 2) p = q.p; }
+        else if (q.spot) { n++; ghost = q.ghost; }
+        else if (sec === 1) { if (!ghost) board[n] = q.k; }
+        else if (sec === 2) hand = q.k;
+        else if (sec === 3) deck[q.k] = 1;
+      }
+      if (!seen) { seen = board; for (q in board) base.push([+q, board[q]]); }
+      else for (q in board) if (!(q in seen)) { seen[q] = board[q]; fresh.push(+q); }
+      if (fresh.length > 1) ok = false;   // two cards between two pictures: no telling which came first
+      if (fresh.length) { hist.push(board[fresh[0]], fresh[0]); held = -1; }
+      if (hand >= 0 && !deck[hand] && !fresh.length) { held = hand; if (first < 0) first = 1 - p; }
+      RP.at.push(hist.length + (held >= 0 ? 1 : 0));
+    });
+    if (held >= 0) hist.push(held);
+    var list = [];
+    if (ok && first >= 0 && qsReview(win, hist, first, list, base)) RP.moves = list;
+  }
+  function rpRate() {
+    var m = RP.moves && RP.moves[RP.at[RP.i] - 1], say = $('rp-rate-say');
+    if (!m) { say.textContent = 'Each move is rated as it is made.'; return; }
+    say.innerHTML = '<span class="rp-who">' + esc(RP.names[m.p]) + (m.give ? ' gave' : ' placed') + '</span> <b class="rp-badge r' + m.rate + '">' + (m.won ? 'Win' : ['Safe', 'Risky', 'Blunder'][m.rate]) + '</b> ' +
+      (m.won ? '' : m.give ? m.rate === 1 ? 'no card was safe' : m.safe + ' of ' + m.left + ' cards were safe' :
+        m.miss ? 'missed a win' : m.rate === 2 ? m.spots + ' of ' + m.open + ' spots kept a safe card' : m.rate ? 'no spot kept a safe card' : '');
   }
   function rpSafe(el) {
     var say = $('rp-safe-say'), id = function (c) {
       var v = c && c.querySelector('svg[data-k]'), k = v && v.getAttribute('data-k').replace('w', '');
       return k && /^\d{4}$/.test(k) ? +k.charAt(0) * 27 + +k.charAt(1) * 9 + +k.charAt(2) * 3 + +k.charAt(3) : -1;
     };
-    if (!RP.safe) { say.textContent = 'Marks the cards that were safe to hand over.'; return; }
+    if (RP.rate) rpRate();
+    if (!RP.safe && !RP.meter) return;
     var cells = el.querySelectorAll('#qs-board .qs-spot'), deck = [].slice.call(el.querySelectorAll('#qs-deck .qs-spot')), hand = id(el.querySelector('#qs-hand')), was = qsE, x, k;
     if (cells.length !== 81) { say.textContent = ''; return; }
     var want = [].map.call(cells, function (c) { return c.classList.contains('ghost') ? -1 : id(c); });   // ghost = the card in hand, tried on a spot
@@ -16557,6 +16683,11 @@ window.onerror = function (msg, src, line) {
         if (qsE.R.rule === 'set') return cardId(C.third(csCard(c[0]), csCard(c[1]))) === c[2];
         return qsHas(c[0]).some(function (t) { return c.every(function (y) { return qsHas(y).indexOf(t) >= 0; }); });
       });
+      var risky = 0, all = 0;
+      deck.forEach(function (c) { k = id(c); if (k >= 0) { all++; if (qsRisky(k)) risky++; } });
+      k = all ? Math.round(100 * risky / all) : 0;
+      $('rp-meter-say').innerHTML = 'Danger <span class="rp-gauge"><i class="' + qsLevel(k) + '" style="width:' + k + '%"></i></span> <b>' + k + '%</b> of the deck could win';
+      if (!RP.safe) return;
       if (won) { say.textContent = 'That card won the game.'; return; }
       var left = 0, safe = 0, held = false;
       deck.forEach(function (c) {
@@ -16573,11 +16704,13 @@ window.onerror = function (msg, src, line) {
         '<b class="no">This card can win</b> (' + n + ' green spot' + (n === 1 ? '' : 's') + '). ' + (safe ? safe + ' of ' + left + ' were safe' : 'No card was safe');
     } finally { qsE = was; }
   }
-  $('rp-safe').onclick = function () {
-    if (!RP || !RP.qs) return;
-    RP.safe = !RP.safe; try { localStorage.setItem('setReplaySafe', RP.safe ? '1' : '0'); } catch (e) { /* private mode */ }
-    rpSafeLabel(); rpShow(RP.i);
-  };
+  RP_SHOW.forEach(function (b) {
+    $(b[1]).onclick = function () {
+      if (!RP || !RP.qs) return;
+      RP[b[0]] = !RP[b[0]]; try { localStorage.setItem(b[2], RP[b[0]] ? '1' : '0'); } catch (e) { /* private mode */ }
+      rpSafeLabel(); rpFit(); rpShow(RP.i);
+    };
+  });
   function rpFit() {
     if (!RP) return;
     var st = $('rp-stage'), fr = $('rp-frame'), k = Math.min(st.clientWidth / RP.d.w, st.clientHeight / RP.d.h);
