@@ -913,10 +913,10 @@ body.need-signin .top-signin { display: inline-block; }
 #rp-frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #1f2a36; }
 .rp-qs { display: flex; align-items: center; gap: 10px; padding: 0 10px 6px; min-height: 42px; color: #dee2e6; font-size: 15px; line-height: 1.2; }
 .rp-qs button { flex: none; padding: 6px 12px; min-height: 36px; font-size: 14px; } .rp-qs button.on { background: #2b8a3e; border-color: #51cf66; color: #fff; }
-.rp-qs .ok { color: #69db7c; } .rp-qs .no { color: #ff8787; } .rp-qs .mid { color: #ffd43b; }
-.qs-spot.rate1 { background: rgba(255,212,59,.45); box-shadow: inset 0 0 0 2px #ffd43b; } .qs-spot.rate2 { background: rgba(224,49,49,.5); box-shadow: inset 0 0 0 2px #ff6b6b; } .qs-spot.wins, .qs-spot.wins.ghost { box-shadow: 0 0 0 4px #ffc400, 0 0 14px 5px rgba(255,196,0,.75); z-index: 3; } .qs-spot.rate2.ghost { box-shadow: 0 0 0 3px #ff6b6b; }
+.rp-qs .ok { color: #69db7c; } .rp-qs .no { color: #ff8787; } .rp-qs .mid { color: #ffd43b; } .rp-qs .forced { color: #ced4da; }
+.qs-spot.rate1 { background: rgba(255,212,59,.45); box-shadow: inset 0 0 0 2px #ffd43b; } .qs-spot.rate3 { background: rgba(206,212,218,.4); box-shadow: inset 0 0 0 2px #ced4da; } .qs-spot.rate2 { background: rgba(224,49,49,.5); box-shadow: inset 0 0 0 2px #ff6b6b; } .qs-spot.wins, .qs-spot.wins.ghost { box-shadow: 0 0 0 4px #ffc400, 0 0 14px 5px rgba(255,196,0,.75); z-index: 3; } .qs-spot.rate2.ghost { box-shadow: 0 0 0 3px #ff6b6b; }
 .rp-btns { display: flex; gap: 6px; flex: none; } .rp-info { flex: 1 1 330px; min-width: 0; } .rp-info > div { height: 24px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rp-badge { display: inline-block; padding: 0 8px; border-radius: 6px; line-height: 20px; color: #fff; background: #2b8a3e; } .rp-badge.r1 { background: #ffd43b; color: #1b2530; } .rp-badge.r2 { background: #e03131; }
+.rp-badge { display: inline-block; padding: 0 8px; border-radius: 6px; line-height: 20px; color: #fff; background: #2b8a3e; } .rp-badge.r1 { background: #ffd43b; color: #1b2530; } .rp-badge.r2 { background: #e03131; } .rp-badge.r3 { background: #868e96; }
 .rp-gauge { display: inline-block; width: 90px; height: 10px; border-radius: 5px; background: #3b4a5a; overflow: hidden; vertical-align: middle; } .rp-gauge i { display: block; height: 100%; background: #51cf66; } .rp-gauge i.mid { background: #ffd43b; } .rp-gauge i.hi { background: #ff6b6b; }
 .qs-meter { --m: #51cf66; min-width: 62px; padding-bottom: 5px; box-sizing: content-box; line-height: 24px; color: var(--m); background: linear-gradient(var(--m), var(--m)) 0 100% no-repeat, linear-gradient(#3b4a5a, #3b4a5a) 0 100% no-repeat; background-size: 0 5px, 100% 5px; } .qs-meter.mid { --m: #ffd43b; } .qs-meter.hi { --m: #ff8787; }
 @media (max-height: 500px), (max-width: 600px) { .rp-qs { font-size: 13px; } .rp-qs button { padding: 6px 8px; font-size: 13px; } .rp-info > div { height: 19px; line-height: 19px; } .rp-badge { line-height: 17px; padding: 0 6px; } .rp-gauge { width: 60px; } .qs-meter { line-height: 16px; min-width: 50px; } }
@@ -2842,7 +2842,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 00:49"; window.SET_BUILD = 204;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 01:05"; window.SET_BUILD = 205;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3724,7 +3724,7 @@ window.onerror = function (msg, src, line) {
       { key: 'start', label: 'First card', long: 1, choices: [['me', 'I give Ben the first card'], ['ben', 'Ben gives me the first card'], ['random', 'Random']], def: 2, old: 'random',
         help: 'Whoever gets the first card is the first to place one. With a friend, Blue counts as you and Orange as Ben.' },
       { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['mine', 'Show winning spots'], ['both', 'Show risky cards too'], ['meter', 'Danger meter only']], def: 0,
-        help: 'Winning spots glow green when the card you were given can win. Risky cards are the ones the other side could win with: they are faded in the deck. The danger meter only shows how much of the deck is risky right now: at 100%, whoever has to hand over a card has no safe one left. Games with help on get their own leaderboard.' },
+        help: 'Winning spots glow green when the card you were given can win. Risky cards are the ones the other side could win with: they are faded in the deck. The danger meter only shows how much of the deck could win right now: at 100%, whoever has to hand over a card has no safe one left. Games with help on get their own leaderboard.' },
       SOUND] },
     connect: { title: 'Connect Set', opts: [
       { key: 'vs', label: 'Play against', choices: [['easy', 'Easy Ben'], ['medium', 'Medium Ben'], ['hard', 'Hard Ben'], ['extreme', 'Extreme Ben'], ['two', 'A friend']], def: 1,
@@ -4085,9 +4085,9 @@ window.onerror = function (msg, src, line) {
       '<li><b>Line of 4 only:</b> the same without the squares.</li><li><b>Honeycomb:</b> the rows are staggered. Three in a line (across or diagonally) or a triangle, sharing at least <b>two</b> features, such as all red and all solid.</li>' +
       '<li><b>Quick honeycomb:</b> one shared feature is enough.</li><li><b>A set:</b> three touching cards, in a line or a bend, that make a set. Each card must go next to another one.</li></ul>' +
       '<h4>Playing well</h4><ul><li>Before you place a card, think about what you will have left to hand over.</li><li>Three red cards in a line mean no more red cards for the other player. Three lines waiting for red, green and purple mean that whoever has to hand over a card loses.</li><li>You can block a line by putting a card in it that doesn\'t fit.</li></ul>' +
-      '<h4>Safe, risky, blunder</h4><p>After the game, the results count every card both players gave and placed.</p><ul>' +
-      '<li><b>Giving a card.</b> Safe: the other player couldn\'t win with it. Risky: they could, but there was no safe card left. Blunder: they could, and there was a safe card to give, even if they missed the win.</li>' +
-      '<li><b>Placing a card.</b> Safe: it won, or it left a safe card to give next. Risky: it left none, but no other spot would have. Blunder: another spot would have, or it missed a win.</li></ul>' +
+      '<h4>Safe, risky, blunder, forced</h4><p>After the game, the results count every card both players gave and placed.</p><ul>' +
+      '<li><b>Placing a card.</b> Safe: it won, or it left you plenty of safe cards to give next. Risky: it left you only 1 to 3. Blunder: it left you none when another spot would have, or it missed a win. Forced: it left you none, but no spot would have.</li>' +
+      '<li><b>Giving a card.</b> Safe: the other player couldn\'t win with it. Blunder: they could, and there was a safe card to give, even if they missed the win. Forced: they could, but there was no safe card left.</li></ul>' +
       '<h4>The deck</h4><p>Every card has its own place: one colour after the other going across, one shape after the other going down. Tap a card (or slide to it) to see it big, then tap it again or press the button. Placing works the same way.</p>' +
       '<h4>Scoring</h4><p>Beating Ben is worth 20 points, plus 1 for every 2 spots still empty. A tie is worth 10 and a lost game 5. On the leaderboard, equal scores are sorted by the cards on the board when the game ended: more is better if you lost, fewer if you won.</p>' +
       '<h4>Playing someone online</h4><p>Press <b>Play someone online</b>, pick what wins, who hands over the first card and who to play. After the first card, a turn is: place the card you were given, then pick the next one. You can leave in between turns. <b>Online games</b> blinks on the menu when it\'s your turn. If someone asks you to play and you don\'t feel like it, tap <b>Decline</b>. If nobody plays a turn for 14 days, the game ends. Online games don\'t count for the leaderboards.</p>' +
@@ -12017,22 +12017,27 @@ window.onerror = function (msg, src, line) {
   function qsLevel(d) { return d < 34 ? 'lo' : d < 67 ? 'mid' : 'hi'; }
 
   // ---------- looking back at a game (user 2026-12-29) ----------
-  // Handing over a card: safe = the next player couldn't win with it, risky = they could, but no safe card was left, blunder = they
-  // could and there was a safe one, spotted or not. Placing a card: safe = it won or left a safe card to hand over, risky = no spot
-  // would have, blunder = another spot would have, or it missed a win. A lost game ends on a blunder or on a risky card ("forced":
-  // the mistake was made earlier). All worked out from hist (card, spot, card, spot...), so older games have it too.
-  // give, place = [safe, risky, blunders] for each player, miss = wins missed (all of them placing blunders); end = the card that
+  // Every move gets a rating (user 2026-12-29): 0 safe, 1 risky, 2 blunder, 3 forced.
+  // Handing over a card: safe = the next player couldn't win with it, blunder = they could and there was a safe one, spotted or not,
+  // forced = they could, but no safe card was left. (No risky here: a safe card is safe, how few there were is the placing's doing.)
+  // Placing a card: blunder = it missed a win, or left no safe card to hand over when another spot would have; forced = no spot would
+  // have; risky = it left only a few (QS_FEW or less, unless the whole rest of the deck is safe); safe = the rest, and winning.
+  // A lost game ends on a blunder or on a forced card (the mistake was made earlier). All worked out from hist (card, spot, card,
+  // spot...), so older games have it too, and the review saved with a game is never read back (v 1 = v203/v204, risky meant forced).
+  // give, place = [safe, risky, blunder, forced] for each player, miss = wins missed (all of them placing blunders); end = the card that
   // lost the game, with what the loser's last placing did: spots = how many spots of open would have left a safe card.
+  var QS_FEW = 3;
+  function qsLeaves(n, rest) { return !n && rest ? 3 : n <= QS_FEW && n < rest ? 1 : 0; }   // n safe cards among the rest of the deck, forced until a better spot turns up
   // moves: a list to fill with every give and place in order (for replays). base: cards already on the board, [spot, card].
   function qsReview(win, hist, first, moves, base) {
     if (!QS_WIN[win] || !hist || !hist.length) return null;
-    var was = qsE, out = { give: [[0, 0, 0], [0, 0, 0]], place: [[0, 0, 0], [0, 0, 0]], miss: [0, 0], end: null }, i, k, x, y, p = first ? 1 : 0, safe, left, risk, sp, last = null;
+    var was = qsE, out = { v: 2, give: [[0, 0, 0, 0], [0, 0, 0, 0]], place: [[0, 0, 0, 0], [0, 0, 0, 0]], miss: [0, 0], end: null }, i, k, x, y, n, rate, p = first ? 1 : 0, safe, left, risk, sp, last = null;
     try {
       qsSetup(win); (base || []).forEach(function (c) { qsPut(c[0], c[1]); });
       for (i = 0; i < hist.length; i += 2) {
         k = hist[i]; x = hist[i + 1]; risk = qsRisky(k); safe = qsLeft(true).length; left = qsLeft(false).length;
-        out.give[p][!risk ? 0 : safe ? 2 : 1]++;
-        if (moves) moves.push({ give: 1, p: p, rate: !risk ? 0 : safe ? 2 : 1, safe: safe, left: left });
+        rate = !risk ? 0 : safe ? 2 : 3; out.give[p][rate]++;
+        if (moves) moves.push({ give: 1, p: p, rate: rate, safe: safe, left: left });
         if (x === undefined) break;
         if (qsDone(x, k).length) {
           out.place[1 - p][0]++;
@@ -12043,14 +12048,16 @@ window.onerror = function (msg, src, line) {
         sp = qsSpots(); p = 1 - p;   // now the player who places it
         last = { spots: 0, open: sp.length, miss: risk && sp.some(function (s) { return qsDone(s, k).length; }) };
         qsPut(x, k);
-        if (left > 1 && !qsLeft(true).length) {   // no safe card left to hand over: would another spot have kept one?
+        n = qsLeft(true).length; rate = qsLeaves(n, left - 1);
+        if (rate === 3) {   // no safe card left to hand over: would another spot have kept one?
           qsTake(x);
           for (y = 0; y < sp.length; y++) { qsPut(sp[y], k); if (qsLeft(true).length) last.spots++; qsTake(sp[y]); }
           qsPut(x, k);
-          out.place[p][last.miss || last.spots ? 2 : 1]++;
-        } else out.place[p][last.miss ? 2 : 0]++;
+        }
+        if (last.miss || last.spots) rate = 2;
+        out.place[p][rate]++;
         if (last.miss) out.miss[p]++;
-        if (moves) moves.push({ p: p, rate: last.miss || last.spots ? 2 : left > 1 && !qsLeft(true).length ? 1 : 0, spots: last.spots, open: last.open, miss: last.miss });
+        if (moves) moves.push({ p: p, rate: rate, n: n, spots: last.spots, open: last.open, miss: last.miss });
       }
     } catch (e) { out = null; } finally { qsE = was; }
     return out;
@@ -12066,10 +12073,10 @@ window.onerror = function (msg, src, line) {
         'No safe card left: all ' + e.left + ' could win. ' + (e.miss ? 'But ' + n + ' missed a win just before that' :
           e.spots ? 'The blunder was placing the card before it: ' + e.spots + ' of ' + e.open + ' spots would have kept a safe card' : 'No spot on the last move would have helped, so the mistake was further back')]);
     }
-    var say = function (c) { return c[0] + ' safe, ' + c[1] + ' risky, ' + c[2] + (c[2] === 1 ? ' blunder' : ' blunders'); };
+    var say = function (c, give) { return c[0] + ' safe, ' + (give ? '' : c[1] + ' risky, ') + c[2] + (c[2] === 1 ? ' blunder, ' : ' blunders, ') + c[3] + ' forced'; };
     [0, 1].forEach(function (p) {
       var m = rv.miss[p];
-      rows.push(['Cards ' + names[p] + ' gave', say(rv.give[p])]);
+      rows.push(['Cards ' + names[p] + ' gave', say(rv.give[p], true)]);
       rows.push(['Cards ' + names[p] + ' placed', say(rv.place[p]) + (m ? ' (' + m + ' missed ' + (m === 1 ? 'win' : 'wins') + ')' : '')]);
     });
     return rows;
@@ -16660,9 +16667,10 @@ window.onerror = function (msg, src, line) {
   function rpRate() {
     var m = RP.moves && RP.moves[RP.at[RP.i] - 1], say = $('rp-rate-say');
     if (!m) { say.textContent = 'Each move is rated as it is made.'; return; }
-    say.innerHTML = '<span class="rp-who">' + esc(RP.names[m.p]) + (m.give ? ' gave' : ' placed') + '</span> <b class="rp-badge r' + m.rate + '">' + (m.won ? 'Win' : ['Safe', 'Risky', 'Blunder'][m.rate]) + '</b> ' +
-      (m.won ? '' : m.give ? m.rate === 1 ? 'no card was safe' : m.safe + ' of ' + m.left + ' cards were safe' :
-        m.miss ? 'missed a win' : m.rate === 2 ? m.spots + ' of ' + m.open + ' spots kept a safe card' : m.rate ? 'no spot kept a safe card' : '');
+    say.innerHTML = '<span class="rp-who">' + esc(RP.names[m.p]) + (m.give ? ' gave' : ' placed') + '</span> <b class="rp-badge r' + m.rate + '">' + (m.won ? 'Win' : ['Safe', 'Risky', 'Blunder', 'Forced'][m.rate]) + '</b> ' +
+      (m.won ? '' : m.give ? m.rate === 3 ? 'no card was safe' : m.safe + ' of ' + m.left + ' cards were safe' :
+        m.miss ? 'missed a win' : m.rate === 2 ? m.spots + ' of ' + m.open + ' spots kept a safe card' : m.rate === 3 ? 'no spot kept a safe card' :
+          (m.rate ? 'only ' : '') + m.n + (m.n === 1 ? ' safe card left' : ' safe cards left'));
   }
   function rpSafe(el) {
     var say = $('rp-safe-say'), id = function (c) {
@@ -16702,20 +16710,20 @@ window.onerror = function (msg, src, line) {
       if (risk) qsSpots().forEach(function (s) { if (qsDone(s, hand).length) { n++; cells[s].classList.remove('good'); cells[s].classList.add('wins'); } });
       var spots = given ? rpSpots(cells, hand, n > 0) : '';
       say.innerHTML = !left ? '' : !given ? (safe ? '<b class="ok">' + safe + '</b> of ' + left + ' cards safe to hand over' : '<b class="no">No safe card left</b> to hand over') :
-        !risk ? '<b class="ok">Safe card.</b> ' + safe + ' of ' + left + ' were safe' + spots :
+        !risk ? '<b class="ok">Safe card</b>, 1 of ' + safe + ' left' + spots :
         '<b class="no">This card can win</b> (' + n + ' gold spot' + (n === 1 ? '' : 's') + '). ' + (safe ? safe + ' of ' + left + ' were safe' : 'No card was safe');
     } finally { qsE = was; }
   }
-  // The spots for the card in hand (user 2026-12-29): gold outline = wins, no colour = safe, yellow = risky, red = blunder, by the same rules as qsReview.
-  // So yellow and red never show together: if one spot keeps a safe card to give, all the ones that don't are blunders.
+  // The spots for the card in hand (user 2026-12-29): gold outline = wins, no colour = safe, yellow = risky, red = blunder, grey = forced,
+  // by the same rules as qsReview. Grey only comes alone: if one spot keeps a safe card to give, the ones that don't are blunders.
   function rpSpots(cells, hand, win) {
-    var open = qsSpots(), last = qsLeft(false).length < 2, bad = open.filter(function (s) {
-      if (win) return !cells[s].classList.contains('wins');   // anywhere else misses the win
-      if (last) return false;
-      qsPut(s, hand); var none = !qsLeft(true).length; qsTake(s); return none;
-    }), all = bad.length === open.length;
-    bad.forEach(function (s) { cells[s].classList.add(all ? 'rate1' : 'rate2'); });
-    return !bad.length ? '' : all ? '. Every spot is <b class="mid">risky</b>' : '. <b class="no">' + bad.length + '</b> of ' + open.length + ' spots are blunders';
+    var rest = qsLeft(false).length - 1, n = [0, 0, 0, 0], kept = false, rate = qsSpots().map(function (s) {
+      if (win) return [s, cells[s].classList.contains('wins') ? 0 : 2];   // anywhere else misses the win
+      qsPut(s, hand); var r = qsLeaves(qsLeft(true).length, rest); qsTake(s); if (r !== 3) kept = true; return [s, r];
+    });
+    rate.forEach(function (x) { var r = x[1] === 3 && kept ? 2 : x[1]; n[r]++; if (r) cells[x[0]].classList.add('rate' + r); });
+    return n[3] ? '. Every spot is <b class="forced">forced</b>' : !n[1] && !n[2] ? '' : '. Spots: ' +
+      (n[2] ? '<b class="no">' + n[2] + (n[2] === 1 ? ' blunder' : ' blunders') + '</b>' : '') + (n[1] && n[2] ? ', ' : '') + (n[1] ? '<b class="mid">' + n[1] + ' risky</b>' : '');
   }
   RP_SHOW.forEach(function (b) {
     $(b[1]).onclick = function () {
