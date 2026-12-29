@@ -2390,6 +2390,9 @@ body.beta-on .mode-btn.beta-only { display: block; }
 @media (min-width: 700px) { .mode-grid #btn-chal { grid-column: 2; grid-row: 1; } .mode-grid #btn-online { grid-column: 2; grid-row: 2; } }
 .cs-row .cs-no { border-color: #ff8787; }
 .ol-news button { font-size: 17px; padding: 11px 18px; }
+/* First-win prize on a game's options page (update74.sql) */
+.prize-box { max-width: 720px; box-sizing: border-box; margin: 0 auto 16px; padding: 10px 14px; border: 2px solid #ffc83d; border-radius: 12px; background: rgba(255,200,61,.12); text-align: center; line-height: 1.4; }
+.prize-box b { color: #ffd76a; }
 
 </style>
 <title>SET Game</title>
@@ -2483,6 +2486,7 @@ window.onerror = function (msg, src, line) {
   <h2 id="setup-title"></h2>
   <div id="setup-paused" class="paused-box" style="display:none"></div>
   <div id="setup-online" class="cs-online" style="display:none"></div>
+  <div id="setup-prize" class="prize-box" style="display:none"></div>
   <div id="setup-opts"></div>
   <div class="setup-actions">
     <button id="setup-back">Menu</button>
@@ -2824,7 +2828,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 19:49"; window.SET_BUILD = 194;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 21:38"; window.SET_BUILD = 195;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3703,6 +3707,8 @@ window.onerror = function (msg, src, line) {
         help: 'Line of 4 or a square: four cards that all share at least one feature. Lines go across, down or diagonally. Honeycomb: every second row is shifted, and three cards must share at least two features. Quick honeycomb: one shared feature is enough, so games are over in about 10 cards. The set game: every card must touch another one, and three touching cards in a line or a bend win if they make a set. Careful players can make that one last.' },
       { key: 'vs', label: 'Play against', choices: [['easy', 'Easy Ben'], ['medium', 'Medium Ben'], ['hard', 'Hard Ben'], ['extreme', 'Extreme Ben'], ['two', 'A friend']], def: 1,
         help: 'Easy Ben misses winning spots and often hands you a card you can win with. Hard Ben never does either, and Extreme Ben also thinks a few turns ahead. A friend: pass and play, two people taking turns on this device.' },
+      { key: 'start', label: 'First card', long: 1, choices: [['me', 'I give Ben the first card'], ['ben', 'Ben gives me the first card'], ['random', 'Random']], def: 2, old: 'random',
+        help: 'Whoever gets the first card is the first to place one. With a friend, Blue counts as you and Orange as Ben.' },
       { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['mine', 'Show winning spots'], ['both', 'Show risky cards too']], def: 0,
         help: 'Winning spots glow green when the card you were given can win. Risky cards are the ones the other side could win with: they are faded in the deck. Games with help on get their own leaderboard.' },
       SOUND] },
@@ -4025,9 +4031,11 @@ window.onerror = function (msg, src, line) {
     '<tr><td><b>Starting coins</b></td><td>1,000 when you join.</td></tr>' +
     '<tr><td><b>Every day</b></td><td>100 at midnight (Halifax time). Miss a few days and they all arrive the next time you open the game.</td></tr>' +
     '<tr><td><b>&ldquo;Chips please&rdquo;</b></td><td>Send a <b>Feedback</b> note with the words &ldquo;chips please&rdquo; in it: 1,000, once a day.</td></tr>' +
+    '<tr><td><b>Every point you score</b></td><td>1 for each point, in every game except the casino games. Parts of a point carry over to your next game.</td></tr>' +
     '<tr><td><b>Every 100 games</b></td><td>5,000 for your 100th game, again for your 200th, 300th, and so on.</td></tr>' +
     '<tr><td><b>All 1,080 sets</b></td><td>25,000, once, when you have found every possible set. Sets from any game count.</td></tr>' +
     '<tr><td><b>Perfect Classic</b></td><td>20,000 every time you finish a Classic game with the best possible score for the deal (with plain scoring that means all 27 sets; Weighted scoring counts too. No penalties, no help).</td></tr>' +
+    '<tr><td><b>First to beat Extreme Ben</b></td><td>25,000, once, for the first player who beats Extreme Ben at Quarset with Line of 4 or a square and Help off. It doesn\'t matter who gives the first card. The Quarset options page shows if it is still up for grabs.</td></tr>' +
     '<tr><td><b>Most Wanted bounties</b></td><td>250, 500, 1,000 or 2,000 (1 to 4 features different) for being the first to catch a wanted set. A set nobody has ever found pays double if you catch it outside Setris, Set Slots, Set It Ride, Set Poker and Rouleset. Tap <b>Most Wanted</b> on the menu to see the posters.</td></tr>' +
     '<tr><td><b>The last wanted set</b></td><td>10,000 on top of its bounty, once, for bringing in the very last Most Wanted set. Setris, Set Slots, Set It Ride, Set Poker and Rouleset can\'t bring in the last one.</td></tr>' +
     '<tr><td><b>Site milestones</b></td><td>Play the site&#39;s 100th, 200th, 300th&hellip; game ever: 1,000. Every 500th: 5,000. Every 1,000th: 10,000.</td></tr>' +
@@ -4064,7 +4072,7 @@ window.onerror = function (msg, src, line) {
       '<h4>Playing well</h4><ul><li>Before you place a card, think about what you will have left to hand over.</li><li>Three red cards in a line mean no more red cards for the other player. Three lines waiting for red, green and purple mean that whoever has to hand over a card loses.</li><li>You can block a line by putting a card in it that doesn\'t fit.</li></ul>' +
       '<h4>The deck</h4><p>Every card has its own place: one colour after the other going across, one shape after the other going down. Tap a card (or slide to it) to see it big, then tap it again or press the button. Placing works the same way.</p>' +
       '<h4>Scoring</h4><p>Beating Ben is worth 20 points, plus 1 for every 2 spots still empty. A tie is worth 10 and a lost game 5.</p>' +
-      '<h4>Playing someone online</h4><p>Press <b>Play someone online</b>, pick what wins and who to play. You hand over the first card. After that a turn is: place the card you were given, then pick the next one. You can leave in between turns. <b>Online games</b> blinks on the menu when it\'s your turn. If someone asks you to play and you don\'t feel like it, tap <b>Decline</b>. If nobody plays a turn for 14 days, the game ends. Online games don\'t count for the leaderboards.</p>' +
+      '<h4>Playing someone online</h4><p>Press <b>Play someone online</b>, pick what wins, who hands over the first card and who to play. After the first card, a turn is: place the card you were given, then pick the next one. You can leave in between turns. <b>Online games</b> blinks on the menu when it\'s your turn. If someone asks you to play and you don\'t feel like it, tap <b>Decline</b>. If nobody plays a turn for 14 days, the game ends. Online games don\'t count for the leaderboards.</p>' +
       '<p>On a keyboard: arrows move, Enter confirms, Space pauses. <b>A friend:</b> Blue and Orange take turns on the same device. Those games don\'t go on the leaderboards.</p>';
       HOWTO.connect = '<h3>Connect Set: how to play</h3><p>Take turns dropping a card into a column. It lands on top of the cards already there. Get <b>three in a row that make a set</b>, across, up and down, or on a slant, and you score it.</p>' +
       '<p><b>It doesn\'t matter who dropped the other two cards.</b> Whoever drops the card that finishes the set gets the points. One card can finish more than one set.</p>' +
@@ -4193,7 +4201,7 @@ window.onerror = function (msg, src, line) {
     if (sfxOk(mode)) { Sfx.use(mode); chosen[mode].sound = Sfx.isOn() ? 1 : 0; }
     $('setup-title').innerHTML = (chalSetupOn ? (chalDraft && chalDraft.ath ? '&#127941; Setathlon game ' + (chalEditIdx >= 0 ? chalEditIdx + 1 : chalDraft.legs.length + 1) + ': ' : '&#9876;&#65039; Challenge: ') : '') + esc(MODES[mode].title);
     if (chalSetupOn) $('setup-paused').style.display = 'none'; else pauseSetupOffer(mode);
-    netSetupBox();
+    netSetupBox(); prizeSetupBox(mode);
     var box = $('setup-opts'); box.innerHTML = '';
     MODES[mode].opts.forEach(function (o) {
       if (o === SOUND && !sfxOk(mode)) return;
@@ -5964,7 +5972,8 @@ window.onerror = function (msg, src, line) {
       if (o.key === 'vs' && game.net) { out.push([o.label, esc(game.net.names[1 - (game.net.me || 0)] || 'Another player') + ' (online)', false]); return; }
       var v = game.opt[o.key], ch = null, def = o.choices[o.def];
       if (o.key === 'credits' && game.opt.buyin) v = game.opt.buyin;   // a buy-in bigger than your balance is cut to what you have
-      if (v === undefined) v = def[0];   // an option newer than this (saved) game
+      if (v === undefined) v = o.old || def[0];   // an option newer than this (saved) game
+      if (o.key === 'start' && game.net) { out.push([o.label, (game.net.me ? esc(netOther(game.net)) + ' gave' : 'You gave') + ' the first card', false]); return; }
       o.choices.forEach(function (c) { if (c[0] === v) ch = c; });
       if (ch) out.push([o.label, ch[1], ch !== def]);
     });
@@ -11224,7 +11233,7 @@ window.onerror = function (msg, src, line) {
   // ---------- Online games, turn by turn (user 2026-12-27: "challenge somebody and then indication when it is your turn") ----------
   // Shared by Connect Set and Quarset. The database keeps each game's seed and its list of turns (update_connect.sql,
   // update_quarset.sql); this page plays the turns again. So the deal and the rules must not change for games under way: if they
-  // have to, raise that game's `rules` number. Whoever starts a game is player 0 and has the first turn. On screen you are always blue.
+  // have to, raise that game's `rules` number. Player 0 has the first turn: whoever set the game up, or in Quarset the other player if they chose that (r.by, update75.sql). On screen you are always blue.
   // A turn that couldn't be sent waits in localStorage (K.store + name) and goes out as soon as there is internet.
   // K, what one game has to say for itself: mode, end (its Give up button), db (its functions are <db>_new, _list, _get, _move, _quit, _seen), store, rules,
   // opt (the option chosen for a new game; also its name in the database), full (most games with one player), first (what you do first),
@@ -11240,7 +11249,7 @@ window.onerror = function (msg, src, line) {
     N.ok = function () { return !!(onlineOn && me && !betaHidden(K.mode)); };
     N.rpc = function (fn, o, cb) { var b = { p_name: me.name, p_pin: me.pin }, who = me.name; for (var k in o) b[k] = o[k]; rpc(K.db + '_' + fn, b, function (ok, r, i) { if (me && me.name === who) cb(ok, r, i || {}); }, 15000); };
     // Somebody asks you to play and you haven't had a turn yet: you can still decline, and then nobody wins.
-    N.fresh = function (r) { return r.status === 'open' && r.me === 1 && r.moves.length < 2 && !N.out()[r.id]; };
+    N.fresh = function (r) { return r.status === 'open' && r.me !== (r.by || 0) && r.moves.length <= r.me && !N.out()[r.id]; };   // r.by: the seat of whoever set the game up
     N.myTurn = function (r) { return r.status === 'open' && r.moves.length % 2 === r.me && !N.out()[r.id]; };
     N.out = function () { try { return JSON.parse(localStorage.getItem(K.store + me.name)) || {}; } catch (e) { return {}; } };
     N.outSet = function (id, m) { var o = N.out(); if (m) o[id] = m; else delete o[id]; try { localStorage.setItem(K.store + me.name, JSON.stringify(o)); } catch (e) { /* private mode */ } };
@@ -11279,7 +11288,7 @@ window.onerror = function (msg, src, line) {
 
     N.ending = function (r) {   // how a finished game ended, in words
       var o = esc(netOther(r)), s = K.score(r);
-      if (r.status === 'declined') return r.seen ? 'No game with ' + o + ' this time' : r.me ? o + ' called off the game' : o + ' declined your game';   // not seen yet: it was the other one
+      if (r.status === 'declined') return r.seen ? 'No game with ' + o + ' this time' : r.me !== (r.by || 0) ? o + ' called off the game' : o + ' declined your game';   // not seen yet: it was the other one
       if (r.status === 'expired') return 'Your game with ' + o + ' ran out of time';
       if (r.status === 'quit') return r.winner === r.me ? o + ' gave up. You win!' : 'You gave up against ' + o;
       return (r.winner === null ? 'You tied ' : r.winner === r.me ? 'You beat ' : 'You lost to ') + o + (s ? ', ' + s : '');
@@ -11292,7 +11301,7 @@ window.onerror = function (msg, src, line) {
     };
     N.wire = function (el, r) {
       var q = function (s, fn) { var b = el.querySelector(s); if (b) b.onclick = fn; };
-      q('.cs-open', function () { N.open(r); }); q('.cs-re', function () { this.disabled = true; seen(r); N.start(netOther(r), r[K.opt]); });
+      q('.cs-open', function () { N.open(r); }); q('.cs-re', function () { this.disabled = true; seen(r); N.start(netOther(r), r[K.opt], r.start); });
       q('.cs-ok', function () { seen(r); netDraw(); });
       q('.cs-no', function () {
         var b = this; if (!endConfirm(b)) return;
@@ -11307,23 +11316,27 @@ window.onerror = function (msg, src, line) {
     function seen(r) { if (r.status !== 'open' && !r.seen) { r.seen = true; netBadge(N); N.rpc('seen', { p_id: r.id }, function () {}); } }
     // New game: the game's one option (board size, what wins), then who.
     N.pick = function () {
-      var o = MODES[K.mode].opts.filter(function (x) { return x.key === K.opt; })[0], v = o.choices[o.def][0];
+      var o = MODES[K.mode].opts.filter(function (x) { return x.key === K.opt; })[0], v = o.choices[o.def][0], st = K.starts ? 'random' : 'me';
+      var first = function () { return K.starts ? K.starts.filter(function (c) { return c[0] === st; })[0][2] : K.first; };
       $('players-title').textContent = 'New ' + MODES[K.mode].title + ' game';
       $('players-body').innerHTML = '<div class="opt' + (o.long ? ' opt-long' : '') + '"><div class="label">' + o.label + '</div><div class="seg" id="cs-size">' + o.choices.map(function (c) { return '<button data-v="' + c[0] + '"' + (c[0] === v ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div>' + (o.help ? '<div class="help">' + o.help + '</div>' : '') + '</div>' +
-        '<p class="pl-note">Pick who to play. ' + K.first + ', and they see it the next time they open the game.</p><div class="pl-list" id="cs-names"><p class="small">Loading names&hellip;</p></div><div class="learn-end"><button id="cs-back">Back</button></div>';
+        (K.starts ? '<div class="opt opt-long"><div class="label">First card</div><div class="seg" id="cs-start">' + K.starts.map(function (c) { return '<button data-v="' + c[0] + '"' + (c[0] === st ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div></div>' : '') +
+        '<p class="pl-note">Pick who to play. <span id="cs-first">' + first() + '</span>, and they see it the next time they open the game.</p><div class="pl-list" id="cs-names"><p class="small">Loading names&hellip;</p></div><div class="learn-end"><button id="cs-back">Back</button></div>';
       $('cs-back').onclick = netPage;
       [].forEach.call($('cs-size').children, function (b) { b.onclick = function () { v = b.getAttribute('data-v'); [].forEach.call($('cs-size').children, function (x) { x.className = x === b ? 'on' : ''; }); }; });
+      if (K.starts) [].forEach.call($('cs-start').children, function (b) { b.onclick = function () { st = b.getAttribute('data-v'); $('cs-first').textContent = first(); [].forEach.call($('cs-start').children, function (x) { x.className = x === b ? 'on' : ''; }); }; });
       rpc('player_names', {}, function (ok, names) {
         var box = $('cs-names'); if (!box) return;
         if (!ok || !names) { box.innerHTML = '<p>Can\'t reach the list of players right now. Check the internet connection.</p>'; return; }
         names = names.filter(function (n) { return n !== me.name && (!betaMode(K.mode) || BETA_WHO.test(n)); });   // on trial: only players who can see the game
         box.innerHTML = names.map(function (n) { return '<div class="pl-row"><button class="pl-pick" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('') || '<p>Nobody else to play yet.</p>';
-        [].forEach.call(box.querySelectorAll('.pl-pick'), function (b) { b.onclick = function () { [].forEach.call(box.querySelectorAll('.pl-pick'), function (x) { x.disabled = true; }); N.start(b.getAttribute('data-name'), v); }; });
+        [].forEach.call(box.querySelectorAll('.pl-pick'), function (b) { b.onclick = function () { [].forEach.call(box.querySelectorAll('.pl-pick'), function (x) { x.disabled = true; }); N.start(b.getAttribute('data-name'), v, st); }; });
         nameFilter(box);
       });
     };
-    N.start = function (name, v) {
+    N.start = function (name, v, st) {
       var o = { p_other: name, p_seed: C.newSeed(), p_rules: K.rules }; o['p_' + K.opt] = v;
+      if (K.starts && st && st !== 'me') o.p_start = st;
       N.rpc('new', o, function (ok, r) {
         if (ok && r && !r.full) { N.keep(r); N.open(r); return; }
         netPage();
@@ -11383,7 +11396,7 @@ window.onerror = function (msg, src, line) {
       var text = N.ending(r);
       if (!r.seen || e) Sfx.play(r.winner === null ? 'yes' : r.winner === r.me ? 'solved' : 'over');
       seen(r); K.draw();
-      K.over(text, function () { this.disabled = true; N.start(netOther(r), r[K.opt]); });
+      K.over(text, function () { this.disabled = true; N.start(netOther(r), r[K.opt], game.net && game.net.start); });
     };
     return N;
   }
@@ -11446,6 +11459,29 @@ window.onerror = function (msg, src, line) {
     sub.firstChild.onclick = function () { netBack = ''; if (my.length === 1) my[0][0].open(my[0][1]); else netPage(); };
   }
   window.setConnectCheck = function (now) { NETS.forEach(function (N) { N.check(now); }); };
+  // First-win prizes (user 2026-12-28, update74.sql): 25,000 BenCoins, once, to the first player who beats Extreme Ben at Quarset
+  // with Line of 4 or a square and no help. The database decides and pays; this only shows it.
+  function prizeAsk(mode, cb) {
+    rpc('first_wins', {}, function (ok, list) { var z = ok && list && list.filter ? list.filter(function (x) { return x.mode === MODES[mode].title; })[0] : null; if (z) cb(z); });
+  }
+  function prizeSetupBox(mode) {   // on the options page
+    var el = $('setup-prize'); el.style.display = 'none';
+    if (mode !== 'quarset' || !onlineOn || chalSetupOn) return;
+    prizeAsk(mode, function (z) {
+      if (currentMode !== mode || chalSetupOn) return;
+      var n = (+z.coins).toLocaleString('en-US');
+      el.innerHTML = z.open ? '&#127942; <b>' + n + ' BenCoins</b> to the first player who beats <b>Extreme Ben</b> with <b>Line of 4 or a square</b> and Help <b>off</b>. Still up for grabs!' + (me ? '' : ' Sign in to win it.')
+        : '&#127942; <b>' + esc(z.name || 'Somebody') + '</b> was the first to beat Extreme Ben and won the ' + n + ' BenCoins!';
+      el.style.display = '';
+    });
+  }
+  function prizeSplash(z) {
+    var el = $('hs-splash');
+    el.innerHTML = '<div class="hs-box bounty-box"><div class="hs-icon">&#127942;</div><b>YOU BEAT EXTREME BEN!</b><div class="hs-score">+' + (+z.coins).toLocaleString('en-US') + '</div><span>BenCoins for being the first player ever to do it</span></div>';
+    el.className = 'hs-splash show';
+    clearTimeout(hsSplash.t); hsSplash.t = setTimeout(function () { el.className = 'hs-splash'; }, 9000);
+    el.onclick = function () { el.className = 'hs-splash'; };
+  }
   function netSetupBox() {   // on the options page
     var el = $('setup-online'), N = netOf(currentMode); if (!el) return;
     var on = N && onlineOn && !chalSetupOn; el.style.display = on ? '' : 'none'; if (!on) return;
@@ -11473,7 +11509,8 @@ window.onerror = function (msg, src, line) {
 
   // A Quarset turn is [spot, next card]; the first is only [card], the last only [spot]. It goes out once the card is picked, so a
   // game left between the two starts that turn again.
-  var qsNet = turnGame({ mode: 'quarset', end: 'btn-qsend', db: 'quarset', store: 'setQuarsetOut:', rules: 1, opt: 'win', full: 5, first: 'You hand over the first card',
+  var qsNet = turnGame({ mode: 'quarset', end: 'btn-qsend', db: 'quarset', store: 'setQuarsetOut:', rules: 1, opt: 'win', full: 5,
+    starts: [['me', 'I give the first card', 'You hand over the first card'], ['them', 'They give me the first card', 'They hand you the first card'], ['random', 'Random', 'It is random who hands over the first card']],
     args: function (w) { return { p_turn: w.t, p_end: w.e || null }; }, turn: function (w) { return w.t; },
     state: function (r) { return '&middot; ' + Math.max(0, r.moves.length - 1) + ' cards on the board'; }, score: function () { return ''; },
     kind: function (r) { return MODES.quarset.opts[0].choices.filter(function (c) { return c[0] === r.win; })[0][1]; },
@@ -12013,7 +12050,7 @@ window.onerror = function (msg, src, line) {
     if (two) game.players = [0, 1].map(function (p) { return { name: PLAYER_COLORS[p][0], color: PLAYER_COLORS[p][1], sets: 0, points: 0, misses: 0 }; });
     if (net) { game.net = net; game.players = net.names.map(function (n) { return { name: n, sets: 0, points: 0, misses: 0 }; }); }
     for (i = 0; i < QS_N * QS_N; i++) game.board.push(-1);
-    game.turn = game.first = net ? 0 : fairDeal('first', 0, function () { return C.rng() < 0.5 ? 0 : 1; });
+    game.turn = game.first = net || opt.start === 'me' ? 0 : opt.start === 'ben' ? 1 : fairDeal('first', 0, function () { return C.rng() < 0.5 ? 0 : 1; });
     qsSetup();
     bar('quarset', [['Cards left', 'st-left', 81]], net ? [['btn-qslist', 'Online games'], ['btn-qsend', 'Give up']] : [['btn-qsend', 'End']]);
     $('btn-qsend').onclick = net ? qsNet.quit : function () { endGame('Game ended'); };
@@ -13474,6 +13511,7 @@ window.onerror = function (msg, src, line) {
           return m.kind === 'hundred' ? (m.n || 100) + ' games played! +' + m.coins + ' BenCoins'
             : m.kind === 'allsets' ? 'All 1080 sets found! +' + m.coins + ' BenCoins'
             : m.kind === 'record' ? 'New daily record: ' + m.n + ' games in one day (old record ' + m.prev + ')! ' + (m.coins ? 'Your ' + m.games + ' game' + (m.games === 1 ? '' : 's') + ' earned +' + m.coins + ' BenCoins' : '') + (m.bonus ? (m.coins ? ', plus +' : 'You played the record-breaking game: +') + m.bonus + (m.coins ? ' for playing the record-breaking game' : ' BenCoins') : '')
+            : m.kind === 'prize' ? m.label + '! +' + (+m.coins).toLocaleString('en-US') + ' BenCoins'
             : m.kind === 'perfect' ? 'Perfect Classic game (' + m.score + ' of ' + m.best + ')! +' + m.coins + ' BenCoins'
             : 'Game #' + m.n + (m.kind === 'day' ? ' of the day' : ' on the site') + (m.how === 'next' ? ' was a guest\'s, so it passed to your game' : m.how === 'back' ? ' (paid back)' : '') + ': +' + m.coins + ' BenCoins';
         }).join(' \u2022 ');
@@ -14765,6 +14803,10 @@ window.onerror = function (msg, src, line) {
       if (kept && !$('gs-kept') && $('gs-save')) $('gs-save').insertAdjacentHTML('beforebegin', '<span id="gs-kept">(' + OUT_KEPT + ')<br></span>');
       else if (ok && $('gs-kept')) $('gs-kept').parentNode.removeChild($('gs-kept'));
       if (!ok || !id) return;
+      if (pay.p_mode === MODES.quarset.title) prizeAsk('quarset', function (z) {
+        var b = $('gs-save'); if (!b || !z.open || pay.p_key !== z.key || pay.p_score < z.min) return;
+        b.closest('tr').insertAdjacentHTML('beforebegin', '<tr class="rec-head guest-beat"><td colspan="2">\uD83C\uDFC6 You beat Extreme Ben! Sign in or join now to claim the ' + (+z.coins).toLocaleString('en-US') + ' BenCoins. It goes to the first player who saves a win under their name.</td></tr>');
+      });
       // Site milestone (update44.sql): a guest who just played game #100, #500... can sign in now to claim it.
       rpc('guest_milestone', { p_id: id }, function (ok3, m) {
         var b = $('gs-save'); if (!(ok3 && m && b)) return;
@@ -14896,6 +14938,11 @@ window.onerror = function (msg, src, line) {
         setTimeout(function () { squadSplash(r.squad); }, $('hs-splash').className.indexOf('show') >= 0 ? 5200 : 300);
         refreshCoins(); wantedCount();
       }
+      if (g0.mode === 'quarset' && g0.won) prizeAsk('quarset', function (z) {
+        if (game !== g0 || z.open || z.uid !== pay.p_extra.uid) return;
+        tbl.insertAdjacentHTML('beforeend', '<tr class="rec"><td>&#127942; First to beat Extreme Ben</td><td class="v"><span class="rec-new">+' + (+z.coins).toLocaleString('en-US') + ' BenCoins</span></td></tr>');
+        setTimeout(function () { if (game === g0) prizeSplash(z); }, $('hs-splash').className.indexOf('show') >= 0 ? 5200 : 300);
+      });
     } };
     outSend(it);
   }
@@ -15479,6 +15526,7 @@ window.onerror = function (msg, src, line) {
     m.opts.forEach(function (o) {
       if (CHAL_OWN.indexOf(o.key) >= 0) return;
       var v = l.opt ? l.opt[o.key] : undefined, ch = null;
+      if (v === undefined) v = o.old;
       o.choices.forEach(function (c) { if (c[0] === v) ch = c; });
       if (!ch) ch = o.choices[o.def];
       var changed = ch !== o.choices[o.def];
@@ -15927,7 +15975,7 @@ window.onerror = function (msg, src, line) {
     if (chalCarryOn(c.id, leg)) return;
     var l = c.legs[leg], mode = l.mode, o = {}, mineOpt = settingsFor(mode);
     for (var k in l.opt) o[k] = l.opt[k];
-    MODES[mode].opts.forEach(function (op) { if (o[op.key] === undefined) o[op.key] = op.choices[op.def][0]; });   // options added since
+    MODES[mode].opts.forEach(function (op) { if (o[op.key] === undefined) o[op.key] = op.old || op.choices[op.def][0]; });   // options added since
     CHAL_OWN.forEach(function (k) { if (k in mineOpt) o[k] = mineOpt[k]; });
     currentMode = mode;
     play = play || 1;
