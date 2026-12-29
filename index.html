@@ -907,6 +907,10 @@ body.need-signin .top-signin { display: inline-block; }
 .rp-top .to-back { background: none; border: none; box-shadow: none; color: #9fb2c6; font-size: 15px; padding: 6px 4px; min-height: 0; }
 .rp-stage { position: relative; flex: 1; overflow: hidden; margin: 0 8px; border: 2px solid #34465a; border-radius: 10px; }
 #rp-frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #1f2a36; }
+.rp-qs { display: flex; align-items: center; gap: 10px; padding: 0 10px 6px; min-height: 42px; color: #dee2e6; font-size: 15px; line-height: 1.2; }
+.rp-qs button { flex: none; padding: 6px 12px; min-height: 36px; font-size: 14px; } .rp-qs button.on { background: #2b8a3e; border-color: #51cf66; color: #fff; }
+.rp-qs .ok { color: #69db7c; } .rp-qs .no { color: #ff8787; }
+@media (max-height: 500px), (max-width: 600px) { .rp-qs { font-size: 13px; } }
 .rp-ctrl { display: flex; align-items: center; gap: 8px; padding: 8px 10px; flex-wrap: wrap; justify-content: center; }
 .rp-ctrl button { min-width: 52px; padding: 8px 12px; }
 #rp-seek { flex: 1; min-width: 160px; }
@@ -2111,6 +2115,7 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .qs-spot.ghost { box-shadow: 0 0 0 3px #ffd43b; z-index: 2; } .qs-spot.ghost svg { opacity: .75; }
 .qs-spot.good { box-shadow: inset 0 0 0 3px #51cf66, 0 0 7px #51cf66; } .qs-spot.good.ghost { box-shadow: 0 0 0 3px #51cf66, 0 0 9px #51cf66; }
 .qs-spot.on { box-shadow: 0 0 0 3px #ffd43b, 0 3px 9px rgba(0,0,0,.6); z-index: 2; transform: scale(1.12); }
+.qs-spot.safe { box-shadow: 0 0 0 2px #51cf66; } .qs-spot.safe.on { box-shadow: 0 0 0 3px #51cf66, 0 3px 9px rgba(0,0,0,.6); }
 .qs-spot.risky svg { opacity: .45; } .qs-spot.risky { box-shadow: inset 0 0 0 2px #ff6b6b; background: #5c1a22; } .qs-spot.risky.on { box-shadow: 0 0 0 3px #ff6b6b; }
 .qs-spot.last { box-shadow: 0 0 0 2px #ffd43b; }
 .qs-spot.dim svg { opacity: .4; }
@@ -2795,6 +2800,7 @@ window.onerror = function (msg, src, line) {
 
 <div id="replay" class="screen">
   <div class="rp-top"><button id="rp-back" class="to-back">&larr; Back</button><span id="rp-title"></span></div>
+  <div class="rp-qs" id="rp-qs" style="display:none"><button id="rp-safe" aria-pressed="false">Show safe cards</button><span id="rp-safe-say"></span></div>
   <div class="rp-stage" id="rp-stage"><iframe id="rp-frame" title="Replay" scrolling="no"></iframe></div>
   <div class="rp-ctrl">
     <button id="rp-start" title="Start">&#9198;</button><button id="rp-pset" class="rp-set" title="Back to the previous set">&#9664; Set</button><button id="rp-prev" title="Step back">&#9664;&#9664;</button>
@@ -2826,7 +2832,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 00:02"; window.SET_BUILD = 200;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 00:20"; window.SET_BUILD = 201;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -11914,6 +11920,7 @@ window.onerror = function (msg, src, line) {
   // the rules or QS_WIN for games under way.
   var QS_N = 9, QS_WIN = { four: { kind: 'line4 square', rule: 's1' }, line: { kind: 'line4', rule: 's1' }, hex2: { hex: 1, kind: 'line3 tri', rule: 's2' },
     hex1: { hex: 1, kind: 'line3 tri', rule: 's1' }, set: { kind: 'near', rule: 'set', touch: 1 } };
+  var QS_KEY = { four: 'line of 4 or square', line: 'line of 4', hex2: 'honeycomb', hex1: 'quick honeycomb', set: 'sets' };   // in the leaderboard key; replays find their win mode by it
   // Ben: see = chance he spots a winning spot, safe = chance he checks the card he hands over, deep = turns he looks ahead, n = positions he looks at.
   var QS_BEN = { easy: { see: 0.5, safe: 0.6, deep: 0, n: 0 }, medium: { see: 0.9, safe: 0.93, deep: 0, n: 0 }, hard: { see: 1, safe: 1, deep: 1, n: 60 }, extreme: { see: 1, safe: 1, deep: 3, n: 200 } };
   var QS_WON = 20, QS_TIE = 10, QS_LOST = 5;   // points; a win also gets 1 for every 2 spots still empty
@@ -11928,8 +11935,8 @@ window.onerror = function (msg, src, line) {
   // ---------- the board: groups of spots, and what would finish them ----------
   // qsE.cnt counts, for every "danger" (a feature, a pair of features, or one exact card), the groups that need just that.
   // A card is risky to hand over when one of its own dangers has a count above 0.
-  function qsSetup() {
-    var N = QS_N, R = QS_WIN[game.opt.win] || QS_WIN.four, P = [], near = [], by = [], x, d, i, j, seen = {};
+  function qsSetup(win) {   // win: only for replays, an empty board under those rules, whatever game is open
+    var N = QS_N, R = QS_WIN[win || game.opt.win] || QS_WIN.four, P = [], near = [], by = [], x, d, i, j, seen = {};
     if (!qsBits) {
       qsBits = []; qsPairs = [];
       for (i = 0; i < 81; i++) {
@@ -11959,6 +11966,7 @@ window.onerror = function (msg, src, line) {
     for (i = 0; i < 144; i++) qsE.cnt.push(0);
     for (i = 0; i < N * N; i++) qsE.b.push(-1);
     for (i = 0; i < 81; i++) qsE.used.push(0);
+    if (win) return;
     game.board.forEach(function (k, s) { if (k >= 0) qsPut(s, k); });
     if (game.hand >= 0) qsE.used[game.hand] = 1;
   }
@@ -13327,7 +13335,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
     if (mode === 'racer') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' crashes', o.wrong === 'crash' ? 'wrong gate = crash' : o.wrong ? 'wrong gate -' + o.wrong : 'wrong gate 0', { easy: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes', o.extra === false ? 'no extra cars' : '', o.hint === 'on' ? 'help: set gates' : '');
     if (mode === 'snake') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.walls === 'solid' ? 'solid walls' : 'open edges', o.hint === 'card' ? 'help: needed card' : '');
-    if (mode === 'quarset') parts.push({ four: 'line of 4 or square', line: 'line of 4', hex2: 'honeycomb', hex1: 'quick honeycomb', set: 'sets' }[o.win], { easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], o.hint === 'mine' ? 'help: winning spots' : o.hint === 'both' ? 'help: all' : '');
+    if (mode === 'quarset') parts.push(QS_KEY[o.win], { easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], o.hint === 'mine' ? 'help: winning spots' : o.hint === 'both' ? 'help: all' : '');
     if (mode === 'connect') parts.push({ easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], { small: '5x4', mid: '6x6', large: '7x6' }[o.size], o.hint === 'mine' ? 'help: my sets' : o.hint === 'both' ? 'help: all sets' : '');
     if (mode === 'setman') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed], o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'invaders') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
@@ -16407,6 +16415,7 @@ window.onerror = function (msg, src, line) {
     });
     RP = { list: list, t: t, i: 0, playing: false, speed: 1, timer: null, sid: d.sid, d: d, back: back, marks: marks };
     if (d.sid === 'racer') rpRacerFx();
+    rpSafeInit(r);
     $('rp-pset').style.display = $('rp-nset').style.display = marks.length ? '' : 'none';
     $('rp-title').textContent = 'Replay #' + r.id + ' · ' + (r.name || '') + ' · ' + (r.mode || '') + (r.score != null ? ' · score ' + (+r.score) : '') +
       (r.played_at ? ' · ' + new Date(r.played_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '') + (d.cut ? ' · first ' + fmtTime(recSecs(d) * 1000) + ' only (very long game)' : '');
@@ -16445,6 +16454,60 @@ window.onerror = function (msg, src, line) {
     if (x.s && now - x.st > 750) html = html.replace(/(class="rc-car[^"]*?) swap\b/, '$1');
     return html;
   }
+  // Quarset replays (user 2026-12-29): "Show safe cards" marks, on every picture, which cards in the deck were safe to hand over and
+  // which ones the next player could have won with. It is worked out from the cards in the picture, so it works for every replay ever
+  // saved, whatever Help the game was played with. Only the picture changes: nothing is saved but the switch itself, on this device.
+  function rpSafeInit(r) {
+    var parts = String(r.game_key || '').split(' \u00b7 '), win = RP.sid === 'quarset' && Object.keys(QS_KEY).filter(function (w) { return parts.indexOf(QS_KEY[w]) > 0; })[0];
+    $('rp-qs').style.display = win ? '' : 'none';
+    if (!win) return;
+    var was = qsE; qsSetup(win); RP.qs = qsE; qsE = was;   // the board of the replay, apart from any game that is open
+    RP.safe = false; try { RP.safe = localStorage.getItem('setReplaySafe') === '1'; } catch (e) { /* private mode */ }
+    rpSafeLabel();
+  }
+  function rpSafeLabel() {
+    var b = $('rp-safe'); b.classList.toggle('on', RP.safe); b.setAttribute('aria-pressed', String(RP.safe)); b.innerHTML = RP.safe ? '&#10003; Safe cards' : 'Show safe cards';
+  }
+  function rpSafe(el) {
+    var say = $('rp-safe-say'), id = function (c) {
+      var v = c && c.querySelector('svg[data-k]'), k = v && v.getAttribute('data-k').replace('w', '');
+      return k && /^\d{4}$/.test(k) ? +k.charAt(0) * 27 + +k.charAt(1) * 9 + +k.charAt(2) * 3 + +k.charAt(3) : -1;
+    };
+    if (!RP.safe) { say.textContent = 'Marks the cards that were safe to hand over.'; return; }
+    var cells = el.querySelectorAll('#qs-board .qs-spot'), deck = [].slice.call(el.querySelectorAll('#qs-deck .qs-spot')), hand = id(el.querySelector('#qs-hand')), was = qsE, x, k;
+    if (cells.length !== 81) { say.textContent = ''; return; }
+    var want = [].map.call(cells, function (c) { return c.classList.contains('ghost') ? -1 : id(c); });   // ghost = the card in hand, tried on a spot
+    try {
+      qsE = RP.qs;
+      for (x = 0; x < 81; x++) if (qsE.b[x] >= 0 && qsE.b[x] !== want[x]) qsTake(x);
+      for (x = 0; x < 81; x++) if (want[x] >= 0 && qsE.b[x] < 0) qsPut(x, want[x]);
+      var won = qsE.P.some(function (p, g) {
+        if (qsE.fill[g] < p.length) return false;
+        var c = p.map(function (s) { return qsE.b[s]; });
+        if (qsE.R.rule === 'set') return cardId(C.third(csCard(c[0]), csCard(c[1]))) === c[2];
+        return qsHas(c[0]).some(function (t) { return c.every(function (y) { return qsHas(y).indexOf(t) >= 0; }); });
+      });
+      if (won) { say.textContent = 'That card won the game.'; return; }
+      var left = 0, safe = 0, held = false;
+      deck.forEach(function (c) {
+        k = id(c); if (k < 0) return;
+        if (k === hand) held = true;   // still in the deck: only being looked at
+        var bad = qsRisky(k); left++; if (!bad) safe++;
+        c.classList.toggle('risky', bad); c.classList.toggle('safe', !bad);
+      });
+      var given = hand >= 0 && !held, risk = given && qsRisky(hand), n = 0;
+      if (given) { left++; if (!risk) safe++; }
+      if (risk) qsSpots().forEach(function (s) { if (qsDone(s, hand).length) { n++; cells[s].classList.add('good'); } });
+      say.innerHTML = !left ? '' : !given ? (safe ? '<b class="ok">' + safe + '</b> of ' + left + ' cards safe to hand over' : '<b class="no">No safe card left</b> to hand over') :
+        !risk ? '<b class="ok">Safe card.</b> ' + safe + ' of ' + left + ' were safe' :
+        '<b class="no">This card can win</b> (' + n + ' green spot' + (n === 1 ? '' : 's') + '). ' + (safe ? safe + ' of ' + left + ' were safe' : 'No card was safe');
+    } finally { qsE = was; }
+  }
+  $('rp-safe').onclick = function () {
+    if (!RP || !RP.qs) return;
+    RP.safe = !RP.safe; try { localStorage.setItem('setReplaySafe', RP.safe ? '1' : '0'); } catch (e) { /* private mode */ }
+    rpSafeLabel(); rpShow(RP.i);
+  };
   function rpFit() {
     if (!RP) return;
     var st = $('rp-stage'), fr = $('rp-frame'), k = Math.min(st.clientWidth / RP.d.w, st.clientHeight / RP.d.h);
@@ -16463,6 +16526,10 @@ window.onerror = function (msg, src, line) {
       if (RP.fx) html = rpRacerStrip(html, RP.i);
       if (RP.sid === 'roul' || RP.sid === 'build') html = C.repaint(html);   // the only games that show or name colours off the cards
       el.innerHTML = html.replace(/<svg data-k="([^"]+)"><\/svg>/g, function (m, k) { return rpCard(k); });
+      // The game sits right under its top bar, which is lower on a phone; without this the bottom of a phone's replay was cut off.
+      var top = el.querySelector('.bar'), root = doc.documentElement.style;
+      if (top && top.offsetHeight && root.getPropertyValue('--barH') !== top.offsetHeight + 'px') root.setProperty('--barH', top.offsetHeight + 'px');
+      if (RP.qs) rpSafe(el);
     }
     $('rp-seek').value = RP.i;
     var n = 0; RP.marks.forEach(function (j) { if (j <= RP.i) n++; });
