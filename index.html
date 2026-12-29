@@ -925,6 +925,18 @@ body.need-signin .top-signin { display: inline-block; }
 .rp-ctrl button { min-width: 52px; padding: 8px 12px; }
 #rp-seek { flex: 1; min-width: 160px; }
 #rp-time { color: #b9c8d8; font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+/* Quarset replays on a phone (.rp-ph, set by rpFit; user 2026-12-29): everything around the cards is kept small, and what it says about
+   a move sits beside the card in hand. .qs-view = the picture itself: its top bar and button do nothing there. */
+.rp-ph .rp-top { padding: 0 8px; gap: 6px; font-size: 13px; min-height: 32px; } .rp-ph #rp-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-ph .rp-qs { padding: 0 6px 4px; min-height: 0; } .rp-ph .rp-btns { flex: 1; } .rp-ph .rp-btns button { flex: 1; margin: 0; padding: 3px 4px; min-height: 32px; white-space: nowrap; }
+.rp-ph .rp-stage { margin: 0; border: 0; border-radius: 0; }
+.rp-stage > .rp-info { position: absolute; z-index: 1; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; padding: 0 4px; overflow: hidden; pointer-events: none; font-size: 12px; color: #dee2e6; }
+.rp-stage > .rp-info > div { flex: none; height: auto; line-height: 15px; white-space: normal; } .rp-stage > .rp-info .rp-badge { line-height: 14px; } .rp-stage > .rp-info .rp-gauge { width: 48px; }
+.rp-stage > .rp-info .ok { color: #69db7c; } .rp-stage > .rp-info .no { color: #ff8787; } .rp-stage > .rp-info .mid { color: #ffd43b; } .rp-stage > .rp-info .forced { color: #ced4da; }
+.rp-ph .rp-ctrl { display: grid; grid-template-columns: repeat(5, 42px) 1fr; grid-template-rows: 24px 16px; gap: 0 5px; padding: 4px 6px; } .rp-ph .rp-ctrl button { grid-row: 1 / 3; min-width: 0; min-height: 0; height: 40px; margin: 0; padding: 0; font-size: 14px; }
+.rp-ph #rp-seek { grid-column: 6; grid-row: 1; min-width: 0; width: auto; margin: 0 6px; } .rp-ph #rp-time { grid-column: 6; grid-row: 2; min-width: 0; font-size: 12px; line-height: 16px; text-align: center; }
+@media (min-width: 601px) { #replay.rp-ph.active { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; } .rp-ph .rp-stage, .rp-ph .rp-ctrl { grid-column: 1 / 3; } .rp-ph .rp-qs { padding: 2px 8px 2px 0; } .rp-ph .rp-btns button { padding: 2px 10px; min-height: 30px; } }
+.qs-view .bar, .qs-view .qs-act { display: none; } .qs-view .qs-area { top: 0; } .qs-view .qs-mid { justify-content: flex-start; } .qs-view .qs-hand { order: -1; margin: 0 8px; } .qs-side.qs-view .qs-mid { justify-content: flex-start; } .qs-side.qs-view .qs-hand { margin: 4px 0; } .qs-side.qs-view .qs-say { height: auto; } .qs-view.qs-told .qs-say { visibility: hidden; }
 .rp-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .rp-f { padding: 5px 10px; font-size: 14px; }
 .rp-f.on { border-color: #ffd43b; color: #ffd43b; }
@@ -2842,7 +2854,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 01:05"; window.SET_BUILD = 205;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 08:51"; window.SET_BUILD = 206;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -12273,22 +12285,29 @@ window.onerror = function (msg, src, line) {
   // Two 9x9 grids, the board and the deck: side by side or one above the other, with tall or wide cards, whichever gives the biggest cards.
   function qsLayout() {
     var area = $('qs-area'); if (!area || !game || game.mode !== 'quarset') return;
-    var W = area.clientWidth, H = area.clientHeight, best = null, hex = qsE.R.hex ? 0.5 : 0; if (!W || !H) return;
+    if (area.clientWidth && area.clientHeight) { qsLay = qsPlan(area, qsE.R.hex); qsArrange($('quarset'), qsLay); }
+  }
+  // Both are also used by the replay viewer on a phone, whose screen can be another size than the one the game was played on.
+  function qsPlan(area, stag, strip) {
+    var W = area.clientWidth, H = area.clientHeight, best = null, hex = stag ? 0.5 : 0;
     [0, 1].forEach(function (side) { [0, 1].forEach(function (tall) {
-      var gap = Math.min(W, H) < 500 ? 2 : 4, pad = gap + 2, mid = side ? Math.max(118, Math.min(230, W * 0.17)) : Math.max(64, Math.min(120, H * 0.11)), a = tall ? 2 / 3 : 1.5;
+      var gap = Math.min(W, H) < 500 ? 2 : 4, pad = gap + 2, mid = side ? Math.max(118, Math.min(230, W * 0.17)) : Math.max(strip || 64, Math.min(120, H * 0.11)), a = tall ? 2 / 3 : 1.5;
       var bw = side ? (W - mid - 12) / 2 : W - 6, bh = side ? H - 8 : (H - mid - 10) / 2;
       var ch = Math.floor(Math.min((bh - 2 * pad) / 9 - gap, ((bw - 2 * pad) / (9 + hex) - gap) / a)), cw = Math.floor(ch * a);
-      if (!best || cw * ch > best.cw * best.ch) best = { side: side, tall: !!tall, cw: cw, ch: ch, gap: gap, pad: pad, mid: mid };
+      if (!best || cw * ch > best.cw * best.ch) best = { W: W, H: H, hex: hex, side: side, tall: !!tall, cw: cw, ch: ch, gap: gap, pad: pad, mid: mid };
     }); });
-    var L = qsLay = best, u = L.cw + L.gap, v = L.ch + L.gap, bw = 9 * u - L.gap + 2 * L.pad, bh = 9 * v - L.gap + 2 * L.pad, bb = bw + hex * u;
+    return best;
+  }
+  function qsArrange(root, L) {
+    var W = L.W, H = L.H, hex = L.hex, at = function (id) { return root.querySelector('#' + id); }, u = L.cw + L.gap, v = L.ch + L.gap, bw = 9 * u - L.gap + 2 * L.pad, bh = 9 * v - L.gap + 2 * L.pad, bb = bw + hex * u;
     var box = function (el, x, y, w, h) { el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; el.style.width = Math.round(w) + 'px'; el.style.height = Math.round(h) + 'px'; };
     L.x = function (i, h) { return L.pad + (i % 9) * u + (h && Math.floor(i / 9) % 2 ? hex * u : 0); }; L.y = function (i) { return L.pad + Math.floor(i / 9) * v; };
-    var B = $('qs-board'), D = $('qs-deck'), M = $('qs-mid'), s, t;
+    var B = at('qs-board'), D = at('qs-deck'), M = at('qs-mid'), hand = at('qs-hand').style, s, t;
     if (L.side) { t = Math.max(4, (H - bh) / 2); s = Math.min(270, W - bb - bw - 12); var o = (W - bb - bw - s) / 4; box(B, o, t, bb, bh); box(M, 2 * o + bb, t, s, bh); box(D, W - o - bw, t, bw, bh); }
     else { s = Math.min(150, H - 2 * bh - 10); t = (H - 2 * bh - s) / 4; box(B, (W - bb) / 2, t, bb, bh); s = Math.min(s + t, H - 2 * bh - 10 - t); box(M, Math.max(4, (W - 620) / 2), t + bh + 4, Math.min(W - 8, 620), s); box(D, (W - bw) / 2, t + bh + s + 8, bw, bh); }
-    $('quarset').classList.toggle('qs-side', !!L.side); $('quarset').classList.toggle('qs-small', L.side ? H < 450 : W < 500);
+    root.classList.toggle('qs-side', !!L.side); root.classList.toggle('qs-small', L.side ? H < 450 : W < 500);
     var big = L.side ? Math.min(s - 12, L.tall ? bh * 0.4 / 1.5 : 230) : L.tall ? (s - 8) / 1.5 : Math.min((s - 8) * 1.5, W * 0.3);
-    $('qs-hand').style.width = Math.floor(big) + 'px'; $('qs-hand').style.height = Math.floor(L.tall ? big * 1.5 : big / 1.5) + 'px';
+    hand.width = Math.floor(big) + 'px'; hand.height = Math.floor(L.tall ? big * 1.5 : big / 1.5) + 'px';
     [B, D].forEach(function (el, d) { [].forEach.call(el.children, function (c, i) { box(c, L.x(i, !d), L.y(i), L.cw, L.ch); }); });
   }
 
@@ -16571,6 +16590,12 @@ window.onerror = function (msg, src, line) {
     (d.marks || []).forEach(function (m) {
       for (var j = 0; j < d.frames.length; j++) if (d.frames[j][0] > m) { if (marks[marks.length - 1] !== j) marks.push(j); break; }
     });
+    // The recorder's first picture is the empty table, a moment before the cards are drawn. A replay waits on its first picture, so leave that one out.
+    if (list.length > 2 && t[1] < 1000) {
+      list.shift(); t.shift(); last = t[0];
+      t = t.map(function (x) { return x - last; });
+      marks = marks.map(function (j) { return Math.max(0, j - 1); });
+    }
     RP = { list: list, t: t, i: 0, playing: false, speed: 1, timer: null, sid: d.sid, d: d, back: back, marks: marks };
     if (d.sid === 'racer') rpRacerFx();
     rpSafeInit(r);
@@ -16586,7 +16611,7 @@ window.onerror = function (msg, src, line) {
     doc.close();
     $('rp-seek').max = list.length - 1;
     rpFit(); rpShow(0); fr.style.visibility = '';
-    rpToggle(true);
+    rpToggle(false);   // opens paused (user 2026-12-29): press play, or step through
   }
   // Set Racer replays: older games left the green/red flash and the new-card pop on until the next gate, and every redraw
   // restarted them, so they pulsed. Note when each one starts and drop it from the picture after it has played once.
@@ -16695,7 +16720,7 @@ window.onerror = function (msg, src, line) {
       var risky = 0, all = 0;
       deck.forEach(function (c) { k = id(c); if (k >= 0) { all++; if (qsRisky(k)) risky++; } });
       k = all ? Math.round(100 * risky / all) : 0;
-      $('rp-meter-say').innerHTML = 'Danger <span class="rp-gauge"><i class="' + qsLevel(k) + '" style="width:' + k + '%"></i></span> <b>' + k + '%</b> of the deck could win';
+      $('rp-meter-say').innerHTML = 'Danger <span class="rp-gauge"><i class="' + qsLevel(k) + '" style="width:' + k + '%"></i></span> <b>' + k + '%</b> ' + (RP.ph ? 'could win' : 'of the deck could win');
       if (!RP.safe) return;
       if (won) { say.textContent = 'That card won the game.'; return; }
       var left = 0, safe = 0, held = false;
@@ -16732,8 +16757,35 @@ window.onerror = function (msg, src, line) {
       rpSafeLabel(); rpFit(); rpShow(RP.i);
     };
   });
+  // A Quarset replay on a phone (user 2026-12-29) is laid out for that phone, not shrunk from the screen it was played on.
+  // Computers and tablets never get here: they show the picture as it was recorded.
+  function rpPhone(el) {
+    var area = el.querySelector('#qs-area'); el.classList.add('qs-view');
+    if (!area || !area.clientWidth || !area.clientHeight) return;
+    var told = RP_SHOW.some(function (b) { return RP[b[0]] && (b[0] !== 'rate' || RP.moves); }), L = qsPlan(area, RP.qs.R.hex, told ? 76 : 0), hand = el.querySelector('#qs-hand').style, M = el.querySelector('#qs-mid').style, info = $('rp-stage').querySelector('.rp-info');
+    qsArrange(el, L); el.classList.toggle('qs-told', told);
+    var w = parseFloat(hand.width), h = parseFloat(hand.height), most = L.side ? L.H * 0.3 : h, x = parseFloat(M.left), y = parseFloat(M.top), mw = parseFloat(M.width), mh = parseFloat(M.height);
+    if (h > most) { w = Math.floor(w * most / h); h = Math.floor(most); hand.width = w + 'px'; hand.height = h + 'px'; }
+    if (info) {
+      var s = info.style, dx = L.side ? 0 : w + 18, dy = L.side ? h + 10 : 0;
+      s.left = x + dx + 'px'; s.top = y + dy + 'px'; s.width = mw - dx + 'px'; s.height = (L.side ? L.H - y : mh) - dy + 'px'; s.justifyContent = L.side ? 'flex-start' : '';
+    }
+    [].forEach.call(area.querySelectorAll('svg[data-k]'), function (v) {   // cards as tall or wide as the new spots
+      var k = v.getAttribute('data-k'), d = k.replace('w', ''); if (/^\d{4}$/.test(d) && (k === d) !== L.tall) v.parentNode.innerHTML = rpCard(L.tall ? d : 'w' + d);
+    });
+  }
   function rpFit() {
     if (!RP) return;
+    var ph = !!RP.qs && window.matchMedia('(max-width: 600px), (max-height: 500px)').matches, info = document.querySelector('#replay .rp-info'), was = RP.ph;
+    RP.ph = ph; $('replay').classList.toggle('rp-ph', ph);
+    if (ph !== (info.parentNode === $('rp-stage'))) { (ph ? $('rp-stage') : $('rp-qs')).appendChild(info); info.removeAttribute('style'); }
+    if (ph) {
+      var S = $('rp-stage'), F = $('rp-frame').style, same = was && RP.w === S.clientWidth && RP.h === S.clientHeight;
+      RP.w = S.clientWidth; RP.h = S.clientHeight; F.width = RP.w + 'px'; F.height = RP.h + 'px'; F.left = 0; F.transform = 'none';
+      if (!same && was !== undefined) rpShow(RP.i);   // the phone was turned
+      return;
+    }
+    if (was) { $('rp-frame').style.width = RP.d.w + 'px'; $('rp-frame').style.height = RP.d.h + 'px'; rpShow(RP.i); }
     var st = $('rp-stage'), fr = $('rp-frame'), k = Math.min(st.clientWidth / RP.d.w, st.clientHeight / RP.d.h);
     fr.style.transform = 'scale(' + k + ')';
     fr.style.left = Math.max(0, (st.clientWidth - RP.d.w * k) / 2) + 'px';
@@ -16753,7 +16805,7 @@ window.onerror = function (msg, src, line) {
       // The game sits right under its top bar, which is lower on a phone; without this the bottom of a phone's replay was cut off.
       var top = el.querySelector('.bar'), root = doc.documentElement.style;
       if (top && top.offsetHeight && root.getPropertyValue('--barH') !== top.offsetHeight + 'px') root.setProperty('--barH', top.offsetHeight + 'px');
-      if (RP.qs) rpSafe(el);
+      if (RP.qs) { if (RP.ph) rpPhone(el); rpSafe(el); }
     }
     $('rp-seek').value = RP.i;
     var n = 0; RP.marks.forEach(function (j) { if (j <= RP.i) n++; });
