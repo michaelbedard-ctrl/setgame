@@ -821,9 +821,7 @@ button.help { background: #1c7ed6; border-color: #74c0fc; font-weight: bold; }
 .dl-hs { color: #ffd43b; font-size: 18px; text-align: center; margin-top: 6px; } .dl-hs .hs-who, .dl-hs .hs-me { color: #c9d4e0; font-size: 14px; } .dl-hs b { font-size: 22px; }
 .coin-line { font-size: 22px; color: #ffd43b; margin: 4px 0 8px; } .coin-line b { font-size: 28px; }
 #btn-player .btn-coins { color: #ffd43b; font-weight: bold; margin-left: 6px; }
-#btn-player .btn-pts { color: #ffe066; font-weight: bold; margin-left: 6px; }
 .pts-line { cursor: pointer; }
-@media (max-width: 600px) { #btn-player .btn-pts { display: none; } }   /* phones: points only on the signed-in page, the menu button is too narrow */
 #upd-banner { display: block; margin: 4px auto 10px; position: relative;
   z-index: 5; background: #f5c542; color: #222; font-weight: bold; border: 0; border-radius: 22px;
   padding: 10px 18px; font-size: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.45); max-width: 92vw; animation: updPulse 2s ease-in-out infinite; }
@@ -2828,7 +2826,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-28 23:10"; window.SET_BUILD = 199;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 00:02"; window.SET_BUILD = 200;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -11262,6 +11260,7 @@ window.onerror = function (msg, src, line) {
       N.rpc('move', m, function (ok, r, info) {
         N.sending = false;
         if (!ok && !(info.status >= 400 && info.status < 500)) { say(); cb(); clearTimeout(again); again = setTimeout(function () { if (N.ok()) N.flush(); }, 8000); return; }   // no internet: it stays in line
+        if (!ok && r && /wrong name or PIN/.test(r.message || '')) { if (live()) toast(K.mode, 'The PIN saved on this device doesn\'t work any more. Your turn is kept here and goes when you sign in again.', 'bad', 6000); cb(); return; }
         N.outSet(id, null);
         var g = live(); if (g && g.net.id !== +id) g = null;
         if (!ok || !r) { if (g) toast(K.mode, 'That move couldn\'t be saved. Try signing in again.', 'bad', 5000); }
@@ -11309,7 +11308,7 @@ window.onerror = function (msg, src, line) {
         b.disabled = true;
         N.rpc('quit', { p_id: r.id }, function (ok, x) {
           if (ok && x) { N.keep(x); toast('players', 'Declined. It\'s gone from your list.', 'good', 2200); }
-          else toast('players', 'Couldn\'t decline it right now. Check the internet connection.', 'bad', 2800);
+          else toast('players', 'Couldn\'t decline it right now. ' + netWhy(), 'bad', 2800);
           if ($('cs-page')) netDraw();
         });
       });
@@ -11341,7 +11340,7 @@ window.onerror = function (msg, src, line) {
       N.rpc('new', o, function (ok, r) {
         if (ok && r && !r.full) { N.keep(r); N.open(r); return; }
         netPage();
-        toast('players', ok && r ? r.full === 'pair' ? 'You already have ' + K.full + ' games going with ' + name + '. Finish one first.' : 'You have 20 games going. Finish one first.' : 'Couldn\'t start the game. Check the internet connection.', 'bad', 3500);
+        toast('players', ok && r ? r.full === 'pair' ? 'You already have ' + K.full + ' games going with ' + name + '. Finish one first.' : 'You have 20 games going. Finish one first.' : 'Couldn\'t start the game. ' + netWhy(), 'bad', 3500);
       });
     };
     // ---------- one online game ----------
@@ -11402,15 +11401,19 @@ window.onerror = function (msg, src, line) {
     return N;
   }
   // ---------- the page with all your online games ----------
+  function netWhy() { return pinBad ? 'The PIN saved on this device was refused. Sign in again.' : 'Check the internet connection.'; }
   function netPage() {
     pausedPage = null; $('players-title').textContent = 'Online games'; showScreen('players');
     $('players-back').onclick = function () { showScreen('menu'); };
     $('players-body').innerHTML = '<div id="cs-page"><p class="small">Loading&hellip;</p></div>';
-    var left = NETS.length; netDraw();
+    var left = NETS.length; pinBad = false; netDraw();
     NETS.forEach(function (N) { N.list(function () {
       if (--left || !$('cs-page')) return;
       netDraw();
-      if (NETS.some(function (x) { return x.ok() && !x.games; })) $('cs-page').insertAdjacentHTML('afterbegin', '<p>Can\'t reach ' + (NETS.some(function (x) { return x.games; }) ? 'all your' : 'your') + ' online games right now. Check the internet connection.</p>');
+      if (pinBad && me) {
+        $('cs-page').insertAdjacentHTML('afterbegin', '<p>The PIN saved on this device for <b>' + esc(me.name) + '</b> doesn\'t work any more (was it changed?). Sign in again to see your online games.</p><div class="learn-end" style="margin-top:0"><button id="cs-resign" class="primary">Sign in again</button></div>');
+        $('cs-resign').onclick = function () { var n = me ? me.name : ''; setMe(null); pinName = n; openOnline(); };
+      } else if (NETS.some(function (x) { return x.ok() && !x.games; })) $('cs-page').insertAdjacentHTML('afterbegin', '<p>Can\'t reach ' + (NETS.some(function (x) { return x.games; }) ? 'all your' : 'your') + ' online games right now. Check the internet connection.</p>');
     }); });
   }
   function netDraw() {
@@ -13469,6 +13472,16 @@ window.onerror = function (msg, src, line) {
   try { me = JSON.parse(localStorage.getItem('setOnlineMe') || 'null'); } catch (e) { me = null; }
   loadPalette();
   // cb(ok, reply, info): info = { status (0 = never reached the server), json (the reply made sense) }.
+  // pinBad: the server refused the name + PIN saved on this device (the PIN was changed somewhere else).
+  // Then this device is signed out (user 2026-12-29), but only on the menu: a game or its results are never disturbed, and coming
+  // back to the menu asks for the coins, which is refused again. pinName: whose PIN it was, so signing in goes straight to that name.
+  // Games and online turns that still have to be sent stay on this device and go after signing in.
+  var pinBad = false, pinName = '';
+  function pinOut(who) {
+    if (me !== who || !$('menu').classList.contains('active')) return;
+    setMe(null); pinName = who.name; chalRefresh();
+    toast('menu', 'You\'re signed out: the PIN saved here for ' + who.name + ' doesn\'t work any more. Please sign in again.', 'bad', 7000);
+  }
   function rpc(fn, body, cb, ms) {
     var x = new XMLHttpRequest();
     x.open('POST', ONLINE.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn);
@@ -13476,32 +13489,36 @@ window.onerror = function (msg, src, line) {
     x.setRequestHeader('apikey', ONLINE.key);
     if (/^eyJ/.test(ONLINE.key)) x.setRequestHeader('Authorization', 'Bearer ' + ONLINE.key);   // older JWT-style anon keys
     if (ms) x.timeout = ms;
-    x.onload = function () { var r = null, j = true; try { r = JSON.parse(x.responseText); } catch (e) { j = false; } cb(x.status >= 200 && x.status < 300, r, { status: x.status, json: j }); };
+    x.onload = function () { var r = null, j = true; try { r = JSON.parse(x.responseText); } catch (e) { j = false; } if (me && body && body.p_pin === me.pin && body.p_name === me.name && x.status >= 400 && r && /wrong name or PIN/.test(r.message || '')) { pinBad = true; setTimeout(pinOut, 0, me); } cb(x.status >= 200 && x.status < 300, r, { status: x.status, json: j }); };
     x.onerror = x.ontimeout = function () { cb(false, null, { status: 0, json: false }); };
     x.send(JSON.stringify(body || {}));
   }
-  var myCoins = null, myPoints = null, coinToast = 0;
+  var myCoins = null, coinToast = 0;
   // Lifetime points (user 2026-12-20, update51.sql): every game's score added up, casino games left out.
   function fmtPts(v) { return Math.round(+v || 0).toLocaleString('en-US'); }
   function refreshPoints(cb) {
     rpc('points_board', {}, function (ok, rows) {
       if (!ok || !rows) { if (cb) cb(null); return; }
       var mine = null; rows.forEach(function (r, i) { if (me && r.name === me.name) mine = { points: +r.points, games: +r.games, place: i + 1, of: rows.length, row: r }; });
-      if (mine) { myPoints = mine.points; var j = mine.place - 1; while (j > 0 && Math.round(rows[j - 1].points) === Math.round(mine.points)) j--; mine.place = j + 1; } else if (me) myPoints = 0;
-      meLabel(); if (cb) cb(mine, rows);
+      if (mine) { var j = mine.place - 1; while (j > 0 && Math.round(rows[j - 1].points) === Math.round(mine.points)) j--; mine.place = j + 1; }
+      if (cb) cb(mine, rows);
     });
   }
   function meLabel() {
     document.body.classList.toggle('need-signin', !!onlineOn && !me);
     document.body.classList.toggle('beta-on', betaOn()); groupTiles(); skFlag();
-    $('btn-player').innerHTML = '&#128100; ' + (me ? esc(me.name) + (myCoins != null ? ' <span class="btn-coins">&#128176; ' + myCoins + '</span>' : '') + (myPoints != null ? ' <span class="btn-pts">&#11088; ' + fmtPts(myPoints) + '</span>' : '') : 'Sign in');
+    $('btn-player').innerHTML = '&#128100; ' + (me ? esc(me.name) + (myCoins != null ? ' <span class="btn-coins">&#128176; ' + myCoins + '</span>' : '') : 'Sign in');
   }
   // Balance on the menu button: fetched on load, after signing in and whenever the menu comes back.
-  function refreshCoins() {
+  // The button shows BenCoins only, the same on every screen (user 2026-12-29); points are on the name page.
+  // If the server can't be reached it tries twice more, so the coins don't stay missing.
+  function refreshCoins(tries) {
     skCheck();
-    if (!onlineOn || !me) { myCoins = null; myPoints = null; return; }
-    refreshPoints();
-    rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r) {
+    if (!onlineOn || !me) { myCoins = null; return; }
+    var who = me;
+    rpc('wallet', { p_name: me.name, p_pin: me.pin }, function (ok, r, info) {
+      if (me !== who) return;
+      if (!ok && (!info.status || info.status >= 500) && (+tries || 0) < 2) { setTimeout(function () { if (me === who) refreshCoins((+tries || 0) + 1); }, 3000); return; }
       if (!ok || !r || r.coins == null) return;
       myCoins = +r.coins; meLabel();
       if (r.added && Date.now() - coinToast > 5000) { coinToast = Date.now(); toast('menu', '+' + r.added + ' BenCoins arrived! You have ' + r.coins + '.', 'good', 3000); }
@@ -13589,7 +13606,7 @@ window.onerror = function (msg, src, line) {
   function newsLocal(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, String(v)); } catch (e) { return null; } }
   function newsCheck() {
     var top = newsLatest();
-    if (!top || newsShown || !onlineOn) return;
+    if (!top || newsShown || !onlineOn || pinName) return;
     function decide(seen, hide, mark) {
       if (newsJoined) { newsJoined = false; mark(top, null); return; }
       var fresh = NEWS.filter(function (n) { return n.v > seen; });
@@ -13692,7 +13709,7 @@ window.onerror = function (msg, src, line) {
       '<br>This game is on trial, so scores stay on this device and off the leaderboards.</td></tr>');
   }
   function betaHidden(m) { return betaMode(m) && !betaOn(); }
-  function setMe(m) { me = m; myCoins = null; myPoints = null; loadPalette(); if (m) setTimeout(refreshCoins, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(remindCheck, 600); if (m) setTimeout(saveGuestGame, 0); if (m) setTimeout(outAuto, 50); NETS.forEach(function (N) { N.games = null; }); setTimeout(function () { window.setConnectCheck(true); }, 300); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
+  function setMe(m) { me = m; pinName = ''; myCoins = null; loadPalette(); if (m) setTimeout(function () { refreshCoins(); }, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(remindCheck, 600); if (m) setTimeout(saveGuestGame, 0); if (m) setTimeout(outAuto, 50); NETS.forEach(function (N) { N.games = null; N.sending = false; }); setTimeout(function () { window.setConnectCheck(true); }, 300); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
   // Personal link: opens the game signed in as you on any device. Shown in a popup to select and copy.
   function myLink() {
@@ -13740,6 +13757,7 @@ window.onerror = function (msg, src, line) {
     load();
   }
   function openOnline() {
+    if (!me && pinName) { var pn = pinName; pinName = ''; showScreen('players'); askPin(pn, 'The PIN saved on this device doesn\'t work any more (was it changed?). Type your PIN to sign in again.'); return; }
     $('players-title').textContent = me ? 'Hi, ' + me.name + '!' : 'Who are you?';
     showScreen('players');
     var h = '';
@@ -13849,9 +13867,9 @@ window.onerror = function (msg, src, line) {
     };
     setTimeout(function () { $('cp-old').focus(); }, 50);
   }
-  function askPin(name) {
+  function askPin(name, why) {
     $('players-title').textContent = 'Hi, ' + name + '!';
-    $('players-body').innerHTML = '<p class="pl-note">Type your PIN.</p><div class="pl-add"><input id="on-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" autocomplete="off">' +
+    $('players-body').innerHTML = '<p class="pl-note">' + (why || 'Type your PIN.') + '</p><div class="pl-add"><input id="on-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" autocomplete="off">' +
       '<button id="on-go" class="primary">Sign in</button></div><p id="on-err" class="small"></p><div class="learn-end"><button id="on-back">Not me</button></div>';
     var go = function () {
       var pin = $('on-pin').value.trim(); if (!pin) return;
@@ -14916,7 +14934,7 @@ window.onerror = function (msg, src, line) {
       }
       if (!ok || !r) {
         if (!(r && /PIN/.test(r.message || ''))) { td.textContent = kept ? OUT_KEPT : 'Couldn\'t save to the leaderboard'; return; }
-        outDrop(it.key);   // it goes with the sign-in below instead
+        // It also stays in the outbox (marked badPin), so a later game that takes its place in setGuestGame doesn't lose it. Same id: never counted twice.
         // This device's saved PIN no longer works (changed on another device?): sign in again, then this game
         // (and its replay) are saved under the name, the same way a guest game is.
         var g = game; pay.at = Date.now(); pay.want = true; delete pay.p_name; delete pay.p_pin; g.pinRetry = pay.at;
@@ -15655,6 +15673,7 @@ window.onerror = function (msg, src, line) {
         chalDueAt = r.soonest && r.now ? Date.now() + (new Date(r.soonest) - new Date(r.now)) : null;
         chalBadge(); return;
       }
+      if (!me) return;
       rpc('challenge_waiting', { p_name: me.name, p_pin: me.pin }, function (ok2, n) { if (ok2 && typeof n === 'number') { chalWaiting = n; chalBadge(); } });
     });
   }
