@@ -2862,7 +2862,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 22:24"; window.SET_BUILD = 209;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 23:34"; window.SET_BUILD = 210;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4053,7 +4053,7 @@ window.onerror = function (msg, src, line) {
     return out;
   }
 
-  var HOWTO_MORE = {"classic": "<h3>Classic: how to play</h3><p>Play through the whole deck, like the card game. Find 3 cards that make a set: for each feature (number, shape, colour, shading) the three cards are either all the same or all different. Tap the 3 cards to take the set. New cards fill the spaces.</p><p><b>How many cards are out:</b> the game starts with 12 cards, and after each set it deals 3 new ones to keep 12 on the table. When there is no set and 3 extra cards are dealt (15, or more), the next sets you find are <b>not replaced</b>: their spots turn into Ben cards until you are back down to 12, and then new cards are dealt again after each set.</p><p><b>No set on the table?</b> Either the game deals 3 more cards for you, or (with \"I call No set\") you press <b>No set</b> yourself and the results show how accurate your calls were.</p><p>The game ends when the deck is used up and no sets are left.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point. With <b>Wrong \"No set\" call</b> set to lose a point, calling No set while a set is on the table costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set per tap.</p>", "build": "<h3>Build the Third Card: how to play</h3><p>You see two cards. Build the card that completes the set by choosing its number, shape, colour and shading, then check your answer.</p><p>Rule: for each feature, if the two cards match, the third is the same; if they differ, the third is the one that's left. (Red + green = purple, 1 + 2 = 3, and so on.)</p><p><b>Difficulty</b> is how many features differ between the two cards: Easy 1, Medium 2, Hard 3, Extreme 4.</p><h4>Scoring</h4><p>Each right answer is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a right answer is worth 1 point for every feature that differs: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong answer costs 1 point.</p><p><b>Speed bonus</b> (an option): a right answer within 10 seconds earns up to its points again, less the slower you are (an instant answer doubles them, 5 seconds adds half), counted to the hundredth of a second.</p>", "sheet": "<h3>Find All Sets: how to play</h3><p>A sheet of cards is laid out. Find <b>every</b> set on it, then tap <b>New sheet</b> to move on. You can show how many sets are on the sheet, and how many of each type (1, 2, 3 or 4 features different) you've found.</p><p>A set can share cards with another set, so keep looking after you find one. With \"Allow sheets with no sets\" on, a sheet might have none: tap New sheet if you think so.</p><p>The results show how many of all the sets you found.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set you haven't found yet.</p>", "levels": "<h3>Beat the Clock: how to play</h3><p>Find a set before the clock runs out. Each level is 10 sets, then the next level gets harder:</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><p>After Insane, the clock gets 5 seconds shorter every level, down to 10 seconds.</p><p>A wrong pick or running out of time uses up a mistake; when they're gone, the game ends. <b>Skip</b> deals new cards but the clock keeps running.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "memory": "<h3>Set Memory: how to play</h3><p>All the cards are face down (you get a quick peek at the start, if that option is on). Flip 3 cards. If they make a set, you keep it and go again. If not, they stay face up for a moment and then turn back over, so try to remember them.</p><p><b>9, 12 or 15 cards:</b> one deal; play until no sets are left. <b>21 cards:</b> each set you find is replaced from the deck until the deck runs out.</p><p><b>Pass and play:</b> with 2 to 4 players, finding a set means you go again, and a miss passes the tablet to the next player. Most points wins, or first to the target with 21 cards.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "attack": "<h3>Time Attack: how to play</h3><p>Find as many sets as you can before the time runs out. New cards are dealt after every set. <b>Skip</b> deals new cards for free.</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>"};
+  var HOWTO_MORE = {"classic": "<h3>Classic: how to play</h3><p>Play through the whole deck, like the card game. Find 3 cards that make a set: for each feature (number, shape, colour, shading) the three cards are either all the same or all different. Tap the 3 cards to take the set. New cards fill the spaces.</p><p><b>How many cards are out:</b> the game starts with 12 cards, and after each set it deals 3 new ones to keep 12 on the table. When there is no set and 3 extra cards are dealt (15, or more), the next sets you find are <b>not replaced</b>: their spots turn into Ben cards until you are back down to 12, and then new cards are dealt again after each set.</p><p><b>No set on the table?</b> Either the game deals 3 more cards for you, or (with \"I call No set\") you press <b>No set</b> yourself and the results show how accurate your calls were.</p><p>The game ends when the deck is used up and no sets are left.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point. With <b>Wrong \"No set\" call</b> set to lose a point, calling No set while a set is on the table costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set per tap.</p>", "build": "<h3>Build the Third Card: how to play</h3><p>You see two cards. Build the card that completes the set by choosing its number, shape, colour and shading, then check your answer.</p><p>Rule: for each feature, if the two cards match, the third is the same; if they differ, the third is the one that's left. (Red + green = purple, 1 + 2 = 3, and so on.)</p><p><b>Difficulty</b> is how many features differ between the two cards: Easy 1, Medium 2, Hard 3, Extreme 4.</p><h4>Scoring</h4><p>Each right answer is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a right answer is worth 1 point for every feature that differs: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong answer costs 1 point.</p><p><b>Speed bonus</b> (an option): a right answer within 10 seconds earns up to its points again, less the slower you are (an instant answer doubles them, 5 seconds adds half), counted to the hundredth of a second.</p>", "sheet": "<h3>Find All Sets: how to play</h3><p>A sheet of cards is laid out. Find <b>every</b> set on it, then tap <b>New sheet</b> to move on. You can show how many sets are on the sheet, and how many of each type (1, 2, 3 or 4 features different) you've found.</p><p>A set can share cards with another set, so keep looking after you find one. With \"Allow sheets with no sets\" on, a sheet might have none: tap New sheet if you think so.</p><p>The results show how many of all the sets you found.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p><p><b>Help</b> (if on) lights up one card of a set you haven't found yet.</p>", "levels": "<h3>Beat the Clock: how to play</h3><p>Find a set before the clock runs out. Each level is 10 sets, then the next level gets harder:</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><p>After Insane, the clock gets 5 seconds shorter every level, down to 10 seconds.</p><p>A wrong pick or running out of time uses up a mistake; when they're gone, the game ends. When time runs out, the sets you missed light up for a couple of seconds before the next cards. <b>Skip</b> deals new cards but the clock keeps running.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "memory": "<h3>Set Memory: how to play</h3><p>All the cards are face down (you get a quick peek at the start, if that option is on). Flip 3 cards. If they make a set, you keep it and go again. If not, they stay face up for a moment and then turn back over, so try to remember them.</p><p><b>9, 12 or 15 cards:</b> one deal; play until no sets are left. <b>21 cards:</b> each set you find is replaced from the deck until the deck runs out.</p><p><b>Pass and play:</b> with 2 to 4 players, finding a set means you go again, and a miss passes the tablet to the next player. Most points wins, or first to the target with 21 cards.</p><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>", "attack": "<h3>Time Attack: how to play</h3><p>Find as many sets as you can before the time runs out. New cards are dealt after every set. <b>Skip</b> deals new cards for free.</p><table class=\"howto-table\"><tr><td>Easy</td><td>9 cards</td></tr><tr><td>Medium</td><td>12 cards</td></tr><tr><td>Hard</td><td>12 cards, only one set</td></tr><tr><td>Extreme</td><td>15 cards, only one set</td></tr><tr><td>Insane</td><td>19 cards, only one set</td></tr></table><h4>Scoring</h4><p>Each set is worth <b>1 point</b>. With <b>Weighted</b> scoring (an option), a set is worth 1 point for every feature that is all different: 1 to 4 points. With the <b>wrong guess penalty</b> on, a wrong pick costs 1 point.</p>"};
   var HOWTO_WHACK = "<h3>Whack-a-Set: how to play</h3><p>The board is full of cards that keep flipping over. A card turns to Ben for a moment, then comes back as a <b>different</b> card. The old card is shuffled back into the deck.</p><p>Tap three cards that make a set before any of them flips away. Tap a picked card again to un-pick it.</p><h4>Scoring</h4><p>Each set scores 1 point for every feature that is different (1 to 4 points). A wrong pick scores nothing and breaks your streak.</p><h4>Options</h4><p><b>Always a set on the board:</b> the game makes sure there's at least one set showing. <b>Cards you have picked:</b> \"Stay put\" keeps them still while you look for the rest; \"Flip after 2s\" flips any card you've held for 2 seconds, so you can't just sit on it. You can also show how many sets are on the board, and how many of each type.</p>";
   var BENCOIN_HELP = '<h4>&#128176; BenCoins</h4><p><b>BenCoins</b> are the betting money for Set Slots, Set It Ride, Set Poker, Rouleset and Keset.</p>' +
     '<ul><li>Everyone starts with <b>1000 BenCoins</b>.</li><li><b>100 more arrive every day at midnight</b> (Halifax time). If you skip a few days, they all arrive the next time you open the game.</li>' +
@@ -5188,9 +5188,12 @@ window.onerror = function (msg, src, line) {
     game.timeouts++; onWrong();
     logPick(game.board, null, 0, 'Out of time');
     if (game.mode === 'levels' && game.lives <= 1) { game.lives--; rushStats(); revealSets('Game over', cardEls(), game.board); return; }   // last life: show the set before the summary
-    toast('play', 'Out of time!', 'bad', 1300); Sfx.play('nope');
-    rushMistake();
-    if (!game.over) rushDeal(true);
+    if (game.mode === 'levels') {   // clockFlash (user 2026-12-30): show what was missed for a couple of seconds, then the next board
+      game.lives--; rushStats();
+      game.sel = []; [].forEach.call(cardEls(), function (el) { el.classList.remove('sel'); });
+      revealSets('', cardEls(), game.board, function () { rushDeal(true); });
+      return;
+    }
   }
   function rushMistake() {
     if (game.mode !== 'levels') return;
@@ -5358,24 +5361,28 @@ window.onerror = function (msg, src, line) {
   // ---------- End of game ----------
   // Time ran out: light up the sets that were still on the board for a few seconds (one set at a time),
   // then go to the summary. A tap anywhere goes on straight away.
-  function revealSets(title, els, cards) {
-    var sets = C.findSets(cards), n = sets.length;
-    if (!n) { endGame(title); return; }
-    game.busy = true; game.revealing = true; Sfx.play('timeup');
+  // next: the game isn't over (Beat the Clock with mistakes left). A shorter flash, then next() instead of the summary.
+  function revealSets(title, els, cards, next) {
+    var sets = C.findSets(cards), n = sets.length, g = game;
+    if (!n) { if (next) next(); else endGame(title); return; }
+    game.busy = true; Sfx.play(next ? 'nope' : 'timeup');
+    if (next) game.flashing = true; else game.revealing = true;   // revealing = the game is decided (see chalKeep)
+    var each = next ? (n < 3 ? 1100 : n === 3 ? 900 : 800) : 1100, all = next ? (n === 1 ? 2000 : Math.min(n, 4) * each) : Math.max(3000, Math.min(n, 4) * each);
     var ov = $('reveal'), k = 0, t0 = Date.now(), done = false, iv, to;
-    ov.firstChild.innerHTML = (n === 1 ? 'Out of time! Here\'s the set you missed' : 'Out of time! ' + n + ' sets were on the board') + '<small>Tap anywhere to see your results</small>';
+    ov.firstChild.innerHTML = (n === 1 ? 'Out of time! Here\'s the set you missed' : 'Out of time! ' + n + ' sets were on the board') + '<small>' + (next ? 'Next board coming up. Tap to skip' : 'Tap anywhere to see your results') + '</small>';
     ov.style.display = 'block';
     function clear() { for (var j = 0; j < els.length; j++) els[j].classList.remove('reveal'); }
     function show() { clear(); sets[k % n].forEach(function (i) { if (els[i]) els[i].classList.add('reveal'); }); k++; }
     function go() {
       if (done) return; done = true;
       clearInterval(iv); clearTimeout(to); clear(); ov.style.display = 'none'; ov.onclick = null;
+      if (next) { if (game !== g || g.over) return; g.busy = false; g.flashing = false; next(); return; }
       game.busy = false; game.revealing = false;
       endGame(title);
     }
     show();
-    if (n > 1) iv = setInterval(show, 1100);
-    to = setTimeout(go, Math.max(3000, Math.min(n, 4) * 1100));
+    if (n > 1) iv = setInterval(show, each);
+    to = setTimeout(go, all);
     ov.onclick = function () { if (Date.now() - t0 > 300) go(); };   // ignore a tap that was already on its way
   }
   // quit: ended early with the End button, for a game whose title for that isn't the usual "Game ended".
@@ -15424,7 +15431,7 @@ window.onerror = function (msg, src, line) {
   // Everything needed to carry on later. Clock values are saved as "how long ago" so they work on any device.
   // noRec: without the replay so far (much smaller).
   function pauseState(g, noRec) {
-    var s = {}, skip = { replay: 1, over: 1, busy: 1, revealing: 1, paused: 1, winner: 1, onResume: 1, ending: 1, start: 1, markAt: 1, pStart: 1, pauseAt: 1, familyTop: 1, myBest: 1 };
+    var s = {}, skip = { replay: 1, over: 1, busy: 1, revealing: 1, flashing: 1, paused: 1, winner: 1, onResume: 1, ending: 1, start: 1, markAt: 1, pStart: 1, pauseAt: 1, familyTop: 1, myBest: 1 };
     for (var k in g) if (!skip[k] && typeof g[k] !== 'function') s[k] = g[k];
     var at = g.paused && g.pauseAt || Date.now();
     s.v = 1;
@@ -15710,6 +15717,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'memory') memoryCheckStuck();
     if (turnDone) {   // it was kept while an answer was on show: go on to what comes next
       if (mode === 'son') sonDeal();
+      else if (mode === 'levels') rushDeal(true);
       else if (mode === 'split' || mode === 'square') {
         if (game.puzzle >= game.opt.puzzles) endGame(game.gaveUp ? 'Game over' : 'All puzzles solved!');
         else if (mode === 'split') splitNext(); else sqNext();
@@ -15818,7 +15826,7 @@ window.onerror = function (msg, src, line) {
     if (!onlineOn || !me || !g || g.over || !g.chal) return false;
     if (g.revealing || g.ending || g.winner || g.opt.lives && g.lives <= 0) return chalDecided(g);
     // Mid-move: the copy from just before it stays, unless what's on show gives something away (an answer, a wrong pick).
-    var answer = g.mode === 'split' || g.mode === 'square' || g.mode === 'son' || g.mode === 'connect' || g.mode === 'quarset';
+    var answer = g.mode === 'split' || g.mode === 'square' || g.mode === 'son' || g.mode === 'connect' || g.mode === 'quarset' || g.flashing;
     if (g.busy && !answer && !(g.mode === 'memory' && g.peek) && chalShown !== g) return !!chalKept(g.chal.id, g.chal.leg);
     var write = function (noRec) {
       var st = pauseState(g, noRec);
