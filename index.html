@@ -2418,6 +2418,11 @@ body.beta-on .mode-btn.beta-only { display: block; }
 /* First-win prize on a game's options page (update74.sql) */
 .prize-box { max-width: 720px; box-sizing: border-box; margin: 0 auto 16px; padding: 10px 14px; border: 2px solid #ffc83d; border-radius: 12px; background: rgba(255,200,61,.12); text-align: center; line-height: 1.4; }
 .prize-box b { color: #ffd76a; }
+.cs-row .cs-rp { border-color: #ffd43b; color: #ffd43b; }
+/* outlines as on the challenge cards: red = your turn, amber = waiting for them, green = finished */
+.cs-row { border: 2px solid #3d5368; } .cs-row.cs-turn { border-color: #ff8787; } .cs-row.cs-wait { border-color: #c9a64a; } .cs-row.cs-done { border-color: #4f8f63; }
+.cs-row .cs-ar { font-size: 14px; padding: 8px 4px; }
+.rp-ph .rp-top { min-width: 0; }   /* a long title is cut short instead of pushing the page wider */
 
 </style>
 <title>SET Game</title>
@@ -2854,7 +2859,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 08:51"; window.SET_BUILD = 206;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 21:44"; window.SET_BUILD = 207;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4112,7 +4117,7 @@ window.onerror = function (msg, src, line) {
       '<p>Blue outlines mark your sets and orange ones mark Ben\'s. The yellow dot is the last card dropped.</p>' +
       '<h4>Moving</h4><p>Tap a card, then tap a column. Or drag the card to its column. On a keyboard: 1 to 4 pick a card, the left and right arrows pick a column, and the down arrow or Enter drops it. Space pauses.</p>' +
       '<p><b>A friend:</b> two players, Blue and Orange, take turns on the same device. Those games don\'t go on the leaderboards.</p>' +
-      '<h4>Playing someone online</h4><p>Tap <b>Play someone online</b> on the options page and pick a player. You each play on your own device and don\'t have to be there at the same time. <b>Online games</b> blinks on the menu when it\'s up to you. If someone asks you to play and you don\'t feel like it, tap <b>Decline</b>. A game is kept for 14 days after the last move, and there is no bonus for winning.</p>';
+      '<h4>Playing someone online</h4><p>Tap <b>Play someone online</b> on the options page and pick a player. You each play on your own device and don\'t have to be there at the same time. <b>Online games</b> blinks on the menu when it\'s up to you. If someone asks you to play and you don\'t feel like it, tap <b>Decline</b>. Finished games stay on the Online games page until you archive them. If nobody plays a turn for 14 days, the game ends. There is no bonus for winning.</p>';
       HOWTO.setman = '<h3>Set-Man: how to play</h3><p>Run through the maze and eat SET cards, while four Bens try to catch you.</p>' +
       '<p><b>Eat a set:</b> your first two cards can be any two. After that, only one card finishes the set. It is always somewhere in the maze, and there is always a way to it that doesn\'t touch another card. Find it, and steer around the wrong ones. Then start fresh with two new cards.</p>' +
       '<p><b>Wrong third card:</b> you lose the two cards you had, and the Bens speed up for a few seconds (or it costs a life, an option).</p>' +
@@ -11266,12 +11271,13 @@ window.onerror = function (msg, src, line) {
   // opt (the option chosen for a new game; also its name in the database), full (most games with one player), first (what you do first),
   // args(w): a waiting turn as the database wants it; turn(w): the same as it is kept in r.moves; state(r), kind(r), score(r): words for
   // the list; go(): on with the game; turns(): turns played; apply(m): a turn without the show; step(r): shows the next piece of the other
-  // side's turn, false when there is none; draw(); stop(): its timer; result(): { scores, winner } at the end; over(text, again): the ending.
+  // side's turn, false when there is none; draw(); stop(): its timer; result(): { scores, winner } at the end; over(text, again): the ending;
+  // film(r, text, snap): plays the whole game for a replay, snap(ms, set) after each picture (see netReplay).
   // netBack: where the page's Back button goes: '' = the main menu, otherwise that game's options page.
-  var NETS = [], netSub = null, netRow = null, netBack = '';
+  var NETS = [], netSub = null, netRow = null, netBack = '', netArch = false;   // netArch: the page shows the archived games
   function turnGame(K) {
     var N = { games: null, sending: false, record: [] }, listAt = 0, pollT = 0, again = 0;
-    NETS.push(N); N.mode = K.mode;
+    NETS.push(N); N.mode = K.mode; N.K = K;
     function live() { return game && game.net && game.mode === K.mode && !game.over ? game : null; }
     N.ok = function () { return !!(onlineOn && me && !betaHidden(K.mode)); };
     N.rpc = function (fn, o, cb) { var b = { p_name: me.name, p_pin: me.pin }, who = me.name; for (var k in o) b[k] = o[k]; rpc(K.db + '_' + fn, b, function (ok, r, i) { if (me && me.name === who) cb(ok, r, i || {}); }, 15000); };
@@ -11324,13 +11330,22 @@ window.onerror = function (msg, src, line) {
     N.row = function (r) {   // one game on the page
       var o = esc(netOther(r)), fresh = N.fresh(r), my = N.myTurn(r), off = r.status === 'declined';
       var txt = r.status !== 'open' ? '<b>' + N.ending(r) + '</b>' + (r.seen ? '' : ' <small class="turntag">NEW</small>') : fresh ? '<b>' + o + '</b> wants to play you' : '<b>' + o + '</b> ' + K.state(r);
-      return '<div class="cs-row" data-mode="' + K.mode + '" data-id="' + r.id + '"><span class="cs-txt">' + txt + '<small>' + MODES[K.mode].title + ' &middot; ' + K.kind(r) + (r.status === 'open' ? ' &middot; ' + (r.moves.length ? 'last move ' : 'started ') : ' &middot; ') + pauseAgo(r.moved_at) + '</small></span>' +
-        (off ? '<button class="cs-ok">OK</button>' : (r.status !== 'open' ? '<button class="cs-re">Rematch</button>' : '') + '<button class="cs-open' + (my ? ' primary' : '') + '">' + (my ? 'Play' : 'Look') + '</button>') + (fresh ? '<button class="cs-no">&#10006;&#xFE0E; Decline</button>' : '') + '</div>';
+      return '<div class="cs-row ' + (r.status !== 'open' ? 'cs-done' : my ? 'cs-turn' : 'cs-wait') + '" data-mode="' + K.mode + '" data-id="' + r.id + '"><span class="cs-txt">' + txt + '<small>' + MODES[K.mode].title + ' &middot; ' + K.kind(r) + (r.status === 'open' ? ' &middot; ' + (r.moves.length ? 'last move ' : 'started ') : ' &middot; ') + pauseAgo(r.moved_at) + '</small></span>' +
+        (off ? '<button class="cs-ok">OK</button>' : (r.status !== 'open' ? '<button class="cs-re">Rematch</button>' + (netCanReplay(r) ? '<button class="cs-rp">&#9654;&#xFE0E; Replay</button>' : '') : '') + '<button class="cs-open' + (my ? ' primary' : '') + '">' + (my ? 'Play' : 'Look') + '</button>' + (r.status !== 'open' ? '<button class="cs-ar link-btn">' + (r.archived ? 'Unarchive' : '&#128452;&#65039; Archive') + '</button>' : '')) + (fresh ? '<button class="cs-no">&#10006;&#xFE0E; Decline</button>' : '') + '</div>';
     };
     N.wire = function (el, r) {
       var q = function (s, fn) { var b = el.querySelector(s); if (b) b.onclick = fn; };
       q('.cs-open', function () { N.open(r); }); q('.cs-re', function () { this.disabled = true; seen(r); N.start(netOther(r), r[K.opt], r.start); });
+      q('.cs-rp', function () { seen(r); var a = netArch; netReplay(N, r, function () { netPage(a); }); });
       q('.cs-ok', function () { seen(r); netDraw(); });
+      q('.cs-ar', function () {   // hides a finished game, only for you
+        var b = this, on = !r.archived; b.disabled = true;
+        N.rpc('archive', { p_id: r.id, p_on: on }, function (ok) {
+          if (ok) { r.archived = on; r.seen = true; N.keep(r); toast('players', on ? 'Archived. Find it under Archived games.' : 'Back in your Finished list.', 'good', 2200); }
+          else toast('players', 'Couldn\'t do that right now. ' + netWhy(), 'bad', 2800);
+          if ($('cs-page')) netDraw();
+        });
+      });
       q('.cs-no', function () {
         var b = this; if (!endConfirm(b)) return;
         b.disabled = true;
@@ -11350,7 +11365,7 @@ window.onerror = function (msg, src, line) {
       $('players-body').innerHTML = '<div class="opt' + (o.long ? ' opt-long' : '') + '"><div class="label">' + o.label + '</div><div class="seg" id="cs-size">' + o.choices.map(function (c) { return '<button data-v="' + c[0] + '"' + (c[0] === v ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div>' + (o.help ? '<div class="help">' + o.help + '</div>' : '') + '</div>' +
         (K.starts ? '<div class="opt opt-long"><div class="label">First card</div><div class="seg" id="cs-start">' + K.starts.map(function (c) { return '<button data-v="' + c[0] + '"' + (c[0] === st ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div></div>' : '') +
         '<p class="pl-note">Pick who to play. <span id="cs-first">' + first() + '</span>, and they see it the next time they open the game.</p><div class="pl-list" id="cs-names"><p class="small">Loading names&hellip;</p></div><div class="learn-end"><button id="cs-back">Back</button></div>';
-      $('cs-back').onclick = netPage;
+      $('cs-back').onclick = function () { netPage(); };
       [].forEach.call($('cs-size').children, function (b) { b.onclick = function () { v = b.getAttribute('data-v'); [].forEach.call($('cs-size').children, function (x) { x.className = x === b ? 'on' : ''; }); }; });
       if (K.starts) [].forEach.call($('cs-start').children, function (b) { b.onclick = function () { st = b.getAttribute('data-v'); $('cs-first').textContent = first(); [].forEach.call($('cs-start').children, function (x) { x.className = x === b ? 'on' : ''; }); }; });
       rpc('player_names', {}, function (ok, names) {
@@ -11418,20 +11433,46 @@ window.onerror = function (msg, src, line) {
       N.rpc('quit', { p_id: id }, function (ok, r) { if (ok && r) { N.outSet(id, null); N.keep(r); N.leave(); } else toast(K.mode, 'No internet. Try again.', 'bad', 2500); });
     };
     N.over = function () {   // the board stays in view, with what to do next beside it
-      var r = game.net, e = r.status === 'open' ? K.result() : null;   // still open: your own last move, on its way
-      if (e) { r = { id: r.id, me: r.me, names: r.names, status: 'done', moves: r.moves, scores: e.scores, winner: e.winner, seen: true }; r[K.opt] = game.net[K.opt]; }
+      var r = game.net, e = r.status === 'open' ? K.result() : null, w = N.out()[r.id];   // still open: your own last move, on its way
+      if (e) r = netCopy(r, { status: 'done', moves: w && w.n === r.moves.length ? r.moves.concat([K.turn(w)]) : r.moves, scores: e.scores, winner: e.winner, seen: true });
       game.busy = true; game.ending = true; game.over = true; clearTimeout(pollT);
       var text = N.ending(r);
       if (!r.seen || e) Sfx.play(r.winner === null ? 'yes' : r.winner === r.me ? 'solved' : 'over');
       seen(r); K.draw();
       K.over(text, function () { this.disabled = true; N.start(netOther(r), r[K.opt], game.net && game.net.start); });
+      if (!netCanReplay(r)) return;
+      var b = $(K.end); b.style.display = ''; b.innerHTML = '&#9654;&#xFE0E; Replay';   // Give up has done its job
+      b.onclick = function () { netReplay(N, r, function () { N.open(r); }); };
     };
     return N;
   }
+  // ---------- replays of online games (user 2026-12-30) ----------
+  // Nothing is recorded: the database keeps every turn, so the game is played again, picture by picture, straight into the replay
+  // viewer. That works for every online game ever finished, and a replay is laid out for the screen it is watched on.
+  function netCopy(r, more) { var o = {}, k; for (k in r) o[k] = r[k]; for (k in more) o[k] = more[k]; return o; }
+  function netCanReplay(r) { return r.status !== 'open' && r.status !== 'declined' && r.moves.length > 1; }
+  function netReplay(N, r, back) {
+    var K = N.K, o = { vs: 'online', hint: 'off' }; o[K.opt] = r[K.opt];
+    if (r.rules !== K.rules) { toast('players', 'This game needs the newest version. Reload the page first.', 'bad', 4000); return; }
+    currentMode = K.mode; netRow = netCopy(r, { id: 0, moves: [], status: 'open' }); nextDeal = { seed: +r.seed, fair: 1 };
+    startModeWith(K.mode, o); K.stop();   // an empty table; the browser only draws the page again once all of this is done
+    game.net = r; game.busy = true;
+    [].forEach.call($(K.mode + '-bar').querySelectorAll('button'), function (b) { b.style.display = 'none'; });
+    if (recObs) recObs.disconnect();
+    Rec = { on: true, game: game, sid: K.mode, el: $(K.mode), now: 0, pool: [], idx: {}, frames: [], prev: [], size: 0, marks: [], w: window.innerWidth, h: window.innerHeight };
+    K.film(r, N.ending(r).replace(/([^.!])$/, '$1.'), function (ms, set) { if (set) Rec.marks.push(Rec.now - 1); recSnap(); Rec.now += ms; });
+    var d = recFinish(); game.over = true;
+    showScreen('replay');
+    $('rp-back').onclick = function () { rpStop(); back(); };
+    if (!d) { $('rp-title').textContent = 'Can\'t show this replay.'; $('rp-frame').style.visibility = 'hidden'; return; }
+    rpPlayNow({ data: d, title: MODES[K.mode].title + ' online \u00b7 ' + r.names[r.me] + ' against ' + netOther(r), names: [r.names[r.me], netOther(r)],
+      game_key: MODES[K.mode].title + (K.mode === 'quarset' ? ' \u00b7 ' + QS_KEY[r.win] : ''), played_at: r.moved_at }, back);
+  }
   // ---------- the page with all your online games ----------
   function netWhy() { return pinBad ? 'The PIN saved on this device was refused. Sign in again.' : 'Check the internet connection.'; }
-  function netPage() {
-    pausedPage = null; $('players-title').textContent = 'Online games'; showScreen('players');
+  function netPage(arch) {
+    netArch = arch === true;
+    pausedPage = null; showScreen('players');
     $('players-back').onclick = function () { showScreen('menu'); };
     $('players-body').innerHTML = '<div id="cs-page"><p class="small">Loading&hellip;</p></div>';
     var left = NETS.length; pinBad = false; netDraw();
@@ -11445,21 +11486,26 @@ window.onerror = function (msg, src, line) {
     }); });
   }
   function netDraw() {
-    var h = '', mine = [], wait = [], done = [], rec = '', nets = NETS.filter(function (N) { return N.ok(); }), any = nets.some(function (N) { return N.games; });
+    $('players-title').textContent = netArch ? 'Archived online games' : 'Online games';
+    var h = '', mine = [], wait = [], done = [], old = [], rec = '', nets = NETS.filter(function (N) { return N.ok(); }), any = nets.some(function (N) { return N.games; });
     nets.forEach(function (N) {
-      (N.games || []).forEach(function (r) { if (r.status === 'declined' && r.seen) return; (r.status !== 'open' ? done : N.myTurn(r) ? mine : wait).push([N, r]); });
+      (N.games || []).forEach(function (r) { if (r.status === 'declined' && r.seen) return; (r.status !== 'open' ? r.archived ? old : done : N.myTurn(r) ? mine : wait).push([N, r]); });
       rec += N.record.map(function (x) { return '<p class="pl-note">' + MODES[N.mode].title + ' against <b>' + esc(x.name) + '</b>: won ' + x.won + ', lost ' + x.lost + (x.tied ? ', tied ' + x.tied : '') + '</p>'; }).join('');
     });
     var part = function (name, list) {
       list.sort(function (a, b) { return new Date(b[1].moved_at) - new Date(a[1].moved_at); });
       return list.length ? '<h3 class="pl-h3">' + name + '</h3>' + list.map(function (x) { return x[0].row(x[1]); }).join('') : '';
     };
+    if (netArch) h = (old.length ? part('Archived', old) : '<p class="pl-note">No archived games.</p>') + '<p class="pl-note">Archived games are hidden only for you. Tap <b>Unarchive</b> to put one back in your Finished list.</p><div class="learn-end"><button id="cs-back">Back</button></div>';
+    else {
     if (any) h += part('Your turn', mine) + part('Waiting for them', wait) + (mine.length || wait.length ? '' : '<p class="pl-note">No games under way. Pick a game, then pick someone to play.</p>');
     h += '<h3 class="pl-h3">Start a new game</h3><div class="learn-end ol-news" style="margin-top:0">' + nets.map(function (N) { return '<button class="cs-new" data-mode="' + N.mode + '"><b>+</b> ' + MODES[N.mode].title + '</button>'; }).join('') + '</div>';
-    h += part('Finished this week', done) + (rec ? '<h3 class="pl-h3">So far</h3>' + rec : '');
-    h += '<p class="pl-note">A game is kept for 14 days after the last move. When it\'s your turn, Online games blinks on the menu.</p><div class="learn-end"><button id="cs-back">' + (netBack ? 'Back' : 'Menu') + '</button></div>';
+    h += part('Finished', done) + (old.length ? '<div class="learn-end"><button id="cs-arch">&#128452;&#65039; Archived games (' + old.length + ')</button></div>' : '') + (rec ? '<h3 class="pl-h3">So far</h3>' + rec : '');
+    h += '<p class="pl-note">When it\'s your turn, Online games blinks on the menu. Finished games stay here until you archive them. A game under way ends if nobody plays a turn for 14 days.</p><div class="learn-end"><button id="cs-back">' + (netBack ? 'Back' : 'Menu') + '</button></div>';
+    }
     $('cs-page').innerHTML = h;
-    $('cs-back').onclick = function () { if (netBack) openSetup(netBack); else showScreen('menu'); };
+    if ($('cs-arch')) $('cs-arch').onclick = function () { netArch = true; netDraw(); $('players').scrollTop = 0; };
+    $('cs-back').onclick = function () { if (netArch) { netArch = false; netDraw(); $('players').scrollTop = 0; } else if (netBack) openSetup(netBack); else showScreen('menu'); };
     [].forEach.call($('cs-page').querySelectorAll('.cs-new'), function (b) { b.onclick = netOf(b.getAttribute('data-mode')).pick; });
     [].forEach.call($('cs-page').querySelectorAll('.cs-row'), function (el) {
       var N = netOf(el.getAttribute('data-mode')); N.wire(el, N.games.filter(function (x) { return x.id === +el.getAttribute('data-id'); })[0]);
@@ -11533,12 +11579,29 @@ window.onerror = function (msg, src, line) {
       csLater(500, function () { csShow = m[0]; csDraw(); Sfx.play('tap'); csLater(600, function () { csPlay(m[0], m[1]); }); });
       return true;
     },
+    film: function (r, text, snap) {
+      var note = function (h) { $('cs-note').innerHTML = h; }, who = function (p, you, they) { return p === r.me ? 'You ' + you : esc(netOther(r)) + ' ' + they; };
+      csLayout(); csDraw(); note(who(0, 'go', 'goes') + ' first'); snap(1500);
+      r.moves.forEach(function (m, i) {
+        var p = game.turn, end = i === r.moves.length - 1 && r.status === 'done', a;
+        csGlow = null; csShow = m[0]; csDraw(); note(who(p, 'pick', 'picks') + ' this card'); snap(800);
+        csShow = -1; a = csApply(m[0], m[1]); if (!a) return;
+        csGlow = a.pts ? a.glow : null; csDraw();
+        note(end ? '<b class="cs-end">' + text + '</b>' : a.pts ? who(p, 'made ', 'made ') + (a.sets.length > 1 ? a.sets.length + ' sets at once' : 'a set') + ': <b>+' + a.pts + '</b>' : '&nbsp;');
+        snap(a.pts ? 1800 : 1000, a.pts > 0);
+      });
+      if (r.status !== 'done') { csGlow = null; csDraw(); note('<b class="cs-end">' + text + '</b>'); snap(1000); }
+    },
     result: function () { var a = game.sc; return csFull() ? { scores: a, winner: a[0] === a[1] ? null : a[0] > a[1] ? 0 : 1 } : null; },
     over: function (text, again) {
       $('btn-csend').style.display = 'none';
       $('cs-note').innerHTML = '<b class="cs-end">' + text + '</b><button id="cs-again" class="primary">Rematch</button>'; $('cs-again').onclick = again;
     } });
 
+  function qsEnding(text) {   // how an online game ended and why, for the end of the game and of its replay
+    var w = game.log[game.log.length - 1], rv = w && qsReview(game.opt.win, game.hist, game.first);
+    return { rv: rv, html: '<b class="cs-end">' + text + (/[!.]$/.test(text) ? '' : '.') + '</b>' + (w ? '<span>' + esc(qsCap(w.say) + '.' + (rv && rv.end ? ' ' + qsBlame(rv.end, qsName(rv.end.who)) : '')) + '</span>' : game.tie ? '<span>The board is full.</span>' : '') };
+  }
   // A Quarset turn is [spot, next card]; the first is only [card], the last only [spot]. It goes out once the card is picked, so a
   // game left between the two starts that turn again.
   var qsNet = turnGame({ mode: 'quarset', end: 'btn-qsend', db: 'quarset', store: 'setQuarsetOut:', rules: 1, opt: 'win', full: 5,
@@ -11555,11 +11618,23 @@ window.onerror = function (msg, src, line) {
       else qsLater(500, function () { qsShow = v; qsDraw(); Sfx.play('tap'); qsLater(750, function () { qsGive(v); }); });
       return true;
     },
+    film: function (r, text, snap) {
+      var say = function (h) { qsDraw(); $('qs-note').innerHTML = '<span>' + h + '</span>'; }, o = esc(netOther(r)), all = [].concat.apply([], r.moves);
+      qsLayout(); say(r.me ? o + ' gives the first card.' : 'You give the first card.'); snap(1200);
+      all.forEach(function (v, i) {
+        var mine = game.turn === r.me;
+        if (game.phase === 'place') { qsPutCard(v); if (game.ending) qsGlow = game.glow || null; say(mine ? 'You placed it.' : o + ' placed it.'); }
+        else { qsHand(v); say(mine ? 'You gave ' + o + ' this card.' : o + ' gave you this card.'); }
+        if (i === all.length - 1 && r.status === 'done') $('qs-note').innerHTML = qsEnding(text).html;
+        snap(1300);
+      });
+      if (r.status !== 'done') { say('<b>' + text + '</b>'); snap(1000); }
+    },
     result: function () { return game.wonBy >= 0 || game.tie ? { winner: game.tie ? null : game.wonBy } : null; },
     over: function (text, again) {
-      var b = $('qs-go'), w = game.log[game.log.length - 1], rv = w && qsReview(game.opt.win, game.hist, game.first);
+      var b = $('qs-go'), e = qsEnding(text), rv = e.rv;
       $('btn-qsend').style.display = 'none';
-      $('qs-note').innerHTML = '<b class="cs-end">' + text + (/[!.]$/.test(text) ? '' : '.') + '</b>' + (w ? '<span>' + esc(qsCap(w.say) + '.' + (rv && rv.end ? ' ' + qsBlame(rv.end, qsName(rv.end.who)) : '')) + '</span>' : game.tie ? '<span>The board is full.</span>' : '');
+      $('qs-note').innerHTML = e.html;
       if (rv && rv.end && $('qs-note').scrollHeight > $('qs-note').clientHeight + 2) $('qs-note').lastChild.textContent = rv.end.kind === 'blunder' ? 'Blunder: ' + rv.end.safe + (rv.end.safe === 1 ? ' card was' : ' cards were') + ' safe.' : 'No safe card was left.';   // small phones: the winning cards glow anyway
       b.textContent = 'Rematch'; b.disabled = false; b.style.visibility = ''; b.onclick = function () { b.onclick = qsGo; again.call(b); };
     } });
@@ -15210,7 +15285,7 @@ window.onerror = function (msg, src, line) {
     while (s < a.length && s < ids.length && a[s] === ids[s]) s++;
     while (e < a.length - s && e < ids.length - s && a[a.length - 1 - e] === ids[ids.length - 1 - e]) e++;
     var ins = ids.slice(s, ids.length - e);
-    Rec.frames.push([Date.now() - Rec.t0, s, a.length - s - e].concat(ins));
+    Rec.frames.push([Rec.now === undefined ? Date.now() - Rec.t0 : Rec.now, s, a.length - s - e].concat(ins));
     Rec.prev = ids;
     Rec.size += 20 + ins.length * 7;
     if (Rec.size > REC_MAX) { Rec.cut = true; recStop(); }   // very long game: keep what we have
@@ -16438,7 +16513,7 @@ window.onerror = function (msg, src, line) {
     $('gh-back').onclick = openOnline;
     var load = function () {
       var mode = st.mode, from = st.rows.length;
-      rpc('game_history', { p_name: name, p_mode: mode, p_offset: from }, function (ok, r) {
+      rpc('game_history', { p_name: name, p_mode: mode, p_offset: from, p_pin: me ? me.pin : null }, function (ok, r) {
         if (!here() || st.mode !== mode || st.rows.length !== from) return;
         if (!ok || !r) {
           if (from) { $('gh-more').disabled = false; $('gh-more').textContent = 'Couldn\'t load more. Try again'; }
@@ -16456,7 +16531,13 @@ window.onerror = function (msg, src, line) {
         st.modes.map(function (m) { return '<button class="rp-f' + (st.mode === m.mode ? ' on' : '') + '" data-m="' + esc(m.mode) + '">' + esc(m.mode) + ' (' + m.n + ')</button>'; }).join('') + '</div>' +
         '<p class="pl-note">Newest first. Tap a game for its details, or &#9654; to watch its replay.</p>' +
         '<table class="pl-table gh-table"><tr><th>When</th><th>Game</th><th>Score</th><th>Time</th></tr>';
-      st.rows.forEach(function (r) {
+      st.rows.forEach(function (r, i) {
+        if (r.online) {   // an online game (update82.sql): its turns come along, so it can be shown again right away
+          var x = r.online, N = netOf(x.net);
+          h += '<tr class="lb-click" data-net="' + i + '"><td>' + when(r.played_at) + '</td><td><b>' + esc(r.mode) + '</b> <span class="small">online</span><br><span class="small">' + N.ending(x) + ' \u00b7 ' + N.K.kind(x) + '</span></td>' +
+            '<td><button class="rp-mini" title="Watch the replay">&#9654;</button>' + (x.status === 'expired' ? '' : x.winner === null ? 'Tied' : x.winner === x.me ? 'Won' : 'Lost') + '</td><td></td></tr>';
+          return;
+        }
         var opts = r.game_key.split(' \u00b7 ').slice(1).join(' \u00b7 ');
         h += '<tr class="lb-click" data-id="' + r.id + '"><td>' + (r.games > 1 ? r.games + ' games (imported)' : when(r.played_at)) + '</td>' +
           '<td><b>' + esc(r.mode) + '</b>' + (r.how === 'quit' ? ' <span class="quit-n">ended early</span>' : r.how === 'left' ? ' <span class="quit-n">left mid-game</span>' : '') +
@@ -16474,8 +16555,11 @@ window.onerror = function (msg, src, line) {
         load();
       }; });
       [].forEach.call(document.querySelectorAll('#gh-box .lb-click'), function (tr) { tr.onclick = function () {
-        leave(); openResult(tr.getAttribute('data-id'), [ST_ROOT, [esc(name), function () { openOnlineStats(name); }], ['Game history', again]], again);
+        leave();
+        var x = tr.getAttribute('data-net'); if (x !== null) { x = st.rows[+x].online; netReplay(netOf(x.net), x, again); return; }
+        openResult(tr.getAttribute('data-id'), [ST_ROOT, [esc(name), function () { openOnlineStats(name); }], ['Game history', again]], again);
       }; });
+      [].forEach.call(document.querySelectorAll('#gh-box tr[data-net] .rp-mini'), function (b) { b.onclick = null; });   // the row itself plays it
       if ($('gh-more')) $('gh-more').onclick = function () { this.disabled = true; this.textContent = 'Loading…'; load(); };
     };
     if (st.rows.length) { draw(); $('players').scrollTop = st.top; } else load();
@@ -16600,7 +16684,7 @@ window.onerror = function (msg, src, line) {
     if (d.sid === 'racer') rpRacerFx();
     rpSafeInit(r);
     $('rp-pset').style.display = $('rp-nset').style.display = marks.length ? '' : 'none';
-    $('rp-title').textContent = 'Replay #' + r.id + ' · ' + (r.name || '') + ' · ' + (r.mode || '') + (r.score != null ? ' · score ' + (+r.score) : '') +
+    $('rp-title').textContent = (r.title && r.names ? r.title : 'Replay #' + r.id + ' \u00b7 ' + (r.name || '') + ' · ' + (r.mode || '') + (r.score != null ? ' \u00b7 score ' + (+r.score) : '')) +
       (r.played_at ? ' · ' + new Date(r.played_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '') + (d.cut ? ' · first ' + fmtTime(recSecs(d) * 1000) + ' only (very long game)' : '');
     var fr = $('rp-frame'), doc = fr.contentDocument;
     fr.style.width = d.w + 'px'; fr.style.height = d.h + 'px';
@@ -16645,7 +16729,7 @@ window.onerror = function (msg, src, line) {
     $('rp-qs').style.display = win ? '' : 'none';
     if (!win) return;
     var was = qsE; qsSetup(win); RP.qs = qsE; qsE = was;   // the board of the replay, apart from any game that is open
-    RP.names = parts.indexOf('pass and play') > 0 ? [PLAYER_COLORS[0][0], PLAYER_COLORS[1][0]] : [r.name || 'Player', 'Ben'];
+    RP.names = r.names ? r.names : parts.indexOf('pass and play') > 0 ? [PLAYER_COLORS[0][0], PLAYER_COLORS[1][0]] : [r.name || 'Player', 'Ben'];
     rpMoves(win);
     RP_SHOW.forEach(function (b) { RP[b[0]] = b[4]; try { var v = localStorage.getItem(b[2]); if (v) RP[b[0]] = v === '1'; } catch (e) { /* private mode */ } });
     $('rp-rate').style.display = RP.moves ? '' : 'none';
