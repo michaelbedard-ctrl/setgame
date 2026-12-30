@@ -2862,7 +2862,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 23:34"; window.SET_BUILD = 210;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-30 08:19"; window.SET_BUILD = 211;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3745,6 +3745,8 @@ window.onerror = function (msg, src, line) {
         help: 'Whoever gets the first card is the first to place one. With a friend, Blue counts as you and Orange as Ben.' },
       { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['mine', 'Show winning spots'], ['both', 'Show risky cards too'], ['meter', 'Danger meter only']], def: 0,
         help: 'Winning spots glow green when the card you were given can win. Risky cards are the ones the other side could win with: they are faded in the deck. The danger meter only shows how much of the deck could win right now: at 100%, whoever has to hand over a card has no safe one left. Games with help on get their own leaderboard.' },
+      { key: 'tint', label: 'Card tint', choices: [[false, 'Off'], [true, 'On']], def: 0,
+        help: 'On: every card gets a light background in the colour of its shapes, so the colours are easier to tell apart on small cards. Only the look changes: scores and leaderboards stay the same. Online games and replays you watch use it too.' },
       SOUND] },
     connect: { title: 'Connect Set', opts: [
       { key: 'vs', label: 'Play against', choices: [['easy', 'Easy Ben'], ['medium', 'Medium Ben'], ['hard', 'Hard Ben'], ['extreme', 'Extreme Ben'], ['two', 'A friend']], def: 1,
@@ -4229,7 +4231,7 @@ window.onerror = function (msg, src, line) {
     $('setup-help').style.display = HOWTO[mode] ? '' : 'none';
     $('setup-lb').style.display = window.setOnlineOn && window.setOnlineOn() && !betaMode(mode) ? '' : 'none';
     $('setup-lb').onclick = function () { window.setOpenGameBoards(mode, function () { openSetup(mode); }); };
-    $('setup-def').onclick = function () { chosen[mode] = {}; saveChosen(); openSetup(mode); toast('setup', 'Back to the default options', 'good', 1500); };
+    $('setup-def').onclick = function () { chosen[mode] = {}; saveChosen(); if (mode === 'quarset') qsTintSet(false); openSetup(mode); toast('setup', 'Back to the default options', 'good', 1500); };
     $('howto').classList.remove('show');
     if (!chosen[mode]) chosen[mode] = {};
     if (mode === 'drop') {   // music choices follow the last setting (setup or Pause screen)
@@ -4238,6 +4240,7 @@ window.onerror = function (msg, src, line) {
       });
     }
     if (sfxOk(mode)) { Sfx.use(mode); chosen[mode].sound = Sfx.isOn() ? 1 : 0; }
+    if (mode === 'quarset') chosen.quarset.tint = qsTint() ? 1 : 0;
     $('setup-title').innerHTML = (chalSetupOn ? (chalDraft && chalDraft.ath ? '&#127941; Setathlon game ' + (chalEditIdx >= 0 ? chalEditIdx + 1 : chalDraft.legs.length + 1) + ': ' : '&#9876;&#65039; Challenge: ') : '') + esc(MODES[mode].title);
     if (chalSetupOn) $('setup-paused').style.display = 'none'; else pauseSetupOffer(mode);
     netSetupBox(); prizeSetupBox(mode);
@@ -4258,6 +4261,7 @@ window.onerror = function (msg, src, line) {
           chosen[mode][o.key] = idx; saveChosen();
           if (mode === 'drop' && o.key === 'music') Music.save(chosen.drop);
           if (o === SOUND) { Sfx.set(!!idx); Sfx.sample(mode); }
+          if (mode === 'quarset' && o.key === 'tint') qsTintSet(!!idx);
           var all = seg.querySelectorAll('button');
           for (var j = 0; j < all.length; j++) all[j].className = all[j] === b ? 'on' : '';
         };
@@ -12340,7 +12344,22 @@ window.onerror = function (msg, src, line) {
   }
 
   // ---------- drawing ----------
-  function qsFace(el, k) { var id = k < 0 ? '' : (qsLay.tall ? 't' : 'w') + k; if (el.qsk !== id) { el.qsk = id; el.innerHTML = k < 0 ? '' : qsLay.tall ? C.cardSVG(csCard(k)) : C.cardSVGWide(csCard(k)); } }
+  function qsFace(el, k) { var on = qsTint(), id = k < 0 ? '' : (qsLay.tall ? 't' : 'w') + (on ? '+' : '') + k; if (el.qsk !== id) { el.qsk = id; el.innerHTML = k < 0 ? '' : qsTinted(qsLay.tall ? C.cardSVG(csCard(k)) : C.cardSVGWide(csCard(k)), csCard(k).c, on); } }
+  // Card tint (user 2026-12-30): a light background in the colour of the shapes. Kept per player on this device, apart from the
+  // other settings, because it belongs to whoever is looking: "Try to beat", challenges, online games and replays don't change it.
+  var qsTintOn = {};
+  function qsTintKey() { return 'setQuarsetTint:' + (me ? me.name : ''); }
+  function qsTint() {
+    var k = qsTintKey();
+    if (!(k in qsTintOn)) { qsTintOn[k] = false; try { qsTintOn[k] = localStorage.getItem(k) === '1'; } catch (e) { /* private mode */ } }
+    return qsTintOn[k];
+  }
+  function qsTintSet(on) { var k = qsTintKey(); qsTintOn[k] = on; try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) { /* private mode */ } }
+  function qsTinted(svg, c, on) {   // the first white in a card's picture is the card itself; inside the shapes stays white
+    if (!on) return svg;
+    var h = parseInt(C.COLORS[c].slice(1), 16), mix = [h >> 16, h >> 8 & 255, h & 255].map(function (v) { return Math.round(255 - (255 - v) * 0.2); });
+    return svg.replace('fill="#fff"', 'fill="rgb(' + mix.join() + ')"');
+  }
   // The deck is laid out like a chart, so a card is always found in the same place: across = colour, then shading; down = shape, then number.
   function qsDeckCard(i) { var r = Math.floor(i / 9), c = i % 9; return (r % 3) * 27 + Math.floor(r / 3) * 9 + Math.floor(c / 3) * 3 + c % 3; }
   function qsDraw() {
@@ -16644,7 +16663,8 @@ window.onerror = function (msg, src, line) {
     if (k === 'B') return C.cardBackSVG();
     if (k === 'BW') return C.cardBackSVGWide();
     var wide = k.charAt(0) === 'w', d = wide ? k.slice(1) : k, card = { n: +d.charAt(0), s: +d.charAt(1), c: +d.charAt(2), f: +d.charAt(3) };
-    return wide ? C.cardSVGWide(card) : C.cardSVG(card);
+    var svg = wide ? C.cardSVGWide(card) : C.cardSVG(card);
+    return RP && RP.sid === 'quarset' ? qsTinted(svg, card.c, qsTint()) : svg;
   }
   function openReplay(id, back) {
     showScreen('replay');
