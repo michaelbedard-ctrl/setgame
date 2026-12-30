@@ -2863,7 +2863,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-30 10:28"; window.SET_BUILD = 213;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-30 15:57"; window.SET_BUILD = 214;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3744,6 +3744,8 @@ window.onerror = function (msg, src, line) {
         help: 'Easy Ben misses winning spots and often hands you a card you can win with. Hard Ben never does either, and Extreme Ben also thinks a few turns ahead. A friend: pass and play, two people taking turns on this device.' },
       { key: 'start', label: 'First card', long: 1, choices: [['me', 'I give Ben the first card'], ['ben', 'Ben gives me the first card'], ['random', 'Random']], def: 2, old: 'random',
         help: 'Whoever gets the first card is the first to place one. With a friend, Blue counts as you and Orange as Ben.' },
+      { key: 'pre', label: 'Starting cards', choices: [[0, 'Off'], [4, '4'], [6, '6'], [8, '8'], [10, '10']], def: 0,
+        help: 'Random cards on random spots before the first turn, so it gets tense sooner. No two of them can ever be part of the same line, square, triangle or set. 10 is a tight fit on the square board: some are a knight\'s move apart, and in test games it was over 2 to 4 cards sooner than 8. The sets game stops at 8, because cards a knight\'s move apart already touch the same spot. They count as cards on the board, so a win pays a little less. Games with starting cards get their own leaderboards.' },
       { key: 'hint', label: 'Help', long: 1, choices: [['off', 'Off'], ['mine', 'Show winning spots'], ['both', 'Show risky cards too'], ['meter', 'Danger meter'], ['ask', 'Analyze button'], ['live1', 'Live 1: blunders'], ['live2', 'Live 2: + risky'], ['live3', 'Live 3: + winning moves']], def: 0,
         order: [0, 3, 4, 5, 6, 7], gone: { 1: 7, 2: 7 },   // the first two kinds of help (until 2026-12-30): old games keep them, new games can't pick them
         help: 'Danger meter: how much of the deck could win right now. Everything below has the meter too. Analyze button: nothing else shows until you press it, then you see everything about that position until you move. Live 1 marks blunders in red: cards the other side could win with, and spots that leave you no safe card to give. Live 2 also marks risky spots in yellow (1 to 3 safe cards left). Live 3 shows it all: winning spots in gold and safe cards in green too. Grey: no spot leaves you a safe card. There are three leaderboards: no help, danger meter, and any analysis.' },
@@ -4047,6 +4049,7 @@ window.onerror = function (msg, src, line) {
       if (idx === undefined) idx = o.def;
       out[o.key] = o.choices[idx][0];
     }
+    if (mode === 'quarset') out.pre = qsPreMax(out.win, out.pre);
     return out;
   }
 
@@ -4109,6 +4112,7 @@ window.onerror = function (msg, src, line) {
       '<h4>What wins</h4><ul><li><b>Line of 4 or a square:</b> four cards in a line or in a 2 by 2 square, that all share at least one feature. The line can go <b>across, down or diagonally</b>. They can be all red, all striped, all ovals, all with two shapes...</li>' +
       '<li><b>Line of 4 only:</b> the same without the squares.</li><li><b>Honeycomb:</b> the rows are staggered. Three in a line (across or diagonally) or a triangle, sharing at least <b>two</b> features, such as all red and all solid.</li>' +
       '<li><b>Quick honeycomb:</b> one shared feature is enough.</li><li><b>A set:</b> three touching cards, in a line or a bend, that make a set. Each card must go next to another one.</li></ul>' +
+      '<h4>Starting cards</h4><p>An option: 4 to 10 random cards are on the board before the first turn, too far apart for any two of them to be part of the same line, square, triangle or set. They leave the deck and count as cards on the board.</p>' +
       '<h4>Playing well</h4><ul><li>Before you place a card, think about what you will have left to hand over.</li><li>Three red cards in a line mean no more red cards for the other player. Three lines waiting for red, green and purple mean that whoever has to hand over a card loses.</li><li>You can block a line by putting a card in it that doesn\'t fit.</li></ul>' +
       '<h4>Safe, risky, blunder, forced</h4><p>After the game, the results count every card both players gave and placed.</p><ul>' +
       '<li><b>Placing a card.</b> Safe: it won, or it left you plenty of safe cards to give next. Risky: it left you only 1 to 3. Blunder: it left you none when another spot would have, or it missed a win. Forced: it left you none, but no spot would have.</li>' +
@@ -4116,7 +4120,7 @@ window.onerror = function (msg, src, line) {
       '<p>The <b>Help</b> option can mark all this while you play: always (Live 1, 2 or 3), or only when you press <b>Analyze</b>. Live 1 and 2 never tell you that a card can win. Their marks only look at the safe cards you would have left, so even a winning spot can be red: finding wins is up to you.</p>' +
       '<h4>The deck</h4><p>Every card has its own place: one colour after the other going across, one shape after the other going down. Tap a card (or slide to it) to see it big, then tap it again or press the button. Placing works the same way.</p>' +
       '<h4>Scoring</h4><p>Beating Ben is worth 20 points, plus 1 for every 2 spots still empty. A tie is worth 10 and a lost game 5. On the leaderboard, equal scores are sorted by the cards on the board when the game ended: more is better if you lost, fewer if you won.</p>' +
-      '<h4>Playing someone online</h4><p>Press <b>Play someone online</b>, pick what wins, who hands over the first card and who to play. After the first card, a turn is: place the card you were given, then pick the next one. You can leave in between turns. <b>Online games</b> blinks on the menu when it\'s your turn. If someone asks you to play and you don\'t feel like it, tap <b>Decline</b>. If nobody plays a turn for 14 days, the game ends. Online games don\'t count for the leaderboards.</p>' +
+      '<h4>Playing someone online</h4><p>Press <b>Play someone online</b>, pick what wins, who hands over the first card, how many starting cards and who to play. After the first card, a turn is: place the card you were given, then pick the next one. You can leave in between turns. <b>Online games</b> blinks on the menu when it\'s your turn. If someone asks you to play and you don\'t feel like it, tap <b>Decline</b>. If nobody plays a turn for 14 days, the game ends. Online games don\'t count for the leaderboards.</p>' +
       '<p>On a keyboard: arrows move, Enter confirms, Space pauses. <b>A friend:</b> Blue and Orange take turns on the same device. Those games don\'t go on the leaderboards.</p>';
       HOWTO.connect = '<h3>Connect Set: how to play</h3><p>Take turns dropping a card into a column. It lands on top of the cards already there. Get <b>three in a row that make a set</b>, across, up and down, or on a slant, and you score it.</p>' +
       '<p><b>It doesn\'t matter who dropped the other two cards.</b> Whoever drops the card that finishes the set gets the points. One card can finish more than one set.</p>' +
@@ -4252,7 +4256,7 @@ window.onerror = function (msg, src, line) {
     MODES[mode].opts.forEach(function (o) {
       if (o === SOUND && !sfxOk(mode)) return;
       if (o.trial && !betaOn()) return;   // options still on trial show only for the trial players (BETA_WHO)
-      var div = document.createElement('div'); div.className = 'opt' + (o.long ? ' opt-long' : '');
+      var div = document.createElement('div'); div.className = 'opt' + (o.long ? ' opt-long' : ''); div.setAttribute('data-key', o.key);
       div.innerHTML = '<div class="label">' + o.label + '</div><div class="seg"></div>' + (o.help ? '<div class="help">' + o.help + '</div>' : '');
       if (o === SOUND && (mode === 'poker' || mode === 'slots' || mode === 'roul' || mode === 'keno' || mode === 'ride')) div.querySelector('.help').textContent = 'Sound effects for this game. You can change this with the speaker button while you play too.';
       var seg = div.querySelector('.seg');
@@ -4268,6 +4272,7 @@ window.onerror = function (msg, src, line) {
           if (mode === 'quarset' && o.key === 'tint') qsTintSet(!!idx);
           var all = seg.querySelectorAll('button');
           for (var j = 0; j < all.length; j++) all[j].className = all[j] === b ? 'on' : '';
+          if (mode === 'quarset') preShow();
         };
         seg.appendChild(b);
       });
@@ -4285,6 +4290,8 @@ window.onerror = function (msg, src, line) {
         sv.oninput = function () { Music.set(Music.isOn(), sv.value / 100); Music.store(); sn.textContent = sv.value + '%'; };
       }
     });
+    function preShow() { var s = settingsFor(mode); qsPreShow(box.querySelector('[data-key="pre"] .seg'), s.win, s.pre); }
+    if (mode === 'quarset') preShow();
     showScreen('setup');
   }
 
@@ -5495,8 +5502,8 @@ window.onerror = function (msg, src, line) {
       rows.push(['Time', fmtTime(game.play)]);
       if (game.sets) rows.push(['Average per set', (game.play / game.sets / 1000).toFixed(1) + 's']);
     } else if (game.mode === 'quarset') {
-      rows.push(['Cards on the board', game.moves + ' of 81']);
-      var qrv = qsReview(game.opt.win, game.hist, game.first);
+      rows.push(['Cards on the board', game.moves + ' of 81' + (game.pre && game.pre.length ? ' (' + game.pre.length + ' were there at the start)' : '')]);
+      var qrv = qsReview(game.opt.win, game.hist, game.first, null, game.pre);
       if (qrv) rows = rows.concat(qsReviewRows(qrv, qsTwo() ? [qsName(0), qsName(1)] : ['you', 'Ben']));
       if (game.opt.hint === 'ask') rows.push(['Times you used Analyze', game.looks || 0]);
       rows.push(['Time', fmtTime(ms)]);
@@ -11291,6 +11298,7 @@ window.onerror = function (msg, src, line) {
   // update_quarset.sql); this page plays the turns again. So the deal and the rules must not change for games under way: if they
   // have to, raise that game's `rules` number. Player 0 has the first turn: whoever set the game up, or in Quarset the other player if they chose that (r.by, update75.sql). On screen you are always blue.
   // A turn that couldn't be sent waits in localStorage (K.store + name) and goes out as soon as there is internet.
+  // rules2: the number for games with starting cards (r.pre, Quarset only): pages from before them ask for a reload instead of showing an empty board.
   // K, what one game has to say for itself: mode, end (its Give up button), db (its functions are <db>_new, _list, _get, _move, _quit, _seen), store, rules,
   // opt (the option chosen for a new game; also its name in the database), full (most games with one player), first (what you do first),
   // args(w): a waiting turn as the database wants it; turn(w): the same as it is kept in r.moves; state(r), kind(r), score(r): words for
@@ -11359,7 +11367,7 @@ window.onerror = function (msg, src, line) {
     };
     N.wire = function (el, r) {
       var q = function (s, fn) { var b = el.querySelector(s); if (b) b.onclick = fn; };
-      q('.cs-open', function () { N.open(r); }); q('.cs-re', function () { this.disabled = true; seen(r); N.start(netOther(r), r[K.opt], r.start); });
+      q('.cs-open', function () { N.open(r); }); q('.cs-re', function () { this.disabled = true; seen(r); N.start(netOther(r), r[K.opt], r.start, (r.pre || []).length); });
       q('.cs-rp', function () { seen(r); var a = netArch; netReplay(N, r, function () { netPage(a); }); });
       q('.cs-ok', function () { seen(r); netDraw(); });
       q('.cs-ar', function () {   // hides a finished game, only for you
@@ -11381,28 +11389,32 @@ window.onerror = function (msg, src, line) {
       });
     };
     function seen(r) { if (r.status !== 'open' && !r.seen) { r.seen = true; netBadge(N); N.rpc('seen', { p_id: r.id }, function () {}); } }
+    N.old = function (r) { return r.rules !== K.rules && r.rules !== K.rules2; };   // made by a newer page than this one
     // New game: the game's one option (board size, what wins), then who.
     N.pick = function () {
-      var o = MODES[K.mode].opts.filter(function (x) { return x.key === K.opt; })[0], v = o.choices[o.def][0], st = K.starts ? 'random' : 'me';
+      var o = MODES[K.mode].opts.filter(function (x) { return x.key === K.opt; })[0], v = o.choices[o.def][0], st = K.starts ? 'random' : 'me', pre = MODES[K.mode].opts.filter(function (x) { return x.key === 'pre'; })[0], np = 0;
       var first = function () { return K.starts ? K.starts.filter(function (c) { return c[0] === st; })[0][2] : K.first; };
       $('players-title').textContent = 'New ' + MODES[K.mode].title + ' game';
       $('players-body').innerHTML = '<div class="opt' + (o.long ? ' opt-long' : '') + '"><div class="label">' + o.label + '</div><div class="seg" id="cs-size">' + o.choices.map(function (c) { return '<button data-v="' + c[0] + '"' + (c[0] === v ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div>' + (o.help ? '<div class="help">' + o.help + '</div>' : '') + '</div>' +
         (K.starts ? '<div class="opt opt-long"><div class="label">First card</div><div class="seg" id="cs-start">' + K.starts.map(function (c) { return '<button data-v="' + c[0] + '"' + (c[0] === st ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div></div>' : '') +
+        (pre ? '<div class="opt"><div class="label">' + pre.label + '</div><div class="seg" id="cs-pre">' + pre.choices.map(function (c) { return '<button data-v="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div><div class="help">' + pre.help.replace(/ They count as .*$/, '') + '</div></div>' : '') +
         '<p class="pl-note">Pick who to play. <span id="cs-first">' + first() + '</span>, and they see it the next time they open the game.</p><div class="pl-list" id="cs-names"><p class="small">Loading names&hellip;</p></div><div class="learn-end"><button id="cs-back">Back</button></div>';
       $('cs-back').onclick = function () { netPage(); };
-      [].forEach.call($('cs-size').children, function (b) { b.onclick = function () { v = b.getAttribute('data-v'); [].forEach.call($('cs-size').children, function (x) { x.className = x === b ? 'on' : ''; }); }; });
+      [].forEach.call($('cs-size').children, function (b) { b.onclick = function () { v = b.getAttribute('data-v'); [].forEach.call($('cs-size').children, function (x) { x.className = x === b ? 'on' : ''; }); if (pre) qsPreShow($('cs-pre'), v, np); }; });
+      if (pre) { qsPreShow($('cs-pre'), v, np); [].forEach.call($('cs-pre').children, function (b) { b.onclick = function () { np = +b.getAttribute('data-v'); qsPreShow($('cs-pre'), v, np); }; }); }
       if (K.starts) [].forEach.call($('cs-start').children, function (b) { b.onclick = function () { st = b.getAttribute('data-v'); $('cs-first').textContent = first(); [].forEach.call($('cs-start').children, function (x) { x.className = x === b ? 'on' : ''; }); }; });
       rpc('player_names', {}, function (ok, names) {
         var box = $('cs-names'); if (!box) return;
         if (!ok || !names) { box.innerHTML = '<p>Can\'t reach the list of players right now. Check the internet connection.</p>'; return; }
         names = names.filter(function (n) { return n !== me.name && (!betaMode(K.mode) || BETA_WHO.test(n)); });   // on trial: only players who can see the game
         box.innerHTML = names.map(function (n) { return '<div class="pl-row"><button class="pl-pick" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('') || '<p>Nobody else to play yet.</p>';
-        [].forEach.call(box.querySelectorAll('.pl-pick'), function (b) { b.onclick = function () { [].forEach.call(box.querySelectorAll('.pl-pick'), function (x) { x.disabled = true; }); N.start(b.getAttribute('data-name'), v, st); }; });
+        [].forEach.call(box.querySelectorAll('.pl-pick'), function (b) { b.onclick = function () { [].forEach.call(box.querySelectorAll('.pl-pick'), function (x) { x.disabled = true; }); N.start(b.getAttribute('data-name'), v, st, np); }; });
         nameFilter(box);
       });
     };
-    N.start = function (name, v, st) {
+    N.start = function (name, v, st, np) {   // np: starting cards. They are dealt here and kept with the game, so both sides see the same ones.
       var o = { p_other: name, p_seed: C.newSeed(), p_rules: K.rules }; o['p_' + K.opt] = v;
+      if (np) { o.p_pre = qsPreDeal(v, np, o.p_seed); o.p_rules = K.rules2; }
       if (K.starts && st && st !== 'me') o.p_start = st;
       N.rpc('new', o, function (ok, r) {
         if (ok && r && !r.full) { N.keep(r); N.open(r); return; }
@@ -11412,9 +11424,9 @@ window.onerror = function (msg, src, line) {
     };
     // ---------- one online game ----------
     N.open = function (r) {
-      if (r.rules !== K.rules) { netPage(); toast('players', 'This game needs the newest version. Reload the page first.', 'bad', 4000); return; }
+      if (N.old(r)) { netPage(); toast('players', 'This game needs the newest version. Reload the page first.', 'bad', 4000); return; }
       currentMode = K.mode; netRow = r; nextDeal = { seed: +r.seed, fair: 1 };
-      var o = { vs: 'online', hint: 'off' }; o[K.opt] = r[K.opt];
+      var o = { vs: 'online', hint: 'off', pre: (r.pre || []).length }; o[K.opt] = r[K.opt];
       startModeWith(K.mode, o);
     };
     N.begin = function () {   // called while the game starts: quickly goes through what was played already; the last turn of the other side is shown
@@ -11463,7 +11475,7 @@ window.onerror = function (msg, src, line) {
       var text = N.ending(r);
       if (!r.seen || e) Sfx.play(r.winner === null ? 'yes' : r.winner === r.me ? 'solved' : 'over');
       seen(r); K.draw();
-      K.over(text, function () { this.disabled = true; N.start(netOther(r), r[K.opt], game.net && game.net.start); });
+      K.over(text, function () { this.disabled = true; N.start(netOther(r), r[K.opt], game.net && game.net.start, (r.pre || []).length); });
       if (!netCanReplay(r)) return;
       var b = $(K.end); b.style.display = ''; b.innerHTML = '&#9654;&#xFE0E; Replay';   // Give up has done its job
       b.onclick = function () { netReplay(N, r, function () { N.open(r); }); };
@@ -11476,8 +11488,8 @@ window.onerror = function (msg, src, line) {
   function netCopy(r, more) { var o = {}, k; for (k in r) o[k] = r[k]; for (k in more) o[k] = more[k]; return o; }
   function netCanReplay(r) { return r.status !== 'open' && r.status !== 'declined' && r.moves.length > 1; }
   function netReplay(N, r, back) {
-    var K = N.K, o = { vs: 'online', hint: 'off' }; o[K.opt] = r[K.opt];
-    if (r.rules !== K.rules) { toast('players', 'This game needs the newest version. Reload the page first.', 'bad', 4000); return; }
+    var K = N.K, o = { vs: 'online', hint: 'off', pre: (r.pre || []).length }; o[K.opt] = r[K.opt];
+    if (N.old(r)) { toast('players', 'This game needs the newest version. Reload the page first.', 'bad', 4000); return; }
     currentMode = K.mode; netRow = netCopy(r, { id: 0, moves: [], status: 'open' }); nextDeal = { seed: +r.seed, fair: 1 };
     startModeWith(K.mode, o); K.stop();   // an empty table; the browser only draws the page again once all of this is done
     game.net = r; game.busy = true;
@@ -11572,7 +11584,7 @@ window.onerror = function (msg, src, line) {
     prizeAsk(mode, function (z) {
       if (currentMode !== mode || chalSetupOn) return;
       var n = (+z.coins).toLocaleString('en-US');
-      el.innerHTML = z.open ? '&#127942; <b>' + n + ' BenCoins</b> to the first player who beats <b>Extreme Ben</b> with <b>Line of 4 or a square</b> and Help <b>off</b>. Still up for grabs!' + (me ? '' : ' Sign in to win it.')
+      el.innerHTML = z.open ? '&#127942; <b>' + n + ' BenCoins</b> to the first player who beats <b>Extreme Ben</b> with <b>Line of 4 or a square</b>, Help <b>off</b> and no starting cards. Still up for grabs!' + (me ? '' : ' Sign in to win it.')
         : '&#127942; <b>' + esc(z.name || 'Somebody') + '</b> was the first to beat Extreme Ben and won the ' + n + ' BenCoins!';
       el.style.display = '';
     });
@@ -11623,16 +11635,16 @@ window.onerror = function (msg, src, line) {
     } });
 
   function qsEnding(text) {   // how an online game ended and why, for the end of the game and of its replay
-    var w = game.log[game.log.length - 1], rv = w && qsReview(game.opt.win, game.hist, game.first);
+    var w = game.log[game.log.length - 1], rv = w && qsReview(game.opt.win, game.hist, game.first, null, game.pre);
     return { rv: rv, html: '<b class="cs-end">' + text + (/[!.]$/.test(text) ? '' : '.') + '</b>' + (w ? '<span>' + esc(qsCap(w.say) + '.' + (rv && rv.end ? ' ' + qsBlame(rv.end, qsName(rv.end.who)) : '')) + '</span>' : game.tie ? '<span>The board is full.</span>' : '') };
   }
   // A Quarset turn is [spot, next card]; the first is only [card], the last only [spot]. It goes out once the card is picked, so a
   // game left between the two starts that turn again.
-  var qsNet = turnGame({ mode: 'quarset', end: 'btn-qsend', db: 'quarset', store: 'setQuarsetOut:', rules: 1, opt: 'win', full: 5,
+  var qsNet = turnGame({ mode: 'quarset', end: 'btn-qsend', db: 'quarset', store: 'setQuarsetOut:', rules: 1, rules2: 2, opt: 'win', full: 5,
     starts: [['me', 'I give the first card', 'You hand over the first card'], ['them', 'They give me the first card', 'They hand you the first card'], ['random', 'Random', 'It is random who hands over the first card']],
     args: function (w) { return { p_turn: w.t, p_end: w.e || null }; }, turn: function (w) { return w.t; },
-    state: function (r) { return '&middot; ' + Math.max(0, r.moves.length - 1) + ' cards on the board'; }, score: function () { return ''; },
-    kind: function (r) { return MODES.quarset.opts[0].choices.filter(function (c) { return c[0] === r.win; })[0][1]; },
+    state: function (r) { return '&middot; ' + (Math.max(0, r.moves.length - 1) + (r.pre || []).length) + ' cards on the board'; }, score: function () { return ''; },
+    kind: function (r) { return MODES.quarset.opts[0].choices.filter(function (c) { return c[0] === r.win; })[0][1] + (r.pre && r.pre.length ? ' &middot; ' + r.pre.length + ' starting cards' : ''); },
     go: function () { qsAt = qsPick = -1; qsNext(); }, turns: function () { return game.turns; }, draw: function () { qsDraw(); }, stop: function () { clearTimeout(qsTimer); },
     apply: function (m) { m.forEach(function (v) { if (game.phase === 'place') qsPutCard(v); else qsHand(v); }); },
     step: function (r) {
@@ -12084,13 +12096,43 @@ window.onerror = function (msg, src, line) {
       if (/near/.test(R.kind)) for (i = 0; i < near[x].length; i++) for (j = i + 1; j < near[x].length; j++) add([x, near[x][i], near[x][j]]);
     }
     P.forEach(function (p, k) { p.forEach(function (s) { by[s].push(k); }); });
-    qsE = { R: R, P: P, by: by, near: near, cnt: [], fill: P.map(function () { return 0; }), b: [], used: [], m: 0 };
+    qsE = { R: R, P: P, by: by, near: near, step: step, dirs: dirs, cnt: [], fill: P.map(function () { return 0; }), b: [], used: [], m: 0 };
     for (i = 0; i < 144; i++) qsE.cnt.push(0);
     for (i = 0; i < N * N; i++) qsE.b.push(-1);
     for (i = 0; i < 81; i++) qsE.used.push(0);
     if (win) return;
     game.board.forEach(function (k, s) { if (k >= 0) qsPut(s, k); });
     if (game.hand >= 0) qsE.used[game.hand] = 1;
+  }
+  // Starting cards (user 2026-12-30): random cards on random spots before the first turn, never two that could work together: more
+  // than 4 apart in every line, and (up to 8 cards, and always on the honeycomb) with two empty spots or more between any two. That is
+  // more than any winning group reaches, so no group ever holds two of them. 10 only fit on the square board when some are a knight's
+  // move apart, which is no line and no square, but in the sets game both would touch the spot between them: that one stops at 8.
+  // The same win, number and seed must always give the same cards: challenges deal them again. (Online games keep the list itself.)
+  function qsPreMax(win, n) { return Math.min(n || 0, win === 'set' ? 8 : 10); }
+  function qsPreDeal(win, n, seed) {   // [[spot, card], ...]
+    n = qsPreMax(win, n); if (!n) return [];
+    var was = qsE, keep = C.rngState(), best = [], e, t, i, x, d, y, s, no, out, cards = [];
+    try {
+      qsSetup(win); e = qsE; C.seedRng(C.hashSeed(seed, 'pre', 0));
+      for (i = 0; i < 81; i++) cards.push(i);
+      qsMix(cards);
+      for (t = 0; t < 3000 && best.length < n; t++) {
+        var spots = qsMix(cards.slice()); no = {}; out = [];
+        for (i = 0; i < 81 && out.length < n; i++) {
+          x = spots[i]; if (no[x]) continue;
+          out.push(x);
+          for (d = 0; d < e.dirs; d++) for (y = x, no[x] = 1, s = 0; s < 4 && y >= 0; s++) { y = e.step(y, d); no[y] = 1; }
+          if (n <= 8 || e.R.hex) e.near[x].forEach(function (a) { e.near[a].forEach(function (b) { no[b] = 1; }); });
+        }
+        if (out.length > best.length) best = out;
+      }
+    } finally { qsE = was; C.seedRng(keep); }
+    return best.map(function (a, j) { return [a, cards[j]]; });
+  }
+  function qsPreShow(seg, win, n) {   // the buttons of the option: what this way to win can't have is greyed out
+    n = qsPreMax(win, n);
+    [].forEach.call(seg.children, function (b) { var v = parseInt(b.textContent, 10) || 0; b.className = v === n ? 'on' : ''; b.disabled = v !== qsPreMax(win, v); });
   }
   function qsHas(k) { return qsE.R.rule === 'set' ? [k] : qsE.R.rule === 's2' ? qsPairs[k] : qsBits[k]; }   // the dangers card k answers to
   function qsNeed(g) {   // the dangers group g (one spot short) is waiting for
@@ -12230,7 +12272,7 @@ window.onerror = function (msg, src, line) {
   }
   function qsOldRows(rows, ex, key, name) {   // a saved game's rows, with the review in place of the older "Winning cards" ones
     var sp = ex.special || {}, o = ex.more && ex.more.opt, parts = String(key).split(' \u00b7 '), pl = ex.more && ex.more.players;
-    var rv = qsReview(o && o.win || Object.keys(QS_KEY).filter(function (w) { return parts.indexOf(QS_KEY[w]) > 0; })[0], sp.hist, sp.first);
+    var rv = qsReview(o && o.win || Object.keys(QS_KEY).filter(function (w) { return parts.indexOf(QS_KEY[w]) > 0; })[0], sp.hist, sp.first, null, sp.pre);
     if (!rv) return rows;
     var add = qsReviewRows(rv, pl && pl.length > 1 ? [pl[0].name, pl[1].name] : [name, 'Ben']);
     var keep = rows.filter(function (r) { return !/^Winning (cards .* handed over|spots .* missed)$|^Cards .* (gave|placed)$|^How .* lost$/.test(r[0]); }), at = keep.length;
@@ -12299,6 +12341,8 @@ window.onerror = function (msg, src, line) {
     if (two) game.players = [0, 1].map(function (p) { return { name: PLAYER_COLORS[p][0], color: PLAYER_COLORS[p][1], sets: 0, points: 0, misses: 0 }; });
     if (net) { game.net = net; game.players = net.names.map(function (n) { return { name: n, sets: 0, points: 0, misses: 0 }; }); }
     for (i = 0; i < QS_N * QS_N; i++) game.board.push(-1);
+    game.pre = net ? net.pre || [] : qsPreDeal(opt.win, opt.pre, dealSeed);   // starting cards: on the board, but nobody's move
+    game.pre.forEach(function (c) { game.board[c[0]] = c[1]; }); game.moves = game.pre.length;   // moves = cards on the board
     game.turn = game.first = net || opt.start === 'me' ? 0 : opt.start === 'ben' ? 1 : fairDeal('first', 0, function () { return C.rng() < 0.5 ? 0 : 1; });
     qsSetup();
     bar('quarset', [['Cards left', 'st-left', 81]].concat(!net && /^(meter|ask|live\d)$/.test(opt.hint) ? [['Danger', 'st-danger', '0%']] : []), net ? [['btn-qslist', 'Online games'], ['btn-qsend', 'Give up']] : (opt.hint === 'ask' ? [['btn-qslook', 'Analyze']] : []).concat([['btn-qsend', 'End']]));
@@ -12384,7 +12428,7 @@ window.onerror = function (msg, src, line) {
     if (game.net) { qsNet.over(); return; }
     game.busy = true; qsDraw();
     if (w && !qsTwo()) { Sfx.play('over'); Sfx.play('heehee'); } else Sfx.play(game.tie ? 'yes' : 'solved');
-    var rv = game.tie ? null : qsReview(game.opt.win, game.hist, game.first);
+    var rv = game.tie ? null : qsReview(game.opt.win, game.hist, game.first, null, game.pre);
     toast('quarset', t + (game.tie ? ' The board is full.' : ' ' + qsCap(game.log[game.log.length - 1].say) + '.') + (rv && rv.end ? ' ' + qsBlame(rv.end, qsName(rv.end.who)) : ''), game.tie ? 'info' : good ? 'good' : 'bad', 4200);
     qsLater(3900, function () { endGame(t); });
   }
@@ -13391,7 +13435,7 @@ window.onerror = function (msg, src, line) {
     snake: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most 4-different sets', 'four']],
       extra: function () { return { level: game.level + 1, sets: game.sets, four: game.byType[4], wrong: game.misses, longest: game.longest }; } },
     quarset: { cols: [['Wins', 'won'], ['Quickest win (spots left)', 'empty']],
-      extra: function () { return { won: game.won ? 1 : 0, empty: game.won ? 81 - game.moves : 0, cards: game.moves, tie: game.tie, missed: game.missed[0], gave: game.gave[0], sets: game.sets, first: game.first, hist: game.hist, review: qsReview(game.opt.win, game.hist, game.first) }; } },
+      extra: function () { return { won: game.won ? 1 : 0, empty: game.won ? 81 - game.moves : 0, cards: game.moves, tie: game.tie, missed: game.missed[0], gave: game.gave[0], sets: game.sets, first: game.first, pre: game.pre || [], hist: game.hist, review: qsReview(game.opt.win, game.hist, game.first, null, game.pre) }; } },
     connect: { cols: [['Most sets', 'sets'], ['Biggest win', 'lead'], ['Most 4-different sets', 'four']],
       extra: function () { return { sets: game.sets, lead: game.over && !game.quitEarly && game.won ? game.sc[0] - game.sc[1] : 0, four: game.byType[4], won: game.won ? 1 : 0, ben: game.sc[1], blocks: game.blocks, passed: game.passed }; } },
     setman: { cols: [['Highest level', 'level'], ['Most sets', 'sets'], ['Most Bens caught', 'bens']],
@@ -13600,7 +13644,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
     if (mode === 'racer') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' crashes', o.wrong === 'crash' ? 'wrong gate = crash' : o.wrong ? 'wrong gate -' + o.wrong : 'wrong gate 0', { easy: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes', o.extra === false ? 'no extra cars' : '', o.hint === 'on' ? 'help: set gates' : '');
     if (mode === 'snake') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.walls === 'solid' ? 'solid walls' : 'open edges', o.hint === 'card' ? 'help: needed card' : '');
-    if (mode === 'quarset') parts.push(QS_KEY[o.win], { easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], o.hint === 'mine' ? 'help: winning spots' : o.hint === 'both' ? 'help: all' : o.hint === 'meter' ? 'help: danger meter' : /^(ask|live\d)$/.test(o.hint) ? 'help: analysis' : '');
+    if (mode === 'quarset') parts.push(QS_KEY[o.win], { easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], o.hint === 'mine' ? 'help: winning spots' : o.hint === 'both' ? 'help: all' : o.hint === 'meter' ? 'help: danger meter' : /^(ask|live\d)$/.test(o.hint) ? 'help: analysis' : '', qsPreMax(o.win, o.pre) ? qsPreMax(o.win, o.pre) + ' starting cards' : '');
     if (mode === 'connect') parts.push({ easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], { small: '5x4', mid: '6x6', large: '7x6' }[o.size], o.hint === 'mine' ? 'help: my sets' : o.hint === 'both' ? 'help: all sets' : '');
     if (mode === 'setman') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed], o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'invaders') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
