@@ -2863,7 +2863,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-30 08:22"; window.SET_BUILD = 212;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-30 10:28"; window.SET_BUILD = 213;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4076,13 +4076,13 @@ window.onerror = function (msg, src, line) {
     '<tr><td><b>All 1,080 sets</b></td><td>25,000, once, when you have found every possible set. Sets from any game count.</td></tr>' +
     '<tr><td><b>Perfect Classic</b></td><td>20,000 every time you finish a Classic game with the best possible score for the deal (with plain scoring that means all 27 sets; Weighted scoring counts too. No penalties, no help).</td></tr>' +
     '<tr><td><b>First to beat Extreme Ben</b></td><td>25,000, once, for the first player who beats Extreme Ben at Quarset with Line of 4 or a square and Help off. It doesn\'t matter who gives the first card. The Quarset options page shows if it is still up for grabs.</td></tr>' +
-    '<tr><td><b>Most Wanted bounties</b></td><td>250, 500, 1,000 or 2,000 (1 to 4 features different) for being the first to catch a wanted set. A set nobody has ever found pays double if you catch it outside Setris, Set Slots, Set It Ride, Set Poker and Rouleset. Tap <b>Most Wanted</b> on the menu to see the posters.</td></tr>' +
-    '<tr><td><b>The last wanted set</b></td><td>10,000 on top of its bounty, once, for bringing in the very last Most Wanted set. Setris, Set Slots, Set It Ride, Set Poker and Rouleset can\'t bring in the last one.</td></tr>' +
+    '<tr><td><b>Most Wanted bounties</b></td><td>250, 500, 1,000 or 2,000 (1 to 4 features different) for being the first to catch a wanted set. A set nobody has ever found pays double if you catch it outside Setris, Set Slots, Set It Ride, Set Poker, Rouleset and Keset. Tap <b>Most Wanted</b> on the menu to see the posters.</td></tr>' +
+    '<tr><td><b>The last wanted set</b></td><td>10,000 on top of its bounty, once, for bringing in the very last Most Wanted set. Setris, Set Slots, Set It Ride, Set Poker, Rouleset and Keset can\'t bring in the last one.</td></tr>' +
     '<tr><td><b>Site milestones</b></td><td>Play the site&#39;s 100th, 200th, 300th&hellip; game ever: 1,000. Every 500th: 5,000. Every 1,000th: 10,000.</td></tr>' +
     '<tr><td><b>Busy days</b></td><td>The 50th game played on the site in a day pays 500, the 100th pays 1,000, the 150th 1,500, and so on.</td></tr>' +
     '<tr><td><b>New daily record</b></td><td>When everyone together beats the record for most games in one day, 20,000 is shared by everyone who played that day (more games, bigger share), plus 5,000 to whoever plays the record-breaking game.</td></tr>' +
     '<tr><td><b>Progressive jackpot</b></td><td>3 Bens in a line on a Wild Bens Set Slots machine wins the whole shared pot (shown above the pay table).</td></tr>' +
-    '<tr><td><b>New sets by luck</b></td><td>Be the first player ever to land a set in Set Slots, Set It Ride or Rouleset: 100. Each game counts separately. If your find means the set has now turned up in all 3 games, it pays 500 instead.</td></tr>' +
+    '<tr><td><b>New sets by luck</b></td><td>Be the first player ever to land a set in Set Slots, Set It Ride, Set Poker, Rouleset or Keset: 100. Each game counts separately. If your find means the set has now turned up in all 5 games, it pays 500 instead.</td></tr>' +
     '<tr><td><b>Scratch-a-Set</b></td><td>A free ticket every day in Setsino. Each line that is a set pays 50 to 250, and a ticket where all 8 lines are sets pays 5,000.</td></tr>' +
     '<tr><td><b>Casino games</b></td><td>Win them (or lose them) in Set Slots, Set It Ride, Set Poker, Rouleset and Keset.</td></tr></table>' +
     '<p class="small">You need to be signed in to earn coins. A milestone game played as a guest is yours if you sign in on the results screen; if not, the next signed-in player&#39;s game takes it.</p>';
@@ -4211,7 +4211,7 @@ window.onerror = function (msg, src, line) {
       HOWTO.keno = '<h3>Keset: how to play</h3><p>Keno with SET cards. All <b>81 cards</b> are on the board.</p><ul><li><b>Pick</b> 1 to 10 cards by tapping them. Tap one again to take it off.</li><li>Choose your bet and tap <b>DRAW</b>: 20 of the 81 cards are drawn. The more of your cards come up, the more you win.</li>' +
         '<li>If the cards you matched include a <b>set</b>, you also get the <b>set bonus</b>. The game shows what it pays for the cards you picked.</li></ul>' +
         '<p><b>Quick pick</b> picks for you: as many cards as you have now, or 6 if you have none. With three or more there is always a set in them. Your cards stay for the next draw. In a hurry? Tap <b>SKIP</b>, or the board, to see the result right away.</p>' +
-        '<h4>What it pays</h4>' + knPayTable() + '<p>No choice of cards beats the odds: sets that are easier to match pay a smaller bonus. Sets you match here don\'t go in your Sets found, because you choose the cards yourself.</p>' + BENCOIN_HELP;
+        '<h4>What it pays</h4>' + knPayTable() + '<p>No choice of cards beats the odds: sets that are easier to match pay a smaller bonus. Every set you match goes in your Sets found, just like in Set Slots. The first player ever to land a set in Keset earns 100 BenCoins, and Most Wanted sets pay their bounty here too.</p>' + BENCOIN_HELP;
       HOWTO.roul = '<h3>Rouleset: how to play</h3><p>SET roulette with <b>three wheels</b>, each holding all 81 cards (and a Ben pocket, unless you turn it off). You bet on one board, then all three wheels spin.</p>' +
         '<p><b>Placing chips:</b> pick a chip (1, 2 or 5) and tap the board. You can put down up to <b>10 chips</b> a spin (the <b>Table limit</b> option makes it 25, or no limit). Tap the middle of a card to bet on that card, the edge between two cards for a <b>split</b> (both cards), or the corner where four cards meet for a <b>corner</b>. Tap a row\'s shape on the left for the whole <b>row</b>, or a column\'s shading swatch at the top for the whole <b>column</b>. The big <b>1 2 3</b> on the left and the <b>colour</b> bars on top cover 27 cards each, and so do the shape and shading buttons under the board. The <b>set bets</b> under that win when the three wheel cards make a set. <b>Pair</b> wins when two (or all three) wheels stop on the same card, and <b>3 of a kind</b> when all three do. Bens count for both: two Bens are a pair. The <b>&#10006; chip</b> button takes chips off: with it picked, each tap on a bet removes one chip from it. Undo takes your last chip back; Clear takes them all. Small screen? Tap the <b>&#128269;</b> in the board\'s top corner, then tap where you want to bet: the board zooms in there. Tap it again to zoom out. Tap any <b>wheel</b> between spins to see the spin history. <b>Hold SPIN</b> to start auto spin: it spins the same bets again after a short look at each result. Tap <b>STOP</b> to end it.</p>' +
         '<p><b>Three wheels, one bet:</b> every chip plays on all three wheels and is paid for <b>each wheel</b> that lands on one of its cards. A chip on a single card pays 27 per wheel, so if two wheels stop on it you get 54.</p>' +
@@ -7294,7 +7294,7 @@ window.onerror = function (msg, src, line) {
   // chance for the cards picked, so sets that come easily pay less. No choice of cards can therefore return more than its
   // table + 16%, about 96%, so nobody can gain BenCoins steadily (checked in /mnt/project-files/setgame/keno/odds.js). One and
   // two picks can't make a set, so their tables return more themselves (98.8% and 96.3%).
-  // Matched sets don't join "Sets found": players choose the cards here, so Most Wanted bounties could be picked on purpose.
+  // Matched sets join Sets found and pay bounties and the new-set bonus like Set Slots' sets (user 2026-12-30, update87.sql), even though players choose the cards.
   var KN_PAY = [null, { 1: 4 }, { 1: 1, 2: 10 }, { 2: 3, 3: 29 }, { 2: 1, 3: 6, 4: 115 }, { 3: 4, 4: 20, 5: 400 }, { 3: 2, 4: 8, 5: 55, 6: 1400 },
     { 3: 1, 4: 4, 5: 20, 6: 150, 7: 7000 }, { 4: 3, 5: 11, 6: 80, 7: 800, 8: 20000 }, { 4: 1, 5: 6, 6: 40, 7: 250, 8: 4000, 9: 50000 },
     { 0: 3, 5: 3, 6: 15, 7: 100, 8: 1000, 9: 10000, 10: 100000 }];
@@ -7441,12 +7441,16 @@ window.onerror = function (msg, src, line) {
   function knSkip() { clearTimeout(knTimer); game.shown = KN_DRAW; knSettle(); }
   function knSettle() {
     if (!knLive() || !game.spinning) return;
-    var P = game.picks, hits = knHits(), n = hits.length, sets = knSets(hits).length;
+    var P = game.picks, hits = knHits(), n = hits.length, trips = knSets(hits), sets = trips.length;
     var base = (KN_PAY[P.length][n] || 0) * game.bet, bonus = sets ? knBonus(P, game.bet) : 0, win = base + bonus;
     game.spinning = false; game.done = true;
     game.credits += win; game.points = game.credits; game.won += win; game.matched += n;
     if (win) game.wins++;
-    if (sets) { game.setsHit++; game.bonusWon += bonus; }
+    if (sets) {
+      game.setsHit++; game.bonusWon += bonus;
+      trips.forEach(function (t) { collect(rlCard(hits[t[0]]), rlCard(hits[t[1]]), rlCard(hits[t[2]])); });
+      game.collected = game.collected.filter(function (s, i, a) { return a.indexOf(s) === i; });   // the same cards often stay picked: each set goes in once
+    }
     if (n > game.bestHits) game.bestHits = n;
     if (game.credits > game.peak) game.peak = game.credits;
     if (win > game.bestWin) game.bestWin = win;
@@ -14393,7 +14397,7 @@ window.onerror = function (msg, src, line) {
   }
 
   // ---------- Most Wanted: BenCoin bounties for sets nobody has caught (user 2026-12-17, update39.sql) ----------
-  // Bounty = 250 x 2^(features different - 1). Never found: luck game (Setris, Slots, Ride, Rouleset) = 1x and it moves to
+  // Bounty = 250 x 2^(features different - 1). Never found: luck game (Setris, Slots, Ride, Rouleset, Poker, Keset) = 1x and it moves to
   // the luck list; any other game = 2x. Luck-only sets pay 1x the first time someone finds them in another game.
   var WANTED_GANG = { 1: 'The Lone Strays', 2: 'The Two-Face Gang', 3: 'The Triple Cross Gang', 4: 'The Four-Way Outlaws' };
   function bountyReward(pts) { return 250 * Math.pow(2, pts - 1); }
@@ -14417,7 +14421,7 @@ window.onerror = function (msg, src, line) {
     });
   }
   function bountyLine(b) {
-    return (b.kind === 'never2x' ? 'Never caught before, and not in a luck game: double!' : b.kind === 'never-luck' ? 'First catch ever (luck game, so it goes on the luck list)' : 'First catch outside Setris, Slots, Ride, Set Poker and Rouleset');
+    return (b.kind === 'never2x' ? 'Never caught before, and not in a luck game: double!' : b.kind === 'never-luck' ? 'First catch ever (luck game, so it goes on the luck list)' : 'First catch outside Setris, Slots, Ride, Set Poker, Rouleset and Keset');
   }
   // Coins from one game's bounties; the one that empties the wall carries last = 10000 on top (user 2026-12-24, update57.sql).
   function bountySum(list) { return list.reduce(function (a, b) { return a + +b.coins + (+b.last || 0); }, 0); }
@@ -14439,10 +14443,10 @@ window.onerror = function (msg, src, line) {
     refreshCoins();
   }
   // New-set bonus in the games of chance (user 2026-12-25, update59.sql): first player ever to land a set in that game = 100,
-  // or 500 (all3) when the set has now turned up in Set Slots, Set It Ride and Rouleset.
+  // or 500 (all3) when the set has now turned up in all 5 casino games (Set Poker and Keset count since update87.sql).
   function firstsText(list, away) {
     var all3 = list.filter(function (x) { return x.all3; }).length, n = list.length;
-    return n + ' set' + (n > 1 ? 's' : '') + ' nobody had landed ' + (away ? 'before' : 'in this game before') + (all3 ? ', ' + (all3 === n ? '' : all3 + ' ') + 'now found in all 3 games of chance' : '');
+    return n + ' set' + (n > 1 ? 's' : '') + ' nobody had landed ' + (away ? 'before' : 'in this game before') + (all3 ? ', ' + (all3 === n ? '' : all3 + ' ') + 'now found in all 5 casino games' : '');
   }
   // A 500 gets the big splash. Plain 100s only get a toast after a game saved in the background (toastOn), as the results row already shows them.
   function firstsShow(list, wait, toastOn) {
@@ -14450,8 +14454,8 @@ window.onerror = function (msg, src, line) {
     if (!big.length) { if (toastOn) setTimeout(function () { toast(toastOn, '+' + sum + ' BenCoins: ' + firstsText(list, true), 'good', 3500); }, Math.max(wait, 4200)); return; }
     setTimeout(function () {
       var el = $('hs-splash');
-      el.innerHTML = '<div class="hs-box bounty-box"><div class="hs-icon">&#127922;</div><b>FOUND IN ALL 3!</b><div class="hs-score">+' + sum + '</div><span>BenCoins for ' + (list.length > 1 ? 'new sets' : 'a new set') + '</span>' +
-        big.slice(0, 3).map(function (b) { return '<div class="bounty-row"><div class="trip">' + setCardsOf(b.set).map(function (k) { return C.cardSVG(k); }).join('') + '</div><i>Now landed in Set Slots, Set It Ride and Rouleset &middot; +' + b.coins + '</i></div>'; }).join('') + '</div>';
+      el.innerHTML = '<div class="hs-box bounty-box"><div class="hs-icon">&#127922;</div><b>FOUND IN ALL 5!</b><div class="hs-score">+' + sum + '</div><span>BenCoins for ' + (list.length > 1 ? 'new sets' : 'a new set') + '</span>' +
+        big.slice(0, 3).map(function (b) { return '<div class="bounty-row"><div class="trip">' + setCardsOf(b.set).map(function (k) { return C.cardSVG(k); }).join('') + '</div><i>Now landed in all 5 casino games &middot; +' + b.coins + '</i></div>'; }).join('') + '</div>';
       el.className = 'hs-splash show';
       clearTimeout(hsSplash.t); hsSplash.t = setTimeout(function () { el.className = 'hs-splash'; }, 7000);
       el.onclick = function () { el.className = 'hs-splash'; };
@@ -14467,8 +14471,8 @@ window.onerror = function (msg, src, line) {
       var W = { 1: [], 2: [], 3: [], 4: [] }, never = 0, luck = 0;
       (b.wanted || []).forEach(function (w) { W[w.pts].push(w); if (w.status === 'never') never++; else luck++; });
       var h = '<div class="wanted-page"><div class="wanted-head">' + sheriffBen('wanted-sheriff') + '<div><h3>&#9733; MOST WANTED &#9733;</h3>' + (!never && !luck ? '<p><b>Case closed!</b> Every set on this list has been brought in. This is the history of who caught them.</p>' : '<p>Sheriff Ben is lookin\' for <b>' + never + '</b> set' + (never === 1 ? '' : 's') +
-        ' nobody has ever caught, and <b>' + luck + '</b> only ever caught by luck (in Setris, Set Slots, Set It Ride, Set Poker or Rouleset). Catch one in any game to collect the bounty. First one there gets paid.</p>' +
-        '<p class="small">Never caught: double bounty in any game but Setris, Slots, Ride, Set Poker and Rouleset, or the plain bounty there (then it joins the luck list). Luck list: plain bounty in any other game.</p>') +
+        ' nobody has ever caught, and <b>' + luck + '</b> only ever caught by luck (in Setris, Set Slots, Set It Ride, Set Poker, Rouleset or Keset). Catch one in any game to collect the bounty. First one there gets paid.</p>' +
+        '<p class="small">Never caught: double bounty in any game but Setris, Slots, Ride, Set Poker, Rouleset and Keset, or the plain bounty there (then it joins the luck list). Luck list: plain bounty in any other game.</p>') +
         (!b.last ? '' : b.last.at ? '<p><b>' + (b.last.name ? nameLink(b.last.name) : 'Somebody') + '</b> brought in the last wanted set and collected the ' + (+b.last.coins).toLocaleString() + ' BenCoin bonus!</p>' :
           '<p><b>Last one standing:</b> whoever brings in the very last wanted set gets ' + (+b.last.coins).toLocaleString() + ' BenCoins on top of its bounty.</p>') + '</div></div><div class="wanted-wall">';
       [1, 2, 3, 4].forEach(function (d) {
