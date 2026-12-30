@@ -2147,6 +2147,7 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .qs-say { position: relative; flex: 1 1 0; min-width: 0; align-self: stretch; }
 .qs-note { height: 100%; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; text-align: center; font-size: 18px; line-height: 1.25; color: #dee2e6; } .qs-note b { margin-right: 5px; }
 .qs-note .cs-end { margin: 0; } .qs-note .cs-end, .qs-note span { flex: 0 0 100%; }
+.qs-note .qs-look { font-size: .88em; margin-top: 3px; } .qs-note .qs-look b { margin: 0; } .qs-look .ok { color: #69db7c; } .qs-look .no { color: #ff8787; } .qs-look .mid { color: #ffd43b; } .qs-look .forced { color: #ced4da; }
 .qs-hand { flex: none; margin: 0 8px; border-radius: 9px; }
 .qs-hand.none { box-shadow: inset 0 0 0 2px rgba(255,255,255,.14); }
 .qs-hand.p0:not(.none) { box-shadow: 0 0 0 3px #74c0fc; } .qs-hand.p1:not(.none) { box-shadow: 0 0 0 3px #ff922b; }
@@ -2862,7 +2863,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-30 08:19"; window.SET_BUILD = 211;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-30 08:22"; window.SET_BUILD = 212;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3743,8 +3744,9 @@ window.onerror = function (msg, src, line) {
         help: 'Easy Ben misses winning spots and often hands you a card you can win with. Hard Ben never does either, and Extreme Ben also thinks a few turns ahead. A friend: pass and play, two people taking turns on this device.' },
       { key: 'start', label: 'First card', long: 1, choices: [['me', 'I give Ben the first card'], ['ben', 'Ben gives me the first card'], ['random', 'Random']], def: 2, old: 'random',
         help: 'Whoever gets the first card is the first to place one. With a friend, Blue counts as you and Orange as Ben.' },
-      { key: 'hint', label: 'Help', choices: [['off', 'Off'], ['mine', 'Show winning spots'], ['both', 'Show risky cards too'], ['meter', 'Danger meter only']], def: 0,
-        help: 'Winning spots glow green when the card you were given can win. Risky cards are the ones the other side could win with: they are faded in the deck. The danger meter only shows how much of the deck could win right now: at 100%, whoever has to hand over a card has no safe one left. Games with help on get their own leaderboard.' },
+      { key: 'hint', label: 'Help', long: 1, choices: [['off', 'Off'], ['mine', 'Show winning spots'], ['both', 'Show risky cards too'], ['meter', 'Danger meter'], ['ask', 'Analyze button'], ['live1', 'Live 1: blunders'], ['live2', 'Live 2: + risky'], ['live3', 'Live 3: + winning moves']], def: 0,
+        order: [0, 3, 4, 5, 6, 7], gone: { 1: 7, 2: 7 },   // the first two kinds of help (until 2026-12-30): old games keep them, new games can't pick them
+        help: 'Danger meter: how much of the deck could win right now. Everything below has the meter too. Analyze button: nothing else shows until you press it, then you see everything about that position until you move. Live 1 marks blunders in red: cards the other side could win with, and spots that leave you no safe card to give. Live 2 also marks risky spots in yellow (1 to 3 safe cards left). Live 3 shows it all: winning spots in gold and safe cards in green too. Grey: no spot leaves you a safe card. There are three leaderboards: no help, danger meter, and any analysis.' },
       { key: 'tint', label: 'Card tint', choices: [[false, 'Off'], [true, 'On']], def: 0,
         help: 'On: every card gets a light background in the colour of its shapes, so the colours are easier to tell apart on small cards. Only the look changes: scores and leaderboards stay the same. Online games and replays you watch use it too.' },
       SOUND] },
@@ -4111,6 +4113,7 @@ window.onerror = function (msg, src, line) {
       '<h4>Safe, risky, blunder, forced</h4><p>After the game, the results count every card both players gave and placed.</p><ul>' +
       '<li><b>Placing a card.</b> Safe: it won, or it left you plenty of safe cards to give next. Risky: it left you only 1 to 3. Blunder: it left you none when another spot would have, or it missed a win. Forced: it left you none, but no spot would have.</li>' +
       '<li><b>Giving a card.</b> Safe: the other player couldn\'t win with it. Blunder: they could, and there was a safe card to give, even if they missed the win. Forced: they could, but there was no safe card left.</li></ul>' +
+      '<p>The <b>Help</b> option can mark all this while you play: always (Live 1, 2 or 3), or only when you press <b>Analyze</b>. Live 1 and 2 never tell you that a card can win. Their marks only look at the safe cards you would have left, so even a winning spot can be red: finding wins is up to you.</p>' +
       '<h4>The deck</h4><p>Every card has its own place: one colour after the other going across, one shape after the other going down. Tap a card (or slide to it) to see it big, then tap it again or press the button. Placing works the same way.</p>' +
       '<h4>Scoring</h4><p>Beating Ben is worth 20 points, plus 1 for every 2 spots still empty. A tie is worth 10 and a lost game 5. On the leaderboard, equal scores are sorted by the cards on the board when the game ended: more is better if you lost, fewer if you won.</p>' +
       '<h4>Playing someone online</h4><p>Press <b>Play someone online</b>, pick what wins, who hands over the first card and who to play. After the first card, a turn is: place the card you were given, then pick the next one. You can leave in between turns. <b>Online games</b> blinks on the menu when it\'s your turn. If someone asks you to play and you don\'t feel like it, tap <b>Decline</b>. If nobody plays a turn for 14 days, the game ends. Online games don\'t count for the leaderboards.</p>' +
@@ -4234,6 +4237,7 @@ window.onerror = function (msg, src, line) {
     $('setup-def').onclick = function () { chosen[mode] = {}; saveChosen(); if (mode === 'quarset') qsTintSet(false); openSetup(mode); toast('setup', 'Back to the default options', 'good', 1500); };
     $('howto').classList.remove('show');
     if (!chosen[mode]) chosen[mode] = {};
+    MODES[mode].opts.forEach(function (o) { var c = chosen[mode][o.key]; if (o.gone && o.gone[c] !== undefined) chosen[mode][o.key] = o.gone[c]; });   // a choice that is no longer offered
     if (mode === 'drop') {   // music choices follow the last setting (setup or Pause screen)
       MODES.drop.opts.forEach(function (o) {
         if (o.key === 'music') chosen.drop.music = Music.isOn() ? 0 : 1;
@@ -5494,6 +5498,7 @@ window.onerror = function (msg, src, line) {
       rows.push(['Cards on the board', game.moves + ' of 81']);
       var qrv = qsReview(game.opt.win, game.hist, game.first);
       if (qrv) rows = rows.concat(qsReviewRows(qrv, qsTwo() ? [qsName(0), qsName(1)] : ['you', 'Ben']));
+      if (game.opt.hint === 'ask') rows.push(['Times you used Analyze', game.looks || 0]);
       rows.push(['Time', fmtTime(ms)]);
     } else if (game.mode === 'connect') {
       [0, 1].forEach(function (p) { rows.push([csTwo() ? '<span class="pl-badge" style="background:' + game.players[p].color + '">' + csName(p) + '</span>' : csName(p), game.sc[p] + ' points from ' + game.setsBy[p] + (game.setsBy[p] === 1 ? ' set' : ' sets')]); });
@@ -12118,6 +12123,42 @@ window.onerror = function (msg, src, line) {
   function qsDanger() { var n = qsLeft(false).length; return n ? Math.round(100 * (n - qsLeft(true).length) / n) : 0; }
   function qsLevel(d) { return d < 34 ? 'lo' : d < 67 ? 'mid' : 'hi'; }
 
+  // ---------- help while you play (user 2026-12-30) ----------
+  // How much is marked right now: 0 nothing, 1 blunders, 2 risky spots too, 3 everything (winning spots, safe cards). The Analyze
+  // button gives 3 for the position it was pressed in; the next move clears it. Levels 1 and 2 must not give a win away, so they
+  // rate every spot by the safe cards it leaves, winning or not, and always say that wins aren't marked, whether there is one or not.
+  function qsLookLevel() { var h = game.opt.hint; return h === 'live1' ? 1 : h === 'live2' ? 2 : h === 'live3' || h === 'ask' && game.look === game.hist.length ? 3 : 0; }
+  function qsAnalyze() {
+    if (!qsMine() || game.look === game.hist.length) return;
+    game.look = game.hist.length; game.looks++; Sfx.play('tap'); qsDraw(); chalKeep();
+  }
+  // [spot, rating] of every spot card k can go on, as in qsReview: 0 safe, 1 risky, 2 blunder, 3 forced (then they all are).
+  // win: k can win and that counts, so any other spot is a blunder.
+  function qsRates(k, win) {
+    var was = qsE.used[k], rest = qsLeft(false).length - (was ? 0 : 1), kept = false, l = qsSpots().map(function (s) {
+      if (win) return [s, qsDone(s, k).length ? 0 : 2];
+      qsPut(s, k); var r = qsLeaves(qsLeft(true).length, rest); qsTake(s); qsE.used[k] = was; if (r !== 3) kept = true; return [s, r];
+    });
+    if (kept) l.forEach(function (x) { if (x[1] === 3) x[1] = 2; });
+    return l;
+  }
+  function qsRateSay(l) {   // "2 blunders, 5 risky"; nothing if every spot is safe
+    var n = [0, 0, 0, 0]; l.forEach(function (x) { n[x[1]]++; });
+    return n[3] ? 'Every spot is <b class="forced">forced</b>' : !n[1] && !n[2] ? '' : 'Spots: ' +
+      (n[2] ? '<b class="no">' + n[2] + (n[2] === 1 ? ' blunder' : ' blunders') + '</b>' : '') + (n[1] && n[2] ? ', ' : '') + (n[1] ? '<b class="mid">' + n[1] + ' risky</b>' : '');
+  }
+  var qsSeen = null;   // the marks for one position, so tapping around doesn't work them out again
+  function qsMarks(lvl) {
+    if (qsSeen && qsSeen.g === game && qsSeen.n === game.hist.length && qsSeen.lvl === lvl) return qsSeen;
+    var a = qsSeen = { g: game, n: game.hist.length, lvl: lvl, rate: {}, wins: {}, say: '' }, win, l, n, s;
+    if (game.phase === 'place') {
+      win = lvl === 3 && qsRisky(game.hand) && qsSpots().some(function (x) { return qsDone(x, game.hand).length; }); l = qsRates(game.hand, win);
+      l.forEach(function (x) { if (win && !x[1]) a.wins[x[0]] = 1; else if (x[1] > 1 || x[1] && lvl > 1) a.rate[x[0]] = x[1]; });
+      a.say = lvl < 3 ? 'Wins aren\'t marked.' : win ? '<b class="mid">This card can win!</b>' : (qsRateSay(l) || '<b class="ok">Every spot is safe</b>') + '.';
+    } else if (lvl === 3) { n = qsLeft(false).length; s = qsLeft(true).length; a.say = s ? '<b class="ok">' + s + '</b> of ' + n + ' cards are safe.' : '<b class="no">No safe card left.</b>'; }
+    return a;
+  }
+
   // ---------- looking back at a game (user 2026-12-29) ----------
   // Every move gets a rating (user 2026-12-29): 0 safe, 1 risky, 2 blunder, 3 forced.
   // Handing over a card: safe = the next player couldn't win with it, blunder = they could and there was a safe one, spotted or not,
@@ -12250,13 +12291,14 @@ window.onerror = function (msg, src, line) {
   function startQuarset(opt) {
     var i, two = opt.vs === 'two', net = netRow; netRow = null;
     game = { mode: 'quarset', opt: opt, seed: dealSeed, fair: dealFair, start: Date.now(), over: false, noStreak: true, points: 0, sets: 0, misses: 0, board: [], hand: -1, next: -1, phase: 'give', turn: 0,
-      moves: 0, turns: 0, last: -1, hist: [], wonBy: -1, tie: 0, gave: [0, 0], noSafe: [0, 0], missed: [0, 0], penalty: 0, maxPoints: 0, log: [] };
+      moves: 0, turns: 0, last: -1, hist: [], wonBy: -1, tie: 0, gave: [0, 0], noSafe: [0, 0], missed: [0, 0], looks: 0, look: -1, penalty: 0, maxPoints: 0, log: [] };
     if (two) game.players = [0, 1].map(function (p) { return { name: PLAYER_COLORS[p][0], color: PLAYER_COLORS[p][1], sets: 0, points: 0, misses: 0 }; });
     if (net) { game.net = net; game.players = net.names.map(function (n) { return { name: n, sets: 0, points: 0, misses: 0 }; }); }
     for (i = 0; i < QS_N * QS_N; i++) game.board.push(-1);
     game.turn = game.first = net || opt.start === 'me' ? 0 : opt.start === 'ben' ? 1 : fairDeal('first', 0, function () { return C.rng() < 0.5 ? 0 : 1; });
     qsSetup();
-    bar('quarset', [['Cards left', 'st-left', 81]].concat(!net && opt.hint === 'meter' ? [['Danger', 'st-danger', '0%']] : []), net ? [['btn-qslist', 'Online games'], ['btn-qsend', 'Give up']] : [['btn-qsend', 'End']]);
+    bar('quarset', [['Cards left', 'st-left', 81]].concat(!net && /^(meter|ask|live\d)$/.test(opt.hint) ? [['Danger', 'st-danger', '0%']] : []), net ? [['btn-qslist', 'Online games'], ['btn-qsend', 'Give up']] : (opt.hint === 'ask' ? [['btn-qslook', 'Analyze']] : []).concat([['btn-qsend', 'End']]));
+    if ($('btn-qslook')) $('btn-qslook').onclick = qsAnalyze;
     $('btn-qsend').onclick = net ? qsNet.quit : function () { endGame('Game ended'); };
     if (net) $('btn-qslist').onclick = qsNet.leave;
     var m = $('quarset-msg'); if (m) m.removeAttribute('id');   // messages have their own place between the board and the deck
@@ -12365,27 +12407,30 @@ window.onerror = function (msg, src, line) {
   function qsDraw() {
     if (!qsLay || !game || game.mode !== 'quarset') return;
     var mine = !game.busy && !game.ending, place = game.phase === 'place', p = game.turn, hint = game.opt.hint, cells = $('qs-board').children, deck = $('qs-deck').children, i, k, x,
-      two = qsTwo(), foe = qsName(1 - p), el = $('quarset');
+      two = qsTwo(), foe = qsName(1 - p), el = $('quarset'), lvl = qsLookLevel(), a = mine && lvl ? qsMarks(lvl) : null, old = hint === 'mine' || hint === 'both';
     for (i = 0; i < 81; i++) {
       var ghost = mine && place && qsAt === i, open = mine && place && qsOpen(i);
       qsFace(cells[i], ghost ? game.hand : game.board[i]);
-      cells[i].className = 'qs-spot' + (game.board[i] >= 0 ? ' full' : open && qsE.R.touch ? ' open' : '') + (ghost ? ' ghost' : '') + (open && hint !== 'off' && hint !== 'meter' && qsDone(i, game.hand).length ? ' good' : '') +
+      cells[i].className = 'qs-spot' + (game.board[i] >= 0 ? ' full' : open && qsE.R.touch && !(a && a.rate[i]) ? ' open' : '') + (ghost ? ' ghost' : '') + (open && old && qsDone(i, game.hand).length ? ' good' : '') + (a && a.rate[i] ? ' rate' + a.rate[i] : '') + (a && a.wins[i] ? ' wins' : '') +
         (i === game.last ? ' last' : '') + (qsGlow ? qsGlow[i] ? ' glow' : ' dim' : '');
       k = qsDeckCard(i); x = qsE.used[k];
       qsFace(deck[i], x ? -1 : k);
-      deck[i].className = 'qs-spot' + (x ? '' : ' full') + (!x && (mine && !place && qsPick === k || qsShow === k) ? ' on' : '') + (!x && mine && !place && hint === 'both' && qsRisky(k) ? ' risky' : '');
+      deck[i].className = 'qs-spot' + (x ? '' : ' full') + (!x && (mine && !place && qsPick === k || qsShow === k) ? ' on' : '') + (!x && mine && !place && (a || hint === 'both') ? qsRisky(k) ? ' risky' : lvl === 3 ? ' safe' : '' : '');
     }
     el.classList.toggle('qs-give', mine && !place); el.classList.toggle('qs-put', mine && place);
     k = game.hand >= 0 ? game.hand : mine && qsPick >= 0 ? qsPick : qsShow;
     qsFace($('qs-hand'), k); $('qs-hand').className = 'qs-hand' + (k < 0 ? ' none' : '') + ' p' + (qsTwo() ? game.hand >= 0 ? p : 1 - p : +qsFoe(game.hand >= 0 ? p : 1 - p));
     setStat('st-left', qsLeft(false).length);
-    if ($('st-danger')) { k = qsDanger(); setStat('st-danger', k + '%'); $('st-danger').className = 'qs-meter ' + qsLevel(k); $('st-danger').style.backgroundSize = k + '% 5px, 100% 5px'; }
+    if ($('btn-qslook')) $('btn-qslook').disabled = !mine || lvl === 3;
+    if ($('st-danger') && hint === 'ask' && !lvl) { setStat('st-danger', '?'); $('st-danger').className = 'qs-meter'; $('st-danger').style.backgroundSize = '0 5px, 100% 5px'; }
+    else if ($('st-danger')) { k = qsDanger(); setStat('st-danger', k + '%'); $('st-danger').className = 'qs-meter ' + qsLevel(k); $('st-danger').style.backgroundSize = k + '% 5px, 100% 5px'; }
     if (game.net && game.over) return;   // the ending is on show
     var b = $('qs-go'); b.style.visibility = mine ? '' : 'hidden'; b.disabled = place ? qsAt < 0 : qsPick < 0; b.textContent = place ? 'Place it' : 'Give to ' + foe;
     var who = two ? '<b style="color:' + game.players[p].color + '">' + esc(qsName(p)) + '</b> ' : '';
     $('qs-note').innerHTML = game.ending ? '' : !mine ? (!qsFoe(p) ? '' : game.net ? (game.idle ? qsNet.waitText() : esc(qsName(p)) + (place ? '\'s turn.' : ' is picking your card.')) : (place ? 'Ben is looking for a spot&hellip;' : 'Ben is picking a card for you&hellip;')) :
       place ? who + (two ? 'places this card' : 'Your card. ' + (qsAt < 0 ? 'Tap a spot.' : 'Tap it again to place it.')) :
       who + (two ? 'picks a card for ' + esc(foe) : 'Pick a card for ' + esc(foe) + ' to place.');
+    if (a && a.say) $('qs-note').innerHTML = '<span>' + $('qs-note').innerHTML + '</span><span class="qs-look">' + a.say + '</span>';
   }
   // Two 9x9 grids, the board and the deck: side by side or one above the other, with tall or wide cards, whichever gives the biggest cards.
   function qsLayout() {
@@ -13551,7 +13596,7 @@ window.onerror = function (msg, src, line) {
     if (mode === 'rain') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' landings', o.extra === false ? 'no extra cards' : '', o.weather === false ? 'no weather' : '', o.hint === 'all' ? 'help: every set' : o.hint === 'low' ? 'help: lowest card' : '');
     if (mode === 'racer') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast' }[o.speed] + ' start', o.lives + ' crashes', o.wrong === 'crash' ? 'wrong gate = crash' : o.wrong ? 'wrong gate -' + o.wrong : 'wrong gate 0', { easy: 'Easy', mixed: 'Mixed', tricky: 'Tricky' }[o.fakes] + ' fakes', o.extra === false ? 'no extra cars' : '', o.hint === 'on' ? 'help: set gates' : '');
     if (mode === 'snake') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.walls === 'solid' ? 'solid walls' : 'open edges', o.hint === 'card' ? 'help: needed card' : '');
-    if (mode === 'quarset') parts.push(QS_KEY[o.win], { easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], o.hint === 'mine' ? 'help: winning spots' : o.hint === 'both' ? 'help: all' : o.hint === 'meter' ? 'help: danger meter' : '');
+    if (mode === 'quarset') parts.push(QS_KEY[o.win], { easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], o.hint === 'mine' ? 'help: winning spots' : o.hint === 'both' ? 'help: all' : o.hint === 'meter' ? 'help: danger meter' : /^(ask|live\d)$/.test(o.hint) ? 'help: analysis' : '');
     if (mode === 'connect') parts.push({ easy: 'Easy Ben', medium: 'Medium Ben', hard: 'Hard Ben', extreme: 'Extreme Ben', two: 'pass and play' }[o.vs], { small: '5x4', mid: '6x6', large: '7x6' }[o.size], o.hint === 'mine' ? 'help: my sets' : o.hint === 'both' ? 'help: all sets' : '');
     if (mode === 'setman') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed], o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
     if (mode === 'invaders') parts.push({ slow: 'Slow', normal: 'Normal', fast: 'Fast' }[o.speed] + ' start', o.wrong === 'life' ? 'wrong card = life' : '', o.hint === 'card' ? 'help: needed card' : '');
@@ -14174,6 +14219,10 @@ window.onerror = function (msg, src, line) {
   function lbDeep(rows) { return rows.some(function (r) { return r.cards != null; }); }
   function lbCards(r) { return '<td>' + (r.cards != null ? +r.cards : '') + '</td>'; }
   var LB_CARDS = '<th>Cards on board</th>', LB_DEEP = '<p class="pl-note">Same score? The game that went deeper (more cards on the board) ranks higher. For wins it\'s the quicker one, with fewer cards.</p>';
+  // Quarset games with analysis share a board: which level, or how many presses of the Analyze button (user 2026-12-30, update86.sql).
+  function lbHelped(rows) { return rows.some(function (r) { return r.help; }); }
+  function lbHelp(r) { return '<td>' + esc(r.help || '') + '</td>'; }
+  var LB_HELP = '<th>Help</th>';
   function sameRank(a, b, k) { return +a[k] === +b[k] && (a.cards == null ? null : +a.cards) === (b.cards == null ? null : +b.cards); }
   function tieMedal(rows, i, k) { var j = i; while (j > 0 && sameRank(rows[j - 1], rows[i], k)) j--; return medal(j); }
   var lbView = 'best', lbSort = 'score';   // Every game view: which measure picks the 25 games (asked of the server, so it looks at all games)
@@ -14876,7 +14925,7 @@ window.onerror = function (msg, src, line) {
       rpc('board_replays', { p_key: key }, function (ok2, reps) {
       var rmap = {};
       (ok2 && reps || []).forEach(function (x) { rmap[x.name] = x.replay; });
-      var deep = !!(ok && rows) && lbDeep(rows);
+      var deep = !!(ok && rows) && lbDeep(rows), hlp = !!(ok && rows) && lbHelped(rows);
       var h = '<h3 class="pl-h3">' + boardName(key) + '</h3>';
       h += '<div class="lb-view"><button data-v="best"' + (!all ? ' class="on"' : '') + '>Best per player</button><button data-v="all"' + (all ? ' class="on"' : '') + '>Every game</button></div>';
       if (deep) h += LB_DEEP;
@@ -14884,16 +14933,16 @@ window.onerror = function (msg, src, line) {
       else if (all) {
         // Every game on this board, best first; a player can show up more than once.
         if (NAV2 && rows.length) h += '<p class="pl-note">Tap a game to see everything about it.</p>';
-        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th>' + (deep ? LB_CARDS : '') + '<th>Played</th></tr>';
+        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Score</th>' + (deep ? LB_CARDS : '') + (hlp ? LB_HELP : '') + '<th>Played</th></tr>';
         rows.forEach(function (r, i) {
-          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + tieMedal(rows, i, 'score') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td>' + (deep ? lbCards(r) : '') + '<td>' + when(r.played_at) + '</td></tr>';
+          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 && r.id ? ' lb-click' : '') + '" data-id="' + (r.id || '') + '"><td>' + tieMedal(rows, i, 'score') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(r.replay) + (+r.score) + '</td>' + (deep ? lbCards(r) : '') + (hlp ? lbHelp(r) : '') + '<td>' + when(r.played_at) + '</td></tr>';
         });
         h += '</table>';
       } else {
         if (NAV2 && rows.length) h += '<p class="pl-note">Tap a row to see that player\'s games here, or a name for all their stats.</p>';
-        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Best</th>' + (deep ? LB_CARDS : '') + '<th>Games</th></tr>';
+        h += '<table class="pl-table on-lb"><tr><th>#</th><th>Player</th><th>Best</th>' + (deep ? LB_CARDS : '') + (hlp ? LB_HELP : '') + '<th>Games</th></tr>';
         rows.forEach(function (r, i) {
-          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 ? ' lb-click' : '') + '" data-name="' + esc(r.name) + '"><td>' + tieMedal(rows, i, 'best') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(rmap[r.name]) + (+r.best) + '</td>' + (deep ? lbCards(r) : '') + '<td>' + r.games + '</td></tr>';
+          h += '<tr class="' + (me && r.name === me.name ? 'me' : '') + (NAV2 ? ' lb-click' : '') + '" data-name="' + esc(r.name) + '"><td>' + tieMedal(rows, i, 'best') + '</td><td>' + nameLink(r.name) + '</td><td>' + rpBtn(rmap[r.name]) + (+r.best) + '</td>' + (deep ? lbCards(r) : '') + (hlp ? lbHelp(r) : '') + '<td>' + r.games + '</td></tr>';
         });
         h += '</table>';
       }
@@ -16844,6 +16893,7 @@ window.onerror = function (msg, src, line) {
       k = all ? Math.round(100 * risky / all) : 0;
       $('rp-meter-say').innerHTML = 'Danger <span class="rp-gauge"><i class="' + qsLevel(k) + '" style="width:' + k + '%"></i></span> <b>' + k + '%</b> ' + (RP.ph ? 'could win' : 'of the deck could win');
       if (!RP.safe) return;
+      [].forEach.call(cells, function (c) { c.classList.remove('rate1', 'rate2', 'rate3', 'wins'); });   // marks from Live help during the game
       if (won) { say.textContent = 'That card won the game.'; return; }
       var left = 0, safe = 0, held = false;
       deck.forEach(function (c) {
@@ -16864,13 +16914,9 @@ window.onerror = function (msg, src, line) {
   // The spots for the card in hand (user 2026-12-29): gold outline = wins, no colour = safe, yellow = risky, red = blunder, grey = forced,
   // by the same rules as qsReview. Grey only comes alone: if one spot keeps a safe card to give, the ones that don't are blunders.
   function rpSpots(cells, hand, win) {
-    var rest = qsLeft(false).length - 1, n = [0, 0, 0, 0], kept = false, rate = qsSpots().map(function (s) {
-      if (win) return [s, cells[s].classList.contains('wins') ? 0 : 2];   // anywhere else misses the win
-      qsPut(s, hand); var r = qsLeaves(qsLeft(true).length, rest); qsTake(s); if (r !== 3) kept = true; return [s, r];
-    });
-    rate.forEach(function (x) { var r = x[1] === 3 && kept ? 2 : x[1]; n[r]++; if (r) cells[x[0]].classList.add('rate' + r); });
-    return n[3] ? '. Every spot is <b class="forced">forced</b>' : !n[1] && !n[2] ? '' : '. Spots: ' +
-      (n[2] ? '<b class="no">' + n[2] + (n[2] === 1 ? ' blunder' : ' blunders') + '</b>' : '') + (n[1] && n[2] ? ', ' : '') + (n[1] ? '<b class="mid">' + n[1] + ' risky</b>' : '');
+    var l = qsRates(hand, win), say = qsRateSay(l);
+    l.forEach(function (x) { if (x[1]) cells[x[0]].classList.add('rate' + x[1]); });
+    return say && '. ' + say;
   }
   RP_SHOW.forEach(function (b) {
     $(b[1]).onclick = function () {
