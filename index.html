@@ -2862,7 +2862,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 22:17"; window.SET_BUILD = 208;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-29 22:24"; window.SET_BUILD = 209;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4060,13 +4060,14 @@ window.onerror = function (msg, src, line) {
     '<li>When you\'re <b>signed in</b>, Set Slots, Set It Ride, Set Poker, Rouleset and Keset bet your real BenCoins. You sit down with a <b>buy-in</b> (an option, like 100): that\'s your <b>Credits</b> for the session, and the top bar shows the BenCoins you have left off the table. Cash out and your credits go back on your balance. Run out and tap <b>+ Buy in</b> for another round, as long as your balance covers it.</li><li>Every bet and every win is saved to your balance as it happens, so quitting in the middle of a hand doesn\'t undo a loss, and closing the game never loses your credits.</li>' +
     '<li>Run out? Wait for midnight: you\'ll get 100 more.</li><li>Not signed in? You play with free practice credits that don\'t count, and can buy in as often as you like.</li>' +
     '<li>Your balance is on your name button on the main menu. <b>Leaderboards</b> shows who has the most, and each player\'s <b>Stats</b> page shows their balance plus their total won or lost.</li></ul>';
-  // Every way to earn BenCoins (user 2026-12-20). Keep in step with the SQL that pays coins (update5, 39, 40, 42, 44, 45, 50, 52, 54, 55, 59).
+  // Every way to earn BenCoins (user 2026-12-20). Keep in step with the SQL that pays coins (update5, 39, 40, 42, 44, 45, 50, 52, 54, 55, 59, 84).
   var COIN_EARN = '<h3>&#128161; How to earn BenCoins</h3><table class="howto-table cl-earn">' +
     '<tr><td><b>Starting coins</b></td><td>1,000 when you join.</td></tr>' +
     '<tr><td><b>Every day</b></td><td>100 at midnight (Halifax time). Miss a few days and they all arrive the next time you open the game.</td></tr>' +
     '<tr><td><b>&ldquo;Chips please&rdquo;</b></td><td>Send a <b>Feedback</b> note with the words &ldquo;chips please&rdquo; in it: 1,000, once a day.</td></tr>' +
     '<tr><td><b>Every point you score</b></td><td>1 for each point, in every game except the casino games. Parts of a point carry over to your next game.</td></tr>' +
     '<tr><td><b>Records</b></td><td>Beat your own best score at the same settings: 100. Beat everyone\'s best at those settings: 500 more. Beat the best score in that game at any settings: 1,000 more. A first score counts as a best too, as long as it is above 0. A tie doesn\'t count. Not in the casino games.</td></tr>' +
+    '<tr><td><b>Every 10 games in a day</b></td><td>Your 10th game of the day pays 100, your 20th another 200, your 30th another 300, and so on. Any game counts. The count starts over at midnight (Halifax time).</td></tr>' +
     '<tr><td><b>Every 100 games</b></td><td>5,000 for your 100th game, again for your 200th, 300th, and so on.</td></tr>' +
     '<tr><td><b>All 1,080 sets</b></td><td>25,000, once, when you have found every possible set. Sets from any game count.</td></tr>' +
     '<tr><td><b>Perfect Classic</b></td><td>20,000 every time you finish a Classic game with the best possible score for the deal (with plain scoring that means all 27 sets; Weighted scoring counts too. No penalties, no help).</td></tr>' +
@@ -13726,6 +13727,7 @@ window.onerror = function (msg, src, line) {
           return m.kind === 'hundred' ? (m.n || 100) + ' games played! +' + m.coins + ' BenCoins'
             : m.kind === 'allsets' ? 'All 1080 sets found! +' + m.coins + ' BenCoins'
             : m.kind === 'record' ? 'New daily record: ' + m.n + ' games in one day (old record ' + m.prev + ')! ' + (m.coins ? 'Your ' + m.games + ' game' + (m.games === 1 ? '' : 's') + ' earned +' + m.coins + ' BenCoins' : '') + (m.bonus ? (m.coins ? ', plus +' : 'You played the record-breaking game: +') + m.bonus + (m.coins ? ' for playing the record-breaking game' : ' BenCoins') : '')
+            : m.kind === 'tens' ? (m.back ? 'Back pay for every 10 games in a day: +' : 'Your ' + m.n + 'th game of the day! +') + (+m.coins).toLocaleString('en-US') + ' BenCoins'
             : m.kind === 'prize' ? m.label + '! +' + (+m.coins).toLocaleString('en-US') + ' BenCoins'
             : m.kind === 'perfect' ? 'Perfect Classic game (' + m.score + ' of ' + m.best + ')! +' + m.coins + ' BenCoins'
             : 'Game #' + m.n + (m.kind === 'day' ? ' of the day' : ' on the site') + (m.how === 'next' ? ' was a guest\'s, so it passed to your game' : m.how === 'back' ? ' (paid back)' : '') + ': +' + m.coins + ' BenCoins';
@@ -15156,9 +15158,9 @@ window.onerror = function (msg, src, line) {
       // Coins for the points and records of this game (user 2026-12-28, update76/77.sql).
       rpc('game_coins', { p_name: who, p_pin: me && me.name === who ? me.pin : pay.p_pin, p_uid: pay.p_extra.uid }, function (ok2, c) {
         if (!ok2 || !c || game !== g0 || !document.body.contains(td)) return;
-        var sum = +c.points + +c.personal + +c.settings + +c.overall, n = function (v) { return (+v).toLocaleString('en-US'); };
+        var sum = +c.points + +c.personal + +c.settings + +c.overall + (c.tens ? +c.tens.coins : 0), n = function (v) { return (+v).toLocaleString('en-US'); };
         if (!sum) return;
-        var what = [+c.points && n(c.points) + ' for points', +c.personal && n(c.personal) + ' personal best', +c.settings && n(c.settings) + ' settings best', +c.overall && n(c.overall) + ' overall best'].filter(Boolean);
+        var what = [+c.points && n(c.points) + ' for points', +c.personal && n(c.personal) + ' personal best', +c.settings && n(c.settings) + ' settings best', +c.overall && n(c.overall) + ' overall best', c.tens && n(c.tens.coins) + ' for your ' + c.tens.n + 'th game of the day'].filter(Boolean);
         tbl.insertAdjacentHTML('beforeend', '<tr class="rec" id="on-coins"><td>&#128176; Coins earned</td><td class="v"><span class="rec-new">+' + n(sum) + ' BenCoins</span> ' + what.join(' + ') + '</td></tr>');
         refreshCoins();
       });
