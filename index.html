@@ -2863,7 +2863,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-30 15:57"; window.SET_BUILD = 214;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2026-12-30 23:23"; window.SET_BUILD = 215;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -14064,6 +14064,12 @@ window.onerror = function (msg, src, line) {
         return '<tr><td>' + esc(r.name) + '</td><td>' + (more && !r.n ? '' : r.n) + '</td>' + (more ? '<td class="us-all">' + (+r.all).toLocaleString() + '</td>' : '') + '</tr>'; }).join('') +
         '<tr class="us-total"><td>' + (label || 'Total') + '</td><td>' + total + '</td>' + (more ? '<td>' + (+all).toLocaleString() + '</td>' : '') + '</tr></table>';
     };
+    var online = function (rows) {   // turn-by-turn online games (update89.sql): not in the games counts above
+      var sum = function (k) { return rows.reduce(function (a, r) { return a + r[k]; }, 0); };
+      return '<table class="pl-table"><tr><th>Online game</th><th>Ended today</th><th>Open now</th><th>All time</th></tr>' + rows.map(function (r) {
+        return '<tr><td>' + esc(r.name) + '</td><td>' + (r.n || '') + '</td><td>' + (r.open || '') + '</td><td class="us-all">' + (+r.all).toLocaleString() + '</td></tr>'; }).join('') +
+        '<tr class="us-total"><td>Total</td><td>' + sum('n') + '</td><td>' + sum('open') + '</td><td>' + sum('all').toLocaleString() + '</td></tr></table>';
+    };
     var bonus = function (label, b) {   // the next games bonus: at which game, for how many coins
       return b ? '<p class="us-bonus">' + label + ': <b>' + (+b.coins).toLocaleString() + ' BenCoins</b> at game ' + (+b.n).toLocaleString() + ' <span class="small">(' + b.left + ' to go)</span></p>' : '';
     };
@@ -14072,7 +14078,7 @@ window.onerror = function (msg, src, line) {
       rpc('usage_today', { p_name: who.name, p_pin: who.pin }, function (ok, r) {
         if ($('on-usage') !== box) return;
         box.innerHTML = '<h3>&#128200; Today so far</h3><p class="small">' + (ok && r ? 'Since midnight, as of ' + esc(r.as_of) : 'Can\'t load today\'s numbers right now.') + ' <button id="us-again" class="link-btn">Refresh</button></p>' +
-          (!ok || !r ? '' : bonus('&#127873; Next bonus today', r.next_day) + bonus('&#127881; Next all-time bonus', r.next_all) + (r.total ? '' : '<p class="pl-note">No games yet today.</p>') + '<div class="us-cols">' + table('Player', 'Today', r.players, r.total, '', r.total_all) + table('Game', 'Today', r.games, r.total, '', r.total_all) +
+          (!ok || !r ? '' : bonus('&#127873; Next bonus today', r.next_day) + bonus('&#127881; Next all-time bonus', r.next_all) + (r.total ? '' : '<p class="pl-note">No games yet today.</p>') + '<div class="us-cols">' + table('Player', 'Today', r.players, r.total, '', r.total_all) + table('Game', 'Today', r.games, r.total, '', r.total_all) + (r.online ? online(r.online) : '') +
             (r.tickets.length ? table('Free ticket', 'BenCoins won', r.tickets, r.tickets.reduce(function (a, t) { return a + t.n; }, 0), r.tickets.length + ' scratched') : '<p class="pl-note us-none">No free tickets scratched yet today.</p>') + '</div>');
         $('us-again').onclick = load;
       });
