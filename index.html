@@ -2884,7 +2884,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2027-01-01 09:43"; window.SET_BUILD = 218;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2027-01-01 10:12"; window.SET_BUILD = 219;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3149,7 +3149,7 @@ window.onerror = function (msg, src, line) {
   // NEW instead of BETA on the tiles, and a second Quarset tile above Classic as the featured game (user 2027-01-01).
   // While MENU_TRIAL is true only the BETA_WHO players see both; set it to false to open them to everyone.
   // The featured tile has no data-mode, so lists built from the tiles still count each game once.
-  var MENU_TRIAL = true, FEATURED = 'quarset', featFrom = '';
+  var MENU_TRIAL = false, FEATURED = 'quarset', featFrom = '';
   function menuNew() { return !MENU_TRIAL || betaOn(); }
   function menuTags() {
     var on = menuNew(), f = $('btn-feature'), t = modeTile(FEATURED);
@@ -4263,7 +4263,7 @@ window.onerror = function (msg, src, line) {
   }
   // Shorter start page (user 2027-01-01): a box lists the chosen options, and the Options button opens all the choices under it.
   // On trial for the BETA_WHO player only; true = everyone gets it.
-  var SETUP_SHORT_ALL = false, setupOpen = false;
+  var SETUP_SHORT_ALL = true, setupOpen = false;
   function setupShortOn() { return SETUP_SHORT_ALL || betaOn(); }
   function setupSum(mode) {   // what the box says; bold gold = not the default
     var s = settingsFor(mode);
