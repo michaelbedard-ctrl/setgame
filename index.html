@@ -2884,7 +2884,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2027-01-01 10:12"; window.SET_BUILD = 219;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2027-01-01 10:46"; window.SET_BUILD = 220;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4292,8 +4292,9 @@ window.onerror = function (msg, src, line) {
     howtoFill();
     $('setup-help').style.display = HOWTO[mode] ? '' : 'none';
     $('setup-lb').style.display = window.setOnlineOn && window.setOnlineOn() && !betaMode(mode) ? '' : 'none';
-    $('setup-lb').onclick = function () { window.setOpenGameBoards(mode, function () { openSetup(mode); }); };
-    $('setup-def').onclick = function () { chosen[mode] = {}; saveChosen(); if (mode === 'quarset') qsTintSet(false); openSetup(mode, setupOpen); toast('setup', 'Back to the default options', 'good', 1500); };
+    var chalHere = chalSetupOn;   // these two open this page again: still for the challenge, if it was
+    $('setup-lb').onclick = function () { window.setOpenGameBoards(mode, function () { chalSetupPending = beatNext = chalHere; openSetup(mode); }); };
+    $('setup-def').onclick = function () { chosen[mode] = {}; saveChosen(); if (mode === 'quarset') qsTintSet(false); chalSetupPending = chalHere; openSetup(mode, setupOpen); toast('setup', 'Back to the default options', 'good', 1500); };
     $('howto').classList.remove('show');
     if (!chosen[mode]) chosen[mode] = {};
     MODES[mode].opts.forEach(function (o) { var c = chosen[mode][o.key]; if (o.gone && o.gone[c] !== undefined) chosen[mode][o.key] = o.gone[c]; });   // a choice that is no longer offered
