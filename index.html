@@ -1062,6 +1062,15 @@ th.sorted[data-dir="asc"]::after { content: " \25B2"; font-size: 70%; }
 .on-lb .rp-mini { margin: 0 6px 0 0; width: 22px; box-sizing: border-box; display: inline-block; text-align: center; }
 .rp-mini.rp-none { visibility: hidden; border: 1px solid transparent; }
 
+/* New feedback flag, mbedard only (2027-01-01): top right corner (Sign in's place), takes no room, so nothing moves when it appears */
+#menu > #fb-flag { position: absolute; top: 8px; right: 8px; z-index: 5; margin: 0; padding: 6px 10px; min-height: 0; font-size: 15px; font-weight: 700;
+  color: #1b1b1b; background: #f5c542; border: none; border-radius: 10px; }
+#fb-flag, .menu-row button.fb-new { animation: fbBlink 1.4s ease-in-out infinite; }
+.menu-row button.fb-new { color: #1b1b1b; background: #f5c542; }
+@keyframes fbBlink { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { #fb-flag, .menu-row button.fb-new { animation: none; } }
+#menu.in-group #fb-flag { display: none; }
+
 /* Feedback box (2026-12-09) */
 .fb-box textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px; border-radius: 10px; border: 2px solid #34465a; background: #17212b; color: #e9eef3; resize: vertical; }
 .fb-btns { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
@@ -2259,6 +2268,11 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .kn-land .kn-side { max-height: 100%; justify-content: center; gap: 12px; }
 .kn-say { color: #eee; font-size: 15px; text-align: center; height: 1.4em; line-height: 1.4; white-space: nowrap; overflow: hidden; }
 .kn-land .kn-say { font-size: 17px; height: 2.8em; white-space: normal; display: flex; align-items: center; justify-content: center; }
+/* too wide for the line: glides to the end and back, resting at both ends (knSayFit) */
+.kn-say.kn-long { text-align: left; justify-content: flex-start; }
+.kn-say.kn-long > div { animation: knGlide var(--knTime, 5s) ease-in-out infinite alternate; }
+@keyframes knGlide { 0%, 25% { transform: translateX(0); } 75%, 100% { transform: translateX(var(--knOver, 0)); } }
+@media (prefers-reduced-motion: reduce) { .kn-say.kn-long { overflow-x: auto; } .kn-say.kn-long > div { animation: none; } }
 .kn-say b { color: #ffd43b; } .kn-say b.kn-plus { color: #69db7c; font-size: 1.15em; }
 .kn-picks { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
 .kn-land .kn-picks { grid-template-columns: repeat(5, 1fr); gap: 6px; width: 86%; margin: 0 auto; }
@@ -2433,11 +2447,11 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .setup-sum { display: flex; flex-wrap: wrap; gap: 6px 20px; text-align: left; padding: 14px 18px; margin-bottom: 12px; border: 1px solid #3a5068; border-radius: 12px; background: rgba(0, 0, 0, .22); font-size: 17px; line-height: 1.35; color: #b9c8d8; }
 .setup-sum b { color: #fff; }
 .setup-sum .chg b { color: #ffd54a; }
-#setup-tog { font-size: 18px; padding: 11px 26px; }
+#setup-tog, .opt-tog { font-size: 18px; padding: 11px 26px; }
 @media (max-width: 600px), (max-height: 500px) {
   .setup-short { margin-bottom: 10px; }
   .setup-sum { font-size: 15px; gap: 4px 14px; padding: 10px 12px; margin-bottom: 8px; }
-  #setup-tog { font-size: 16px; padding: 9px 20px; }
+  #setup-tog, .opt-tog { font-size: 16px; padding: 9px 20px; }
 }
 /* Featured game tile above Classic (2027-01-01) */
 #btn-feature { position: relative; padding-left: 66px; border-color: #ffd43b; background: linear-gradient(#2a6b57, #163c31); box-shadow: 0 0 12px rgba(255,212,59,.35); }
@@ -2446,6 +2460,11 @@ body.beta-on .mode-btn.beta-only { display: block; }
 @media (max-height: 500px), (max-width: 600px) { #btn-feature { padding-left: 50px; } .mode-btn small.feattag { font-size: 10px; padding: 1px 6px; } }
 /* Tablet: one row more, so slightly tighter rows keep the menu on one screen */
 @media (min-width: 700px) and (max-height: 760px) { #menu.feat-on .mode-grid { gap: 6px; grid-gap: 6px; margin-bottom: 6px; } }
+/* New online game: pick a player, check it, start (2027-01-01). The buttons stay in view under a long list of names. */
+.cs-next { position: sticky; bottom: -30px; margin-top: 8px; padding: 4px 0; background: #1f2a36; border-top: 1px solid #3a5068; }
+.cs-who { font-size: 22px; display: inline-block; margin-right: 14px; }
+@media (max-width: 600px), (max-height: 500px) { .cs-next { bottom: -24px; } }
+.ch-card .setup-sum { margin: 4px 0 2px; }
 
 </style>
 <title>SET Game</title>
@@ -2467,6 +2486,7 @@ window.onerror = function (msg, src, line) {
   <div class="toast" id="menu-toast"></div>
   <div id="menu-deco"></div>
   <button id="menu-signin" class="top-signin">&#128100; Sign in</button>
+  <button id="fb-flag" style="display:none"></button>
   <div id="group-head" style="display:none"><div class="top-menu"><button id="group-top">&larr; Menu</button></div><div class="group-sign"><i></i><b></b></div><div class="group-line"></div></div>
   <h1><span class="h1-ben"></span>SET<span class="h1-ben"></span></h1>
   <button id="upd-banner" style="display:none"></button>
@@ -2884,7 +2904,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2027-01-01 10:46"; window.SET_BUILD = 220;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2027-01-01 15:21"; window.SET_BUILD = 221;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -3245,6 +3265,7 @@ window.onerror = function (msg, src, line) {
     if (id === 'menu' && window.setRefreshCoins) window.setRefreshCoins();
     if (id === 'menu' && window.setPauseRefresh) window.setPauseRefresh();
     if (id === 'menu' && window.setChalRefresh) window.setChalRefresh();
+    if (id === 'menu' && window.setFeedbackCheck) window.setFeedbackCheck();
     if (id === 'menu' && window.setWantedCheck) window.setWantedCheck();
     if (id === 'menu' && window.setConnectCheck) window.setConnectCheck();
     if (id === 'menu' && window.setUpdateCheck) window.setUpdateCheck(false);
@@ -6088,11 +6109,12 @@ window.onerror = function (msg, src, line) {
     var out = [];
     MODES[game.mode].opts.forEach(function (o) {
       if (o.key === 'sound' || o.key === 'music') return;
+      if (o.key === 'vs' && netWatching()) { out.push(['Players', esc(game.net.names[0]) + ' against ' + esc(game.net.names[1]) + ' (online)', false]); return; }
       if (o.key === 'vs' && game.net) { out.push([o.label, esc(game.net.names[1 - (game.net.me || 0)] || 'Another player') + ' (online)', false]); return; }
       var v = game.opt[o.key], ch = null, def = o.choices[o.def];
       if (o.key === 'credits' && game.opt.buyin) v = game.opt.buyin;   // a buy-in bigger than your balance is cut to what you have
       if (v === undefined) v = o.old || def[0];   // an option newer than this (saved) game
-      if (o.key === 'start' && game.net) { out.push([o.label, (game.net.me ? esc(netOther(game.net)) + ' gave' : 'You gave') + ' the first card', false]); return; }
+      if (o.key === 'start' && game.net) { out.push([o.label, (netWatching() ? esc(game.net.names[0]) + ' gave' : game.net.me ? esc(netOther(game.net)) + ' gave' : 'You gave') + ' the first card', false]); return; }
       o.choices.forEach(function (c) { if (c[0] === v) ch = c; });
       if (ch) out.push([o.label, ch[1], ch !== def]);
     });
@@ -7403,7 +7425,17 @@ window.onerror = function (msg, src, line) {
     knSize();
     knSay('Tap 1 to 10 cards, then <b>DRAW</b>.');
   }
-  function knSay(t) { $('kn-say').innerHTML = '<div>' + t + '</div>'; }
+  function knSay(t) { $('kn-say').innerHTML = '<div>' + t + '</div>'; knSayFit(); }
+  // A message wider than its line glides to its end and back, so the line never grows or cuts off the amount (user 2027-01-01).
+  function knSayFit() {
+    var el = $('kn-say'), d = el.firstChild; if (!d) return;
+    el.classList.remove('kn-long');
+    var over = Math.ceil(d.scrollWidth - el.clientWidth);
+    if (over < 1) return;
+    d.style.setProperty('--knOver', -(over + 4) + 'px');
+    d.style.setProperty('--knTime', Math.max(4, over / 20) + 's');
+    el.classList.add('kn-long');
+  }
   function knBoard() {
     var wide = game.knWide, h = '';
     for (var i = 0; i < 81; i++) h += '<div class="kn-cell r' + Math.floor(i / 9) % 3 + ' c' + i % 9 % 3 + '" data-i="' + i + '">' + (wide ? C.cardSVGWide(rlCard(i)) : C.cardSVG(rlCard(i))) + '</div>';
@@ -7560,7 +7592,7 @@ window.onerror = function (msg, src, line) {
     $('kn-quick').onclick = knQuick;
     $('kn-clear').onclick = function () { if (!knLive() || game.spinning) return; knClearDraw(); game.picks = []; Sfx.play('untap'); knSay('Tap 1 to 10 cards, then <b>DRAW</b>.'); knRender(); };
     $('kn-go').onclick = knDraw;
-    window.addEventListener('resize', function () { if (knLive()) knSize(); });
+    window.addEventListener('resize', function () { if (knLive()) { knSize(); knSayFit(); } });
   })();
 
   // ---------- Rouleset (user 2026-12-19): SET roulette. 3 wheels of 81 cards, one betting board, up to 10 chips a spin. ----------
@@ -11012,9 +11044,9 @@ window.onerror = function (msg, src, line) {
   function csCard(k) { return { n: Math.floor(k / 27), s: Math.floor(k / 9) % 3, c: Math.floor(k / 3) % 3, f: k % 3 }; }
   function csTwo() { return game.opt.vs === 'two'; }
   function csMe() { return game.net ? game.net.me : 0; }            // which player you are (online the other side may have started)
-  function csFoe(p) { return !csTwo() && p !== csMe(); }            // Ben, or the other player online
+  function csFoe(p) { return !csTwo() && (netWatching() || p !== csMe()); }            // Ben, or the other player online
   function csSeat(p) { return csTwo() || p === csMe() ? (csTwo() ? p : 0) : 1; }   // which side of the screen: yours is always the blue one
-  function csName(p) { return csTwo() ? game.players[p].name : !csFoe(p) ? 'You' : game.net ? netOther(game.net) : 'Ben'; }
+  function csName(p) { return csTwo() ? game.players[p].name : !csFoe(p) ? 'You' : game.net ? netWatching() ? game.net.names[p] : netOther(game.net) : 'Ben'; }
   function csLive() { return game && game.mode === 'connect' && !game.over && $('connect').classList.contains('active'); }
   function csSetup() {   // every line of three, and for each spot the pairs that finish a line with it
     var W = game.cols, H = game.rows, r, c, a, b;
@@ -11107,13 +11139,13 @@ window.onerror = function (msg, src, line) {
     csSetup();
     for (i = 0; i < CS_HAND * 2; i++) game.hands[i % 2].push(csDeal());
     game.turn = game.first = net ? 0 : fairDeal('first', 0, function () { return C.rng() < 0.5 ? 0 : 1; });
-    bar('connect', (two ? [] : [['Your score', 'st-pts', 0]]).concat([['Spots left', 'st-left', game.board.length]]), net ? [['btn-cslist', 'Online games'], ['btn-csend', 'Give up']] : [['btn-csend', 'End']]);
+    bar('connect', (two || netWatching() ? [] : [['Your score', 'st-pts', 0]]).concat([['Spots left', 'st-left', game.board.length]]), net ? [['btn-cslist', net.watch ? 'Back' : 'Online games'], ['btn-csend', 'Give up']] : [['btn-csend', 'End']]);
     $('btn-csend').onclick = net ? csNet.quit : function () { endGame('Game ended'); };
     if (net) $('btn-cslist').onclick = csNet.leave;
     var m = $('connect-msg'); if (m) m.removeAttribute('id');   // messages have their own line, never over the cards
     csClear();
     showScreen('connect');
-    if (net) { csNet.begin(); if (net.status !== 'open') $('btn-csend').style.display = 'none'; csLayout(); csDraw(); game.busy = true; csLater(net.moves.length ? 300 : 0, csNext); return; }
+    if (net) { csNet.begin(); if (net.status !== 'open' || net.watch) $('btn-csend').style.display = 'none'; csLayout(); csDraw(); game.busy = true; csLater(net.moves.length ? 300 : 0, csNext); return; }
     csLayout(); csDraw();
     Sfx.play('deal', 7);
     csBanner(csName(game.first) + (csTwo() || game.first ? ' goes first' : ' go first'), 'Three in a row that make a set', 1500);
@@ -11178,7 +11210,7 @@ window.onerror = function (msg, src, line) {
   }
   function csPlay(i, c) {
     var marks = JSON.parse(JSON.stringify(game.marks)), a = csApply(i, c); if (!a) return;
-    var p = a.p, x = a.x, pts = a.pts, sets = a.sets, glow = a.glow, foe = csFoe(p);
+    var p = a.p, x = a.x, pts = a.pts, sets = a.sets, glow = a.glow, foe = csFoe(p) && !netWatching(), named = csTwo() || csFoe(p);
     game.busy = true;
     game.idle = false; if (game.net && p === csMe() && game.moves > game.net.moves.length) csNet.sent({ i: i, c: c, s: game.sc.slice() }); else chalKeep();
     csWas = a.was; csWas.marks = marks; csPicked = csCol = csShow = -1; csFall = x;
@@ -11189,7 +11221,7 @@ window.onerror = function (msg, src, line) {
       csGlow = glow; csDraw();
       var four = sets.indexOf(4) >= 0;
       if (foe) { Sfx.play('nope'); if (!game.net) Sfx.play('heehee'); } else Sfx.play('found', Math.max.apply(null, sets));
-      toast('connect', (foe || csTwo() ? csName(p) + ' made ' : '') + (sets.length > 1 ? sets.length + ' sets at once! +' : foe || csTwo() ? 'a set: +' : four ? 'All 4 different! +' : 'Set! +') + pts, foe ? 'bad' : 'good', 1500);
+      toast('connect', (named ? csName(p) + ' made ' : '') + (sets.length > 1 ? sets.length + ' sets at once! +' : named ? 'a set: +' : four ? 'All 4 different! +' : 'Set! +') + pts, foe ? 'bad' : 'good', 1500);
       var f = document.createElement('div'); f.className = 'cs-plus p' + csSeat(p); f.textContent = '+' + pts;
       f.style.left = csLay.x(x % game.cols) + csLay.cw / 2 + 'px'; f.style.top = csLay.y(x) + 'px'; $('cs-board').appendChild(f);
       setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1300);
@@ -11413,6 +11445,13 @@ window.onerror = function (msg, src, line) {
     setTimeout(function () { if (N.ok()) N.check(); }, 1000);   // when the page opens
 
     N.ending = function (r) {   // how a finished game ended, in words
+      if (r.watch) {
+        var a = esc(r.names[0]), b = esc(r.names[1]), z = K.pts ? K.pts(r) : '';
+        if (r.status === 'declined') return 'This game was called off';
+        if (r.status === 'expired') return 'This game ran out of time';
+        if (r.status === 'quit') return esc(r.names[1 - r.winner]) + ' gave up. ' + esc(r.names[r.winner]) + ' wins!';
+        return (r.winner === null ? a + ' and ' + b + ' tied' : esc(r.names[r.winner]) + ' beat ' + esc(r.names[1 - r.winner])) + (z ? ', ' + z : '');
+      }
       var o = esc(netOther(r)), s = K.score(r);
       if (r.status === 'declined') return r.seen ? 'No game with ' + o + ' this time' : r.me !== (r.by || 0) ? o + ' called off the game' : o + ' declined your game';   // not seen yet: it was the other one
       if (r.status === 'expired') return 'Your game with ' + o + ' ran out of time';
@@ -11450,35 +11489,79 @@ window.onerror = function (msg, src, line) {
     };
     function seen(r) { if (r.status !== 'open' && !r.seen) { r.seen = true; netBadge(N); N.rpc('seen', { p_id: r.id }, function () {}); } }
     N.old = function (r) { return r.rules !== K.rules && r.rules !== K.rules2; };   // made by a newer page than this one
-    // New game: the game's one option (board size, what wins), then who.
-    N.pick = function () {
-      var o = MODES[K.mode].opts.filter(function (x) { return x.key === K.opt; })[0], v = o.choices[o.def][0], st = K.starts ? 'random' : 'me', pre = MODES[K.mode].opts.filter(function (x) { return x.key === 'pre'; })[0], np = 0;
-      var first = function () { return K.starts ? K.starts.filter(function (c) { return c[0] === st; })[0][2] : K.first; };
+    // New game: who to play, with the options folded behind a button; then a page to check it all. Only Start there starts the game (user 2027-01-01).
+    function pickOpts() {   // the options page's own options that an online game has too: what you play for (or the size), and starting cards
+      var l = MODES[K.mode].opts; return { o: l.filter(function (x) { return x.key === K.opt; })[0], pre: l.filter(function (x) { return x.key === 'pre'; })[0] };
+    }
+    function pickSum(s) {   // the choices in words: [label, choice, not the default]
+      var P = pickOpts(), name = function (list, v) { return list.filter(function (c) { return c[0] === v; })[0][1]; };
+      var out = [[P.o.label, name(P.o.choices, s.v), s.v !== P.o.choices[P.o.def][0]]];
+      if (K.starts) out.push(['First card', name(K.starts, s.st), s.st !== 'random']);
+      if (P.pre) out.push([P.pre.label, s.np ? s.np : 'Off', !!s.np]);
+      return '<div class="setup-sum">' + out.map(function (x) { return '<span class="ss-i' + (x[2] ? ' chg' : '') + '">' + x[0] + ': <b>' + x[1] + '</b></span>'; }).join(' ') + '</div>';
+    }
+    N.pick = function (s, open) {   // s: what was picked so far, when coming back from the check page
+      var P = pickOpts(), o = P.o, pre = P.pre;
+      s = s || { v: o.choices[o.def][0], st: K.starts ? 'random' : 'me', np: 0, name: '' };
+      var seg = function (id, list, v) { return '<div class="seg" id="' + id + '">' + list.map(function (c) { return '<button data-v="' + c[0] + '"' + (c[0] === v ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div>'; };
       $('players-title').textContent = 'New ' + MODES[K.mode].title + ' game';
-      $('players-body').innerHTML = '<div class="opt' + (o.long ? ' opt-long' : '') + '"><div class="label">' + o.label + '</div><div class="seg" id="cs-size">' + o.choices.map(function (c) { return '<button data-v="' + c[0] + '"' + (c[0] === v ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div>' + (o.help ? '<div class="help">' + o.help + '</div>' : '') + '</div>' +
-        (K.starts ? '<div class="opt opt-long"><div class="label">First card</div><div class="seg" id="cs-start">' + K.starts.map(function (c) { return '<button data-v="' + c[0] + '"' + (c[0] === st ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div></div>' : '') +
-        (pre ? '<div class="opt"><div class="label">' + pre.label + '</div><div class="seg" id="cs-pre">' + pre.choices.map(function (c) { return '<button data-v="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div><div class="help">' + pre.help.replace(/ They count as .*$/, '') + '</div></div>' : '') +
-        '<p class="pl-note">Pick who to play. <span id="cs-first">' + first() + '</span>, and they see it the next time they open the game.</p><div class="pl-list" id="cs-names"><p class="small">Loading names&hellip;</p></div><div class="learn-end"><button id="cs-back">Back</button></div>';
+      $('players-body').innerHTML = '<div class="setup-short"><div id="cs-sum"></div><button id="cs-tog" class="opt-tog" aria-controls="cs-opts"></button></div><div id="cs-opts">' +
+        '<div class="opt' + (o.long ? ' opt-long' : '') + '"><div class="label">' + o.label + '</div>' + seg('cs-size', o.choices, s.v) + (o.help ? '<div class="help">' + o.help + '</div>' : '') + '</div>' +
+        (K.starts ? '<div class="opt opt-long"><div class="label">First card</div>' + seg('cs-start', K.starts, s.st) + '</div>' : '') +
+        (pre ? '<div class="opt"><div class="label">' + pre.label + '</div>' + seg('cs-pre', pre.choices, null) + '<div class="help">' + pre.help.replace(/ They count as .*$/, '') + '</div></div>' : '') +
+        '</div><p class="pl-note">Pick who to play. You can check everything before the game starts.</p><div class="pl-list" id="cs-names"><p class="small">Loading names&hellip;</p></div>' +
+        '<div class="learn-end cs-next"><button id="cs-next" class="primary">Next: check it</button> <button id="cs-back">Back</button></div>';
+      $('players').scrollTop = 0;
+      var show = function () {
+        if (pre) { s.np = qsPreMax(s.v, s.np); qsPreShow($('cs-pre'), s.v, s.np); }
+        $('cs-sum').innerHTML = pickSum(s);
+      };
+      var fold = function () { $('cs-opts').style.display = open ? '' : 'none'; $('cs-tog').innerHTML = '&#9881;&#65039; Options ' + (open ? '&#9650;' : '&#9660;'); $('cs-tog').setAttribute('aria-expanded', open ? 'true' : 'false'); };
+      var wire = function (id, set) {
+        [].forEach.call($(id).children, function (b) { b.onclick = function () { [].forEach.call($(id).children, function (x) { x.className = x === b ? 'on' : ''; }); set(b.getAttribute('data-v')); show(); }; });
+      };
+      wire('cs-size', function (v) { s.v = v; });
+      if (K.starts) wire('cs-start', function (v) { s.st = v; });
+      if (pre) wire('cs-pre', function (v) { s.np = +v; });
+      show(); fold();
+      $('cs-tog').onclick = function () { open = !open; fold(); };
       $('cs-back').onclick = function () { netPage(); };
-      [].forEach.call($('cs-size').children, function (b) { b.onclick = function () { v = b.getAttribute('data-v'); [].forEach.call($('cs-size').children, function (x) { x.className = x === b ? 'on' : ''; }); if (pre) qsPreShow($('cs-pre'), v, np); }; });
-      if (pre) { qsPreShow($('cs-pre'), v, np); [].forEach.call($('cs-pre').children, function (b) { b.onclick = function () { np = +b.getAttribute('data-v'); qsPreShow($('cs-pre'), v, np); }; }); }
-      if (K.starts) [].forEach.call($('cs-start').children, function (b) { b.onclick = function () { st = b.getAttribute('data-v'); $('cs-first').textContent = first(); [].forEach.call($('cs-start').children, function (x) { x.className = x === b ? 'on' : ''; }); }; });
+      $('cs-next').onclick = function () { if (s.name) N.review(s); else toast('players', 'Pick who to play first', 'bad', 2000); };
       rpc('player_names', {}, function (ok, names) {
         var box = $('cs-names'); if (!box) return;
         if (!ok || !names) { box.innerHTML = '<p>Can\'t reach the list of players right now. Check the internet connection.</p>'; return; }
         names = names.filter(function (n) { return n !== me.name && (!betaMode(K.mode) || BETA_WHO.test(n)); });   // on trial: only players who can see the game
-        box.innerHTML = names.map(function (n) { return '<div class="pl-row"><button class="pl-pick" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('') || '<p>Nobody else to play yet.</p>';
-        [].forEach.call(box.querySelectorAll('.pl-pick'), function (b) { b.onclick = function () { [].forEach.call(box.querySelectorAll('.pl-pick'), function (x) { x.disabled = true; }); N.start(b.getAttribute('data-name'), v, st, np); }; });
+        box.innerHTML = names.map(function (n) { return '<div class="pl-row"><button class="pl-pick' + (n === s.name ? ' on' : '') + '" data-name="' + esc(n) + '">' + esc(n) + '</button></div>'; }).join('') || '<p>Nobody else to play yet.</p>';
+        var all = box.querySelectorAll('.pl-pick');
+        [].forEach.call(all, function (b) { b.onclick = function () { s.name = b.getAttribute('data-name'); [].forEach.call(all, function (x) { x.classList.toggle('on', x === b); }); }; });
         nameFilter(box);
+        var f = box.parentNode.querySelector('.pl-filter'); if (f) f.placeholder = '\ud83d\udd0e Find a player';
       });
     };
-    N.start = function (name, v, st, np) {   // np: starting cards. They are dealt here and kept with the game, so both sides see the same ones.
+    N.review = function (s) {   // last look before the game starts
+      var at = Date.now(), first = K.starts ? K.starts.filter(function (c) { return c[0] === s.st; })[0][2] : K.first;
+      $('players-title').textContent = 'Check your game';
+      $('players-body').innerHTML = '<div class="ch-card"><div class="ch-sub">Game</div><div><b>' + MODES[K.mode].title + '</b></div>' +
+        '<div class="ch-sub">Playing against</div><div class="cs-who"><b>' + esc(s.name) + '</b></div><button id="cs-ed-who" class="link-btn">Change player</button>' +
+        '<div class="ch-sub">Options</div>' + pickSum(s) + '<button id="cs-ed-opt" class="link-btn">Change options</button>' +
+        '<p class="pl-note">' + first + '. ' + esc(s.name) + ' sees the game the next time they open Set.</p></div>' +
+        '<div class="learn-end"><button id="cs-start-it" class="primary">Start game</button> <button id="cs-back">Back</button></div>';
+      $('players').scrollTop = 0;
+      $('cs-back').onclick = $('cs-ed-who').onclick = function () { N.pick(s); };
+      $('cs-ed-opt').onclick = function () { N.pick(s, true); };
+      $('cs-start-it').onclick = function () {
+        if (Date.now() - at < 400) return;   // a double tap on Next must not start the game
+        var b = this; b.disabled = true;
+        N.start(s.name, s.v, s.st, s.np, function () { if ($('cs-start-it') === b) b.disabled = false; });
+      };
+    };
+    N.start = function (name, v, st, np, fail) {   // fail: stay on the page you were on if it can't start   // np: starting cards. They are dealt here and kept with the game, so both sides see the same ones.
       var o = { p_other: name, p_seed: C.newSeed(), p_rules: K.rules }; o['p_' + K.opt] = v;
       if (np) { o.p_pre = qsPreDeal(v, np, o.p_seed); o.p_rules = K.rules2; }
       if (K.starts && st && st !== 'me') o.p_start = st;
       N.rpc('new', o, function (ok, r) {
         if (ok && r && !r.full) { N.keep(r); N.open(r); return; }
-        netPage();
+        if (fail) fail(); else netPage();
         toast('players', ok && r ? r.full === 'pair' ? 'You already have ' + K.full + ' games going with ' + name + '. Finish one first.' : 'You have 20 games going. Finish one first.' : 'Couldn\'t start the game. ' + netWhy(), 'bad', 3500);
       });
     };
@@ -11490,7 +11573,7 @@ window.onerror = function (msg, src, line) {
       startModeWith(K.mode, o);
     };
     N.begin = function () {   // called while the game starts: quickly goes through what was played already; the last turn of the other side is shown
-      var r = game.net, w = N.out()[r.id], ms = r.moves.slice(), n = ms.length, stop = n && (n - 1) % 2 !== r.me && r.status === 'open' ? n - 1 : n;
+      var r = game.net, w = N.out()[r.id], ms = r.moves.slice(), n = ms.length, stop = n && (r.watch || (n - 1) % 2 !== r.me) && r.status === 'open' ? n - 1 : n;
       if (w && w.n === n) { ms.push(K.turn(w)); stop = n + 1; }   // your turn that is still waiting to be sent
       for (var i = 0; i < stop; i++) K.apply(ms[i]);
       quitLabel(); N.flush();
@@ -11500,21 +11583,21 @@ window.onerror = function (msg, src, line) {
       if (K.step(r)) return true;
       if (r.status !== 'open') { N.over(); return true; }
       game.idle = true; poll();
-      if (game.turn === r.me) return false;
+      if (game.turn === r.me && !r.watch) return false;
       game.busy = true; K.draw(); return true;
     };
     N.sent = function (w) { w.n = K.turns() - 1; N.outSet(game.net.id, w); netBadge(N); quitLabel(); N.flush(); };   // your turn goes out
     function quitLabel() { $(K.end).textContent = N.fresh(game.net) ? 'Decline' : 'Give up'; }
     function poll(ms) {
-      clearTimeout(pollT); var g = game, mine = g.turn === g.net.me; g.pollN = (g.pollN || 0) + 1;
+      clearTimeout(pollT); var g = game, watch = g.net.watch, mine = !watch && g.turn === g.net.me; g.pollN = (g.pollN || 0) + 1;
       pollT = setTimeout(function () {
         if (game !== g || g.over) return;
         if (document.hidden) { poll(5000); return; }
         if (N.out()[g.net.id]) { N.flush(function () { if (game === g && !g.over) poll(); }); return; }
-        N.rpc('get', { p_id: g.net.id }, function (ok, r) {
+        (watch ? function (cb) { netSee('online_watch', { p_net: K.db, p_id: g.net.id }, cb); } : function (cb) { N.rpc('get', { p_id: g.net.id }, cb); })(function (ok, r) {
           if (game !== g || g.over) return;
           if (ok && r && r.moves.length >= g.net.moves.length) {
-            var news = r.moves.length > K.turns() || r.status !== 'open' && g.net.status === 'open'; g.net = r; N.keep(r);
+            var news = r.moves.length > K.turns() || r.status !== 'open' && g.net.status === 'open'; g.net = r; if (!watch) N.keep(r);
             if (news && g.idle) { g.pollN = 0; K.go(); return; }
           }
           poll();
@@ -11522,8 +11605,8 @@ window.onerror = function (msg, src, line) {
       }, ms || (mine ? 20000 : g.pollN < 45 ? 4000 : 15000));
     }
     function say() { if (game && game.net && game.mode === K.mode && $(K.mode).classList.contains('active')) K.draw(); }
-    N.waitText = function () { return N.out()[game.net.id] && !N.sending ? 'No internet. Your move is kept here and sent later.' : esc(netOther(game.net)) + '\'s turn. You can leave and come back.'; };
-    N.leave = function () { game.over = true; K.stop(); clearTimeout(pollT); netPage(); };
+    N.waitText = function () { return netWatching() ? '<span>' + esc(game.net.names[0]) + ' against ' + esc(game.net.names[1]) + '. <b>' + esc(game.net.names[game.turn]) + '\'s turn.</b></span>' : N.out()[game.net.id] && !N.sending ? 'No internet. Your move is kept here and sent later.' : esc(netOther(game.net)) + '\'s turn. You can leave and come back.'; };
+    N.leave = function () { game.over = true; K.stop(); clearTimeout(pollT); if (netWatching()) netWatch(); else netPage(); };
     N.quit = function () {
       var id = game.net.id;
       N.rpc('quit', { p_id: id }, function (ok, r) { if (ok && r) { N.outSet(id, null); N.keep(r); N.leave(); } else toast(K.mode, 'No internet. Try again.', 'bad', 2500); });
@@ -11533,9 +11616,10 @@ window.onerror = function (msg, src, line) {
       if (e) r = netCopy(r, { status: 'done', moves: w && w.n === r.moves.length ? r.moves.concat([K.turn(w)]) : r.moves, scores: e.scores, winner: e.winner, seen: true });
       game.busy = true; game.ending = true; game.over = true; clearTimeout(pollT);
       var text = N.ending(r);
-      if (!r.seen || e) Sfx.play(r.winner === null ? 'yes' : r.winner === r.me ? 'solved' : 'over');
+      if (!r.seen || e) Sfx.play(r.winner === null ? 'yes' : r.watch || r.winner === r.me ? 'solved' : 'over');
       seen(r); K.draw();
       K.over(text, function () { this.disabled = true; N.start(netOther(r), r[K.opt], game.net && game.net.start, (r.pre || []).length); });
+      if (r.watch) { if ($('cs-again')) $('cs-again').style.display = 'none'; $('qs-go').style.visibility = 'hidden'; return; }   // no Rematch in somebody else's game
       if (!netCanReplay(r)) return;
       var b = $(K.end); b.style.display = ''; b.innerHTML = '&#9654;&#xFE0E; Replay';   // Give up has done its job
       b.onclick = function () { netReplay(N, r, function () { N.open(r); }); };
@@ -11571,7 +11655,7 @@ window.onerror = function (msg, src, line) {
     pausedPage = null; showScreen('players');
     $('players-back').onclick = function () { showScreen('menu'); };
     $('players-body').innerHTML = '<div id="cs-page"><p class="small">Loading&hellip;</p></div>';
-    var left = NETS.length; pinBad = false; netDraw();
+    var left = NETS.length; pinBad = false; netDraw(); netLiveLoad(netWatchLabel);
     NETS.forEach(function (N) { N.list(function () {
       if (--left || !$('cs-page')) return;
       netDraw();
@@ -11580,6 +11664,51 @@ window.onerror = function (msg, src, line) {
         $('cs-resign').onclick = function () { var n = me ? me.name : ''; setMe(null); pinName = n; openOnline(); };
       } else if (NETS.some(function (x) { return x.ok() && !x.games; })) $('cs-page').insertAdjacentHTML('afterbegin', '<p>Can\'t reach ' + (NETS.some(function (x) { return x.games; }) ? 'all your' : 'your') + ' online games right now. Check the internet connection.</p>');
     }); });
+  }
+  // ---------- watching games under way (user 2027-01-01): "show online games in progress, even if you not playing them" ----------
+  // online_live lists everyone's open games, online_watch gives one of them (update91.sql). A watched game has r.watch and is
+  // shown by the same screens as your own, seen from player 0's side; every turn arrives a few seconds after it is played.
+  // Watching never sends, keeps or changes anything.
+  var netLive = null, netLiveT = 0;
+  function netWatching() { return !!(game && game.net && game.net.watch); }
+  function netSee(fn, o, cb) {
+    var b = { p_name: me.name, p_pin: me.pin }, who = me.name; for (var k in o) b[k] = o[k];
+    rpc(fn, b, function (ok, r) { if (me && me.name === who) cb(ok, r); }, 15000);
+  }
+  function netLiveLoad(cb) {
+    netSee('online_live', {}, function (ok, r) {
+      var good = !!(ok && r && r.filter);
+      if (good) netLive = r.filter(function (x) { x.N = NETS.filter(function (N) { return N.K.db === x.net; })[0]; return x.N && x.N.ok(); });
+      cb(good);
+    });
+  }
+  function netWatchLabel() {
+    var b = $('cs-watch'), n = (netLive || []).filter(function (r) { return r.watch; }).length;
+    if (b) b.innerHTML = '&#128064; Watch games in progress' + (netLive ? ' (' + n + ')' : '');
+  }
+  function netWatch() {
+    pausedPage = null; showScreen('players'); $('players').scrollTop = 0;
+    $('players-title').textContent = 'Games in progress';
+    $('players-back').onclick = function () { showScreen('menu'); };
+    $('players-body').innerHTML = '<div id="cs-live"><p class="small">Loading&hellip;</p></div><div class="learn-end"><button id="cs-back">Back</button></div>';
+    $('cs-back').onclick = function () { netPage(); };
+    var box = $('cs-live'), here = function () { return $('cs-live') === box && $('players').classList.contains('active'); };
+    var draw = function (ok) {
+      if (!here()) return;
+      if (ok || netLive) box.innerHTML = (ok ? '' : '<p class="pl-note">Can\'t reach the games right now. ' + netWhy() + '</p>') + (netLive.length ? '<p class="pl-note">Tap Watch to follow a game. New moves show up by themselves.</p>' + netLive.map(function (r, i) {
+        return '<div class="cs-row cs-wait" data-i="' + i + '"><span class="cs-txt"><b>' + esc(r.names[0]) + '</b> against <b>' + esc(r.names[1]) + '</b><small>' + MODES[r.N.mode].title + ' &middot; ' + r.N.K.kind(r) + ' &middot; ' + r.N.K.now(r) + '<br>' +
+          esc(r.names[r.moves.length % 2]) + '\'s turn &middot; ' + (r.moves.length ? 'last move ' : 'started ') + pauseAgo(r.moved_at) + '</small></span><button class="cs-open">' + (r.watch ? 'Watch' : 'Open') + '</button></div>';
+      }).join('') : '<p class="pl-note">No online games are under way right now.</p>');
+      else box.innerHTML = '<p>Can\'t reach the games right now. ' + netWhy() + '</p>';
+      [].forEach.call(box.querySelectorAll('.cs-row'), function (el) { var r = netLive[+el.getAttribute('data-i')]; el.querySelector('.cs-open').onclick = function () { clearTimeout(netLiveT); r.N.open(r); }; });
+    };
+    var load = function () {   // again every 10 seconds while the list is on show
+      clearTimeout(netLiveT); if (!here()) return;
+      if (document.hidden || !me) { netLiveT = setTimeout(load, 3000); return; }
+      netLiveLoad(function (ok) { if (!here()) return; draw(ok); clearTimeout(netLiveT); netLiveT = setTimeout(load, 10000); });
+    };
+    if (netLive) draw(true);
+    load();
   }
   function netDraw() {
     $('players-title').textContent = netArch ? 'Archived online games' : 'Online games';
@@ -11595,14 +11724,15 @@ window.onerror = function (msg, src, line) {
     if (netArch) h = (old.length ? part('Archived', old) : '<p class="pl-note">No archived games.</p>') + '<p class="pl-note">Archived games are hidden only for you. Tap <b>Unarchive</b> to put one back in your Finished list.</p><div class="learn-end"><button id="cs-back">Back</button></div>';
     else {
     if (any) h += part('Your turn', mine) + part('Waiting for them', wait) + (mine.length || wait.length ? '' : '<p class="pl-note">No games under way. Pick a game, then pick someone to play.</p>');
-    h += '<h3 class="pl-h3">Start a new game</h3><div class="learn-end ol-news" style="margin-top:0">' + nets.map(function (N) { return '<button class="cs-new" data-mode="' + N.mode + '"><b>+</b> ' + MODES[N.mode].title + '</button>'; }).join('') + '</div>';
+    h += '<h3 class="pl-h3">Start a new game</h3><div class="learn-end ol-news" style="margin-top:0">' + nets.map(function (N) { return '<button class="cs-new" data-mode="' + N.mode + '"><b>+</b> ' + MODES[N.mode].title + '</button>'; }).join('') + '</div><div class="learn-end" style="margin-top:10px"><button id="cs-watch"></button></div>';
     h += part('Finished', done) + (old.length ? '<div class="learn-end"><button id="cs-arch">&#128452;&#65039; Archived games (' + old.length + ')</button></div>' : '') + (rec ? '<h3 class="pl-h3">So far</h3>' + rec : '');
     h += '<p class="pl-note">When it\'s your turn, Online games blinks on the menu. Finished games stay here until you archive them. A game under way ends if nobody plays a turn for 14 days.</p><div class="learn-end"><button id="cs-back">' + (netBack ? 'Back' : 'Menu') + '</button></div>';
     }
     $('cs-page').innerHTML = h;
+    if ($('cs-watch')) { netWatchLabel(); $('cs-watch').onclick = netWatch; }
     if ($('cs-arch')) $('cs-arch').onclick = function () { netArch = true; netDraw(); $('players').scrollTop = 0; };
     $('cs-back').onclick = function () { if (netArch) { netArch = false; netDraw(); $('players').scrollTop = 0; } else if (netBack) openSetup(netBack); else showScreen('menu'); };
-    [].forEach.call($('cs-page').querySelectorAll('.cs-new'), function (b) { b.onclick = netOf(b.getAttribute('data-mode')).pick; });
+    [].forEach.call($('cs-page').querySelectorAll('.cs-new'), function (b) { b.onclick = function () { netOf(b.getAttribute('data-mode')).pick(); }; });
     [].forEach.call($('cs-page').querySelectorAll('.cs-row'), function (el) {
       var N = netOf(el.getAttribute('data-mode')); N.wire(el, N.games.filter(function (x) { return x.id === +el.getAttribute('data-id'); })[0]);
     });
@@ -11667,6 +11797,7 @@ window.onerror = function (msg, src, line) {
   var csNet = turnGame({ mode: 'connect', end: 'btn-csend', db: 'connect', store: 'setConnectOut:', rules: 1, opt: 'size', full: 3, first: 'You go first',
     args: function (w) { return { p_card: w.i, p_col: w.c, p_score0: w.s[0], p_score1: w.s[1] }; }, turn: function (w) { return [w.i, w.c]; },
     state: function (r) { return 'you ' + r.scores[r.me] + ', ' + esc(netOther(r)) + ' ' + r.scores[1 - r.me]; }, score: function (r) { return r.scores[r.me] + ' to ' + r.scores[1 - r.me]; },
+    pts: function (r) { return Math.max(r.scores[0], r.scores[1]) + ' to ' + Math.min(r.scores[0], r.scores[1]); }, now: function (r) { return r.scores[0] + ' to ' + r.scores[1]; },
     kind: function (r) { var z = CS_SIZES[r.size]; return z[0] + ' x ' + z[1] + (r.status === 'open' ? ' &middot; ' + (z[0] * z[1] - r.moves.length) + ' cards to go' : ''); },
     go: function () { csPicked = -1; csNext(); }, turns: function () { return game.moves; }, apply: function (m) { csApply(m[0], m[1]); }, draw: function () { csDraw(); }, stop: function () { clearTimeout(csTimer); },
     step: function (r) {
@@ -11703,7 +11834,7 @@ window.onerror = function (msg, src, line) {
   var qsNet = turnGame({ mode: 'quarset', end: 'btn-qsend', db: 'quarset', store: 'setQuarsetOut:', rules: 1, rules2: 2, opt: 'win', full: 5,
     starts: [['me', 'I give the first card', 'You hand over the first card'], ['them', 'They give me the first card', 'They hand you the first card'], ['random', 'Random', 'It is random who hands over the first card']],
     args: function (w) { return { p_turn: w.t, p_end: w.e || null }; }, turn: function (w) { return w.t; },
-    state: function (r) { return '&middot; ' + (Math.max(0, r.moves.length - 1) + (r.pre || []).length) + ' cards on the board'; }, score: function () { return ''; },
+    state: function (r) { return '&middot; ' + (Math.max(0, r.moves.length - 1) + (r.pre || []).length) + ' cards on the board'; }, score: function () { return ''; }, now: function (r) { return this.state(r).replace(/^&middot; /, '').replace(/^1 cards/, '1 card'); },
     kind: function (r) { return MODES.quarset.opts[0].choices.filter(function (c) { return c[0] === r.win; })[0][1] + (r.pre && r.pre.length ? ' &middot; ' + r.pre.length + ' starting cards' : ''); },
     go: function () { qsAt = qsPick = -1; qsNext(); }, turns: function () { return game.turns; }, draw: function () { qsDraw(); }, stop: function () { clearTimeout(qsTimer); },
     apply: function (m) { m.forEach(function (v) { if (game.phase === 'place') qsPutCard(v); else qsHand(v); }); },
@@ -12121,8 +12252,8 @@ window.onerror = function (msg, src, line) {
   var qsE = null, qsBits = null, qsPairs = null, qsTimer = 0, qsAt = -1, qsPick = -1, qsShow = -1, qsPtr = null, qsGlow = null, qsLay = null;
   function qsTwo() { return game.opt.vs === 'two'; }
   function qsMe() { return game.net ? game.net.me : 0; }            // which player you are (online the other side may have started)
-  function qsFoe(p) { return !qsTwo() && p !== qsMe(); }            // Ben, or the other player online
-  function qsName(p) { return qsTwo() ? game.players[p].name : !qsFoe(p) ? 'You' : game.net ? netOther(game.net) : 'Ben'; }
+  function qsFoe(p) { return !qsTwo() && (netWatching() || p !== qsMe()); }            // Ben, or the other player online
+  function qsName(p) { return qsTwo() ? game.players[p].name : !qsFoe(p) ? 'You' : game.net ? netWatching() ? game.net.names[p] : netOther(game.net) : 'Ben'; }
   function qsCap(s) { return s.replace(/^./, function (c) { return c.toUpperCase(); }); }
   function qsLive() { return game && game.mode === 'quarset' && !game.over && $('quarset').classList.contains('active'); }
 
@@ -12414,14 +12545,14 @@ window.onerror = function (msg, src, line) {
     game.pre.forEach(function (c) { game.board[c[0]] = c[1]; }); game.moves = game.pre.length;   // moves = cards on the board
     game.turn = game.first = net || opt.start === 'me' ? 0 : opt.start === 'ben' ? 1 : fairDeal('first', 0, function () { return C.rng() < 0.5 ? 0 : 1; });
     qsSetup();
-    bar('quarset', [['Cards left', 'st-left', 81]].concat(!net && /^(meter|ask|live\d)$/.test(opt.hint) ? [['Danger', 'st-danger', '0%']] : []), net ? [['btn-qslist', 'Online games'], ['btn-qsend', 'Give up']] : (opt.hint === 'ask' ? [['btn-qslook', 'Analyze']] : []).concat([['btn-qsend', 'End']]));
+    bar('quarset', [['Cards left', 'st-left', 81]].concat(!net && /^(meter|ask|live\d)$/.test(opt.hint) ? [['Danger', 'st-danger', '0%']] : []), net ? [['btn-qslist', net.watch ? 'Back' : 'Online games'], ['btn-qsend', 'Give up']] : (opt.hint === 'ask' ? [['btn-qslook', 'Analyze']] : []).concat([['btn-qsend', 'End']]));
     if ($('btn-qslook')) $('btn-qslook').onclick = qsAnalyze;
     $('btn-qsend').onclick = net ? qsNet.quit : function () { endGame('Game ended'); };
     if (net) $('btn-qslist').onclick = qsNet.leave;
     var m = $('quarset-msg'); if (m) m.removeAttribute('id');   // messages have their own place between the board and the deck
     qsClear();
     showScreen('quarset');
-    if (net) { qsNet.begin(); if (net.status !== 'open') $('btn-qsend').style.display = 'none'; }
+    if (net) { qsNet.begin(); if (net.status !== 'open' || net.watch) $('btn-qsend').style.display = 'none'; }
     qsLayout(); game.busy = true; qsDraw();
     if (net) { qsLater(net.moves.length ? 300 : 0, qsNext); return; }
     Sfx.play('deal', 7);
@@ -12536,7 +12667,7 @@ window.onerror = function (msg, src, line) {
     }
     el.classList.toggle('qs-give', mine && !place); el.classList.toggle('qs-put', mine && place);
     k = game.hand >= 0 ? game.hand : mine && qsPick >= 0 ? qsPick : qsShow;
-    qsFace($('qs-hand'), k); $('qs-hand').className = 'qs-hand' + (k < 0 ? ' none' : '') + ' p' + (qsTwo() ? game.hand >= 0 ? p : 1 - p : +qsFoe(game.hand >= 0 ? p : 1 - p));
+    qsFace($('qs-hand'), k); $('qs-hand').className = 'qs-hand' + (k < 0 ? ' none' : '') + ' p' + (qsTwo() || netWatching() ? game.hand >= 0 ? p : 1 - p : +qsFoe(game.hand >= 0 ? p : 1 - p));
     setStat('st-left', qsLeft(false).length);
     if ($('btn-qslook')) $('btn-qslook').disabled = !mine || lvl === 3;
     if ($('st-danger') && hint === 'ask' && !lvl) { setStat('st-danger', '?'); $('st-danger').className = 'qs-meter'; $('st-danger').style.backgroundSize = '0 5px, 100% 5px'; }
@@ -12544,7 +12675,7 @@ window.onerror = function (msg, src, line) {
     if (game.net && game.over) return;   // the ending is on show
     var b = $('qs-go'); b.style.visibility = mine ? '' : 'hidden'; b.disabled = place ? qsAt < 0 : qsPick < 0; b.textContent = place ? 'Place it' : 'Give to ' + foe;
     var who = two ? '<b style="color:' + game.players[p].color + '">' + esc(qsName(p)) + '</b> ' : '';
-    $('qs-note').innerHTML = game.ending ? '' : !mine ? (!qsFoe(p) ? '' : game.net ? (game.idle ? qsNet.waitText() : esc(qsName(p)) + (place ? '\'s turn.' : ' is picking your card.')) : (place ? 'Ben is looking for a spot&hellip;' : 'Ben is picking a card for you&hellip;')) :
+    $('qs-note').innerHTML = game.ending ? '' : !mine ? (!qsFoe(p) ? '' : game.net ? (game.idle ? qsNet.waitText() : esc(qsName(p)) + (place ? '\'s turn.' : netWatching() ? ' is picking a card.' : ' is picking your card.')) : (place ? 'Ben is looking for a spot&hellip;' : 'Ben is picking a card for you&hellip;')) :
       place ? who + (two ? 'places this card' : 'Your card. ' + (qsAt < 0 ? 'Tap a spot.' : 'Tap it again to place it.')) :
       who + (two ? 'picks a card for ' + esc(foe) : 'Pick a card for ' + esc(foe) + ' to place.');
     if (a && a.say) $('qs-note').innerHTML = '<span>' + $('qs-note').innerHTML + '</span><span class="qs-look">' + a.say + '</span>';
@@ -14096,7 +14227,7 @@ window.onerror = function (msg, src, line) {
       '<br>This game is on trial, so scores stay on this device and off the leaderboards.</td></tr>');
   }
   function betaHidden(m) { return betaMode(m) && !betaOn(); }
-  function setMe(m) { me = m; pinName = ''; myCoins = null; loadPalette(); if (m) setTimeout(function () { refreshCoins(); }, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(remindCheck, 600); if (m) setTimeout(saveGuestGame, 0); if (m) setTimeout(outAuto, 50); NETS.forEach(function (N) { N.games = null; N.sending = false; }); setTimeout(function () { window.setConnectCheck(true); }, 300); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
+  function setMe(m) { me = m; pinName = ''; myCoins = null; loadPalette(); if (m) setTimeout(function () { refreshCoins(); }, 0); if (m) setTimeout(newsCheck, 400); if (m) setTimeout(remindCheck, 600); setTimeout(fbCheck, 200); if (m) setTimeout(saveGuestGame, 0); if (m) setTimeout(outAuto, 50); NETS.forEach(function (N) { N.games = null; N.sending = false; }); setTimeout(function () { window.setConnectCheck(true); }, 300); setTimeout(pauseRefresh, 0); try { if (m) localStorage.setItem('setOnlineMe', JSON.stringify(m)); else localStorage.removeItem('setOnlineMe'); } catch (e) { /* private mode */ } meLabel(); }
   function onlineSignIn(name, pin, cb) { rpc('check_player', { p_name: name, p_pin: pin }, function (ok, r) { if (ok && r === true) { setMe({ name: name, pin: pin }); cb(true); } else cb(false, ok); }); }
   // Personal link: opens the game signed in as you on any device. Shown in a popup to select and copy.
   function myLink() {
@@ -15262,9 +15393,31 @@ window.onerror = function (msg, src, line) {
   }
   // Feedback (user, 2026-12-09): a note box on the menu. Notes go to the database only (update24.sql);
   // nobody can read them in the app. They show up in the morning email and the usage report.
+  // New feedback flag (user 2027-01-01, update90.sql): for mbedard only, the Feedback button blinks and a flag shows at the
+  // top of the menu until Claude has read the notes out to them (report/feedback.py clears it). Only the number comes here.
+  var fbNew = 0;
+  function fbShow(n) {
+    fbNew = n;
+    var b = $('btn-feedback'), f = $('fb-flag');
+    b.classList.toggle('fb-new', n > 0);
+    b.innerHTML = '&#128172; Feedback' + (n ? ' (' + n + ')' : '');
+    f.style.display = n ? '' : 'none';
+    f.innerHTML = '&#128681; ' + n + ' new';
+    f.title = n + ' new feedback note' + (n === 1 ? '' : 's');
+  }
+  function fbCheck() {
+    if (!onlineOn || !betaOn()) { if (fbNew) fbShow(0); return; }
+    var who = me;
+    rpc('feedback_new', { p_name: who.name, p_pin: who.pin }, function (ok, n) { if (ok && me === who) fbShow(+n || 0); });
+  }
+  window.setFeedbackCheck = fbCheck;
+  function fbAuto() { if (!document.hidden && $('menu').classList.contains('active')) fbCheck(); }
+  document.addEventListener('visibilitychange', fbAuto);
+  setInterval(fbAuto, 300000);
   function openFeedback() {
     $('fb-text').value = '';
     $('fb-who').textContent = me ? 'Sent as ' + me.name + '.' : 'Sent without a name (you\'re not signed in). Add your name in the note if you like.';
+    if (fbNew && betaOn()) $('fb-who').textContent = (fbNew === 1 ? '1 new note is' : fbNew + ' new notes are') + ' waiting for you. Ask Claude about the feedback to read ' + (fbNew === 1 ? 'it' : 'them') + ' and clear the flag.';
     $('fb').classList.add('show');
     setTimeout(function () { $('fb-text').focus(); }, 50);
     $('fb-cancel').onclick = function () { $('fb').classList.remove('show'); };
@@ -17150,7 +17303,7 @@ window.onerror = function (msg, src, line) {
     onlineSignIn(name, pin, function (ok) { toast('menu', ok ? 'Signed in as ' + name : 'That sign-in link didn\'t work', ok ? 'good' : 'bad', 2500); });
   })();
 
-  if (onlineOn) { $('btn-feedback').style.display = ''; $('btn-feedback').onclick = openFeedback;
+  if (onlineOn) { $('btn-feedback').style.display = ''; $('btn-feedback').onclick = openFeedback; $('fb-flag').onclick = openFeedback; setTimeout(fbCheck, 1100);
     $('btn-boards').style.display = ''; $('btn-boards').onclick = function () { lbFromMenu = true; openBoards(); };
     $('btn-wanted').style.display = ''; $('btn-wanted').querySelector('.mi').innerHTML = sheriffBen('mi-ben'); $('btn-wanted').onclick = function () { openWanted(); }; setTimeout(wantedCount, 1000);
     $('btn-chal').style.display = ''; $('btn-online').style.display = ''; $('btn-online').onclick = function () { if (!me) { openOnline(); return; } netBack = ''; netPage(); }; try { if (localStorage.getItem('setSquad')) squadShow(); } catch (e) { /* private mode */ } setTimeout(window.setPlaysRefresh, 900); $('btn-chal').onclick = openChallenges; setTimeout(chalRefresh, 1200); player = null; $('btn-player').style.display = ''; meLabel(); $('btn-player').onclick = openOnline; refreshCoins(); setTimeout(newsCheck, 800); setTimeout(remindCheck, 1000); }
