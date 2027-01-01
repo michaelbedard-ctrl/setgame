@@ -2428,6 +2428,18 @@ body.beta-on .mode-btn.beta-only { display: block; }
 .cs-row .cs-ar { font-size: 14px; padding: 8px 4px; }
 .rp-ph .rp-top { min-width: 0; }   /* a long title is cut short instead of pushing the page wider */
 
+/* Shorter start page: box with the chosen options + Options button (user 2027-01-01) */
+.setup-short { max-width: 720px; margin: 0 auto 18px; text-align: center; }
+.setup-sum { display: flex; flex-wrap: wrap; gap: 6px 20px; text-align: left; padding: 14px 18px; margin-bottom: 12px; border: 1px solid #3a5068; border-radius: 12px; background: rgba(0, 0, 0, .22); font-size: 17px; line-height: 1.35; color: #b9c8d8; }
+.setup-sum b { color: #fff; }
+.setup-sum .chg b { color: #ffd54a; }
+#setup-tog { font-size: 18px; padding: 11px 26px; }
+@media (max-width: 600px), (max-height: 500px) {
+  .setup-short { margin-bottom: 10px; }
+  .setup-sum { font-size: 15px; gap: 4px 14px; padding: 10px 12px; margin-bottom: 8px; }
+  #setup-tog { font-size: 16px; padding: 9px 20px; }
+}
+
 </style>
 <title>SET Game</title>
 <script>
@@ -2521,6 +2533,7 @@ window.onerror = function (msg, src, line) {
   <div id="setup-paused" class="paused-box" style="display:none"></div>
   <div id="setup-online" class="cs-online" style="display:none"></div>
   <div id="setup-prize" class="prize-box" style="display:none"></div>
+  <div id="setup-short" class="setup-short" style="display:none"><div id="setup-sum" class="setup-sum"></div><button id="setup-tog" aria-controls="setup-opts" aria-expanded="false"></button></div>
   <div id="setup-opts"></div>
   <div class="setup-actions">
     <button id="setup-back">Menu</button>
@@ -2863,7 +2876,7 @@ window.onerror = function (msg, src, line) {
   <div id="res-review" style="display:none"></div>
 </div>
 
-<script>window.SET_OFFLINE = true; window.SET_VERSION = "2027-01-01 09:34"; window.SET_BUILD = 216;</script>
+<script>window.SET_OFFLINE = true; window.SET_VERSION = "2027-01-01 09:42"; window.SET_BUILD = 217;</script>
 <script>
 // Shared card model + drawing. A card is {n, s, c, f}, each 0..2:
 //   n = number (1,2,3), s = shape, c = color, f = fill (shading)
@@ -4224,7 +4237,25 @@ window.onerror = function (msg, src, line) {
       if (HOWTO.slots.indexOf('No limit') < 0) HOWTO.slots += '<h4>Bet limit</h4><p>Bets are 1, 2 or 5 to start. Set the <b>Bet limit</b> option to <b>No limit</b> and the chips (1, 5, 25 and 100) add up instead: each tap adds that chip to your bet, as high as your credits can cover. <b>Clear</b> takes the bet back to nothing. Your bet stays for the next spin.</p>';
       ['poker', 'slots', 'ride', 'roul', 'keno'].forEach(function (m) { if (HOWTO[m] && HOWTO[m].indexOf('Your score') < 0) HOWTO[m] += '<h4>Your score</h4><p>Your score is what you won: what you cashed out minus everything you bought in (your first buy-in plus any more). Cash out 150 after buying in 100 and you scored 50. A losing session scores below zero.</p>'; });
   }
-  function openSetup(mode) {
+  // Shorter start page (user 2027-01-01): a box lists the chosen options, and the Options button opens all the choices under it.
+  // On trial for the BETA_WHO player only; true = everyone gets it.
+  var SETUP_SHORT_ALL = false, setupOpen = false;
+  function setupShortOn() { return SETUP_SHORT_ALL || betaOn(); }
+  function setupSum(mode) {   // what the box says; bold gold = not the default
+    var s = settingsFor(mode);
+    $('setup-sum').innerHTML = MODES[mode].opts.filter(function (o) { return !(o === SOUND && !sfxOk(mode)) && !(o.trial && !betaOn()); }).map(function (o) {
+      var c = o.choices.filter(function (x) { return x[0] === s[o.key]; })[0] || o.choices[o.def];
+      return '<span class="ss-i' + (c !== o.choices[o.def] ? ' chg' : '') + '">' + o.label + ': <b>' + esc(c[1]) + '</b></span>';
+    }).join(' ');
+  }
+  function setupFold(open) {
+    var on = setupShortOn(); setupOpen = open;
+    $('setup-short').style.display = on ? '' : 'none';
+    $('setup-opts').style.display = on && !open ? 'none' : '';
+    $('setup-tog').innerHTML = '&#9881;&#65039; Options ' + (open ? '&#9650;' : '&#9660;');
+    $('setup-tog').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function openSetup(mode, open) {   // open = with the choices already showing
     if (betaHidden(mode)) { showScreen('menu'); return; }
     currentMode = mode;
     chalSetupOn = chalSetupPending; chalSetupPending = false;
@@ -4238,7 +4269,7 @@ window.onerror = function (msg, src, line) {
     $('setup-help').style.display = HOWTO[mode] ? '' : 'none';
     $('setup-lb').style.display = window.setOnlineOn && window.setOnlineOn() && !betaMode(mode) ? '' : 'none';
     $('setup-lb').onclick = function () { window.setOpenGameBoards(mode, function () { openSetup(mode); }); };
-    $('setup-def').onclick = function () { chosen[mode] = {}; saveChosen(); if (mode === 'quarset') qsTintSet(false); openSetup(mode); toast('setup', 'Back to the default options', 'good', 1500); };
+    $('setup-def').onclick = function () { chosen[mode] = {}; saveChosen(); if (mode === 'quarset') qsTintSet(false); openSetup(mode, setupOpen); toast('setup', 'Back to the default options', 'good', 1500); };
     $('howto').classList.remove('show');
     if (!chosen[mode]) chosen[mode] = {};
     MODES[mode].opts.forEach(function (o) { var c = chosen[mode][o.key]; if (o.gone && o.gone[c] !== undefined) chosen[mode][o.key] = o.gone[c]; });   // a choice that is no longer offered
@@ -4273,6 +4304,7 @@ window.onerror = function (msg, src, line) {
           var all = seg.querySelectorAll('button');
           for (var j = 0; j < all.length; j++) all[j].className = all[j] === b ? 'on' : '';
           if (mode === 'quarset') preShow();
+          setupSum(mode);
         };
         seg.appendChild(b);
       });
@@ -4292,6 +4324,8 @@ window.onerror = function (msg, src, line) {
     });
     function preShow() { var s = settingsFor(mode); qsPreShow(box.querySelector('[data-key="pre"] .seg'), s.win, s.pre); }
     if (mode === 'quarset') preShow();
+    setupSum(mode); setupFold(!!open);
+    $('setup-tog').onclick = function () { setupFold(!setupOpen); };
     showScreen('setup');
   }
 
@@ -6065,7 +6099,7 @@ window.onerror = function (msg, src, line) {
   menuView(''); groupTiles();
   // Sign in link at the top when signed out. On the results screen it also offers to save the guest game just played.
   [].forEach.call(document.querySelectorAll('.top-signin'), function (b) { b.onclick = function () { var g = $('gs-save'); if (g && $('results').classList.contains('active')) g.click(); else if (window.setOpenOnline) window.setOpenOnline(); }; });   // Menu at the top of every page; Back/Menu stay at the bottom
-  $('res-options').onclick = function () { openSetup(currentMode); };
+  $('res-options').onclick = function () { openSetup(currentMode, true); };   // they asked for the options, so show them
 
   // ---------- Setris (home only for now): cards fall one at a time; any three touching cards that make a set clear ----------
   var DROP_COLS = 6, DROP_ROWS = 9, dropTick = null, dropClock = null;
